@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "rpg-survivors-web",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8765", "--directory", "C:/Users/User/Desktop/RO Survivors"],
+      "port": 8765
+    },
+    {
+      "name": "rpg-survivors-web-8766",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8766", "--directory", "C:/Users/User/Desktop/RO Survivors"],
+      "port": 8766
+    }
+  ]
+}
