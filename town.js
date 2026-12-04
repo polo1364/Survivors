@@ -1232,7 +1232,7 @@ function openMerchant() {
     const rows = list.map((it, k) => {
       const sold = SAVE.shop.bought.includes(k), price = buyPrice(it), ok = !sold && SAVE.gold >= price, can = wearable(it);
       return `<div class="mc-item ${sold ? 'sold' : ''}" style="--q:${TIERS[it.q].color}"${tipKey(itemTip(it))} data-tipside="page"><span class="mc-ico"><img src="${ASSET + gearIcon(it)}" alt="">${sockPips(it, 'mini')}</span>
-        <span class="etxt"><b>${equipName(it)}</b><small><i class="mc-qt">${TIERS[it.q].name}</i>${RANK_LABEL[itemRank(it) - 1]}・詞條 ${it.lines.length}${can ? '' : '<i class="mc-no">穿不了</i>'}</small></span>
+        <span class="etxt"><b>${equipName(it)}</b><small><i class="mc-qt">${TIERS[it.q].name}</i>${RANK_LABEL[itemRank(it) - 1]}・詞條 ${it.lines.length}</small>${can ? '' : '<i class="mc-no">目前職業穿不了</i>'}</span>
         <button class="btn small ${ok ? 'sel' : ''}" data-act="mc-buy" data-arg="${k}" ${ok ? '' : 'disabled'}>${sold ? '已售出' : `<img src="${ASSET}item_coin.webp" alt="">${price}`}</button></div>`;
     }).join('');
     page = `<p class="jr-text mc-note">這一批還有 <b>${mcLeftText(per.next - Date.now())}</b> 換貨（每天 00:00、06:00、12:00、18:00 各換一次）。貨色跟著你打到第幾站走，現在是第 ${shopTier()} 階。滑鼠移到裝備上看詳細數值。</p>
