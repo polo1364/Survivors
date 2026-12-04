@@ -3735,13 +3735,14 @@ function showPanel(html, wide) {
   if (mode !== 'modal') panelReturn = mode;
   mode = 'modal';
 }
-// 面板縮到放得進畫面。小螢幕時外層（#modal）已經被 index.html 的 zoom 縮過一次，這裡要除回去，不然會縮兩次（手機上面板只剩三成大、按鈕點不到）。
-// 大視窗量實際大小來縮；一般面板照寬度 680 縮（它自己有 max-height 可以捲動）。
+// 面板縮到放得進畫面。用 transform 縮，不用 zoom：iPhone 的 Safari 對多層 zoom 的寬度算法跟 Chrome 不一樣，面板右半邊會被切掉。
+// 外層 #modal 也不再用 index.html 的 zoom，整個縮放只在這裡算一次。大視窗量實際大小來縮；一般面板照寬度縮（它自己有 max-height 可以捲動）。
 function fitPanel(wide) {
-  const p = $('panel'), mz = parseFloat(getComputedStyle($('modal')).zoom) || 1;
-  p.style.zoom = 1;
-  const z = wide ? Math.min(1, (innerWidth - 24) / p.offsetWidth / mz, (innerHeight - 24) / p.offsetHeight / mz) : Math.min(1, innerWidth / 680 / mz);
-  p.style.zoom = z;
+  const p = $('panel'), small = matchMedia('(max-height:560px),(max-width:700px)').matches ? 0.66 : 1;
+  p.style.transform = '';
+  const w = p.offsetWidth, h = p.offsetHeight;
+  const z = wide ? Math.min(1, (innerWidth - 24) / w, (innerHeight - 24) / h) : Math.min(small, (innerWidth - 16) / w);
+  p.style.transform = z < 1 ? `scale(${z})` : '';
 }
 function closePanel() { $('modal').classList.add('hidden'); hideTip(); mode = panelReturn; }
 function panelAct(act, btn) {

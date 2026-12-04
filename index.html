@@ -37,7 +37,7 @@ body.touch #cardbtns{gap:18px;margin-top:18px} body.touch #cardbtns .btn{font-si
 body.touch #rb-pause,body.touch #rb-speed{height:44px;top:6px;padding:0 18px;font-size:18px;border-radius:22px}   /* 手指點得到的大小 */
 body.touch #rb-pause{left:calc(50% - 150px)} body.touch #rb-speed{left:calc(50% + 70px)}
 /* 小螢幕（手機）：整套介面等比縮小，不然小地圖和資訊列會蓋掉大半個畫面。畫面本身（canvas）不縮。 */
-@media (max-height:560px),(max-width:700px){#hud,#townhud,#choose,#modal,#title,#mute,#loading{zoom:.66;--uiz:.66} #tip{font-size:12px;max-width:280px}}
+@media (max-height:560px),(max-width:700px){#hud,#townhud,#choose,#title,#mute,#loading{zoom:.66;--uiz:.66} #tip{font-size:12px;max-width:280px}}
 @media (max-height:400px),(max-width:420px){#hud,#townhud,#mute{zoom:.56;--uiz:.56}}   /* 更小的螢幕只再縮常駐的資訊列；選卡與面板要看字，維持 .66 */
 /* 觸控（2026-12-04）：手機上整套介面被縮到 .56～.66，按鈕跟著變得只剩一兩公分高、很難點。
    下面這些只在用過觸控之後（body.touch）生效：用 --uiz（外層縮了多少）把常用按鈕除回來，讓畫面上看到的大小有 40px 左右；
@@ -203,7 +203,7 @@ button.rb:hover{background:#fff;transform:translateY(-1px)}
 #panel td{padding:3px 14px;text-align:left} #panel td:last-child{text-align:right}
 #panel .row{display:flex;gap:14px;justify-content:center}
 #panel p{font-weight:400;margin:6px 0 16px}
-#panel{max-width:min(94vw,640px);max-height:94vh;overflow:auto;flex-shrink:0}   /* 不讓外層把它壓扁：縮放要量的是面板真正的高度 */
+#panel{max-width:min(94vw,640px);max-height:94vh;overflow:auto;flex-shrink:0;transform-origin:50% 50%}   /* 不讓外層把它壓扁：縮放要量的是面板真正的高度 */
 #panel.wide{max-width:1090px;padding:18px 26px;width:max-content}   /* 寬度照內容算，不跟外層要：iPhone 的 Safari 在縮放時給的可用寬度會少算，面板右半邊被切掉 */
 #panel hr{border:0;border-top:2px dashed var(--soft);margin:4px 0}
 #panel small{display:block;font-weight:400;font-size:12px;color:var(--soft)}
@@ -978,29 +978,29 @@ body.touch #kit .rb{height:44px;padding:0 18px;border-radius:22px;font-size:17px
 
 <div id="modal" class="overlay hidden"><div id="panel" class="box"></div></div>
 
-<script src="sfx.js?v=1206p"></script>
-<script src="meta.js?v=1206p"></script>
-<script src="pdpose.js?v=1206p"></script>
-<script src="game.js?v=1206p"></script>
-<script src="stars.js?v=1206p"></script>
-<script src="cardsp.js?v=1206p"></script>
-<script src="fuse.js?v=1206p"></script>
-<script src="ranger.js?v=1206p"></script>
-<script src="mage.js?v=1206p"></script>
-<script src="assassin.js?v=1206p"></script>
-<script src="bladesaint.js?v=1206p"></script>
-<script src="chrono.js?v=1206p"></script>
-<script src="berserker.js?v=1206p"></script>
-<script src="necro.js?v=1206p"></script>
-<script src="paladin.js?v=1206p"></script>
-<script src="monk.js?v=1206p"></script>
-<script src="knight.js?v=1206p"></script>
-<script src="warlock.js?v=1206p"></script>
-<script src="thief.js?v=1206p"></script>
-<script src="engineer.js?v=1206p"></script>
-<script src="spellblade.js?v=1206p"></script>
-<script src="sprbox.js?v=1206p"></script>
-<script src="town.js?v=1206p"></script>
-<script src="pwa.js?v=1206p"></script>
+<script src="sfx.js?v=1206q"></script>
+<script src="meta.js?v=1206q"></script>
+<script src="pdpose.js?v=1206q"></script>
+<script src="game.js?v=1206q"></script>
+<script src="stars.js?v=1206q"></script>
+<script src="cardsp.js?v=1206q"></script>
+<script src="fuse.js?v=1206q"></script>
+<script src="ranger.js?v=1206q"></script>
+<script src="mage.js?v=1206q"></script>
+<script src="assassin.js?v=1206q"></script>
+<script src="bladesaint.js?v=1206q"></script>
+<script src="chrono.js?v=1206q"></script>
+<script src="berserker.js?v=1206q"></script>
+<script src="necro.js?v=1206q"></script>
+<script src="paladin.js?v=1206q"></script>
+<script src="monk.js?v=1206q"></script>
+<script src="knight.js?v=1206q"></script>
+<script src="warlock.js?v=1206q"></script>
+<script src="thief.js?v=1206q"></script>
+<script src="engineer.js?v=1206q"></script>
+<script src="spellblade.js?v=1206q"></script>
+<script src="sprbox.js?v=1206q"></script>
+<script src="town.js?v=1206q"></script>
+<script src="pwa.js?v=1206q"></script>
 </body>
 </html>
