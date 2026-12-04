@@ -3993,16 +3993,18 @@ addEventListener('beforeunload', saveRun);
 
 // ---------- 主迴圈 ----------
 let last = performance.now(), speedAcc = 0;
+let lastBgDraw = 0;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   const hold = !!LOAD.gate;   // 載入閘門開著：只畫、不更新
+  // 開著面板（mode === 'modal'）時，後面的畫面只是背景、遊戲也停著：降到一秒 30 張，把手機的力氣留給面板。
+  const bgIdle = mode === 'modal' && now - lastBgDraw < 30;
   if (scene === 'town') {
     if (mode === 'town' && !hold) updateTown(dt);
-    renderTown(); updateTownHud();
+    if (!bgIdle) { renderTown(); updateTownHud(); lastBgDraw = now; }
   } else if (scene === 'run' && G) {
     if (mode === 'play' && !hold) { speedAcc += OPTS.speed; while (speedAcc >= 1 && mode === 'play') { update(dt); speedAcc -= 1; } }
-    render();
-    updateHud();
+    if (!bgIdle) { render(); updateHud(); lastBgDraw = now; }
   }
   gateTick(dt);
   requestAnimationFrame(frame);

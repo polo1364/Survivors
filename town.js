@@ -1889,9 +1889,12 @@ function csDraw() {
   for (const cv of cvs) {
     const c = cv.getContext('2d'), set = ANIMS[cv.dataset.key + '_b'], an = set[cv.dataset.anim] || set.idle;
     const t = an.loop ? now : now % (an.frames / an.fps + 0.55);
+    // 動畫一秒只有十來格：格數沒變就不用重畫。每幀都重畫的話，手機（尤其 iPhone）整個面板會跟著一直重繪，選角畫面就卡。
+    const fk = cv.dataset.anim + '|' + Math.floor(t * an.fps);
+    if (cv._fk === fk) continue;
     c.clearRect(0, 0, 256, 256);
     c.fillStyle = 'rgba(33,26,23,.3)'; c.beginPath(); c.ellipse(128, CELL - BASE_PAD - 1, 40, 8, 0, 0, Math.PI * 2); c.fill();
-    drawDoll(c, cv.dataset.key, cv.dataset.anim, t, 128, CELL - BASE_PAD, BODY, false, undefined, JSON.parse(cv.dataset.look));
+    cv._fk = drawDoll(c, cv.dataset.key, cv.dataset.anim, t, 128, CELL - BASE_PAD, BODY, false, undefined, cv._look || (cv._look = JSON.parse(cv.dataset.look))) === false ? null : fk;   // 圖還沒載好就下一幀再試
   }
 }
 csDraw();
