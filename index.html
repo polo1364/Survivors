@@ -60,6 +60,7 @@ body.touch .win-foot .btn::after,body.touch .cs-btns .btn::after,body.touch #pan
   body.touch #kit{bottom:calc(112px / var(--uiz,1));right:calc(10px / var(--uiz,1))}
   body.touch #kit .rb{height:calc(38px / var(--uiz,1))!important;font-size:calc(14px / var(--uiz,1))!important;padding:0 calc(13px / var(--uiz,1))!important}
 }
+body.touch .win-foot .btn,body.touch .cs-btns .btn{white-space:nowrap}
 body.touch .win-tab{padding-top:12px;padding-bottom:10px} body.touch .win-tab.on{padding-bottom:13px}
 /* 游標：遊戲自己的墨框箭頭；可以點的地方變黃色；戰鬥中是準星 */
 html,body{cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><path d='M4 3 L4 25 L10.5 19.5 L15 29 L19.5 27 L15 17.5 L24 17.5 Z' fill='%23f59a2b' stroke='%23211a17' stroke-width='2.6' stroke-linejoin='round'/><path d='M7 9 L7 18' stroke='%23fff8e3' stroke-width='2' stroke-linecap='round'/></svg>") 4 3,auto}
@@ -203,7 +204,7 @@ button.rb:hover{background:#fff;transform:translateY(-1px)}
 #panel .row{display:flex;gap:14px;justify-content:center}
 #panel p{font-weight:400;margin:6px 0 16px}
 #panel{max-width:min(94vw,640px);max-height:94vh;overflow:auto;flex-shrink:0}   /* 不讓外層把它壓扁：縮放要量的是面板真正的高度 */
-#panel.wide{max-width:1090px;padding:18px 26px}
+#panel.wide{max-width:1090px;padding:18px 26px;width:max-content}   /* 寬度照內容算，不跟外層要：iPhone 的 Safari 在縮放時給的可用寬度會少算，面板右半邊被切掉 */
 #panel hr{border:0;border-top:2px dashed var(--soft);margin:4px 0}
 #panel small{display:block;font-weight:400;font-size:12px;color:var(--soft)}
 #panel h2.sub{font-size:17px;color:var(--ink);margin:8px 0 4px}
@@ -977,29 +978,29 @@ body.touch #kit .rb{height:44px;padding:0 18px;border-radius:22px;font-size:17px
 
 <div id="modal" class="overlay hidden"><div id="panel" class="box"></div></div>
 
-<script src="sfx.js?v=1206o"></script>
-<script src="meta.js?v=1206o"></script>
-<script src="pdpose.js?v=1206o"></script>
-<script src="game.js?v=1206o"></script>
-<script src="stars.js?v=1206o"></script>
-<script src="cardsp.js?v=1206o"></script>
-<script src="fuse.js?v=1206o"></script>
-<script src="ranger.js?v=1206o"></script>
-<script src="mage.js?v=1206o"></script>
-<script src="assassin.js?v=1206o"></script>
-<script src="bladesaint.js?v=1206o"></script>
-<script src="chrono.js?v=1206o"></script>
-<script src="berserker.js?v=1206o"></script>
-<script src="necro.js?v=1206o"></script>
-<script src="paladin.js?v=1206o"></script>
-<script src="monk.js?v=1206o"></script>
-<script src="knight.js?v=1206o"></script>
-<script src="warlock.js?v=1206o"></script>
-<script src="thief.js?v=1206o"></script>
-<script src="engineer.js?v=1206o"></script>
-<script src="spellblade.js?v=1206o"></script>
-<script src="sprbox.js?v=1206o"></script>
-<script src="town.js?v=1206o"></script>
-<script src="pwa.js?v=1206o"></script>
+<script src="sfx.js?v=1206p"></script>
+<script src="meta.js?v=1206p"></script>
+<script src="pdpose.js?v=1206p"></script>
+<script src="game.js?v=1206p"></script>
+<script src="stars.js?v=1206p"></script>
+<script src="cardsp.js?v=1206p"></script>
+<script src="fuse.js?v=1206p"></script>
+<script src="ranger.js?v=1206p"></script>
+<script src="mage.js?v=1206p"></script>
+<script src="assassin.js?v=1206p"></script>
+<script src="bladesaint.js?v=1206p"></script>
+<script src="chrono.js?v=1206p"></script>
+<script src="berserker.js?v=1206p"></script>
+<script src="necro.js?v=1206p"></script>
+<script src="paladin.js?v=1206p"></script>
+<script src="monk.js?v=1206p"></script>
+<script src="knight.js?v=1206p"></script>
+<script src="warlock.js?v=1206p"></script>
+<script src="thief.js?v=1206p"></script>
+<script src="engineer.js?v=1206p"></script>
+<script src="spellblade.js?v=1206p"></script>
+<script src="sprbox.js?v=1206p"></script>
+<script src="town.js?v=1206p"></script>
+<script src="pwa.js?v=1206p"></script>
 </body>
 </html>
