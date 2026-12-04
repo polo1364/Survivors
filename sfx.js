@@ -218,7 +218,7 @@ const SFX = (() => {
   }
   function refresh() {
     const b = document.getElementById('mute');
-    if (b) b.textContent = `音效：${muted ? '關' : '開'}（M）`;
+    if (b) b.innerHTML = `音效：${muted ? '關' : '開'}<span class="kbk">（M）</span>`;   // 觸控時（M）藏起來
   }
   function toggle() {
     muted = !muted;

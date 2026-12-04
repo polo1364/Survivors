@@ -37,8 +37,30 @@ body.touch #cardbtns{gap:18px;margin-top:18px} body.touch #cardbtns .btn{font-si
 body.touch #rb-pause,body.touch #rb-speed{height:44px;top:6px;padding:0 18px;font-size:18px;border-radius:22px}   /* 手指點得到的大小 */
 body.touch #rb-pause{left:calc(50% - 150px)} body.touch #rb-speed{left:calc(50% + 70px)}
 /* 小螢幕（手機）：整套介面等比縮小，不然小地圖和資訊列會蓋掉大半個畫面。畫面本身（canvas）不縮。 */
-@media (max-height:560px),(max-width:700px){#hud,#townhud,#choose,#modal,#title,#mute,#loading{zoom:.66} #tip{font-size:12px;max-width:280px}}
-@media (max-height:400px),(max-width:420px){#hud,#townhud,#mute{zoom:.56}}   /* 更小的螢幕只再縮常駐的資訊列；選卡與面板要看字，維持 .66 */
+@media (max-height:560px),(max-width:700px){#hud,#townhud,#choose,#modal,#title,#mute,#loading{zoom:.66;--uiz:.66} #tip{font-size:12px;max-width:280px}}
+@media (max-height:400px),(max-width:420px){#hud,#townhud,#mute{zoom:.56;--uiz:.56}}   /* 更小的螢幕只再縮常駐的資訊列；選卡與面板要看字，維持 .66 */
+/* 觸控（2026-12-04）：手機上整套介面被縮到 .56～.66，按鈕跟著變得只剩一兩公分高、很難點。
+   下面這些只在用過觸控之後（body.touch）生效：用 --uiz（外層縮了多少）把常用按鈕除回來，讓畫面上看到的大小有 40px 左右；
+   位置很擠、不能再放大的小鈕，用看不見的 ::after 把可以點的範圍往外撐。鍵盤提示（E）（Esc）在觸控時藏起來，省下寬度。 */
+body.touch .kbk{display:none}
+body.touch #title .btn{min-height:calc(46px / var(--uiz,1))}
+body.touch #mute{font-size:calc(13px / var(--uiz,1));padding:calc(10px / var(--uiz,1)) calc(14px / var(--uiz,1));opacity:.85}
+body.touch #townbtns{gap:calc(8px / var(--uiz,1))}
+body.touch #townbtns .btn{font-size:calc(14px / var(--uiz,1));min-height:calc(42px / var(--uiz,1));padding:0 calc(14px / var(--uiz,1))}
+body.touch #kit{gap:calc(8px / var(--uiz,1))}
+body.touch #kit .rb{height:calc(42px / var(--uiz,1))!important;padding:0 calc(16px / var(--uiz,1))!important;border-radius:calc(21px / var(--uiz,1))!important;font-size:calc(15px / var(--uiz,1))!important}
+body.touch .minibtns .rb::after{content:'';position:absolute;inset:-14px}
+body.touch #dmg-x{position:relative} body.touch #dmg-x::after{content:'';position:absolute;inset:-18px -14px}
+body.touch .win-foot .btn,body.touch .cs-btns .btn,body.touch #panel .row .btn{position:relative;padding-top:12px;padding-bottom:12px}
+body.touch .win-foot .btn::after,body.touch .cs-btns .btn::after,body.touch #panel .row .btn::after{content:'';position:absolute;inset:-8px -5px}
+/* 直向的窄螢幕：城鎮按鈕放不進名牌旁邊，改排到名牌底下；戰鬥的按鈕組移到技能列和橫放提示的上面，不要疊在一起 */
+@media (orientation:portrait) and (max-width:520px){
+  body.touch #townbtns{top:calc(56px / var(--uiz,1));right:calc(8px / var(--uiz,1));gap:calc(6px / var(--uiz,1))}
+  body.touch #townbtns .btn{font-size:calc(13px / var(--uiz,1));min-height:calc(40px / var(--uiz,1));padding:0 calc(11px / var(--uiz,1))}
+  body.touch #kit{bottom:calc(112px / var(--uiz,1));right:calc(10px / var(--uiz,1))}
+  body.touch #kit .rb{height:calc(38px / var(--uiz,1))!important;font-size:calc(14px / var(--uiz,1))!important;padding:0 calc(13px / var(--uiz,1))!important}
+}
+body.touch .win-tab{padding-top:12px;padding-bottom:10px} body.touch .win-tab.on{padding-bottom:13px}
 /* 游標：遊戲自己的墨框箭頭；可以點的地方變黃色；戰鬥中是準星 */
 html,body{cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><path d='M4 3 L4 25 L10.5 19.5 L15 29 L19.5 27 L15 17.5 L24 17.5 Z' fill='%23f59a2b' stroke='%23211a17' stroke-width='2.6' stroke-linejoin='round'/><path d='M7 9 L7 18' stroke='%23fff8e3' stroke-width='2' stroke-linecap='round'/></svg>") 4 3,auto}
 button:not(:disabled),.card,.slot,.node,.cell,.tab,.dslot,.jr-item,#talkhint{cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><path d='M4 3 L4 25 L10.5 19.5 L15 29 L19.5 27 L15 17.5 L24 17.5 Z' fill='%23ffdb38' stroke='%23211a17' stroke-width='2.6' stroke-linejoin='round'/><path d='M7 9 L7 18' stroke='%23fff8e3' stroke-width='2' stroke-linecap='round'/></svg>") 4 3,pointer!important}
@@ -180,7 +202,7 @@ button.rb:hover{background:#fff;transform:translateY(-1px)}
 #panel td{padding:3px 14px;text-align:left} #panel td:last-child{text-align:right}
 #panel .row{display:flex;gap:14px;justify-content:center}
 #panel p{font-weight:400;margin:6px 0 16px}
-#panel{max-width:min(94vw,640px);max-height:94vh;overflow:auto}
+#panel{max-width:min(94vw,640px);max-height:94vh;overflow:auto;flex-shrink:0}   /* 不讓外層把它壓扁：縮放要量的是面板真正的高度 */
 #panel.wide{max-width:1090px;padding:18px 26px}
 #panel hr{border:0;border-top:2px dashed var(--soft);margin:4px 0}
 #panel small{display:block;font-weight:400;font-size:12px;color:var(--soft)}
@@ -911,7 +933,7 @@ body.touch #kit .rb{height:44px;padding:0 18px;border-radius:22px;font-size:17px
   <div id="items"></div>
 </div>
 <div id="tip" class="box hidden"></div>
-<button id="mute" class="btn alt">音效：開（M）</button>
+<button id="mute" class="btn alt">音效：開<span class="kbk">（M）</span></button>
 
 <div id="loading" class="hidden"><div class="ld-box"><b id="loading-text">載入中</b><div class="ld-bar"><i id="loading-fill"></i></div></div></div>
 <div id="title" class="overlay">
@@ -944,40 +966,40 @@ body.touch #kit .rb{height:44px;padding:0 18px;border-radius:22px;font-size:17px
 <div id="townhud" class="hidden">
   <div id="townplate" class="box"><b>脊城・脊井廣場</b><span>金幣 <b id="t-gold">0</b>　基礎 Lv <b id="t-base">1</b>　職業 Lv <b id="t-job">1</b></span></div>
   <div id="townbtns">
-    <button class="btn alt" id="b-equip">裝備（E）</button>
-    <button class="btn alt" id="b-bag">背包（B）</button>
-    <button class="btn alt" id="b-char">數值（C）</button>
-    <button class="btn alt" id="b-talent">天賦（T）</button>
-    <button class="btn alt" id="b-menu">選單（Esc）</button>
+    <button class="btn alt" id="b-equip">裝備<span class="kbk">（E）</span></button>
+    <button class="btn alt" id="b-bag">背包<span class="kbk">（B）</span></button>
+    <button class="btn alt" id="b-char">數值<span class="kbk">（C）</span></button>
+    <button class="btn alt" id="b-talent">天賦<span class="kbk">（T）</span></button>
+    <button class="btn alt" id="b-menu">選單<span class="kbk">（Esc）</span></button>
   </div>
   <div id="talkhint" class="box hidden"></div>
 </div>
 
 <div id="modal" class="overlay hidden"><div id="panel" class="box"></div></div>
 
-<script src="sfx.js?v=1206n"></script>
-<script src="meta.js?v=1206n"></script>
-<script src="pdpose.js?v=1206n"></script>
-<script src="game.js?v=1206n"></script>
-<script src="stars.js?v=1206n"></script>
-<script src="cardsp.js?v=1206n"></script>
-<script src="fuse.js?v=1206n"></script>
-<script src="ranger.js?v=1206n"></script>
-<script src="mage.js?v=1206n"></script>
-<script src="assassin.js?v=1206n"></script>
-<script src="bladesaint.js?v=1206n"></script>
-<script src="chrono.js?v=1206n"></script>
-<script src="berserker.js?v=1206n"></script>
-<script src="necro.js?v=1206n"></script>
-<script src="paladin.js?v=1206n"></script>
-<script src="monk.js?v=1206n"></script>
-<script src="knight.js?v=1206n"></script>
-<script src="warlock.js?v=1206n"></script>
-<script src="thief.js?v=1206n"></script>
-<script src="engineer.js?v=1206n"></script>
-<script src="spellblade.js?v=1206n"></script>
-<script src="sprbox.js?v=1206n"></script>
-<script src="town.js?v=1206n"></script>
-<script src="pwa.js?v=1206n"></script>
+<script src="sfx.js?v=1206o"></script>
+<script src="meta.js?v=1206o"></script>
+<script src="pdpose.js?v=1206o"></script>
+<script src="game.js?v=1206o"></script>
+<script src="stars.js?v=1206o"></script>
+<script src="cardsp.js?v=1206o"></script>
+<script src="fuse.js?v=1206o"></script>
+<script src="ranger.js?v=1206o"></script>
+<script src="mage.js?v=1206o"></script>
+<script src="assassin.js?v=1206o"></script>
+<script src="bladesaint.js?v=1206o"></script>
+<script src="chrono.js?v=1206o"></script>
+<script src="berserker.js?v=1206o"></script>
+<script src="necro.js?v=1206o"></script>
+<script src="paladin.js?v=1206o"></script>
+<script src="monk.js?v=1206o"></script>
+<script src="knight.js?v=1206o"></script>
+<script src="warlock.js?v=1206o"></script>
+<script src="thief.js?v=1206o"></script>
+<script src="engineer.js?v=1206o"></script>
+<script src="spellblade.js?v=1206o"></script>
+<script src="sprbox.js?v=1206o"></script>
+<script src="town.js?v=1206o"></script>
+<script src="pwa.js?v=1206o"></script>
 </body>
 </html>

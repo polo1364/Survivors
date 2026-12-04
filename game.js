@@ -2517,7 +2517,8 @@ function renderCards(animate) {
     box.appendChild(el);
   });
   markCard();
-  box.style.zoom = Math.min(1, innerWidth / 880, innerHeight / 760);
+  const cz = parseFloat(getComputedStyle($('choose')).zoom) || 1;   // 外層已經縮過就除回去，不要縮兩次
+  box.style.zoom = Math.min(1, innerWidth / 880 / cz, innerHeight / 760 / cz);
   const level = cardCtx === 'level';
   $('reroll').classList.toggle('hidden', !(level && G.rerolls > 0));
   $('reroll').textContent = `重抽（R）剩 ${G.rerolls}`;
@@ -3729,10 +3730,18 @@ runTip($('rb-bagbox'), () => {
 // ---------- 畫面流程 ----------
 function showPanel(html, wide) {
   $('panel').innerHTML = html; $('panel').classList.toggle('wide', !!wide);
-  $('panel').style.zoom = wide ? Math.min(1, innerWidth / 1120, innerHeight / 830) : Math.min(1, innerWidth / 680);
   $('modal').classList.remove('hidden');
+  fitPanel(wide);
   if (mode !== 'modal') panelReturn = mode;
   mode = 'modal';
+}
+// 面板縮到放得進畫面。小螢幕時外層（#modal）已經被 index.html 的 zoom 縮過一次，這裡要除回去，不然會縮兩次（手機上面板只剩三成大、按鈕點不到）。
+// 大視窗量實際大小來縮；一般面板照寬度 680 縮（它自己有 max-height 可以捲動）。
+function fitPanel(wide) {
+  const p = $('panel'), mz = parseFloat(getComputedStyle($('modal')).zoom) || 1;
+  p.style.zoom = 1;
+  const z = wide ? Math.min(1, (innerWidth - 24) / p.offsetWidth / mz, (innerHeight - 24) / p.offsetHeight / mz) : Math.min(1, innerWidth / 680 / mz);
+  p.style.zoom = z;
 }
 function closePanel() { $('modal').classList.add('hidden'); hideTip(); mode = panelReturn; }
 function panelAct(act, btn) {

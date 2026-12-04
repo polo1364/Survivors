@@ -296,9 +296,7 @@ function townPanel(kind, html, wide) {
   showPanel(html, wide);
   const p = $('panel'); p.dataset.kind = kind;
   requestAnimationFrame(refreshJrTip);
-  // 大視窗：量出實際大小，縮到整個放得進畫面。
-  // 小螢幕時外層（#modal）已經整個縮小過一次（index.html 的 zoom），這裡要除回去，不然會縮兩次。
-  if (wide) { const mz = parseFloat(getComputedStyle($('modal')).zoom) || 1; p.style.zoom = 1; p.style.zoom = Math.min(1, (innerWidth - 24) / p.offsetWidth / mz, (innerHeight - 24) / p.offsetHeight / mz); }
+  // 大視窗縮到放得進畫面：showPanel 已經量過大小縮好了（fitPanel）。
 }
 const closeBtn = '<button class="btn alt" data-act="resume" data-esc>關閉（Esc）</button>';
 
