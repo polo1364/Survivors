@@ -3754,13 +3754,29 @@ function fitPanel(wide) {
   if (z >= 1) return;
   if (PANEL_FIT === 'zoom') p.style.zoom = z; else p.style.transform = `scale(${z})`;
 }
-// 效能測試用：網址加 ?fps=1，左上角顯示每秒張數和最慢的一張花多久（毫秒）。
+// 效能測試用：網址加 ?fps=1，左上角顯示每秒張數、最慢一張花多久，以及最近幾次「卡住」的紀錄：
+// 卡了幾毫秒、那段時間裡遊戲程式自己跑了多久（js）、點按鈕的處理花多久（點）、卡住前最後點的是什麼、離手指點下去多久。
+// js 和 點 加起來遠小於卡住的時間，就代表時間是花在瀏覽器自己（排版、繪圖、圖片解碼、記憶體回收），不是遊戲程式。
 if (new URLSearchParams(location.search).get('fps')) {
   const box = document.createElement('div');
-  box.style.cssText = 'position:fixed;left:4px;top:4px;z-index:99;background:#000c;color:#7f7;font:12px monospace;padding:3px 6px;border-radius:4px;pointer-events:none';
+  box.style.cssText = 'position:fixed;left:4px;top:4px;z-index:99;background:#000d;color:#7f7;font:11px/1.35 monospace;padding:3px 6px;border-radius:4px;pointer-events:none;white-space:pre';
   document.body.appendChild(box);
-  let n = 0, worst = 0, prev = performance.now(), t0 = prev;
-  (function fpsTick(now) { n++; worst = Math.max(worst, now - prev); prev = now; if (now - t0 >= 1000) { box.textContent = `${Math.round(n * 1000 / (now - t0))} fps　最慢 ${Math.round(worst)} ms　${PANEL_FIT}`; n = 0; worst = 0; t0 = now; } requestAnimationFrame(fpsTick); })(prev);
+  const rAF = window.requestAnimationFrame.bind(window);
+  let js = 0, clk = 0, clkT = 0, act = '-', touchT = -1e9;
+  window.requestAnimationFrame = cb => rAF(t => { const a = performance.now(); try { cb(t); } finally { js += performance.now() - a; } });
+  addEventListener('pointerdown', ev => { touchT = performance.now(); const el = ev.target.closest && ev.target.closest('[data-act],button,[id]'); act = el ? (el.dataset.act ? el.dataset.act + (el.dataset.arg ? ':' + el.dataset.arg : '') : el.id || el.tagName) : ev.target.tagName; }, true);
+  addEventListener('click', () => { clkT = performance.now(); }, true);
+  addEventListener('click', () => { if (clkT) { clk += performance.now() - clkT; clkT = 0; } }, false);
+  const stalls = [];
+  let n = 0, worst = 0, prev = performance.now(), t0 = prev, head = '';
+  const show = () => { box.textContent = head + (stalls.length ? '\n' + stalls.join('\n') : ''); };
+  (function fpsTick(now) {
+    const gap = now - prev; n++; worst = Math.max(worst, gap);
+    if (gap > 250) { stalls.unshift(`卡${Math.round(gap)}ms js${Math.round(js)} 點${Math.round(clk)} [${act}] 點後${Math.round(now - touchT)}ms ${document.hidden ? '背景' : ''}`); stalls.length = Math.min(stalls.length, 5); show(); }
+    js = 0; clk = 0; prev = now;
+    if (now - t0 >= 1000) { head = `${Math.round(n * 1000 / (now - t0))} fps　最慢 ${Math.round(worst)} ms　${PANEL_FIT}${LOAD_NOBG ? ' bg0' : ''}　1206u`; show(); n = 0; worst = 0; t0 = now; }
+    rAF(fpsTick);
+  })(prev);
 }
 // 面板剛打開時裡面的圖（頭像、職業圖示、裝備圖示）常常還沒下載過；背景預載先停下來讓它們先到，到齊（或 4 秒）再繼續。
 // 手機網路慢的時候，不這樣做面板會空著一陣子才慢慢補上圖。
