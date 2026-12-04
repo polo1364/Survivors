@@ -3999,9 +3999,15 @@ function relayout() {
   if (!$('modal').classList.contains('hidden')) fitPanel($('panel').classList.contains('wide'));
   if (!$('choose').classList.contains('hidden')) fitCards();
   hideTip();
+  // iPhone 的 Safari：轉向後 zoom 的大小改了（index.html 的媒體查詢），畫面已經畫在新位置，可是「點得到的範圍」還停在舊位置，
+  // 要點按鈕旁邊才有反應。把這幾塊用了 zoom 的介面先藏起來再放回來，逼它重新算一次位置。
+  for (const id of ['townhud', 'hud', 'mute', 'title', 'choose', 'loading']) {
+    const el = $(id); if (!el) continue;
+    const d = el.style.display; el.style.display = 'none'; void el.offsetHeight; el.style.display = d;
+  }
 }
 addEventListener('resize', relayout);
-addEventListener('orientationchange', () => setTimeout(relayout, 300));   // iPhone 轉向後尺寸有時晚一點才更新
+addEventListener('orientationchange', () => { setTimeout(relayout, 300); setTimeout(relayout, 900); });   // iPhone 轉向後尺寸有時晚一點才更新
 document.addEventListener('visibilitychange', () => { if (document.hidden) { saveRun(); pauseGame(); } });
 addEventListener('pagehide', saveRun);
 addEventListener('beforeunload', saveRun);

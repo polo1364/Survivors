@@ -40,8 +40,12 @@ body.touch #cardbtns{gap:18px;margin-top:18px} body.touch #cardbtns .btn{font-si
 body.touch #rb-pause,body.touch #rb-speed{height:44px;top:6px;padding:0 18px;font-size:18px;border-radius:22px}   /* 手指點得到的大小 */
 body.touch #rb-pause{left:calc(50% - 150px)} body.touch #rb-speed{left:calc(50% + 70px)}
 /* 小螢幕（手機）：整套介面等比縮小，不然小地圖和資訊列會蓋掉大半個畫面。畫面本身（canvas）不縮。 */
-@media (max-height:560px),(max-width:700px){#hud,#townhud,#choose,#title,#mute,#loading{zoom:.66;--uiz:.66} #tip{font-size:12px;max-width:280px}}
-@media (max-height:400px),(max-width:420px){#hud,#townhud,#mute{zoom:.56;--uiz:.56}}   /* 更小的螢幕只再縮常駐的資訊列；選卡與面板要看字，維持 .66 */
+@media (max-height:560px),(max-width:700px){#choose,#title,#loading{zoom:.66;--uiz:.66} #hud,#townhud,#mute{--uiz:.66} #tip{font-size:12px;max-width:280px}}
+@media (max-height:400px),(max-width:420px){#hud,#townhud,#mute{--uiz:.56}}   /* 更小的螢幕只再縮常駐的資訊列；選卡與面板要看字，維持 .66 */
+/* 常駐的資訊列（城鎮、戰鬥）和音效鈕用 transform 縮，不用 zoom（2026-12-05）：iPhone 的 Safari 對 zoom 的元件，
+   轉向之後「點得到的範圍」會跟畫面錯開，要點按鈕旁邊才有反應。整層放大成 100% ÷ 縮放比例 再縮回來，裡面的排版跟 zoom 時一樣。 */
+#hud,#townhud{inset:auto;left:0;top:0;width:calc(100% / var(--uiz,1));height:calc(100% / var(--uiz,1));transform:scale(var(--uiz,1));transform-origin:0 0}
+#mute{transform:scale(var(--uiz,1));transform-origin:0 100%}
 /* 觸控（2026-12-04）：手機上整套介面被縮到 .56～.66，按鈕跟著變得只剩一兩公分高、很難點。
    下面這些只在用過觸控之後（body.touch）生效：用 --uiz（外層縮了多少）把常用按鈕除回來，讓畫面上看到的大小有 40px 左右；
    位置很擠、不能再放大的小鈕，用看不見的 ::after 把可以點的範圍往外撐。鍵盤提示（E）（Esc）在觸控時藏起來，省下寬度。 */
@@ -983,29 +987,29 @@ body.touch #kit .rb{height:44px;padding:0 18px;border-radius:22px;font-size:17px
 
 <div id="modal" class="overlay hidden"><div id="panel" class="box"></div></div>
 
-<script src="sfx.js?v=1207a"></script>
-<script src="meta.js?v=1207a"></script>
-<script src="pdpose.js?v=1207a"></script>
-<script src="game.js?v=1207a"></script>
-<script src="stars.js?v=1207a"></script>
-<script src="cardsp.js?v=1207a"></script>
-<script src="fuse.js?v=1207a"></script>
-<script src="ranger.js?v=1207a"></script>
-<script src="mage.js?v=1207a"></script>
-<script src="assassin.js?v=1207a"></script>
-<script src="bladesaint.js?v=1207a"></script>
-<script src="chrono.js?v=1207a"></script>
-<script src="berserker.js?v=1207a"></script>
-<script src="necro.js?v=1207a"></script>
-<script src="paladin.js?v=1207a"></script>
-<script src="monk.js?v=1207a"></script>
-<script src="knight.js?v=1207a"></script>
-<script src="warlock.js?v=1207a"></script>
-<script src="thief.js?v=1207a"></script>
-<script src="engineer.js?v=1207a"></script>
-<script src="spellblade.js?v=1207a"></script>
-<script src="sprbox.js?v=1207a"></script>
-<script src="town.js?v=1207a"></script>
-<script src="pwa.js?v=1207a"></script>
+<script src="sfx.js?v=1207b"></script>
+<script src="meta.js?v=1207b"></script>
+<script src="pdpose.js?v=1207b"></script>
+<script src="game.js?v=1207b"></script>
+<script src="stars.js?v=1207b"></script>
+<script src="cardsp.js?v=1207b"></script>
+<script src="fuse.js?v=1207b"></script>
+<script src="ranger.js?v=1207b"></script>
+<script src="mage.js?v=1207b"></script>
+<script src="assassin.js?v=1207b"></script>
+<script src="bladesaint.js?v=1207b"></script>
+<script src="chrono.js?v=1207b"></script>
+<script src="berserker.js?v=1207b"></script>
+<script src="necro.js?v=1207b"></script>
+<script src="paladin.js?v=1207b"></script>
+<script src="monk.js?v=1207b"></script>
+<script src="knight.js?v=1207b"></script>
+<script src="warlock.js?v=1207b"></script>
+<script src="thief.js?v=1207b"></script>
+<script src="engineer.js?v=1207b"></script>
+<script src="spellblade.js?v=1207b"></script>
+<script src="sprbox.js?v=1207b"></script>
+<script src="town.js?v=1207b"></script>
+<script src="pwa.js?v=1207b"></script>
 </body>
 </html>
