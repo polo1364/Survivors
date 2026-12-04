@@ -571,7 +571,7 @@ function loadStart(i, bg) {
   i.src = ASSET + i._f;
 }
 function loadPump() {
-  if (LOAD.boot || LOAD.gate) return;   // 閘門開著的時候把頻寬讓給眼前要用的圖
+  if (LOAD.boot || LOAD.gate || LOAD.hold) return;   // 閘門開著、或剛打開的面板還有圖沒到的時候，把頻寬讓給眼前要用的圖
   while (LOAD.bg < LOAD_BG && LOAD.q.length) { const i = LOAD.q.shift(); if (i._s === 0) loadStart(i, true); }
 }
 function img(file) {
@@ -579,6 +579,11 @@ function img(file) {
   if (!i) { i = images[file] = new Image(); i._f = file; i._s = 0; if (LOAD.boot) { LOAD.q.push(i); return i; } }
   if (i._s < 2 && !LOAD.boot) { if (i._s === 0) loadStart(i, false); if (LOAD.gate) LOAD.gate.set.add(i); }
   return i;
+}
+// 排到背景預載的最前面（還沒開始載的才排）：等一下很可能會用到、但現在還不用馬上畫的圖。
+function loadSoon(files) {
+  for (const f of [...files].reverse()) { let i = images[f]; if (!i) { i = images[f] = new Image(); i._f = f; i._s = 0; } if (i._s === 0) { const k = LOAD.q.indexOf(i); if (k >= 0) LOAD.q.splice(k, 1); LOAD.q.unshift(i); } }
+  loadPump();
 }
 // 載入閘門：files 是「等一下會用到、但頭幾幀還畫不到」的圖（例如還沒出場的敵人）；畫得到的圖會自己被 img() 記進來。
 function gateOpen(files, label) {
@@ -3730,8 +3735,9 @@ runTip($('rb-bagbox'), () => {
 // ---------- 畫面流程 ----------
 function showPanel(html, wide) {
   $('panel').innerHTML = html; $('panel').classList.toggle('wide', !!wide);
+  for (const i of $('panel').querySelectorAll('img')) i.decoding = 'async';   // 圖片在背景解碼，不卡住畫面
   $('modal').classList.remove('hidden');
-  fitPanel(wide);
+  fitPanel(wide); holdForPanel();
   if (mode !== 'modal') panelReturn = mode;
   mode = 'modal';
 }
@@ -3743,6 +3749,15 @@ function fitPanel(wide) {
   const w = p.offsetWidth, h = p.offsetHeight;
   const z = wide ? Math.min(1, (innerWidth - 24) / w, (innerHeight - 24) / h) : Math.min(small, (innerWidth - 16) / w);
   p.style.transform = z < 1 ? `scale(${z})` : '';
+}
+// 面板剛打開時裡面的圖（頭像、職業圖示、裝備圖示）常常還沒下載過；背景預載先停下來讓它們先到，到齊（或 4 秒）再繼續。
+// 手機網路慢的時候，不這樣做面板會空著一陣子才慢慢補上圖。
+function holdForPanel() {
+  const pend = [...$('panel').querySelectorAll('img')].filter(i => !i.complete);
+  if (!pend.length) return;
+  const h = LOAD.hold = { n: pend.length }, release = () => { if (LOAD.hold === h) { LOAD.hold = null; loadPump(); } };
+  pend.forEach(i => { const done = () => { if (--h.n <= 0) release(); }; i.addEventListener('load', done, { once: true }); i.addEventListener('error', done, { once: true }); });
+  setTimeout(release, 4000);
 }
 function closePanel() { $('modal').classList.add('hidden'); hideTip(); mode = panelReturn; }
 function panelAct(act, btn) {

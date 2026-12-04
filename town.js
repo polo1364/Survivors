@@ -1913,4 +1913,16 @@ SAVE = readSave() || defaultSave();
 ['town_ground.webp', 'town_grass.webp', 'town_pave.webp', ...DECOR.map(d => d.file)].forEach(img);
 refreshTitle();
 // 所有檔案都跑完了：開機階段結束，之後叫到的圖立刻載；背景佇列等標題畫面穩定後再開始。
+// 背景預載的順序：面板會用到的小圖（頭像、裝備、技能圖示、武器）排最前面，打開面板時才不會一張張慢慢冒出來；
+// 角色、敵人的動畫圖比較大，排後面（進關卡時的載入閘門會先抓這一關要用的）。sort 是穩定排序，同一類保持原本的順序。
+{ const UI_FIRST = [/^portrait_/, /^equip_/, /^icon_/, /^wpn_/], rank = f => { const k = UI_FIRST.findIndex(r => r.test(f)); return k < 0 ? UI_FIRST.length : k; };
+  LOAD.q.sort((a, b) => rank(a._f) - rank(b._f));
+  // 開場第一個會開的大面板是角色選擇／建立角色：每個職業的圖示、三階頭像、三個流派圖示先排到最前面，點職業切換時就不用等圖。
+  const cs0 = [];
+  for (const k in CLASS_DEF) {
+    if (CS_CLASS_ICON[k]) cs0.push(`equip_${CS_CLASS_ICON[k]}.webp`);
+    for (const key of CLASS_DEF[k].keys.slice(0, 3)) cs0.push(`portrait_${key}.webp`);
+    for (const sc of (CS_CLASS_INFO[k] && CS_CLASS_INFO[k].schools) || []) cs0.push(sc[0]);
+  }
+  loadSoon(cs0.filter(Boolean)); }
 LOAD.boot = false; setTimeout(loadPump, 1200);
