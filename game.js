@@ -2522,8 +2522,7 @@ function renderCards(animate) {
     box.appendChild(el);
   });
   markCard();
-  const cz = parseFloat(getComputedStyle($('choose')).zoom) || 1;   // 外層已經縮過就除回去，不要縮兩次
-  box.style.zoom = Math.min(1, innerWidth / 880 / cz, innerHeight / 760 / cz);
+  fitCards();
   const level = cardCtx === 'level';
   $('reroll').classList.toggle('hidden', !(level && G.rerolls > 0));
   $('reroll').textContent = `重抽（R）剩 ${G.rerolls}`;
@@ -2827,6 +2826,10 @@ function updateFloaters(dt) {
 }
 
 // ---------- 繪圖 ----------
+function fitCards() {
+  const cz = parseFloat(getComputedStyle($('choose')).zoom) || 1;   // 外層已經縮過就除回去，不要縮兩次
+  $('cards').style.zoom = Math.min(1, innerWidth / 880 / cz, innerHeight / 760 / cz);
+}
 function resize() {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   canvas.width = Math.round(innerWidth * dpr); canvas.height = Math.round(innerHeight * dpr);
@@ -3988,7 +3991,17 @@ addEventListener('pointercancel', ev => { if (ev.pointerType === 'touch') touchU
 canvas.addEventListener('contextmenu', ev => ev.preventDefault());
 // 只有在城鎮走動或戰鬥中才縮放畫面；介面開著時滾輪是拿來捲動介面內容的。
 addEventListener('wheel', ev => { if (mode !== 'town' && mode !== 'play') return; zoom = clamp(zoom * (ev.deltaY < 0 ? 1.1 : 1 / 1.1), 0.6, 1.8); }, { passive: true });
-addEventListener('resize', resize);
+// 手機轉向（橫轉直、直轉橫）時，開著的面板、選卡畫面要照新的畫面大小重新縮放，不然會跑到畫面外面、按鈕點不到。
+// iPhone 轉向後頁面偶爾會被捲動一點，固定位置的按鈕看得到卻點不到，順便捲回原點。
+function relayout() {
+  resize();
+  scrollTo(0, 0);
+  if (!$('modal').classList.contains('hidden')) fitPanel($('panel').classList.contains('wide'));
+  if (!$('choose').classList.contains('hidden')) fitCards();
+  hideTip();
+}
+addEventListener('resize', relayout);
+addEventListener('orientationchange', () => setTimeout(relayout, 300));   // iPhone 轉向後尺寸有時晚一點才更新
 document.addEventListener('visibilitychange', () => { if (document.hidden) { saveRun(); pauseGame(); } });
 addEventListener('pagehide', saveRun);
 addEventListener('beforeunload', saveRun);
