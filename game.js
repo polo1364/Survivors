@@ -570,9 +570,8 @@ function loadStart(i, bg) {
   i.onerror = () => { i._e = 1; if (tries++ < 4) setTimeout(() => { i.src = ASSET + i._f + '?retry=' + tries; }, 600 * tries + Math.random() * 400); else end(); };
   i.src = ASSET + i._f;
 }
-const LOAD_NOBG = new URLSearchParams(location.search).get('bg') === '0';   // 效能測試用：?bg=0 不做背景預載（要用的圖還是會載）
 function loadPump() {
-  if (LOAD.boot || LOAD.gate || LOAD.hold || LOAD_NOBG) return;   // 閘門開著、或剛打開的面板還有圖沒到的時候，把頻寬讓給眼前要用的圖
+  if (LOAD.boot || LOAD.gate || LOAD.hold) return;   // 閘門開著、或剛打開的面板還有圖沒到的時候，把頻寬讓給眼前要用的圖
   while (LOAD.bg < LOAD_BG && LOAD.q.length) { const i = LOAD.q.shift(); if (i._s === 0) loadStart(i, true); }
 }
 function img(file) {
@@ -3744,39 +3743,14 @@ function showPanel(html, wide) {
 }
 // 面板縮到放得進畫面。用 transform 縮，不用 zoom：iPhone 的 Safari 對多層 zoom 的寬度算法跟 Chrome 不一樣，面板右半邊會被切掉。
 // 外層 #modal 也不再用 index.html 的 zoom，整個縮放只在這裡算一次。大視窗量實際大小來縮；一般面板照寬度縮（它自己有 max-height 可以捲動）。
-// 縮放方式可以用網址切換來比較（iPhone 上測哪種比較順）：?fit=zoom 或 ?fit=transform，選過會記住。
-const PANEL_FIT = (() => { try { const q = new URLSearchParams(location.search).get('fit'); if (q === 'zoom' || q === 'transform') localStorage.setItem('rpgs_fit', q); return localStorage.getItem('rpgs_fit') || 'transform'; } catch (e) { return 'transform'; } })();
+try { localStorage.removeItem('rpgs_fit'); } catch (e) { /* 清掉測試時記下的縮放方式 */ }
 function fitPanel(wide) {
   const p = $('panel'), small = matchMedia('(max-height:560px),(max-width:700px)').matches ? 0.66 : 1;
   p.style.transform = ''; p.style.zoom = '';
   const w = p.offsetWidth, h = p.offsetHeight;
   const z = wide ? Math.min(1, (innerWidth - 24) / w, (innerHeight - 24) / h) : Math.min(small, (innerWidth - 16) / w);
   if (z >= 1) return;
-  if (PANEL_FIT === 'zoom') p.style.zoom = z; else p.style.transform = `scale(${z})`;
-}
-// 效能測試用：網址加 ?fps=1，左上角顯示每秒張數、最慢一張花多久，以及最近幾次「卡住」的紀錄：
-// 卡了幾毫秒、那段時間裡遊戲程式自己跑了多久（js）、點按鈕的處理花多久（點）、卡住前最後點的是什麼、離手指點下去多久。
-// js 和 點 加起來遠小於卡住的時間，就代表時間是花在瀏覽器自己（排版、繪圖、圖片解碼、記憶體回收），不是遊戲程式。
-if (new URLSearchParams(location.search).get('fps')) {
-  const box = document.createElement('div');
-  box.style.cssText = 'position:fixed;left:4px;top:4px;z-index:99;background:#000d;color:#7f7;font:11px/1.35 monospace;padding:3px 6px;border-radius:4px;pointer-events:none;white-space:pre';
-  document.body.appendChild(box);
-  const rAF = window.requestAnimationFrame.bind(window);
-  let js = 0, clk = 0, clkT = 0, act = '-', touchT = -1e9;
-  window.requestAnimationFrame = cb => rAF(t => { const a = performance.now(); try { cb(t); } finally { js += performance.now() - a; } });
-  addEventListener('pointerdown', ev => { touchT = performance.now(); const el = ev.target.closest && ev.target.closest('[data-act],button,[id]'); act = el ? (el.dataset.act ? el.dataset.act + (el.dataset.arg ? ':' + el.dataset.arg : '') : el.id || el.tagName) : ev.target.tagName; }, true);
-  addEventListener('click', () => { clkT = performance.now(); }, true);
-  addEventListener('click', () => { if (clkT) { clk += performance.now() - clkT; clkT = 0; } }, false);
-  const stalls = [];
-  let n = 0, worst = 0, prev = performance.now(), t0 = prev, head = '';
-  const show = () => { box.textContent = head + (stalls.length ? '\n' + stalls.join('\n') : ''); };
-  (function fpsTick(now) {
-    const gap = now - prev; n++; worst = Math.max(worst, gap);
-    if (gap > 250) { stalls.unshift(`卡${Math.round(gap)}ms js${Math.round(js)} 點${Math.round(clk)} [${act}] 點後${Math.round(now - touchT)}ms ${document.hidden ? '背景' : ''}`); stalls.length = Math.min(stalls.length, 5); show(); }
-    js = 0; clk = 0; prev = now;
-    if (now - t0 >= 1000) { head = `${Math.round(n * 1000 / (now - t0))} fps　最慢 ${Math.round(worst)} ms　${PANEL_FIT}${LOAD_NOBG ? ' bg0' : ''}　1206v`; show(); n = 0; worst = 0; t0 = now; }
-    rAF(fpsTick);
-  })(prev);
+  p.style.transform = `scale(${z})`;
 }
 // 面板剛打開時裡面的圖（頭像、職業圖示、裝備圖示）常常還沒下載過；背景預載先停下來讓它們先到，到齊（或 4 秒）再繼續。
 // 手機網路慢的時候，不這樣做面板會空著一陣子才慢慢補上圖。
