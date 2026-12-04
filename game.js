@@ -570,8 +570,9 @@ function loadStart(i, bg) {
   i.onerror = () => { i._e = 1; if (tries++ < 4) setTimeout(() => { i.src = ASSET + i._f + '?retry=' + tries; }, 600 * tries + Math.random() * 400); else end(); };
   i.src = ASSET + i._f;
 }
+const LOAD_NOBG = new URLSearchParams(location.search).get('bg') === '0';   // 效能測試用：?bg=0 不做背景預載（要用的圖還是會載）
 function loadPump() {
-  if (LOAD.boot || LOAD.gate || LOAD.hold) return;   // 閘門開著、或剛打開的面板還有圖沒到的時候，把頻寬讓給眼前要用的圖
+  if (LOAD.boot || LOAD.gate || LOAD.hold || LOAD_NOBG) return;   // 閘門開著、或剛打開的面板還有圖沒到的時候，把頻寬讓給眼前要用的圖
   while (LOAD.bg < LOAD_BG && LOAD.q.length) { const i = LOAD.q.shift(); if (i._s === 0) loadStart(i, true); }
 }
 function img(file) {
@@ -3743,12 +3744,23 @@ function showPanel(html, wide) {
 }
 // 面板縮到放得進畫面。用 transform 縮，不用 zoom：iPhone 的 Safari 對多層 zoom 的寬度算法跟 Chrome 不一樣，面板右半邊會被切掉。
 // 外層 #modal 也不再用 index.html 的 zoom，整個縮放只在這裡算一次。大視窗量實際大小來縮；一般面板照寬度縮（它自己有 max-height 可以捲動）。
+// 縮放方式可以用網址切換來比較（iPhone 上測哪種比較順）：?fit=zoom 或 ?fit=transform，選過會記住。
+const PANEL_FIT = (() => { try { const q = new URLSearchParams(location.search).get('fit'); if (q === 'zoom' || q === 'transform') localStorage.setItem('rpgs_fit', q); return localStorage.getItem('rpgs_fit') || 'transform'; } catch (e) { return 'transform'; } })();
 function fitPanel(wide) {
   const p = $('panel'), small = matchMedia('(max-height:560px),(max-width:700px)').matches ? 0.66 : 1;
-  p.style.transform = '';
+  p.style.transform = ''; p.style.zoom = '';
   const w = p.offsetWidth, h = p.offsetHeight;
   const z = wide ? Math.min(1, (innerWidth - 24) / w, (innerHeight - 24) / h) : Math.min(small, (innerWidth - 16) / w);
-  p.style.transform = z < 1 ? `scale(${z})` : '';
+  if (z >= 1) return;
+  if (PANEL_FIT === 'zoom') p.style.zoom = z; else p.style.transform = `scale(${z})`;
+}
+// 效能測試用：網址加 ?fps=1，左上角顯示每秒張數和最慢的一張花多久（毫秒）。
+if (new URLSearchParams(location.search).get('fps')) {
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;left:4px;top:4px;z-index:99;background:#000c;color:#7f7;font:12px monospace;padding:3px 6px;border-radius:4px;pointer-events:none';
+  document.body.appendChild(box);
+  let n = 0, worst = 0, prev = performance.now(), t0 = prev;
+  (function fpsTick(now) { n++; worst = Math.max(worst, now - prev); prev = now; if (now - t0 >= 1000) { box.textContent = `${Math.round(n * 1000 / (now - t0))} fps　最慢 ${Math.round(worst)} ms　${PANEL_FIT}`; n = 0; worst = 0; t0 = now; } requestAnimationFrame(fpsTick); })(prev);
 }
 // 面板剛打開時裡面的圖（頭像、職業圖示、裝備圖示）常常還沒下載過；背景預載先停下來讓它們先到，到齊（或 4 秒）再繼續。
 // 手機網路慢的時候，不這樣做面板會空著一陣子才慢慢補上圖。
