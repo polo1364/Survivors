@@ -21,6 +21,8 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#10140d;color:var(--ink);
   font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;font-weight:700;user-select:none}
 html{touch-action:manipulation}   /* iPhone：關掉「點兩下放大」，點按鈕不用等它判斷是不是雙擊（選角的「同一格再點一下」才不會卡） */
+/* iPhone 的 Safari（不是加到主畫面的 App）會自己把它覺得太小的字放大，面板縮小後字被放得忽大忽小、把版面撐破、右邊被切掉。關掉這個功能。 */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 /* 觸控：浮動搖桿（手指按下的位置為中心）與暫停鈕。暫停鈕只在用過觸控之後才出現（body.touch）。 */
 html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -979,29 +981,29 @@ body.touch #kit .rb{height:44px;padding:0 18px;border-radius:22px;font-size:17px
 
 <div id="modal" class="overlay hidden"><div id="panel" class="box"></div></div>
 
-<script src="sfx.js?v=1206w"></script>
-<script src="meta.js?v=1206w"></script>
-<script src="pdpose.js?v=1206w"></script>
-<script src="game.js?v=1206w"></script>
-<script src="stars.js?v=1206w"></script>
-<script src="cardsp.js?v=1206w"></script>
-<script src="fuse.js?v=1206w"></script>
-<script src="ranger.js?v=1206w"></script>
-<script src="mage.js?v=1206w"></script>
-<script src="assassin.js?v=1206w"></script>
-<script src="bladesaint.js?v=1206w"></script>
-<script src="chrono.js?v=1206w"></script>
-<script src="berserker.js?v=1206w"></script>
-<script src="necro.js?v=1206w"></script>
-<script src="paladin.js?v=1206w"></script>
-<script src="monk.js?v=1206w"></script>
-<script src="knight.js?v=1206w"></script>
-<script src="warlock.js?v=1206w"></script>
-<script src="thief.js?v=1206w"></script>
-<script src="engineer.js?v=1206w"></script>
-<script src="spellblade.js?v=1206w"></script>
-<script src="sprbox.js?v=1206w"></script>
-<script src="town.js?v=1206w"></script>
-<script src="pwa.js?v=1206w"></script>
+<script src="sfx.js?v=1206x"></script>
+<script src="meta.js?v=1206x"></script>
+<script src="pdpose.js?v=1206x"></script>
+<script src="game.js?v=1206x"></script>
+<script src="stars.js?v=1206x"></script>
+<script src="cardsp.js?v=1206x"></script>
+<script src="fuse.js?v=1206x"></script>
+<script src="ranger.js?v=1206x"></script>
+<script src="mage.js?v=1206x"></script>
+<script src="assassin.js?v=1206x"></script>
+<script src="bladesaint.js?v=1206x"></script>
+<script src="chrono.js?v=1206x"></script>
+<script src="berserker.js?v=1206x"></script>
+<script src="necro.js?v=1206x"></script>
+<script src="paladin.js?v=1206x"></script>
+<script src="monk.js?v=1206x"></script>
+<script src="knight.js?v=1206x"></script>
+<script src="warlock.js?v=1206x"></script>
+<script src="thief.js?v=1206x"></script>
+<script src="engineer.js?v=1206x"></script>
+<script src="spellblade.js?v=1206x"></script>
+<script src="sprbox.js?v=1206x"></script>
+<script src="town.js?v=1206x"></script>
+<script src="pwa.js?v=1206x"></script>
 </body>
 </html>
