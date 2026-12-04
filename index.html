@@ -520,6 +520,8 @@ img[src$="#dim"]{filter:grayscale(.85) brightness(.75);opacity:.6}
 .pt-cell u{position:absolute;left:-4px;top:-6px;padding:0 5px;text-decoration:none;font-size:10.5px;font-weight:700;line-height:15px;color:#fff;background:#3a7d22;border:2px solid var(--ink);border-radius:999px;transform:rotate(-6deg)}
 .mc-item img{width:44px;height:44px;border:3px solid var(--ink);border-radius:8px;background:var(--paper);flex:none}
 .mc-item .etxt{flex:1;min-width:0;display:flex;flex-direction:column} .mc-item.sold{opacity:.45}
+/* 品階、轉數、詞條和「穿不了」排成一行放不下就換行，不要把「穿不了」截成「穿…」 */
+.mc-item .etxt small{display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px;white-space:normal;overflow:visible} .mc-no{white-space:nowrap}
 /* 裝備上的卡槽標記 */
 .sockpips{display:inline-flex;gap:3px;flex:none;margin:0 6px;align-items:center}
 .sockpips u{display:block;width:9px;height:9px;transform:rotate(45deg);border:2px solid var(--ink);background:#fff8e3;text-decoration:none}
@@ -981,29 +983,29 @@ body.touch #kit .rb{height:44px;padding:0 18px;border-radius:22px;font-size:17px
 
 <div id="modal" class="overlay hidden"><div id="panel" class="box"></div></div>
 
-<script src="sfx.js?v=1206x"></script>
-<script src="meta.js?v=1206x"></script>
-<script src="pdpose.js?v=1206x"></script>
-<script src="game.js?v=1206x"></script>
-<script src="stars.js?v=1206x"></script>
-<script src="cardsp.js?v=1206x"></script>
-<script src="fuse.js?v=1206x"></script>
-<script src="ranger.js?v=1206x"></script>
-<script src="mage.js?v=1206x"></script>
-<script src="assassin.js?v=1206x"></script>
-<script src="bladesaint.js?v=1206x"></script>
-<script src="chrono.js?v=1206x"></script>
-<script src="berserker.js?v=1206x"></script>
-<script src="necro.js?v=1206x"></script>
-<script src="paladin.js?v=1206x"></script>
-<script src="monk.js?v=1206x"></script>
-<script src="knight.js?v=1206x"></script>
-<script src="warlock.js?v=1206x"></script>
-<script src="thief.js?v=1206x"></script>
-<script src="engineer.js?v=1206x"></script>
-<script src="spellblade.js?v=1206x"></script>
-<script src="sprbox.js?v=1206x"></script>
-<script src="town.js?v=1206x"></script>
-<script src="pwa.js?v=1206x"></script>
+<script src="sfx.js?v=1206y"></script>
+<script src="meta.js?v=1206y"></script>
+<script src="pdpose.js?v=1206y"></script>
+<script src="game.js?v=1206y"></script>
+<script src="stars.js?v=1206y"></script>
+<script src="cardsp.js?v=1206y"></script>
+<script src="fuse.js?v=1206y"></script>
+<script src="ranger.js?v=1206y"></script>
+<script src="mage.js?v=1206y"></script>
+<script src="assassin.js?v=1206y"></script>
+<script src="bladesaint.js?v=1206y"></script>
+<script src="chrono.js?v=1206y"></script>
+<script src="berserker.js?v=1206y"></script>
+<script src="necro.js?v=1206y"></script>
+<script src="paladin.js?v=1206y"></script>
+<script src="monk.js?v=1206y"></script>
+<script src="knight.js?v=1206y"></script>
+<script src="warlock.js?v=1206y"></script>
+<script src="thief.js?v=1206y"></script>
+<script src="engineer.js?v=1206y"></script>
+<script src="spellblade.js?v=1206y"></script>
+<script src="sprbox.js?v=1206y"></script>
+<script src="town.js?v=1206y"></script>
+<script src="pwa.js?v=1206y"></script>
 </body>
 </html>
