@@ -1,5 +1,5 @@
 'use strict';
-// 音效：全部用 Web Audio 即時合成，不需要音檔。要在 game.js 之前載入。
+// 音效：用 Web Audio 播。有音檔的播音檔（assets/sfx/），還沒載好或沒有音檔的即時合成。要在 game.js 之前載入。
 // 按 M 或點左下角的按鈕可以開關；設定存在瀏覽器裡。
 const SFX = (() => {
   let ac = null, master = null, muted = false, vol = 1;   // vol：音量（0 到 1），存在瀏覽器裡
@@ -13,6 +13,7 @@ const SFX = (() => {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       try { ac = new AC(); master = ac.createGain(); master.gain.value = 0.5 * vol; master.connect(ac.destination); } catch (e) { return null; }
+      for (const n in raws) decode(n);   // 先前已經下載好的音檔，現在有 AudioContext 了就解碼
     }
     if (ac.state === 'suspended') ac.resume();
     return ac;
@@ -181,29 +182,38 @@ const SFX = (() => {
     needle: [0.3, 0.5], hatch: [0.5, 0.55], sporefall: [0.12, 0.45], blightbolt: [0.12, 0.5], frenzy: [1, 0.8],
     spit: [0.25, 0.3], fuse: [0.4, 0.35], boom: [0.2, 0.55], elite: [1, 0.6], boss: [1, 0.8], miniboss: [1, 0.7], bcharge: [0.5, 0.65], bspore: [0.5, 0.6],
   };
-  const pools = {};
-  function pool(name) {
-    if (pools[name]) return pools[name];
-    const p = pools[name] = { list: [], i: 0, bad: false };
-    for (let k = 0; k < 3; k++) {
-      const a = new Audio(); a.preload = 'auto'; a.src = `assets/sfx/${name}.${FILES[name][2] || 'mp3'}`;   // 第三個欄位是副檔名，沒寫就是 mp3
-      a.addEventListener('error', () => { p.bad = true; });
-      p.list.push(a);
-    }
-    return p;
+  // 音檔用 Web Audio 播（2026-12-05）：原本每個音效開 3 個 <audio>，一百多個音效就是四百多個媒體元件，
+  // iPhone 的 Safari 每次手指一點都要把它們全部檢查一遍，畫面會整個停住好幾秒。現在改成先把音檔下載下來，
+  // 解碼成 AudioBuffer 後用 Web Audio 播放，頁面上不留任何 <audio>。還沒準備好的音效先用下面的合成音代替。
+  const bufs = {}, raws = {};   // bufs[name]：AudioBuffer、'loading' 或 'bad'；raws：已下載、還沒解碼的資料
+  const fileUrl = name => `assets/sfx/${name}.${FILES[name][2] || 'mp3'}`;   // 第三個欄位是副檔名，沒寫就是 mp3
+  function decode(name) {
+    const ab = raws[name]; if (!ab || !ac) return; delete raws[name];
+    try { ac.decodeAudioData(ab, b => { bufs[name] = b; }, () => { bufs[name] = 'bad'; }); } catch (e) { bufs[name] = 'bad'; }
   }
-  addEventListener('DOMContentLoaded', () => { for (const n in FILES) pool(n); });
+  function load(name) {
+    if (bufs[name]) return Promise.resolve();
+    bufs[name] = 'loading';
+    return fetch(fileUrl(name)).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(ab => { raws[name] = ab; decode(name); }).catch(() => { bufs[name] = 'bad'; });
+  }
+  // 開場後慢慢下載，一次 3 個，不跟畫面搶頻寬。
+  addEventListener('load', () => setTimeout(() => {
+    const names = Object.keys(FILES); let i = 0;
+    const next = () => { if (i < names.length) load(names[i++]).then(next); };
+    for (let k = 0; k < 3; k++) next();
+  }, 1500));
   let clock = () => performance.now() / 1000;
   function playFile(name) {
     const f = FILES[name]; if (!f) return false;
-    const p = pool(name);
-    if (p.bad) return false;
-    const a = p.list[p.i]; if (a.readyState < 2) return false;
+    const b = bufs[name];
+    if (!b) { load(name); return false; }
+    if (typeof b === 'string') return false;   // 還在載或載不到：先用合成音
     const now = clock();
     if (now - (last[name] || -9) < f[0]) return true;
+    const c = ctx(); if (!c) return false;
     last[name] = now;
-    p.i = (p.i + 1) % p.list.length;
-    try { a.currentTime = 0; a.volume = Math.min(1, f[1] * vol); const pr = a.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) { return false; }
+    try { const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = Math.min(1, f[1] * vol); s.connect(g); g.connect(c.destination); s.start(); } catch (e) { return false; }
     return true;
   }
   function play(name) {

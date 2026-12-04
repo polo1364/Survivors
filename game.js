@@ -3774,7 +3774,7 @@ if (new URLSearchParams(location.search).get('fps')) {
     const gap = now - prev; n++; worst = Math.max(worst, gap);
     if (gap > 250) { stalls.unshift(`卡${Math.round(gap)}ms js${Math.round(js)} 點${Math.round(clk)} [${act}] 點後${Math.round(now - touchT)}ms ${document.hidden ? '背景' : ''}`); stalls.length = Math.min(stalls.length, 5); show(); }
     js = 0; clk = 0; prev = now;
-    if (now - t0 >= 1000) { head = `${Math.round(n * 1000 / (now - t0))} fps　最慢 ${Math.round(worst)} ms　${PANEL_FIT}${LOAD_NOBG ? ' bg0' : ''}　1206u`; show(); n = 0; worst = 0; t0 = now; }
+    if (now - t0 >= 1000) { head = `${Math.round(n * 1000 / (now - t0))} fps　最慢 ${Math.round(worst)} ms　${PANEL_FIT}${LOAD_NOBG ? ' bg0' : ''}　1206v`; show(); n = 0; worst = 0; t0 = now; }
     rAF(fpsTick);
   })(prev);
 }
