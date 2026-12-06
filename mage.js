@@ -3,7 +3,7 @@
 // 這個檔要在 game.js、ranger.js 之後載入（用到 ranger.js 的 rgDensest）。
 // 職業特性：技能範圍 +15%（大魔導士 +20%、賢者 +25%）。傷害吃魔法傷害（智力），冷卻吃吟唱速度（智力），不吃力量與敏捷。
 
-Object.assign(BASE_CD, { fireball: 2.6, chain: 2.8, skyfire: 8, skybolt: 7, frostfield: 16 });
+Object.assign(BASE_CD, cdAdj({ fireball: 2.6, chain: 2.8, skyfire: 8, skybolt: 7, frostfield: 16 }));
 // 2026-12-01 機器人第一輪：法師輸出比劍士低一到三成、而且常被打死（力量是 1，防禦幾乎是 0）。
 // 連鎖閃電 12→16、天雷 40→60、火球 16→17；另外精神的一半算進防禦（見 stats）。
 // 三職業一起比（每組 8 場）：法師新角色勝率偏高、第 6 關輸出最高卻最常被打死 → 普攻 12→11、火球冷卻 2.4→2.6 秒，防禦改成精神的七成；三轉的屬性多給 2 點體質（從敏捷挪過來）。

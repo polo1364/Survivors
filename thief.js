@@ -5,7 +5,7 @@
 // 千面大盜：金幣與掉落加成再提高（攻擊速度、範圍、終極技觸發的加成算在共用的轉職加成裡）。
 // 鉤刃：甩出去到盡頭後一定會拉回來；有「回鉤」卡時回程才有傷害。
 
-Object.assign(BASE_CD, { hooksweep: 1, beartrap: 3, coinshot: 1.2, hookstorm: 6, blasttrap: 7, smokescreen: 16 });
+Object.assign(BASE_CD, cdAdj({ hooksweep: 1, beartrap: 3, coinshot: 1.2, hookstorm: 6, blasttrap: 7, smokescreen: 16 }));
 Object.assign(BASE_DMG, { hooksweep: 10, beartrap: 44, coinshot: 17, hookstorm: 12, blasttrap: 35 });
 // 2026-12-02 機器人第一輪：27/48（新角色第 1 關 0/8）→ 普攻 10→11、鉤刃掃 7→8、捕獸夾 25→36、金幣彈 10→14。第二輪：37/48（第 1 關 4/8、第 6 關 6/8），和劍士（35）同一個範圍，定案。
 const TH_BASIC = 12, TH_RANGE = 200, TH_HOOK_RANGE = 300, TH_HOOK_FAN = 0.3, TH_TRAP_CAP = 5, TH_TRAP_R = 60, TH_BAIT_R = 100, TH_COIN_RANGE = 420;

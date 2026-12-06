@@ -3,7 +3,7 @@
 // 這個檔要在 game.js、ranger.js 之後載入（用到 rgDensest）。文字的來源是 docs/職業文字草稿.md。
 // 職業特性：每 6 秒讓周圍的敵人緩速 40%（2 秒）；自己固定多 10% 吟唱速度。時空導師：緩速升級成短暫定身。刻時者：定身更久、吟唱速度與範圍 +10%。
 
-Object.assign(BASE_CD, { stopfield: 7, timebolt: 0.8, riftgate: 5, timeprison: 9, timebeam: 8, slowfield: 16 });
+Object.assign(BASE_CD, cdAdj({ stopfield: 7, timebolt: 0.8, riftgate: 5, timeprison: 9, timebeam: 8, slowfield: 16 }));
 // 2026-12-02 機器人第一輪：48 場贏 44 場、輸出是法師的 2 倍以上（裂隙、時停場最多）→ 裂隙 44→24、時停場 7→4、時光彈 11→9、時之牢 60→45、時光洪流 9→7、普攻 11→10。
 // 第二輪：41/48，前中期還是偏強（時停場、裂隙）、第 6 關只有 4/8 → 裂隙 24→18、時停場 4→3；時之牢 45→70、時光洪流 7→12。
 // 第三輪：41/48，第 4、5 關輸出還是法師的 1.3 倍（時停場佔一半）→ 時停場 3→2.5。
@@ -224,7 +224,7 @@ CLS_HOOK.chrono = {
       const r = CH_SLOW_R * st.area; let any = false;
       for (const o of G.enemies) { if (o.dead || o.under || Math.hypot(o.x - P.x, o.y - P.y) > r + o.r) continue; chSlow(o, 0.6, 2); if (P.job >= 1) stunEnemy(o, CH_STUN[Math.min(2, P.job)]); any = true; }
       G.chSlowT = any ? CH_SLOW_CD : 0.5;
-      if (any) { G.chPulse = 0.5; addRing(P.x, P.y, 20, r, 0.5, '#bfe4ff', 5, true); }
+      if (any) { G.chPulse = 0.5; addRing(P.x, P.y, 20, r, 0.5, '#bfe4ff', 5, true); G.nums.push({ x: P.x, y: P.y - 70, text: P.job >= 1 ? '時停' : '時緩', color: '#bfe4ff', t: 0, loot: true }); }   // 頭上跳字，和普攻終極技「回溯」分得出來
     }
     if (G.chPulse > 0) G.chPulse -= dt;
     if (G.chRushT > 0 && (G.chRushT -= dt) <= 0) recalc();

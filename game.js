@@ -405,7 +405,10 @@ const ENEMIES = {
 // 每招的基礎冷卻（秒）與每一下的基礎傷害。
 // 2026-11-27 調整：原本冷卻太短（普攻 0.8、迴旋斬 1.5、劍氣斬 1.2、盾擊 2.5），整場都在連發，感覺不到每一招的節奏。
 // 冷卻大約拉長到 1.5 到 2 倍，每一下的傷害跟著加重，每秒輸出只比原本低 3% 左右，首領的限時不用重調。
-const BASE_CD = { basic: 1.0, whirl: 3.0, cry: 12, wave: 2.2, charge: 10, bash: 4.5, aegis: 14, breath: 12, daunt: 11, stride: 12, skyblade: 7, domain: 16, tempest: 9 };
+// 技能冷卻（2026-12-06）：全部比原本長 20%，而且不能比普攻快（cdAdj 會把太快的拉到普攻的冷卻）。
+const SKILL_CD_MULT = 1.2;
+function cdAdj(o, floor = 1.0) { for (const k in o) if (k !== 'basic') o[k] = Math.max(floor, Math.round(o[k] * SKILL_CD_MULT * 10) / 10); return o; }
+const BASE_CD = cdAdj({ basic: 1.0, whirl: 3.0, cry: 12, wave: 2.2, charge: 10, bash: 4.5, aegis: 14, breath: 12, daunt: 11, stride: 12, skyblade: 7, domain: 16, tempest: 9 });
 // 2026-11-29 重新評估冷卻：
 // 1. 普攻改成一次只打 1 隻之後，1.2 秒太慢，縮到 1.0 秒；其餘五招維持不變。
 // 2. 冷卻卡：每張縮 5%（戰吼、蓄力 6%），單招最多縮 50%（原本每張 6%／8%、上限 60%）。
@@ -786,10 +789,11 @@ function recalc() {
 function cooldown(id) {
   const s = G.skills[id];
   const sup = aidCd(id) * (SKILL_BRANCH[id] && BRANCHES[SKILL_BRANCH[id]].main === id ? 1 - advOf(id, 'tempo') : 1);
-  return Math.max(BASE_CD[id] * CD_FLOOR, BASE_CD[id] * sup * (1 - afx('charge')) * fzCdMult() * (1 - Math.min(CDR_CAP, s.b.cdr)) / (1 + G.st.atkSpeed));   // 後綴「蓄能」
+  const v = Math.max(BASE_CD[id] * CD_FLOOR, BASE_CD[id] * sup * (1 - afx('charge')) * fzCdMult() * (1 - Math.min(CDR_CAP, s.b.cdr)) / (1 + G.st.atkSpeed));   // 後綴「蓄能」
+  return id === 'basic' ? v : Math.max(v, cooldown('basic'));   // 技能冷卻不能比普攻快
 }
 // 這一招的冷卻已經到底了（再拿冷卻卡也不會更快）。
-function cdMaxed(id) { return G.skills[id].b.cdr >= CDR_CAP || cooldown(id) <= BASE_CD[id] * CD_FLOOR + 1e-6; }
+function cdMaxed(id) { return G.skills[id].b.cdr >= CDR_CAP || cooldown(id) <= BASE_CD[id] * CD_FLOOR + 1e-6 || (id !== 'basic' && cooldown(id) <= cooldown('basic') + 1e-6); }
 const MOD_DMG = { bonespear: 'boneM', judgehammer: 'twinhammer', iai: 'issen', thornmail: 'thornM', wraithbolt: 'wraithM' };   // 這幾張強化卡升級加的傷害，算在它強化的那一招上
 function rollDamage(base, id, forceCrit, extra) {
   const s = G.skills[id], st = G.st, md = G.skills[MOD_DMG[id]];
@@ -1714,9 +1718,48 @@ function fanHit(ang, radius, id, base, knock, stun, max) {
     }
   }
 }
+// 吟唱：普攻以外、有冷卻的技能，冷卻好了要先吟唱一段時間才放得出來（可以邊走邊吟唱，好幾招可以同時吟唱）。
+// 做法不用改各職業的技能程式：吟唱中把冷卻壓在 CAST_HOLD，技能程式就會以為還在冷卻；吟唱完把冷卻歸零、記 castRdy，技能程式照原本的條件放出來。
+// 放出去之後冷卻被設回來，castRdy 才清掉；放完立刻補一發（連珠火之類，冷卻被設得比正常的一半還短）不用再吟唱。
+// 同一招兩次放出去的間隔不能比普攻的冷卻短：連發、重置冷卻、冷卻縮減都一樣，太快的話把冷卻補到間隔夠為止。
+const CAST_K = 0.15, CAST_MIN = 0.2, CAST_MAX = 1.2, CAST_HOLD = 30;
+const castable = id => id !== 'basic' && BASE_CD[id] > 0;
+const castTime = id => clamp(BASE_CD[id] * CAST_K, CAST_MIN, CAST_MAX) / (1 + Math.max(0, G.st.atkSpeed));   // 吟唱速度（攻擊速度）越高越快
+function updateCasts(dt) {
+  const S = G.skills;
+  for (const id in S) {
+    const s = S[id];
+    if (!castable(id)) continue;
+    if (s.castT === undefined) {
+      if (s.pcd !== undefined && s.pcd <= 0 && s.cd > 0) { s.firedAt = G.t; s.castRdy = s.cd < cooldown(id) * 0.5; }   // 剛放出去
+      if (s.firedAt !== undefined) { const gap = s.firedAt + cooldown('basic') - G.t; if (gap > 0 && s.cd < gap) s.cd = gap; }
+      if (s.castRdy || s.cd > dt + 1e-9) { s.pcd = s.cd; continue; }   // 有些技能自己還會再扣一次 dt，所以差一幀就先開始吟唱
+      s.castT = 0; s.castDur = castTime(id);
+    }
+    s.castT += dt;
+    if (s.castT >= s.castDur) { s.castT = undefined; s.castRdy = true; s.cd = 0; }
+    else s.cd = CAST_HOLD;
+    s.pcd = s.cd;
+  }
+}
+// 頭上的吟唱條（同時吟唱好幾招就往上疊）
+function drawCasts(P) {
+  let n = 0;
+  for (const id in G.skills) {
+    const s = G.skills[id];
+    if (s.castT === undefined || n >= 4) continue;
+    const w = 46, x = P.x - w / 2, y = P.y - 78 - n * 12, k = clamp(s.castT / s.castDur, 0, 1);
+    ctx.fillStyle = 'rgba(33,26,23,.85)'; ctx.fillRect(x - 2, y - 2, w + 4, 8);
+    ctx.fillStyle = '#7fc8ff'; ctx.fillRect(x, y, w * k, 4);
+    const ic = SKILLS[id] && SKILLS[id].icon ? img(SKILLS[id].icon) : null;
+    if (ic && ready(ic)) { ctx.fillStyle = 'rgba(33,26,23,.85)'; ctx.fillRect(x - 15, y - 4, 12, 12); ctx.drawImage(ic, x - 14, y - 3, 10, 10); }
+    n++;
+  }
+}
 function updateSkills(dt) {
   const P = G.P, S = G.skills, st = G.st;
   for (const id in S) if (S[id].cd > 0 && id !== 'charge') S[id].cd -= dt;
+  updateCasts(dt);
   updateUlts(dt);
   if (clsHook() && clsHook().skills) { clsHook().skills(dt); return; }   // 其他職業有自己的一套技能
 
@@ -3171,6 +3214,7 @@ function drawHero(P) {
     ctx.fillStyle = '#ffdb38'; ctx.strokeStyle = '#211a17'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(P.x + 20 * P.facing, P.y - 62, 5 + Math.sin(P.animT * 10) * 1.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   }
+  if (scene === 'run' && G && G.skills && !P.dead) drawCasts(P);
 }
 // 某種寵物的蛋的圖；專屬的蛋圖還沒有時用通用的那一顆。
 function eggIcon(id) { return PETS[id] && ready(img(PETS[id].egg)) ? PETS[id].egg : 'pet_egg.webp'; }
@@ -3499,16 +3543,49 @@ function render() {
 }
 
 // ---------- HUD ----------
+// 技能說明卡（2026-12-06 改版）：和城鎮的裝備卡同一套樣式（.tx），顏色跟著流派／類型。
+const SKILL_TIP_COLOR = { '普攻': '#8a7458', '主攻': '#d9772b', '輔助': '#3a86c8', '強化': '#5a9a3a', '奧義': '#7a5fd0', '終極技': '#b8500a' };
+function skTipRow(label, value, note) {
+  return `<div class="tx-row"><i></i><span class="tx-c"><span class="tx-t">${label}</span><b class="tx-v">${value}</b></span><span></span><em>${note || ''}</em></div>`;
+}
+function skTipCard(o) {
+  return `<div class="tx sk" style="--q:${o.color}"><div class="tx-head"><div class="tx-ico"><img src="${ASSET + o.icon}" alt=""></div>
+    <div class="tx-name"><b>${o.title}</b><small>${o.sub}</small></div><div class="tx-badge"><b>${o.level}</b><small>LV</small></div></div>`
+    + (o.tags && o.tags.length ? `<div class="tx-tags">${o.tags.map(g => `<span class="${g[1] || ''}">${g[0]}</span>`).join('')}</div>` : '')
+    + `<div class="sk-desc">${o.desc}</div>`
+    + (o.rows && o.rows.length ? `<div class="tx-rows">${o.rows.join('')}</div>` : '')
+    + (o.secs || []).filter(s => s && s[1]).map(s => `<div class="tx-sec"><u>${s[0]}</u>${s[1]}</div>`).join('')
+    + (o.foot ? `<div class="tx-foot">${o.foot}</div>` : '') + '</div>';
+}
 function skillTip(id) {
-  const d = SKILLS[id], s = G.skills[id], st = G.st;
-  const lines = [`<h4>${d.name}　Lv ${s.level}</h4><small>${d.school ? d.school + '・' : ''}${id === 'basic' ? '主動・普攻' : d.role === '奧義' ? '主動・奧義' : catOf(id)}</small><br>${d.desc}`];
-  if (BASE_CD[id]) lines.push(`目前冷卻 ${cooldown(id).toFixed(2)} 秒`);
-  if (id !== 'basic' && (BASE_DMG[id] != null || d.role === '主攻')) lines.push(`一次最多打到 ${hitCap(id)} 隻（${hitSingle(id) ? '抽到「穿透」' : '抽到「攻擊目標」'}可以增加；頭目不算在內）`);
-  if (ULTS[id]) lines.push(s.ult ? `<b style="color:#b8500a">終極技　${ULTS[id].name}　Lv ${ultU(id).lv}</b>：${ULTS[id].desc}` + (ultU(id).lv > 1 ? `<br><small>範圍 +${pct(ultU(id).area)}` + (ULT_EVERY[id] || ULT_TIME[id] ? `　${ultCdText(id, ultU(id).cd)}` : '') + '</small>' : '') : `<small>終極技「${ULTS[id].name}」：Lv ${ULT_LEVEL} 之後有很低的機率出現</small>`);
+  const d = SKILLS[id], s = G.skills[id];
+  const cat = id === 'basic' ? '主動・普攻' : d.role === '奧義' ? '主動・奧義' : catOf(id);
+  const color = SCHOOL_COLOR[d.school] || SKILL_TIP_COLOR[id === 'basic' ? '普攻' : d.role] || '#8a7458';
+  const rows = [];
+  if (BASE_CD[id]) rows.push(skTipRow('目前冷卻', `${cooldown(id).toFixed(2)} 秒`));
+  if (castable(id)) rows.push(skTipRow('吟唱時間', `${castTime(id).toFixed(2)} 秒`, s.castT !== undefined ? '吟唱中' : ''));
+  let foot = '';
+  if (id !== 'basic' && (BASE_DMG[id] != null || d.role === '主攻')) { rows.push(skTipRow('一次最多打到', `${hitCap(id)} 隻`)); foot = hitSingle(id) ? '抽到「穿透」可以增加目標數；頭目不算在內' : '抽到「攻擊目標」可以增加目標數；頭目不算在內'; }
+  if (s.dealt > 0) rows.push(skTipRow('本局傷害', Math.round(s.dealt)));
+  let ult = '';
+  if (ULTS[id]) {
+    const u = ULTS[id];
+    ult = s.ult
+      ? `<div class="sk-ult on"><div class="sk-ult-h"><img src="${ASSET + (u.icon || d.icon)}" alt=""><b>${u.name}</b><span class="sk-ult-tag">Lv ${ultU(id).lv}</span></div><p>${u.desc}</p>`
+        + (ultU(id).lv > 1 ? `<small>範圍 +${pct(ultU(id).area)}${ULT_EVERY[id] || ULT_TIME[id] ? `　${ultCdText(id, ultU(id).cd)}` : ''}</small>` : '') + '</div>'
+      : `<div class="sk-ult off"><div class="sk-ult-h"><span class="sk-lock">🔒</span><b>${u.name}</b><span class="sk-ult-tag">未取得</span></div><p>${u.desc}</p><small>Lv ${ULT_LEVEL} 之後有很低的機率抽到終極技卡，抽到才會生效</small></div>`;
+  }
   const picks = Object.keys(s.picks).map(k => upgradeText(k, s.picks[k], id));
-  if (picks.length) lines.push('<small>已選的強化：' + picks.join('、') + '</small>');
-  if (s.dealt > 0) lines.push(`<small>本局傷害 ${Math.round(s.dealt)}</small>`);
-  return lines.join('<br>');
+  return skTipCard({
+    color, icon: d.icon, title: d.name, sub: `${d.school ? d.school + '・' : ''}${cat}`, level: s.level,
+    desc: d.desc, rows,
+    secs: [['終極技', ult], ['已選的強化', picks.length ? `<div class="tx-pieces">${picks.map(p => `<span class="on">${p}</span>`).join('')}</div>` : '']],
+    foot,
+  });
+}
+function passiveTip(id) {
+  const p = PASSIVES[id];
+  return skTipCard({ color: SKILL_TIP_COLOR['強化'], icon: p.icon, title: p.name, sub: p.tag || '通用被動', level: G.passives[id].level, desc: p.unit(passive(id)) });
 }
 function buildSlots() {
   slotsDirty = false;
@@ -3533,7 +3610,7 @@ function buildSlots() {
   for (let i = 0; i < Math.max(SHARED_SLOTS, all.length); i++) {
     const id = all[i];
     if (id && SKILLS[id] && G.skills[id]) add('', SKILLS[id].icon, G.skills[id].level, () => skillTip(id), id);
-    else if (id) add('', PASSIVES[id].icon, G.passives[id].level, () => `<h4>${PASSIVES[id].name}　Lv ${G.passives[id].level}</h4><small>${PASSIVES[id].tag || '通用被動'}</small><br>${PASSIVES[id].unit(passive(id))}`);
+    else if (id) add('', PASSIVES[id].icon, G.passives[id].level, () => passiveTip(id));
     else add('empty', null, 0, '<h4>技能欄</h4>主動技能、輔助技、被動卡都放在這 4 格，拿滿就不會再出現新的');
   }
   // 道具欄：右上角的小圓點顏色表示品階。
@@ -3680,6 +3757,10 @@ function updateHud() {
     if (!BASE_CD[id]) continue;
     const s = G.skills[id], total = cooldown(id), cd = el.querySelector('.cd');
     if (id === 'charge' && P.charged) { cd.style.background = 'none'; cd.textContent = '★'; continue; }
+    if (s.castT !== undefined) {   // 吟唱中：藍色的進度
+      const deg = clamp(s.castT / s.castDur, 0, 1) * 360;
+      cd.style.background = `conic-gradient(rgba(127,200,255,.55) ${deg}deg, rgba(20,16,14,.45) ${deg}deg)`; cd.textContent = ''; continue;
+    }
     const left = Math.max(0, s.cd);
     if (left <= 0) { cd.style.background = 'none'; cd.textContent = ''; continue; }
     const deg = (1 - left / total) * 360;

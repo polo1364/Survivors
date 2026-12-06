@@ -5,7 +5,7 @@
 // 萬咒巫祝：詛咒傷害再提高、吟唱速度與範圍 +10%、終極技觸發加快 10%。
 // 詛咒：每層每秒 WL_CURSE 傷害，每 0.5 秒結算一次；有「詛咒」卡時傷害算在詛咒卡（吃它的增傷），沒有時算在施加它的那一招。
 
-Object.assign(BASE_CD, { curse: 1.5, wraithbolt: 1.8, mire: 6, allcurse: 8, ghostgate: 10, cursefield: 16 });
+Object.assign(BASE_CD, cdAdj({ curse: 1.5, wraithbolt: 1.8, mire: 6, allcurse: 8, ghostgate: 10, cursefield: 16 }));
 // 2026-12-02 機器人第一輪：35/48（第 1 關 4/8、第 6 關 4/8），和劍士（35）同一個範圍，定案。
 // 2026-12-04 帶後綴的全職業測試：咒術師第 2～6 關 80 局只過 21 關（平均 34），沒後綴時也墊底 → 普攻 11→12、詛咒 8→9、怨靈彈 18→20、泥沼 7→8、鬼門 8→9。
 Object.assign(BASE_DMG, { curse: 9, wraithbolt: 20, mire: 8, ghostgate: 9 });

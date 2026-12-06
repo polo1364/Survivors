@@ -4,7 +4,7 @@
 // 職業特性：生命越低傷害越高（滿血 +0%，見底時 +40%／+50%／+60%）。毀滅者：生命低於一半時吸血 +3%。
 // 裂天鬥士：低生命的加成再提高、攻擊速度與範圍 +10%、終極技觸發加快 10%。
 
-Object.assign(BASE_CD, { rageslash: 1.3, axespin: 5, quakeslash: 2.2, bloodrite: 8, throwaxe: 6, warfield: 16 });
+Object.assign(BASE_CD, cdAdj({ rageslash: 1.3, axespin: 5, quakeslash: 2.2, bloodrite: 8, throwaxe: 6, warfield: 16 }));
 // 2026-12-02 機器人第一輪：46/48、中期血怒斬佔 6 成、第 6 關血祭與擲斧偏高 → 血怒斬 12→10、血祭 30→24、擲斧 9→8。
 // 第二輪（劍士對照 38/48）：42/48，第 1 關 6/8（劍士 3/8）→ 裂地斬 16→14。第三輪：41/48，和刺客（42）相當，定案。
 Object.assign(BASE_DMG, { rageslash: 12, axespin: 5, quakeslash: 17, bloodrite: 24, throwaxe: 8 });

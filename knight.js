@@ -6,7 +6,7 @@
 // 壁壘騎士：反彈同時把周圍敵人擊退。鐵城守將：反彈傷害再提高（範圍算在共用的轉職加成裡），終極技觸發加快 10%。
 // 荊棘甲、怒刺、鋼棘陣和職業特性一樣是「看最大生命」的傷害：吃技能卡與天賦的增傷，不吃力量與等級的增傷、不會爆擊。
 
-Object.assign(BASE_CD, { thornmail: 0.5, taunt: 8, earthquake: 3.5, ironhoof: 1, spikering: 5, fallhammer: 7, ironwall: 16 });
+Object.assign(BASE_CD, cdAdj({ thornmail: 0.5, taunt: 8, earthquake: 3.5, ironhoof: 1, spikering: 5, fallhammer: 7, ironwall: 16 }));
 // 2026-12-02 機器人第一輪：35/48（第 1 關 2/8、第 6 關 6/8），和劍士（35）同一個範圍，定案。
 // 2026-12-04 全職業測試每 48 局只過 8 關 → 普攻 13→15、震地 27→30、鐵蹄 12→14、落錘 40→44。
 Object.assign(BASE_DMG, { earthquake: 30, ironhoof: 14, fallhammer: 44 });

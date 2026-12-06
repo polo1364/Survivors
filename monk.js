@@ -4,7 +4,7 @@
 // 職業特性：技能範圍縮小（×0.85），換取攻擊速度 +25%；擊殺回復少量生命。
 // 武道宗師：連續擊殺累積鬥氣，滿了就放出一次範圍衝擊波。裂空拳聖：鬥氣累積更快、攻擊速度與範圍 +10%、終極技觸發加快 10%。
 
-Object.assign(BASE_CD, { combo: 0.35, qiball: 1.4, stomp: 2.8, starfist: 6, qisea: 8, qiaura: 16 });
+Object.assign(BASE_CD, cdAdj({ combo: 0.35, qiball: 1.4, stomp: 2.8, starfist: 6, qisea: 8, qiaura: 16 }, 0.6));   // 0.6 = 武僧普攻冷卻 MK_BASIC_CD（技能冷卻不能比普攻快）
 // 2026-12-02 機器人第一輪：34/48（劍士 35/48），第 6 關只有 2/8、三轉技能幾乎沒傷害 → 流星拳 6→9、氣海 7→9。
 // 第二輪：36/48（第 6 關 4/8），和劍士（35/48）相當，定案。
 Object.assign(BASE_DMG, { combo: 5, qiball: 14, stomp: 18, starfist: 9, qisea: 9 });

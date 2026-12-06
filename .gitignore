@@ -9,3 +9,8 @@ __pycache__/
 *.tmp
 Thumbs.db
 .DS_Store
+
+# 翻譯中間檔與打包輸出
+tools/i18n/work/
+node_modules/
+dist/

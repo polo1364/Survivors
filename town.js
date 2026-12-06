@@ -1073,14 +1073,36 @@ function menuOpts() {
   const onoff = (act, on) => seg(act, [[1, '開'], [0, '關']], on ? 1 : 0);
   const row = (name, desc, ctl) => `<div class="mn-opt"><span><b>${name}</b><small>${desc}</small></span>${ctl}</div>`;
   const v = Math.round(SFX.vol * 100);
-  return `<h5>聲音</h5>${row('音效', '也可以隨時按 M 開關', onoff('opt-mute', !SFX.muted))}
+  return `${menuDisplay(row, seg)}<h5>聲音</h5>${row('音效', '也可以隨時按 M 開關', onoff('opt-mute', !SFX.muted))}
     ${row('音量', '所有音效的大小', `<span class="mn-vol"><input type="range" id="opt-vol" min="0" max="100" step="5" value="${v}"><b id="opt-volv">${v}%</b></span>`)}
     <h5>關卡裡</h5>${row('遊戲速度', '關卡裡的時間流速；也可以點畫面上的速度鈕', seg('opt-speed', [[1, '1 倍'], [1.5, '1.5 倍'], [2, '2 倍']], OPTS.speed))}
     ${row('裝備撿取門檻', '低於門檻的永久裝備撿到時直接換成金幣，不佔背包', seg('opt-pick', PICK_LABEL.map((n, i) => [i, n]), OPTS.minQ))}
     ${row('精簡掉落', '附近的經驗寶石、金幣各合併成一顆，地上比較乾淨（總量不變）', onoff('opt-compact', OPTS.compact))}
     ${row('戰況筆記', '左邊那張每秒輸出與各技能佔比的統計', onoff('opt-dmg', OPTS.dmg))}
     ${row('小地圖', '顯示整張地圖，或只顯示身邊附近', seg('opt-mini', [[0, '全圖'], [1, '附近']], OPTS.miniLocal ? 1 : 0))}
+    <h5>語言 Language</h5>${menuWhere() === 'run' ? row('語言', '關卡裡不能切換，回城鎮或開場畫面再來', '') : row('語言', '切換後會重新載入畫面，進度會先存好', seg('opt-lang', I18N.LANGS, I18N.lang))}
     <h5>存檔備份</h5>${menuBackup()}`;
+}
+// 設定頁的「畫面」：桌面版可以選全螢幕或視窗、視窗解析度（desktop/preload.js 的 DESKTOP）；網頁版只能切全螢幕
+function menuDisplay(row, seg) {
+  const modes = [['full', '全螢幕'], ['win', '視窗']];
+  if (window.DESKTOP) {
+    const d = DESKTOP.display();
+    return `<h5>畫面</h5>${row('顯示模式', '也可以隨時按 F11 切換', seg('opt-disp', modes, d.mode))}`
+      + (d.mode === 'win' ? row('視窗解析度', '遊戲畫面的大小；只列出這個螢幕放得下的', seg('opt-res', d.list.map(([w, h]) => [`${w}x${h}`, `${w} × ${h}`]), `${d.w}x${d.h}`)) : '');
+  }
+  if (!document.fullscreenEnabled) return '';
+  return `<h5>畫面</h5>${row('顯示模式', '全螢幕或一般網頁視窗', seg('opt-disp', modes, document.fullscreenElement ? 'full' : 'win'))}`;
+}
+function menuDisplayAct(act, arg) {
+  if (window.DESKTOP) {
+    const d = DESKTOP.display();
+    const [w, h] = act === 'opt-res' ? arg.split('x').map(Number) : [d.w, d.h];
+    DESKTOP.setDisplay({ mode: act === 'opt-res' ? 'win' : arg, w, h }).then(() => setTimeout(() => openMenu(), 300));
+    return;
+  }
+  const p = arg === 'full' ? document.documentElement.requestFullscreen() : document.fullscreenElement ? document.exitFullscreen() : Promise.resolve();
+  p.catch(() => { /* 瀏覽器不允許就算了 */ }).then(() => openMenu());
 }
 // 設定頁最下面的「存檔備份」：匯出成一個檔案、從檔案匯入。匯入會蓋掉所有角色，所以選完檔案先列出裡面有誰，再按一次才真的匯入。
 function menuBackup() {
@@ -1117,7 +1139,7 @@ function openMenu(tab) {
   townPanel('menu', `<div class="win mn"><div class="win-head"><h1>${where === 'run' ? '暫停' : where === 'title' ? '操作與說明' : '選單'}</h1><div class="win-stat">${where === 'title' ? '' : '進度會自動存檔'}</div></div>
     <div class="win-tabs">${tabs.map(([id, name]) => `<button class="win-tab ${id === cur ? 'on' : ''}" data-act="menu-tab" data-arg="${id}">${id === 'main' && where === 'run' ? '暫停' : name}</button>`).join('')}</div>
     <div class="win-body">${body}</div>
-    <div class="win-foot"><span class="win-hint">RPG Survivors 網頁版${ver ? '　版本 ' + ver : ''}</span><button class="btn alt" data-act="resume" data-esc>${cur === 'main' ? '關閉' : '關閉'}（Esc）</button></div></div>`, true);
+    <div class="win-foot"><span class="win-hint">RPG Survivors${window.DESKTOP ? '' : ' 網頁版'}${ver ? '　版本 ' + ver : ''}</span><button class="btn alt" data-act="resume" data-esc>${cur === 'main' ? '關閉' : '關閉'}（Esc）</button></div></div>`, true);
 }
 function openTownMenu() { openMenu('main'); }
 function menuAct(act, arg) {
@@ -1145,6 +1167,8 @@ function menuAct(act, arg) {
     location.reload(); return;   // 存檔整批換掉了：重新載入，從開場畫面讀新的
   }
   if (act === 'menu-switch') { $('modal').classList.add('hidden'); toTitle(); cs.sel = SLOT; openSelect(); return; }
+  if (act === 'opt-disp' || act === 'opt-res') { menuDisplayAct(act, arg); return; }
+  if (act === 'opt-lang') { if (menuWhere() === 'run') return; if (SAVE && menuWhere() === 'town') writeSave(); I18N.set(arg); return; }
   if (act === 'opt-mute') { if (SFX.muted === (arg === '1')) SFX.toggle(); }
   else if (act === 'opt-speed') OPTS.speed = +arg;
   else if (act === 'opt-pick') OPTS.minQ = +arg;
@@ -1760,6 +1784,11 @@ function continueGame() { const a = savedSlots(); if (!a.length) return; cs.sel 
 // 按「新遊戲」先到角色選擇：9 個欄位（3×3），各自一份進度。選空位可以建立角色，選已有的角色可以開始或刪除。
 const cs = { sel: 0, g: 'm', cls: 'swordsman', name: '', anim: 'idle' };
 const CS_NAMES = ['阿嶽', '小脊', '苔苔', '風鈴', '石穗', '暮禾', '琥珀', '青梧', '霜葉', '燈芯', '雲雀', '杉杉', '麥穗', '曉星'];
+// 隨機取名是直接當成角色名字存起來的（不經過翻譯），所以英文、日文各有自己的名單
+const CS_NAMES_I18N = {
+  en: ['Yue', 'Moss', 'Chime', 'Pebble', 'Dusk', 'Amber', 'Wren', 'Frost', 'Wick', 'Lark', 'Cedar', 'Barley', 'Dawn', 'Fern'],
+  ja: ['ガク', 'セキ', 'コケ', '風鈴', 'イシホ', '夕禾', 'コハク', '青桐', '霜葉', 'トモシビ', 'ヒバリ', 'スギ', '麦穂', '暁星'],
+};
 const CS_ANIMS = [['idle', '待機'], ['move', '行走'], ['attack', '攻擊']];
 // 職業介紹：目前只開放劍士，其餘先列出來、鎖著。
 const CS_CLASS_INFO = {
@@ -1879,7 +1908,7 @@ function csAct(act, arg) {
   else if (act === 'cs-g') { cs.g = arg === 'f' ? 'f' : 'm'; openCreate(); }
   else if (act === 'cs-cls') { if (CLASS_DEF[arg]) cs.cls = arg; openCreate(); }
   else if (act === 'cs-anim') { cs.anim = arg; openCreate(); }
-  else if (act === 'cs-rand') { let n; do { n = CS_NAMES[Math.floor(Math.random() * CS_NAMES.length)]; } while (n === cs.name); cs.name = n; openCreate(); }
+  else if (act === 'cs-rand') { let n; do { const list = (window.I18N && CS_NAMES_I18N[I18N.lang]) || CS_NAMES; n = list[Math.floor(Math.random() * list.length)]; } while (n === cs.name); cs.name = n; openCreate(); }
   else if (act === 'cs-create') {
     if (readSave(cs.sel)) { openSelect(); return; }   // 那一格已經有角色就不蓋掉
     setSlot(cs.sel); $('modal').classList.add('hidden'); mode = 'title'; beginNew(cs.g, cs.name.trim().slice(0, 10), cs.cls);

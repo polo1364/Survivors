@@ -4,14 +4,52 @@
     {
       "name": "rpg-survivors-web",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8765", "--directory", "C:/Users/User/Desktop/RO Survivors"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8765",
+        "--directory",
+        "C:/Users/User/Desktop/RO Survivors"
+      ],
       "port": 8765
     },
     {
       "name": "rpg-survivors-web-8766",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8766", "--directory", "C:/Users/User/Desktop/RO Survivors"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8766",
+        "--directory",
+        "C:/Users/User/Desktop/RO Survivors"
+      ],
       "port": 8766
+    },
+    {
+      "name": "itch-web-test",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8770",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/User/Desktop/RO Survivors/dist/web"
+      ],
+      "port": 8770
+    },
+    {
+      "name": "itch-iframe-host",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8771",
+        "--directory",
+        "C:/Users/User/AppData/Local/Temp/claude/s/967645957714/scratchpad/iframe"
+      ],
+      "port": 8771
     }
   ]
 }
