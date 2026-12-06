@@ -214,7 +214,7 @@ CLS_HOOK.mage = {
       const hops = 3 + s.b.count + (M ? 2 + M.b.count : 0) + (hl && ++s.m % 4 === 0 ? 2 * hl : 0), hopR = MG_CHAIN_HOP * st.area * (1 + 0.10 * tl('bolt', 'expand'));
       const last = mgChain(P.x, P.y, e, hops, hopR, BASE_DMG.chain, 'chain', mgExtra('chain'));
       const ts = S.thunderstorm;
-      if (ts && last) { const r = 80 * st.area * (1 + ts.b.area); for (const o of G.enemies) if (!o.dead && Math.hypot(o.x - last.x, o.y - last.y) <= r + o.r) hitEnemy(o, BASE_DMG.chain * 2 * (1 + ts.b.dmg) * (1 + talentEff('thunderstorm')), 'chain', false, mgExtra('chain')); mgZap(last.x, last.y - 320, last.x, last.y - 10, true); addRing(last.x, last.y - 8, 12, r, 0.3, '#cfe6ff', 7); shake(4); }
+      if (ts && last) { const r = 80 * st.area * (1 + ts.b.area); G.hitFree = true; for (const o of G.enemies) if (!o.dead && Math.hypot(o.x - last.x, o.y - last.y) <= r + o.r) hitEnemy(o, BASE_DMG.chain * 2 * (1 + ts.b.dmg) * (1 + talentEff('thunderstorm')), 'chain', false, mgExtra('chain')); G.hitFree = false; mgZap(last.x, last.y - 320, last.x, last.y - 10, true); addRing(last.x, last.y - 8, 12, r, 0.3, '#cfe6ff', 7); shake(4); }
       if (hasUlt('boltM') && ultTick('boltM') && last) G.mballs.push({ x: last.x, y: last.y, t: 0, dur: 3, tick: 0.5, r: 130 * ultA('boltM') });   // 雷球
       SFX.play('chainzap'); s.cd = cooldown('chain'); P.atkT = 0; P.facing = e.x < P.x ? -1 : 1;
     }

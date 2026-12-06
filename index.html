@@ -891,6 +891,12 @@ img.tci{object-fit:contain;padding:2px} span.tci.q{display:flex;align-items:cent
 #kit{position:absolute;right:20px;bottom:16px;display:grid;grid-template-columns:auto auto;gap:7px;justify-items:end;pointer-events:auto}
 #kit .rb{position:static;display:inline-flex;height:34px;padding:0 14px;border-radius:17px;font-size:14px}
 body.touch #kit .rb{height:44px;padding:0 18px;border-radius:22px;font-size:17px}
+/* 瀏海與底部橫條（2026-12-06）：常駐的資訊列與音效鈕讓出安全區。沒有瀏海的裝置這些值是 0，版面不變。 */
+@supports (padding:env(safe-area-inset-left)){
+  html body #hud,html body #townhud{left:env(safe-area-inset-left);top:env(safe-area-inset-top);right:auto;bottom:auto;
+    width:calc((100% - env(safe-area-inset-left) - env(safe-area-inset-right)) / var(--uiz,1));height:calc((100% - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / var(--uiz,1))}
+  html body #mute{left:calc(14px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
@@ -987,29 +993,29 @@ body.touch #kit .rb{height:44px;padding:0 18px;border-radius:22px;font-size:17px
 
 <div id="modal" class="overlay hidden"><div id="panel" class="box"></div></div>
 
-<script src="sfx.js?v=1207c"></script>
-<script src="meta.js?v=1207c"></script>
-<script src="pdpose.js?v=1207c"></script>
-<script src="game.js?v=1207c"></script>
-<script src="stars.js?v=1207c"></script>
-<script src="cardsp.js?v=1207c"></script>
-<script src="fuse.js?v=1207c"></script>
-<script src="ranger.js?v=1207c"></script>
-<script src="mage.js?v=1207c"></script>
-<script src="assassin.js?v=1207c"></script>
-<script src="bladesaint.js?v=1207c"></script>
-<script src="chrono.js?v=1207c"></script>
-<script src="berserker.js?v=1207c"></script>
-<script src="necro.js?v=1207c"></script>
-<script src="paladin.js?v=1207c"></script>
-<script src="monk.js?v=1207c"></script>
-<script src="knight.js?v=1207c"></script>
-<script src="warlock.js?v=1207c"></script>
-<script src="thief.js?v=1207c"></script>
-<script src="engineer.js?v=1207c"></script>
-<script src="spellblade.js?v=1207c"></script>
-<script src="sprbox.js?v=1207c"></script>
-<script src="town.js?v=1207c"></script>
-<script src="pwa.js?v=1207c"></script>
+<script src="sfx.js?v=1207d"></script>
+<script src="meta.js?v=1207d"></script>
+<script src="pdpose.js?v=1207d"></script>
+<script src="game.js?v=1207d"></script>
+<script src="stars.js?v=1207d"></script>
+<script src="cardsp.js?v=1207d"></script>
+<script src="fuse.js?v=1207d"></script>
+<script src="ranger.js?v=1207d"></script>
+<script src="mage.js?v=1207d"></script>
+<script src="assassin.js?v=1207d"></script>
+<script src="bladesaint.js?v=1207d"></script>
+<script src="chrono.js?v=1207d"></script>
+<script src="berserker.js?v=1207d"></script>
+<script src="necro.js?v=1207d"></script>
+<script src="paladin.js?v=1207d"></script>
+<script src="monk.js?v=1207d"></script>
+<script src="knight.js?v=1207d"></script>
+<script src="warlock.js?v=1207d"></script>
+<script src="thief.js?v=1207d"></script>
+<script src="engineer.js?v=1207d"></script>
+<script src="spellblade.js?v=1207d"></script>
+<script src="sprbox.js?v=1207d"></script>
+<script src="town.js?v=1207d"></script>
+<script src="pwa.js?v=1207d"></script>
 </body>
 </html>

@@ -93,7 +93,7 @@ const FUSE = {
   'execute+scavenge': { name: '收割', text: '對拾取範圍內的敵人，處決加成再 +10%' },
   'execute+stride': { name: '飲血', text: '擊殺敵人回復 0.3% 生命（每秒最多 1.5%）' },
   'gale+hunter': { name: '逐王', text: '場上有小頭目或首領時，移動速度 +12%' },
-  'hunter+sidestep': { name: '周旋', text: '迴避掉頭目的攻擊時，增傷效果加倍' },
+  'hunter+sidestep': { name: '周旋', text: '場上有小頭目或首領時迴避攻擊，增傷效果加倍' },
   'hunter+scavenge': { name: '戰果', text: '頭目掉的經驗球與掉落物直接飛向你' },
   'hunter+stride': { name: '纏鬥', text: '場上有小頭目或首領時，踏浪的回復加倍' },
   'combo+gale': { name: '疾擊', text: '加速期間，連擊所需的命中次數減半' },
@@ -320,7 +320,7 @@ function fzHitMult(e, d, id) {
   if (fz('屠王')) m += (e.rank ? 0.10 : 0) + (T.kingT > 0 ? 0.15 : 0);
   if (T.dance > 0) { T.dance--; m += 0.25; }
   if (fz('聚寶')) m += Math.min(0.15, 0.01 * Math.floor((G.fzGold || 0) / 100));
-  if (T.over > 0 && id !== 'basic') m += 0.40;
+  if (T.over > 0 && id !== 'basic' && id !== 'talent') { if (!T.overId) { T.overId = id; T.over = 0.3; } if (T.overId === id) m += 0.40; }   // 過載：只加在下一次放的那一招上
   if (G.afxReborn) m += (fz('背水') ? 0.15 : 0) + (e.rank && fz('宿敵') ? 0.25 : 0);
   if (low && fz('收割') && Math.hypot(e.x - G.P.x, e.y - G.P.y) <= G.st.pickup + e.r) m += 0.10;
   if (boss && fz('重賞')) m += Math.min(0.20, 0.02 * Math.floor(G.gold / 100));
@@ -351,11 +351,12 @@ function fzAfterHit(e, d, combo) {
   if (e.afFrostT > 0 && fz('寒流') && Math.random() < 0.15) fzCdOne(0.3);
 }
 // 受傷前的倍率（不屈之外的）。
+// 絕處：這一下攻擊完全無效（不扣血、不打斷護盾回充、不觸發受傷時的效果）。
+function fzVoid() { if (fz('絕處') && fzSelfLow() && Math.random() < 0.12) { fzNote('絕處', AFFIX.unyield.color); return true; } return false; }
 function fzHurtMult() {
   if (!fzOn()) return 1;
   const T = fzT(), P = G.P; let m = 1;
   T.shHad = P.extraShield > 0;
-  if (fz('絕處') && fzSelfLow() && Math.random() < 0.12) { fzNote('絕處', AFFIX.unyield.color); return 0; }
   if (T.shHad && fz('聖域')) m *= 0.90;
   if (G.boss && fz('抗壓')) m *= 0.88;
   if (G.afxReborn && fz('背水')) m *= 0.85;
@@ -568,7 +569,7 @@ function fzCast(id, s) {
   const T = fzT();
   if (fz('靈光') && Math.random() < 0.08) { s.cd = 0; fzNote('靈光', AFFIX.charge.color); }
   if (fz('引燃')) T.igniteNext = true;
-  if (fz('過載') && ++T.overN >= 10) { T.overN = 0; T.over = 2; fzNote('過載', AFFIX.charge.color); }
+  if (fz('過載') && ++T.overN >= 10) { T.overN = 0; T.over = 10; T.overId = null; fzNote('過載', AFFIX.charge.color); }
 }
 function fzTick(dt) {
   if (!fzOn()) return;

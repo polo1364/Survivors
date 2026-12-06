@@ -668,7 +668,7 @@ Object.assign(BRANCHES, {
     expand: { name: '擴域', per: '「時停場」的範圍或距離 +6%', slot: 'talent_reach.webp' },
     affinity: { name: '靜觀', per: '站著不動滿 1 秒後爆擊率 +8%，一移動就消失', slot: 'talent_affinity.webp' },
     specA2: { name: '雙場', per: '時停場有 8% 機率同時在另一群敵人那裡多放一個', slot: 'talent_attack_speed.webp' },
-    haste: { name: '滯流', per: '時停場裡每有一個敵人，每 0.5 秒時停場的冷卻縮短 1%（最多算 10 個）', slot: 'talent_speed.webp' },
+    haste: { name: '滯流', per: '時停場裡每有一個敵人，每 0.5 秒時停場的冷卻縮短 0.01 秒（最多算 10 個）', slot: 'talent_speed.webp' },
     headstart: { name: '起手時停', per: '第 1 級：進地圖時直接持有時停場。第 2 級：而且是 Lv 2', slot: 'talent_head_start.webp' },
     bmastery: { name: '停滯之心', per: '每持有一張停滯流的卡，停滯流的傷害 +1.5%（最多算 4 張）', slot: 'talent_mastery.webp' },
     specB2: { name: '時傷', per: '被時停場打中的敵人易傷 3 秒，受到的所有傷害 +3%', slot: 'talent_crit_damage.webp' },
@@ -678,7 +678,7 @@ Object.assign(BRANCHES, {
   accel: { cls: 'chrono', name: '加速流', main: 'timebolt', support: 'quicken', enhance: 'accelM', ult: 'timerush', nodes: {
     specA: { name: '快詠', per: '吟唱速度 +2%', slot: 'talent_attack_speed.webp' },
     specB: { name: '輕步', per: '移動速度 +1.5%', slot: 'talent_speed.webp' },
-    expand: { name: '遠射', per: '「時光彈」的範圍或距離 +6%', slot: 'talent_reach.webp' },
+    expand: { name: '遠射', per: '「時光彈」的射程 +10%', slot: 'talent_reach.webp' },
     affinity: { name: '汲時', per: '每擊殺 20 隻敵人，回復 2% 最大生命', slot: 'talent_affinity.webp' },
     specA2: { name: '連發', per: '時光彈有 8% 機率多射一發', slot: 'talent_attack_speed.webp' },
     haste: { name: '急流', per: '時光彈每命中一個敵人，時光彈的冷卻縮短 0.02 秒', slot: 'talent_speed.webp' },
@@ -1728,7 +1728,7 @@ const LINE_COUNT = [0, 1, 2, 3, 4, 5];
 const ROLL_MIN = 0.85, ROLL_MAX = 1.15, LINE_MIN = 0.4, FINE_ROLL = 0.9;
 function lineMax(k, tier, q) {
   if (k.startsWith('attr:')) return 1 + Math.floor((q + 1) / 2);            // 屬性：+1 到 +4
-  return STATS[k].base * 0.5 * TIER_MULT[tier] * (1 + 0.15 * q);            // 戰鬥數值：基準值的一半起跳，隨階級與品階提高
+  return STATS[k].base * 0.5 * TIER_MULT[tier] * (1 + 0.15 * q);            // 戰鬥數值：基準值的一半起跳，隨階級與品階提高（目前掉落與商店擲詞條時階級一律當第 1 階，所以實際只隨品階）
 }
 function rollLine(k, tier, q) {
   const max = lineMax(k, tier, q);

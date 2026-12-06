@@ -265,7 +265,7 @@ CLS_HOOK.chrono = {
       for (const o of G.enemies) {
         if (o.dead || o.under || Math.hypot(o.x - f.x, o.y - f.y) > f.r + o.r) continue;
         chSlow(o, 0.5, keep); n++;
-        chVuln(o, 0.03 * tl('stasis', 'specB2'), 0.6);
+        chVuln(o, 0.03 * tl('stasis', 'specB2'), 3);   // 說明寫易傷 3 秒
         if (hit && S.stopfield) hitEnemy(o, BASE_DMG.stopfield, 'stopfield', false, chExtra('stopfield'));
       }
       if (hit && S.stopfield && tl('stasis', 'haste')) S.stopfield.cd = Math.max(0, S.stopfield.cd - 0.01 * tl('stasis', 'haste') * Math.min(10, n));

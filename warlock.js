@@ -279,7 +279,7 @@ CLS_HOOK.warlock = {
       if (!c || o.dead) continue;
       if (c.t <= 0) { o.wlC = null; continue; }
       c.t -= dt; c.tick -= dt;
-      if (c.tick <= 0) { c.tick += 0.5; if (G.skills[c.id]) hitEnemy(o, base * c.n, c.id, false, wlExtra(c.id)); }
+      if (c.tick <= 0) { c.tick += 0.5; if (G.skills[c.id]) { G.hitFree = true; hitEnemy(o, base * c.n, c.id, false, wlExtra(c.id)); G.hitFree = false; } }   // 詛咒的持續傷害不佔命中名額
     }
     // 詛咒爆炸佇列
     for (const b of G.wlbooms) { b.t += dt; if (!b.done && b.t >= 0) { b.done = true; if (S.hexM) wlHexBoom(b.x, b.y); } }

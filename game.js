@@ -803,10 +803,11 @@ function rollDamage(base, id, forceCrit, extra) {
 // 超過上限時打最近的：敵人陣列在 update 開頭照離自己的距離排過。
 const HIT_BURST = 0.25;
 function hitSingle(id) { const u = SKILLS[id] && SKILLS[id].ups; return !!u && u.pierce !== undefined; }
-function hitBase(id) { return hitSingle(id) ? 1 : 3; }
+const HIT_PIERCE1 = { volley: 1, sbwave: 1, coinshot: 1 };   // 說明寫「可穿透 1 個敵人」的招：一開始就能打到 2 隻
+function hitBase(id) { return hitSingle(id) ? 1 + (HIT_PIERCE1[id] || 0) : 3; }
 function hitCap(id) { const s = G.skills[id]; return hitBase(id) + (s ? (hitSingle(id) ? s.b.pierce || 0 : s.b.targets || 0) : 0) + starCap(id); }
 function hitAllowed(e, id) {
-  if (id === 'basic' || !SKILLS[id] || e.rank) return true;
+  if (id === 'basic' || !SKILLS[id] || e.rank || G.hitFree) return true;   // hitFree：持續傷害的結算、附帶的落雷，不算在這一招的名額裡
   const all = G.hitN || (G.hitN = {}), h = all[id] || (all[id] = { t: -9, set: new Set() });
   if (G.t - h.t > HIT_BURST) { h.t = G.t; h.set.clear(); }
   if (h.set.has(e)) return true;
@@ -901,6 +902,11 @@ function afxHurtMult() {
 // 受傷後（還活著）：反震（震退加暈眩）、守護護盾。
 function afxHurt() {
   const ax = afxOf(), T = afxT();
+  if (T.shHad && G.P.extraShield <= 0) {   // 護盾被這一下打破（要在守護把盾補回來之前看）
+    T.shPrev = 0;
+    if (fz('震盾')) afxRecoil({ free: true });
+    if (fz('電網')) fzNear(G.P.x, G.P.y, 280, 6, fzBolt);
+  }
   if (ax.recoil && T.recoilCd <= 0) afxRecoil();
   if (ax.guard && T.guardCd <= 0) afxGuard();
   fzHurt();
@@ -1103,6 +1109,7 @@ function hurtPlayer(amount, magic) {
   if (Math.random() < st.dodge + fzDodge() || spMist()) { G.nums.push({ x: P.x, y: P.y - 60, text: '迴避', t: 0, own: true }); afxDodge(); return true; }   // spMist：窒息之霧卡的「霧隱」
   if (G.god) return true;
   if (starBlock()) return true;   // 巨蟹座的星殼
+  if (fzVoid()) return true;      // 合成後綴「絕處」
   if (G.trial) G.trialHits++;
   const will = G.skills.will, willDef = will && !magic && P.shield + P.extraShield > 0 ? 20 + will.b.def : 0;   // 奧義「鋼鐵意志」
   const stillDef = !magic && P.focus ? 6 * tl('wall', 'specB') : 0;   // 不動如山
@@ -1918,9 +1925,12 @@ function ultEvery(id) { return Math.max(1, ULT_EVERY[id] / ((1 + ultU(id).cd) * 
 // 「每第 N 下觸發」的計數：每放一次技能加 1，累積到門檻就觸發一次。
 function ultTick(id) { const sk = G.skills[id], n = ultEvery(id); sk.acc = (sk.acc || 0) + 1; if (sk.acc < n - 1e-6) return false; sk.acc = Math.min(sk.acc - n, n - 1); return true; }
 function ultCdMaxed(id) { return ULT_EVERY[id] ? ultEvery(id) <= 1 : ULT_TIME[id] ? ultTime(id) <= ULT_TIME_MIN[id] : true; }
+// 這些終極技的效果沒有範圍可以放大（例如機率、層數、緩速幅度），抽到「範圍」等於白抽。
+const ULT_NOAREA = new Set('multi frostM killM miasma venomM shade dashstep calm iaiM stopfield stasisM accelM gravity riftM raise corpse corpseM holyshock twinhammer refuge combo qiball stomp thornmail thornM ironhoof contagion hexM wraithbolt wraithM fester mireM backhook hookM coinshot plunder coinM mgturret grenade mine droneM enchslash enchM quicken riftgate quakeslash boneM hooksweep sbwave risesword'.split(' '));
+function ultUpKeys(id) { const k = []; if (!ULT_NOAREA.has(id)) k.push('area'); if (!ultCdMaxed(id)) k.push('cd'); return k; }
 function rollUltUp(id) {
   const tier = rollTier(), mult = tier === 5 ? 2.5 : TIERS[tier].mult;
-  const keys = ultCdMaxed(id) ? ['area'] : ['area', 'cd'], key = keys[Math.floor(Math.random() * keys.length)];
+  const keys = ultUpKeys(id).length ? ultUpKeys(id) : ['area'], key = keys[Math.floor(Math.random() * keys.length)];
   return { tier, key, amount: ULT_UP[key] * mult };
 }
 function ultCdText(id, cd) {
@@ -2360,7 +2370,7 @@ function buildPool() {
   // 終極技：那招升到一定等級後才會出現，權重很低。
   for (const id in ULTS) if (S[id] && !S[id].ult && S[id].level >= ULT_LEVEL) pool.push({ type: 'ult', id, w: ULT_WEIGHT });
   // 已經有的終極技：可以繼續升級範圍或冷卻。
-  for (const id in ULTS) if (S[id] && S[id].ult) pool.push({ type: 'ultup', id, w: ULT_UP_WEIGHT });
+  for (const id in ULTS) if (S[id] && S[id].ult && ultUpKeys(id).length) pool.push({ type: 'ultup', id, w: ULT_UP_WEIGHT });
   const pOwned = ownedAll();
   for (const id in PASSIVES) {
     if (G.passives[id]) { if ((id !== 'haste' || Object.keys(BASE_CD).some(k => S[k] && cooldown(k) > BASE_CD[k] * CD_FLOOR + 1e-6)) && !(PASSIVES[id].maxed && PASSIVES[id].maxed())) pool.push({ type: 'pup', id, w: 1 }); }

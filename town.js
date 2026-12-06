@@ -1048,6 +1048,7 @@ const MENU_HELP = [
     ['角色', '最多 <b>9 個角色</b>，進度各自分開。開場畫面按「讀取進度」可以挑。'],
     ['接續', '關卡打到一半關掉網頁，下次進城鎮可以<b>接著打</b>。'],
     ['安裝', '可以用瀏覽器的「安裝」或「加到主畫面」裝成 App，裝好之後<b>沒有網路也能玩</b>。'],
+    ['沒聲音', 'iPhone 側邊的<b>靜音鍵</b>開著時遊戲不會出聲；左下角的音效鈕也要是「開」。'],
   ], note: '清除瀏覽器的網站資料會把存檔一起清掉，重要的進度記得先匯出一份。' },
 ];
 function menuWhere() { return scene === 'town' ? 'town' : G && scene === 'run' ? 'run' : 'title'; }
@@ -1090,6 +1091,8 @@ function menuBackup() {
     + (p ? `<div class="mn-imp"><b>要匯入這份備份嗎？</b><small>備份時間 ${p.time}。裡面有：</small><ul>${p.names.map(n => `<li>${csEsc(n)}</li>`).join('')}</ul>
         <small><b class="no">現在所有角色都會被這份備份取代。</b></small><div><button class="btn small sel" data-act="menu-impok">確定匯入</button><button class="btn small alt" data-act="menu-impno">取消</button></div></div>`
       : row('匯入存檔', '讀一個之前匯出的檔案；現在所有角色會被它取代', '<button class="btn small alt" data-act="menu-import">選檔案</button>'))
+    + (window.PWA && PWA.files ? row('離線資料', PWA.done ? '全部圖片都存好了，沒有網路也能完整遊玩' : PWA.on ? `正在背景下載，還剩 ${PWA.left} 張；可以繼續玩` : '把全部圖片先存到這台裝置（約 50 MB），之後沒有網路也能玩。裝成 App 會自動下載',
+        PWA.done || PWA.on ? '' : '<button class="btn small alt" data-act="menu-offline">下載</button>') : '')
     + (menuUI.dmsg ? `<p class="msg">${menuUI.dmsg}</p>` : '');
 }
 function menuKeys() {
@@ -1120,6 +1123,7 @@ function openTownMenu() { openMenu('main'); }
 function menuAct(act, arg) {
   if (act === 'menu-tab') { openMenu(arg); return; }
   if (act === 'menu-help') { menuUI.help = +arg; openMenu(); return; }
+  if (act === 'menu-offline') { if (window.PWA) PWA.start(); openMenu(); return; }
   if (act === 'menu-export') {
     if (SAVE && menuWhere() === 'town') writeSave();
     const d = new Date(), z = n => String(n).padStart(2, '0'), a = document.createElement('a');

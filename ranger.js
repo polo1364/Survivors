@@ -24,7 +24,7 @@ Object.assign(SKILLS, {
   volley: { name: '連射', school: '連射流', role: '主攻', icon: 'icon_volley.webp', desc: `朝最近的敵人快速射一箭，可穿透 1 個敵人，射程 ${RG_VOLLEY_RANGE}，傷害 ${BASE_DMG.volley}，冷卻 ${BASE_CD.volley} 秒`, ups: { dmg: 0.2, cdr: 0.05, count: 1, pierce: 1 } },
   multi: { name: '多重箭', school: '連射流', role: '輔助', needs: 'volley', icon: 'icon_multi.webp', desc: '每第 3 次連射，額外向兩側各多射一箭', ups: { dmg: 0.2 } },
   volleyM: { name: '連射精通', school: '連射流', role: '強化', needs: 'volley', icon: 'icon_volley_mastery.webp', desc: '攻擊速度 +15%', ups: { aspd: 0.03 } },
-  barrage: { name: '箭幕', school: '連射流', role: '奧義', needs: 'volley', icon: 'icon_barrage.webp', desc: `每 ${BASE_CD.barrage} 秒向四周射出一圈箭，共 12 支，每支傷害是連射的一半（${BASE_DMG.barrage}）`, ups: { dmg: 0.2, count: 2 } },
+  barrage: { name: '箭幕', school: '連射流', role: '奧義', needs: 'volley', icon: 'icon_barrage.webp', desc: `每 ${BASE_CD.barrage} 秒向四周射出一圈箭，共 12 支，每支傷害 ${BASE_DMG.barrage}`, ups: { dmg: 0.2, count: 2 } },
   // ---- 狙擊流 ----
   snipe: { name: '貫穿箭', school: '狙擊流', role: '主攻', icon: 'icon_snipe.webp', desc: `朝最近的敵人射出貫穿整條直線的重箭，射程 ${RG_SNIPE_RANGE}，傷害 ${BASE_DMG.snipe}，冷卻 ${BASE_CD.snipe} 秒`, ups: { dmg: 0.2, cdr: 0.05, range: 0.1, crit: 0.05 } },
   eagle: { name: '鷹眼', school: '狙擊流', role: '輔助', needs: 'snipe', icon: 'icon_eagle.webp', desc: '敵人離自己越遠，受到你的傷害越高；距離 400 以上時 +30%', ups: { far: 0.05 } },
