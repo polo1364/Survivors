@@ -72,7 +72,7 @@ function thExtra(id) {
   return v;
 }
 function thVuln(e, v, t) { if (!e.dead && v > 0) { e.vuln = Math.max(e.vulnT > 0 && e.vuln ? e.vuln : 0, v); e.vulnT = Math.max(e.vulnT || 0, t || 3); } }
-function thSlow(e, k, t) { e.slowT = Math.max(e.slowT || 0, t); e.slowK = Math.min(e.slowK && e.slowT > 0 ? e.slowK : 1, k); }
+function thSlow(e, k, t) { e.slowK = Math.min(e.slowK && e.slowT > 0 ? e.slowK : 1, k); e.slowT = Math.max(e.slowT || 0, t); }
 function thNear(x, y, r) { return G.enemies.filter(o => !o.dead && !o.under && Math.hypot(o.x - x, o.y - y) <= r + o.r); }
 function thHeal(v) { const P = G.P; if (v <= 0 || P.hp >= G.st.maxHp) return; P.hp = Math.min(G.st.maxHp, P.hp + v); }
 // 甩出一道鉤刃。o：{ id, dmg, range, pierce（還能穿過幾個，Infinity＝全部）, back（回程傷害比例，0＝沒有傷害）, chain（還能彈幾次） }

@@ -73,7 +73,7 @@ function chExtra(id) {
   return v;
 }
 function chVuln(e, v, t) { if (!e.dead && v > 0) { e.vuln = Math.max(e.vulnT > 0 && e.vuln ? e.vuln : 0, v); e.vulnT = Math.max(e.vulnT || 0, t || 3); } }
-function chSlow(e, k, t) { e.slowT = Math.max(e.slowT || 0, t); e.slowK = Math.min(e.slowK && e.slowT > 0 ? e.slowK : 1, k); }
+function chSlow(e, k, t) { e.slowK = Math.min(e.slowK && e.slowT > 0 ? e.slowK : 1, k); e.slowT = Math.max(e.slowT || 0, t); }
 // 每放一次技能：超頻（每 15 次，下一個技能不進入冷卻）。回傳這次要不要免冷卻。
 function chCast() {
   if (G.chFree) { G.chFree = false; return true; }
@@ -90,7 +90,7 @@ function chField(e, s) {
 }
 function chRift(e) {
   const S = G.skills, s = S.riftgate, st = G.st, bh = S.blackhole ? 1 + (0.5 + S.blackhole.b.area) * (1 + talentEff('blackhole')) : 1;
-  G.chrifts.push({ x: e.x, y: e.y, t: 0, delay: 1.5, r: CH_RIFT_R * st.area * (1 + s.b.area) * (1 + 0.06 * tl('rift', 'expand')) * bh, pull: (CH_PULL_R + (S.gravity ? S.gravity.b.area * CH_PULL_R : 0)) * st.area * bh });
+  G.chrifts.push({ x: e.x, y: e.y, t: 0, delay: 1.5, r: CH_RIFT_R * st.area * (1 + s.b.area) * (1 + 0.06 * tl('rift', 'expand')) * (1 + 0.05 * tl('rift2', 'sig')) * bh, pull: (CH_PULL_R + (S.gravity ? S.gravity.b.area * CH_PULL_R : 0)) * st.area * bh });
 }
 function chBurst(x, y, r, base) {
   let n = 0;
@@ -297,7 +297,7 @@ CLS_HOOK.chrono = {
     }
     G.chrifts = G.chrifts.filter(r => !r.done);
     // 時之牢：定身結束時受傷
-    for (const p of G.chprisons) { p.t += dt; if (!p.done && p.t >= 1.5) { p.done = true; if (!p.e.dead) { hitEnemy(p.e, BASE_DMG.timeprison * (1 + (G.skills.timeprison ? G.skills.timeprison.b.dmg : 0)), 'timeprison', false, chExtra('timeprison')); addRing(p.e.x, p.e.y - 14, 6, 40, 0.3, '#ffe08a', 5); } } }
+    for (const p of G.chprisons) { p.t += dt; if (!p.done && p.t >= 1.5) { p.done = true; if (!p.e.dead) { hitEnemy(p.e, BASE_DMG.timeprison, 'timeprison', false, chExtra('timeprison')); addRing(p.e.x, p.e.y - 14, 6, 40, 0.3, '#ffe08a', 5); } } }
     G.chprisons = G.chprisons.filter(p => !p.done);
     // 時光洪流
     const b = G.chbeam;

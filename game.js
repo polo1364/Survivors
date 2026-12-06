@@ -430,7 +430,7 @@ const SKILLS = {
   waveM: { name: '劍氣精通', school: '劍氣流', role: '強化', needs: 'wave', icon: 'icon_wave_mastery.webp', desc: '劍氣穿透所有敵人，射程 +30%', ups: { range: 0.1 } },
   bash: { name: '盾擊', school: '鐵壁流', role: '主攻', icon: 'icon_shield_bash.webp', desc: `朝最近的敵人扇形重擊，造成 ${BASE_DMG.bash} 傷害並擊退，冷卻 ${BASE_CD.bash} 秒。有裝備盾牌時改用盾牌撞出去（盾擊）：傷害 +${Math.round(SHIELD_BASH_DMG * 100)}%、擊退距離 +${Math.round(SHIELD_BASH_KNOCK * 100)}%`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, knock: 0.2 } },
   wall: { name: '鐵壁', school: '鐵壁流', role: '輔助', needs: 'bash', icon: 'icon_iron_wall.webp', desc: '護盾 +20，5 秒沒受傷後開始回復', ups: { shield: 8 } },
-  counter: { name: '反擊精通', school: '鐵壁流', role: '強化', needs: 'bash', icon: 'icon_counter_mastery.webp', desc: '護盾被打破時，對周圍半徑 120 的敵人造成 30 傷害', ups: { dmg: 0.2, area: 0.1 } },
+  counter: { name: '反擊精通', school: '鐵壁流', role: '強化', needs: 'bash', icon: 'icon_counter_mastery.webp', desc: '護盾被打破時，對周圍半徑 120 的敵人造成 32 傷害', ups: { dmg: 0.2, area: 0.1 } },
   // 奧義卡：每個流派的第四張卡。要二轉、天賦點了奧義節點、而且局內持有同流派的主攻卡才會出現。
   hurricane: { name: '颶風斬', school: '旋風流', role: '奧義', needs: 'whirl', icon: 'icon_hurricane.webp', desc: '迴旋斬改為持續 1 秒的旋風，期間每 0.25 秒造成一次傷害，每次為原傷害的 50%', ups: { power: 0.2 } },
   cross: { name: '十字劍氣', school: '劍氣流', role: '奧義', needs: 'wave', icon: 'icon_cross_wave.webp', desc: '劍氣斬每次以瞄準的方向為前，同時朝前後左右四個方向各放一道', ups: { side: 0.2 } },
@@ -790,8 +790,10 @@ function cooldown(id) {
 }
 // 這一招的冷卻已經到底了（再拿冷卻卡也不會更快）。
 function cdMaxed(id) { return G.skills[id].b.cdr >= CDR_CAP || cooldown(id) <= BASE_CD[id] * CD_FLOOR + 1e-6; }
+const MOD_DMG = { bonespear: 'boneM', judgehammer: 'twinhammer', iai: 'issen', thornmail: 'thornM', wraithbolt: 'wraithM' };   // 這幾張強化卡升級加的傷害，算在它強化的那一招上
 function rollDamage(base, id, forceCrit, extra) {
-  const s = G.skills[id], st = G.st;
+  const s = G.skills[id], st = G.st, md = G.skills[MOD_DMG[id]];
+  if (md) extra = (extra || 0) + md.b.dmg;
   const crit = forceCrit || Math.random() < Math.min(0.6, st.crit + s.b.crit);
   const v = base * (1 + st.phys) * (1 + s.b.dmg + (extra || 0) + talentDmg(id)) * (crit ? st.critDmg : 1);
   return { v, crit };
@@ -804,7 +806,7 @@ function hitSingle(id) { const u = SKILLS[id] && SKILLS[id].ups; return !!u && u
 function hitBase(id) { return hitSingle(id) ? 1 : 3; }
 function hitCap(id) { const s = G.skills[id]; return hitBase(id) + (s ? (hitSingle(id) ? s.b.pierce || 0 : s.b.targets || 0) : 0) + starCap(id); }
 function hitAllowed(e, id) {
-  if (id === 'basic' || !SKILLS[id] || e === G.boss) return true;
+  if (id === 'basic' || !SKILLS[id] || e.rank) return true;
   const all = G.hitN || (G.hitN = {}), h = all[id] || (all[id] = { t: -9, set: new Set() });
   if (G.t - h.t > HIT_BURST) { h.t = G.t; h.set.clear(); }
   if (h.set.has(e)) return true;
@@ -1011,6 +1013,7 @@ function runEquip(minQ) { let it = rollEquip(Math.random() < G.rw.legend - LEGEN
   if (it.tier >= 5 && Math.random() < SAINT_DROP) { it.rank = 1; const sp = SAINT_BASES.filter(b => b.cls === heroClass()), sb = sp[Math.floor(Math.random() * sp.length)]; it.base = sb.id; it.slots = Math.min(slotMax(sb.type), rollSlots(it.q, sb.type)); it.lines = it.lines.filter(l => l.k !== sb.stat && l.k !== sb.extra); it.afx = rollAffixes(it.q, sb.type); }   // 第 5、6 關：有機會換成破軍劍客專屬的天裝
   return it; }   // 裝備階級跟著關卡
 function killEnemy(e, byPlayer) {
+  if (e.dead) return;   // 同一下命中裡被追加傷害先殺掉的，不再殺第二次（否則掉落、擊殺數都算兩份）
   e.dead = true; e.deadT = 0;
   if (G.trial && byPlayer) trialKill(e);
   if (e.def.spikes) {   // 骸蟹：不管怎麼死的，原地都會冒出骨刺，短時間內踩到會受傷
@@ -1074,7 +1077,7 @@ function killEnemy(e, byPlayer) {
     }
   }
   if (e.rank) {
-    if (G.boss === e) G.boss = null;
+    if (G.boss === e) G.boss = G.enemies.find(o => o.rank && !o.dead && o !== e) || null;
     if (e.rank === 'boss') { G.won = true; G.endT = 0; SFX.play('win'); }
   }
 }
@@ -1744,7 +1747,7 @@ function updateSkills(dt) {
       sp.next += 0.25;
       for (const e of G.enemies) if (!e.dead && Math.hypot(e.x - P.x, e.y - P.y) <= sp.r + e.r) whirlHit(e, BASE_DMG.whirl * sp.ratio, sp.r);
     }
-    if (sp.t >= 1) G.spin = null; else P.atkT = Math.min(P.atkT, 0.2);
+    if (sp.t >= 1) { G.spin = null; if (S.whirl) S.whirl.cd *= 1 - 0.01 * tl('whirl', 'haste') * Math.min(10, G.whirlHits); } else P.atkT = Math.min(P.atkT, 0.2);
   }
   // 戰吼
   if ((s = S.cry) && s.cd <= 0) {
@@ -2766,7 +2769,7 @@ function update(dt) {
     let text = DROPS[p.kind].name;
     if (p.kind === 'heal') { P.hp = Math.min(st.maxHp, P.hp + st.maxHp * 0.2); text = '+' + Math.round(st.maxHp * 0.2); }
     else if (p.kind === 'magnet') { for (const g of G.gems) g.pull = true; for (const g of G.golds) g.pull = true; }
-    else if (p.kind === 'guard') P.extraShield = 50;
+    else if (p.kind === 'guard') P.extraShield = Math.max(P.extraShield || 0, 50);
     else { G.buffs[p.kind] = 20; recalc(); }
     G.nums.push({ x: P.x, y: P.y - 60, text, heal: true, t: 0 });
   }
@@ -3634,7 +3637,7 @@ function updateHud() {
   updateRoute();
   $('rb-kill').textContent = G.kills;
   $('rb-gold').textContent = Math.floor(G.gold);
-  const nextCost = 10 + 5 * G.chestOpens;
+  const nextCost = chestCost({ free: false });
   $('rb-chest').textContent = `下個寶箱 ${nextCost}`;
   $('rb-chest').classList.toggle('poor', G.gold < nextCost);
   $('rb-bag').textContent = `${SAVE.bag.length + G.got.equips.length} / ${BAG_CAP}`;
@@ -3725,7 +3728,7 @@ $('rb-pickbtn').onclick = () => { OPTS.minQ = (OPTS.minQ + 1) % 4; saveOpts(); S
 $('rb-compactbtn').onclick = () => { OPTS.compact = !OPTS.compact; saveOpts(); SFX.play('click'); };
 runTip($('rb-speed'), '<h4>遊戲速度</h4>點一下切換 1x、1.5x、2x。<br><small>只是讓時間過得比較快，數值與掉落都不變。</small>');
 runTip($('rb-killbox'), '<h4>擊殺數</h4>結算時每 5 隻換 1 點經驗。');
-runTip($('rb-goldbox'), () => `<h4>金幣</h4>這一局撿到的金幣，可以拿來開寶箱；沒花掉的結算時帶回城鎮。<br>走到寶箱旁，金幣夠就會自動打開。下一個一般寶箱要 <b>${10 + 5 * G.chestOpens}</b> 金幣，每開一次貴 5。<br><small>精英怪與小頭目掉的金色寶箱免費。</small>`);
+runTip($('rb-goldbox'), () => `<h4>金幣</h4>這一局撿到的金幣，可以拿來開寶箱；沒花掉的結算時帶回城鎮。<br>走到寶箱旁，金幣夠就會自動打開。下一個一般寶箱要 <b>${chestCost({ free: false })}</b> 金幣，每開一次貴 5。<br><small>精英怪與小頭目掉的金色寶箱免費。</small>`);
 runTip($('rb-pickbtn'), () => `<h4>裝備撿取門檻</h4>目前：<b>${PICK_LABEL[OPTS.minQ]}</b>。點一下切換。<br>低於門檻的永久裝備撿到時直接換成分解金幣，不佔背包。<br><small>這一局已經自動分解 ${G.got.salvaged || 0} 件。</small>`);
 runTip($('rb-compactbtn'), '<h4>精簡掉落</h4>打開後，掉在附近的經驗寶石會合併成一顆、金幣也一樣，地上比較乾淨。<br><small>經驗和金幣的總量不變。</small>');
 runTip($('rb-bagbox'), () => {
@@ -3824,11 +3827,12 @@ function endGame() {
     ${r.baseUp || r.jobUp ? `<p>新得到 ${r.baseUp * 2} 點屬性點、${r.jobUp} 點天賦點，回城鎮分配。</p>` : ''}
     <div class="row"><button class="btn sel" data-act="town">回城鎮（空白鍵）</button><button class="btn alt" data-act="retry">再打一次（R）</button></div>`;
   $('modal').classList.remove('hidden');
+  fitPanel(false);
 }
 // ---------- 接續打到一半的那一局 ----------
 // 這一局裡會變的狀態，全部是單純的數字、字串、陣列，可以直接存成文字。
 // 特效、子彈、飄字這類幾秒就消失的東西不存；敵人只記種類、位置和生命，回來時重新生出來。
-const RUN_FIELDS = ['afxReborn', 'spReborn', 't', 't0', 'kills', 'tal', 'perm', 'rerolls', 'branchGot', 'banishes', 'dmgTotal', 'dmgB', 'dmgBi', 'bossT', 'lastHeal',
+const RUN_FIELDS = ['afxReborn', 'spReborn', 'reborn', 'fzGold', 't', 't0', 'kills', 'tal', 'perm', 'rerolls', 'branchGot', 'banishes', 'dmgTotal', 'dmgB', 'dmgBi', 'bossT', 'lastHeal',
   'gear', 'loot', 'got', 'pet', 'gold', 'items', 'chestOpens', 'buffs', 'windKills', 'whirlHits', 'skills', 'passives', 'pending',
   'spawnT', 'eliteNext', 'scheduleIdx', 'bossOut', 'diff', 'sign', 'starT', 'starN', 'starGems', 'starUsed', 'gems', 'drops', 'golds', 'chests', 'frostT', 'lsT', 'lsLeft', 'hazardT'];
 const RUN_HERO = ['x', 'y', 'facing', 'dirX', 'dirY', 'level', 'exp', 'hp', 'shield', 'extraShield', 'job', 'charged', 'willT', 'lastCounter'];
@@ -3838,6 +3842,7 @@ function snapshotRun() {
   for (const k of RUN_HERO) s.P[k] = P[k];
   for (const k of RUN_FIELDS) s[k] = G[k];
   s.banished = [...G.banished];
+  if (G.afxT) s.fzRe = [G.afxT.re2 ? 1 : 0, G.afxT.re3 ? 1 : 0];   // 輪迴、贖命用過沒
   s.enemies = G.enemies.filter(e => !e.dead).map(e => ({ k: e.kind, x: Math.round(e.x), y: Math.round(e.y), hp: r1(e.hp), m: r1(e.maxHp), e: e.elite ? 1 : 0, x2: e.exp }));
   // 寶箱已經付錢打開、正在三選一的時候離開：回來要再讓玩家選一次。
   s.chestPick = cardCtx === 'chest' && (mode === 'cards' || (mode === 'modal' && panelReturn === 'cards'));
@@ -3853,6 +3858,7 @@ function restoreRun(s) {
   newGame();
   for (const k of RUN_FIELDS) if (s[k] !== undefined) G[k] = s[k];
   G.banished = new Set(s.banished || []);
+  if (s.fzRe && typeof fzT === 'function') { const T = fzT(); T.re2 = !!s.fzRe[0]; T.re3 = !!s.fzRe[1]; }
   for (const id in G.skills) G.skills[id].b = Object.assign(mkSkill().b, G.skills[id].b);   // 存檔比較舊時補上後來才加的欄位
   G.diff = diffClean(G.diff); G.rw = diffReward(G.diff);
   const P = G.P;
@@ -4008,7 +4014,7 @@ function relayout() {
 }
 addEventListener('resize', relayout);
 addEventListener('orientationchange', () => { setTimeout(relayout, 300); setTimeout(relayout, 900); });   // iPhone 轉向後尺寸有時晚一點才更新
-document.addEventListener('visibilitychange', () => { if (document.hidden) { saveRun(); pauseGame(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { saveRun(); pauseGame(); touches.clear(); pinch = 0; stickEnd(); } });
 addEventListener('pagehide', saveRun);
 addEventListener('beforeunload', saveRun);
 

@@ -91,7 +91,7 @@ function asPoison(e, full) {
   e.psnT = AS_PSN_TIME; e.psnAge = 0; e.psnId = id;
   e.psnDps = BASE_DMG.poison * (1 + up + (S.venomM ? S.venomM.b.burn : 0)) * (1 + 0.05 * tl('venom2', 'sig'));
   if (!(e.psnTick > 0)) e.psnTick = 0.5;
-  if (tl('venom', 'specB2')) { e.slowT = Math.max(e.slowT || 0, AS_PSN_TIME); e.slowK = Math.min(e.slowK && e.slowT > 0 ? e.slowK : 1, 1 - 0.05 * tl('venom', 'specB2')); }   // 麻痺毒
+  if (tl('venom', 'specB2')) { e.slowK = Math.min(e.slowK && e.slowT > 0 ? e.slowK : 1, 1 - 0.05 * tl('venom', 'specB2')); e.slowT = Math.max(e.slowT || 0, AS_PSN_TIME); }   // 麻痺毒
 }
 function asSlashFx(x1, y1, x2, y2) { G.aslines.push({ x1, y1, x2, y2, t: 0 }); }
 // 影襲的一刀：打 e 和牠周圍的敵人。回傳有沒有殺掉 e。
@@ -138,7 +138,7 @@ function asAddShade(x, y) {
   G.shades.push({ x, y, t: 0, face: P.facing });
   if (hasUlt('shade')) {   // 影陣：同時有 3 個還沒出手的殘影，就一齊突刺
     const wait = G.shades.filter(sh => !sh.done);
-    if (wait.length >= 3) for (const sh of wait) { sh.done = asShadeStab(sh, 1.5) || sh.done; if (sh.done) sh.t = Math.max(sh.t, 1); }
+    if (wait.length >= 3) for (const sh of wait) { sh.done = asShadeStab(sh, 1.5) || sh.done; if (sh.done) { sh.t = Math.max(sh.t, 1); sh.next = sh.t + 1; } }
   }
 }
 
@@ -207,7 +207,7 @@ CLS_HOOK.assassin = {
     if ((s = S.ambush) && s.cd <= 0) {
       const range = AS_AMBUSH_RANGE * (1 + 0.10 * tl('kill', 'expand'));
       if ((e = nearest(range))) {
-        const M = S.killM, chance = M ? (hasUlt('killM') ? 0.6 : 0.4 + M.b.far) * (1 + talentEff('killM')) : 0, maxChain = hasUlt('killM') ? 3 : 1;
+        const M = S.killM, chance = M ? ((hasUlt('killM') ? 0.6 : 0.4) + M.b.far) * (1 + talentEff('killM')) : 0, maxChain = hasUlt('killM') ? 3 : 1;
         const seen = new Set(); let cur = e, fx = P.x, fy = P.y, chain = 0, first = true, anyKill = false;
         const more = tl('kill', 'haste') && ++s.m % 4 === 0 ? tl('kill', 'haste') : 0;   // 追擊：每第 4 次多斬幾個目標
         while (cur) {
@@ -313,7 +313,7 @@ CLS_HOOK.assassin = {
       for (const sh of G.shades) {
         sh.t += dt; if (sh.stabT !== undefined) sh.stabT += dt;
         if (!sh.done && sh.t >= 1) { sh.done = true; asShadeStab(sh, 1); sh.next = 2; }
-        else if (sh.done && cl && sh.t >= sh.next && sh.t < 1 + stay) { sh.next += 1; asShadeStab(sh, (1 + cl.b.dmg) * (1 + talentEff('clone'))); }   // 影分身
+        else if (sh.done && cl && sh.t >= sh.next && sh.t < 1.25 + stay) { sh.next += 1; asShadeStab(sh, (1 + cl.b.dmg) * (1 + talentEff('clone'))); }   // 影分身
       }
       G.shades = G.shades.filter(sh => sh.t < 1.25 + stay);
     }
@@ -339,7 +339,7 @@ CLS_HOOK.assassin = {
       const hit = c.tick <= 0; if (hit) c.tick += 0.5;
       for (const e of G.enemies) {
         if (e.dead || e.under || Math.hypot(e.x - c.x, e.y - c.y) > c.r + e.r) continue;
-        if (slow) { e.slowT = Math.max(e.slowT || 0, 0.3); e.slowK = Math.min(e.slowK && e.slowT > 0 ? e.slowK : 1, 0.75); }
+        if (slow) { e.slowK = Math.min(e.slowK && e.slowT > 0 ? e.slowK : 1, 0.75); e.slowT = Math.max(e.slowT || 0, 0.3); }
         if (hit && S.miasma) hitEnemy(e, BASE_DMG.miasma * (1 + S.miasma.b.burn) * (1 + talentEff('miasma')), 'miasma', false, asExtra('miasma'));
       }
     }
@@ -362,7 +362,7 @@ CLS_HOOK.assassin = {
     const z = G.asveil;
     if (z) {
       z.t += dt;
-      for (const e of G.enemies) if (!e.dead && Math.hypot(e.x - P.x, e.y - P.y) <= z.r + e.r) { e.slowT = Math.max(e.slowT || 0, 0.3); e.slowK = Math.min(e.slowK && e.slowT > 0 ? e.slowK : 1, AS_VEIL_SLOW); }
+      for (const e of G.enemies) if (!e.dead && Math.hypot(e.x - P.x, e.y - P.y) <= z.r + e.r) { e.slowK = Math.min(e.slowK && e.slowT > 0 ? e.slowK : 1, AS_VEIL_SLOW); e.slowT = Math.max(e.slowT || 0, 0.3); }
       if (z.t >= z.dur) { G.asveil = null; recalc(); }
     }
     for (const b of G.aslines) b.t += dt;

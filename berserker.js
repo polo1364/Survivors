@@ -79,7 +79,7 @@ function bzExtra(id) {
   return v;
 }
 function bzVuln(e, v, t) { if (!e.dead && v > 0) { e.vuln = Math.max(e.vulnT > 0 && e.vuln ? e.vuln : 0, v); e.vulnT = Math.max(e.vulnT || 0, t || 3); } }
-function bzSlow(e, k, t) { e.slowT = Math.max(e.slowT || 0, t); e.slowK = Math.min(e.slowK && e.slowT > 0 ? e.slowK : 1, k); }
+function bzSlow(e, k, t) { e.slowK = Math.min(e.slowK && e.slowT > 0 ? e.slowK : 1, k); e.slowT = Math.max(e.slowT || 0, t); }
 function bzKnock(e, fx, fy, k) { if (e.dead || e.rank) return; const dx = e.x - fx, dy = e.y - fy, d = Math.hypot(dx, dy) || 1; e.x += dx / d * k; e.y += dy / d * k; }
 function bzFrac() { return Math.max(0, Math.min(1, G.P.hp / G.st.maxHp)); }
 // 扇形（half = π 就是整圈）。回傳打到的敵人。

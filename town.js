@@ -171,6 +171,7 @@ function townHero() {
 }
 function enterTown() {
   scene = 'town'; mode = 'town'; G = null;
+  bag.feed = []; bag.pick = ''; bag.fz = { ai: 0, mat: 0, mi: 0 }; mc.picked.clear(); mc.page = 0;   // 可能換了角色：別讓上一個角色勾的東西留著
   document.body.classList.add('in-town');
   TOWN.P = townHero(); TOWN.near = null; TOWN.talkTo = null; TOWN.run = !!readRun();
   mouse.down = false;
@@ -754,7 +755,7 @@ const bag = { tab: 'all', sort: 'score', onlyNew: false, sel: 0, mat: '', mode: 
 function tabMatch(it, tab) { const ty = BASE_BY_ID[it.base].type; return tab === 'all' || (tab === 'head' ? ty.startsWith('head') : ty === tab); }
 function openBag(mode) {
   jrTips = {};
-  if (mode) { bag.mode = mode; bag.msg = ''; bag.socket = -1; }
+  if (mode) { bag.mode = mode; bag.msg = ''; bag.socket = -1; bag.feed = []; bag.pick = ''; bag.fz = { ai: 0, mat: 0, mi: 0 }; }   // 換了要看的東西：上一件放的材料不留
   const smith = bag.mode === 'smith';
   const doll = SLOTS.map(s => {
     const it = findItem(SAVE.equipped[s.id]);
@@ -910,7 +911,7 @@ function bagAct(act, arg) {
   else if (act === 'bag-equip') { const why = wearBlock(it); if (why) bag.msg = `<b class="no">${why}</b>`; else equipItem(it); }
   else if (act === 'bag-unequip') { delete SAVE.equipped[slotOf(it.uid)]; fixHands(); }
   else if (act === 'bag-offhand') equipOffhand(it);
-  else if (act === 'bag-salvage') { salvageItem(it); bag.sel = 0; bag.socket = -1; }
+  else if (act === 'bag-salvage') { salvageItem(it); fixHands(); bag.sel = 0; bag.socket = -1; }
   else if (act === 'bag-socket') bag.socket = bag.socket === Number(arg) ? -1 : Number(arg);
   else if (act === 'bag-card') { if (SAVE.cards[arg] > 0 && it.cards.length < itemSlots(it) && cardFits(arg, it)) { SAVE.cards[arg]--; it.cards.push(arg); } bag.socket = -1; }
   else if (act === 'bag-uncard') { const c = it.cards.splice(Number(arg), 1)[0]; if (c) SAVE.cards[c] = (SAVE.cards[c] || 0) + 1; }
@@ -1331,6 +1332,7 @@ function itemBonus(it) {
   const add = (k, v) => { o[k] = (o[k] || 0) + v; };
   add(BASE_BY_ID[it.base].stat, equipBaseValue(it));
   if (BASE_BY_ID[it.base].trait) add(BASE_BY_ID[it.base].trait, equipTrait(it));
+  if (BASE_BY_ID[it.base].extra) add(BASE_BY_ID[it.base].extra, equipExtra(it));
   if (it.prefix) add('attr:' + it.prefix, it.prefixV);
   for (const l of itemLines(it)) add(l.k, l.v);
   for (const c of it.cards) for (const k in CARDS[c].fx) add(k, CARDS[c].fx[k]);

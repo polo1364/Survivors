@@ -77,7 +77,7 @@ function ncExtra(id) {
   return v;
 }
 function ncVuln(e, v, t) { if (!e.dead && v > 0) { e.vuln = Math.max(e.vulnT > 0 && e.vuln ? e.vuln : 0, v); e.vulnT = Math.max(e.vulnT || 0, t || 3); } }
-function ncSlow(e, k, t) { e.slowT = Math.max(e.slowT || 0, t); e.slowK = Math.min(e.slowK && e.slowT > 0 ? e.slowK : 1, k); }
+function ncSlow(e, k, t) { e.slowK = Math.min(e.slowK && e.slowT > 0 ? e.slowK : 1, k); e.slowT = Math.max(e.slowT || 0, t); }
 function ncCap() { const S = G.skills; return NC_MIN_CAP + (S.legion ? 1 + S.legion.b.count : 0) + NC_CAP_JOB[Math.min(2, G.P.job)]; }
 // 召喚一隻僕從。trait：職業特性變出來的（存在時間短、傷害低、算普攻的輸出）。
 function ncSummon(x, y, kind) {

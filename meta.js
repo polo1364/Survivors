@@ -1230,7 +1230,7 @@ function importCheck(text) {
   for (const k in o.saves) {
     const i = Number(k); let d = null;
     try { d = JSON.parse(o.saves[k]); } catch (e) { /* 下面一起擋 */ }
-    if (!(i >= 0 && i < SLOT_COUNT) || typeof o.saves[k] !== 'string' || !d || typeof d !== 'object') return { ok: false, why: '備份檔的內容壞了' };
+    if (!/^[0-8]$/.test(k) || i >= SLOT_COUNT || typeof o.saves[k] !== 'string' || !d || typeof d !== 'object' || Array.isArray(d) || !CLASS_DEF[d.cls]) return { ok: false, why: '備份檔的內容壞了' };
     names.push(`第 ${i + 1} 格 ${d.name || '（沒取名）'}・基礎 Lv ${d.baseLv || 1}`);
   }
   if (!names.length) return { ok: false, why: '這份備份裡沒有角色' };
@@ -1245,7 +1245,16 @@ function importData(text) {
     for (const k in c.data.runs || {}) if (c.data.saves[k] && typeof c.data.runs[k] === 'string') localStorage.setItem(runKey(Number(k)), c.data.runs[k]);
     if (typeof c.data.opts === 'string') localStorage.setItem('rpgs_opts', c.data.opts);
     setSlot(c.data.saves[c.data.slot] ? c.data.slot : Number(Object.keys(c.data.saves)[0]));
-  } catch (e) { return { ok: false, why: '寫不進去（瀏覽器的儲存空間滿了或被擋住）' }; }
+  } catch (e) {
+    try {   // 寫到一半失敗：照剛才留的那一份還原
+      const u = JSON.parse(localStorage.getItem('rpgs_undo'));
+      for (let i = 0; i < SLOT_COUNT; i++) deleteSlot(i);
+      for (const k in u.saves) localStorage.setItem(saveKey(Number(k)), u.saves[k]);
+      for (const k in u.runs) localStorage.setItem(runKey(Number(k)), u.runs[k]);
+      setSlot(u.slot);
+    } catch (e2) { /* 連還原都寫不進去就沒辦法了 */ }
+    return { ok: false, why: '寫不進去（瀏覽器的儲存空間滿了或被擋住），已還原成匯入前的狀態' };
+  }
   return c;
 }
 
@@ -1952,7 +1961,7 @@ function refineItem(it, feed) {
   if (it.refine >= 10) return '已經是 +10';
   if (SAVE.gold < refineCost(it)) return '金幣不夠';
   if (SAVE.stones < 1) return '沒有精煉石';
-  const mats = feedList(it, feed), reso = resoSum(it, feed), rate = refineRate(it, feed);   // 共鳴精煉（規則在 fuse.js）
+  const mats = REFINE_RATE[it.refine] >= 1 ? [] : feedList(it, feed), reso = resoSum(it, feed), rate = refineRate(it, feed);   // 共鳴精煉（規則在 fuse.js）
   SAVE.gold -= refineCost(it); SAVE.stones--;
   for (const x of mats) eatItem(x);
   if (Math.random() < rate) { it.refine++; return 'ok'; }

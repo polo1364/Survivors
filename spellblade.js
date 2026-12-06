@@ -75,7 +75,7 @@ function sbExtra(id) {
   return v;
 }
 function sbVuln(e, v, t) { if (!e.dead && v > 0) { e.vuln = Math.max(e.vulnT > 0 && e.vuln ? e.vuln : 0, v); e.vulnT = Math.max(e.vulnT || 0, t || 3); } }
-function sbSlow(e, k, t) { e.slowT = Math.max(e.slowT || 0, t); e.slowK = Math.min(e.slowK && e.slowT > 0 ? e.slowK : 1, k); }
+function sbSlow(e, k, t) { e.slowK = Math.min(e.slowK && e.slowT > 0 ? e.slowK : 1, k); e.slowT = Math.max(e.slowT || 0, t); }
 function sbNear(x, y, r) { return G.enemies.filter(o => !o.dead && !o.under && Math.hypot(o.x - x, o.y - y) <= r + o.r); }
 function sbHeal(v) { const P = G.P; if (v <= 0 || P.hp >= G.st.maxHp) return; P.hp = Math.min(G.st.maxHp, P.hp + v); }
 // 打一下。kind：'p' 物理、'm' 魔法；k：交替增傷之類的倍率。
@@ -112,7 +112,8 @@ function sbFan(ang, r, half) {
 }
 function sbBurn(e, k, t) {
   const S = G.skills;
-  e.sbBurn = { t: t || (hasUlt('enchM') ? 6 : 3), tick: 1, dps: SB_BURN * (1 + (S.enchM ? S.enchM.b.dmg : 0)) * (1 + talentEff('enchM')) * (k || 1) };
+  const old = e.sbBurn && e.sbBurn.t > 0 ? e.sbBurn : null;   // 還在燒：保留原本的跳傷計時，否則重上得太快會一直跳不到
+  e.sbBurn = { t: t || (hasUlt('enchM') ? 6 : 3), tick: old ? old.tick : 1, dps: SB_BURN * (1 + (S.enchM ? S.enchM.b.dmg : 0)) * (1 + talentEff('enchM')) * (k || 1) };
 }
 // 元素爆發。k：交替增傷的倍率；ratio：連爆之類的比例
 function sbBurst(x, y, k, ratio) {

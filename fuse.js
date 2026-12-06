@@ -343,7 +343,7 @@ function fzAfterHit(e, d, combo) {
     else {
       if (fz('爆燃')) afxIgnite(e, d.v * (afx('blaze') || AFFIX.blaze.v[0]) * 1.3);
       if (fz('霜擊')) afxChill(e, AFFIX_FROST_TIME * 2);
-      if (fz('終結') && !e.elite && !e.rank && e.hp < e.maxHp * fzLowTh()) { e.hp = 0; addRing(e.x, cy, 50, 6, 0.25, AFFIX.execute.color, 7); addParts(e.x, cy, 12, '#fff', 320, 0.35, 4); }
+      if (fz('終結') && !e.elite && !e.rank && e.hp < e.maxHp * fzLowTh()) { e.hp = 0; if (fz('連財')) e.fzCoin = true; addRing(e.x, cy, 50, 6, 0.25, AFFIX.execute.color, 7); addParts(e.x, cy, 12, '#fff', 320, 0.35, 4); }
     }
   }
   if (T.igniteNext && e.hp > 0) { T.igniteNext = false; fzFire(e); }

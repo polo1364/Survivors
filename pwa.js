@@ -6,6 +6,12 @@
   navigator.serviceWorker.register('sw.js').catch(e => console.warn('service worker 註冊失敗', e));
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { /* 瀏覽器不給就算了 */ });
 
+  // 程式檔：第一次開啟時 service worker 還沒接手，這些檔沒進快取，斷網再開會只剩空殼。接手之後各抓一次讓它存起來。
+  (async () => {
+    while (!navigator.serviceWorker.controller) await new Promise(r => setTimeout(r, 2000));
+    for (const s of document.scripts) if (s.src) await fetch(s.src).catch(() => null);
+  })();
+
   // 圖片換了內容：比對這次與上次的指紋表，把變動的那幾張從快取刪掉，下次用到就會重新下載。
   // （這一次開啟時已經顯示出來的舊圖不會立刻換，重新整理後才是新的。）
   (async () => {

@@ -94,7 +94,7 @@ function knExtra(id) {
   return v;
 }
 function knVuln(e, v, t) { if (!e.dead && v > 0) { e.vuln = Math.max(e.vulnT > 0 && e.vuln ? e.vuln : 0, v); e.vulnT = Math.max(e.vulnT || 0, t || 3); } }
-function knSlow(e, k, t) { e.slowT = Math.max(e.slowT || 0, t); e.slowK = Math.min(e.slowK && e.slowT > 0 ? e.slowK : 1, k); }
+function knSlow(e, k, t) { e.slowK = Math.min(e.slowK && e.slowT > 0 ? e.slowK : 1, k); e.slowT = Math.max(e.slowT || 0, t); }
 function knKnock(e, fx, fy, dist) {
   if (e.rank || e.dead) return;
   const dx = e.x - fx, dy = e.y - fy, d = Math.hypot(dx, dy) || 1;
@@ -324,8 +324,8 @@ CLS_HOOK.knight = {
       for (const o of G.enemies) {
         if (o.dead || o.under || Math.hypot(o.x - P.x, o.y - P.y) > r + o.r || G.t < (o.knHoofT || 0)) continue;
         o.knHoofT = G.t + gap;
-        const big = S.trample && G.knMoveT >= 3;
-        if (big) G.knMoveT = 0;
+        const big = S.trample && G.knMoveT >= 3 && G.t >= (G.knTrampT || 0);
+        if (big) G.knTrampT = G.t + 3;   // 踐踏自己算間隔，不把「持續移動」的時間洗掉（衝鋒精通要用）
         knHoof(o, big);
         SFX.play('hoof');
       }

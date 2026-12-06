@@ -459,4 +459,5 @@ function trialResult() {
     <p>${ok ? `${d.name}認得你了。從現在起它會跟著這個角色：<br><b>${d.text(starValue(id, 0))}</b><br><small>進地圖後開寶箱有機會升階，最高第 ${STAR_MAX + 1} 階。</small>` : `條件：${d.trial.text}。<br><small>失敗沒有任何損失，可以馬上再試一次。</small>`}</p>
     <div class="row"><button class="btn sel" data-act="${ok ? 'town' : 'retry'}">${ok ? '回城鎮（空白鍵）' : '再試一次（R）'}</button>${ok ? '' : '<button class="btn alt" data-act="town">回城鎮</button>'}</div></div>`;
   $('modal').classList.remove('hidden');
+  fitPanel(false);
 }

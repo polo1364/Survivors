@@ -77,7 +77,7 @@ function enExtra(id) {
   return v;
 }
 function enVuln(e, v, t) { if (!e.dead && v > 0) { e.vuln = Math.max(e.vulnT > 0 && e.vuln ? e.vuln : 0, v); e.vulnT = Math.max(e.vulnT || 0, t || 3); } }
-function enSlow(e, k, t) { e.slowT = Math.max(e.slowT || 0, t); e.slowK = Math.min(e.slowK && e.slowT > 0 ? e.slowK : 1, k); }
+function enSlow(e, k, t) { e.slowK = Math.min(e.slowK && e.slowT > 0 ? e.slowK : 1, k); e.slowT = Math.max(e.slowT || 0, t); }
 function enNear(x, y, r) { return G.enemies.filter(o => !o.dead && !o.under && Math.hypot(o.x - x, o.y - y) <= r + o.r); }
 function enHeal(v) { const P = G.P; if (v <= 0 || P.hp >= G.st.maxHp) return; P.hp = Math.min(G.st.maxHp, P.hp + v); }
 // 離 (x, y) 最近的 n 個敵人
@@ -105,7 +105,7 @@ function enTurret(kind, x, y) {
   } else { t.life = EN_RAIL_LIFE + S.railgun.b.dur; t.id = 'railgun'; t.dmg = BASE_DMG.railgun; t.cd = 0.5; }
   G.enturrets.push(t);
   const cap = kind === 'auto' ? EN_AUTO_CAP[Math.min(2, P.job)] : kind === 'mg' ? 3 : 1;
-  const same = G.enturrets.filter(o => o.kind === kind);
+  const same = G.enturrets.filter(o => o.kind === kind && !o.gone);
   if (same.length > cap) enTurretEnd(same[0], true);
   addRing(x, y, 30, 8, 0.3, '#d8b060', 5); SFX.play('deploy');
 }

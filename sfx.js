@@ -15,7 +15,7 @@ const SFX = (() => {
       try { ac = new AC(); master = ac.createGain(); master.gain.value = 0.5 * vol; master.connect(ac.destination); } catch (e) { return null; }
       for (const n in raws) decode(n);   // 先前已經下載好的音檔，現在有 AudioContext 了就解碼
     }
-    if (ac.state === 'suspended') ac.resume();
+    if (ac.state !== 'running') { try { ac.resume().catch(() => { /* 還沒有使用者手勢：下次再試 */ }); } catch (e) { /* 舊瀏覽器 */ } }   // iPhone 被來電、切 App 打斷後是 'interrupted'，一樣要叫醒
     return ac;
   }
   // 一個音：波形、起始頻率、結束頻率、長度、音量、延遲。

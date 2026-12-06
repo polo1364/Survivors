@@ -120,6 +120,7 @@ CLS_HOOK.bladesaint = {
     const P = G.P, j = P.job, flat = j >= 2 ? 0.20 : j ? 0.15 : 0.10, S = G.skills;
     const dmg = 0.02 * (tl('iaido', 'specB') + tl('sworddance', 'specA')) + advSum('sworddance', 'stat', ADV_STAT.sworddance[1], ADV_STAT.sworddance[2]) + 0.015 * tl('rapid3', 'extra') * ownedIn('主動') - flat;
     st.phys += dmg; st.magic += dmg;
+    st.def += 3 * tl('sworddance2', 'sig');   // 劍甲
     st.crit = Math.min(0.6, st.crit + 0.01 * tl('rapid', 'specB') + advSum('iaido', 'stat', ADV_STAT.iaido[1], ADV_STAT.iaido[2]) + 0.03 * passive('bladeheart') + (P.focus ? 0.08 * tl('rapid', 'affinity') : 0));
     st.critDmg = Math.min(4, st.critDmg + 0.06 * tl('iaido', 'specA') + 0.06 * tl('iaido2', 'sig') + 0.08 * tl('iaido3', 'extra') + 0.10 * passive('bladeheart'));
     st.atkSpeed = Math.min(2, st.atkSpeed + BS_STACK * (G.bsStack || 0) + 0.02 * tl('rapid', 'specA') + advSum('rapid', 'stat', ADV_STAT.rapid[1], ADV_STAT.rapid[2])
@@ -177,7 +178,7 @@ CLS_HOOK.bladesaint = {
       const len = BS_IAI_LEN * (1 + s.b.range) * (1 + 0.10 * tl('iaido', 'expand'));
       if ((e = nearest(len))) {
         const ang = Math.atan2(e.y - P.y, e.x - P.x), extra = bsExtra('iai') + (G.bsMirror ? 0.5 : 0);
-        const calmC = S.calm ? Math.min(0.20 + S.calm.b.far, (s.wait || 0) / Math.max(0.5, BASE_CD.iai) * (0.20 + S.calm.b.far)) * (1 + talentEff('calm')) : 0;
+        const calmC = S.calm ? Math.min(0.20 + S.calm.b.far, (s.wait || 0) / Math.max(0.5, s.cdFull || BASE_CD.iai) * (0.20 + S.calm.b.far)) * (1 + talentEff('calm')) : 0;
         if (S.calm && hasUlt('calm')) G.bsMirror = false;
         const hit = bsLine(P.x, P.y - 4, ang, len, BS_IAI_W * st.area, BASE_DMG.iai, 'iai', extra, () => Math.random() < calmC);
         let kills = 0, crit = false;
@@ -189,9 +190,10 @@ CLS_HOOK.bladesaint = {
         if (S.iaiM && kills) s.cd *= 1 - (0.20 + S.iaiM.b.far) * (1 + talentEff('iaiM'));
         if (S.issen && crit && G.t >= G.bsIssenT) { s.cd = 0.15; G.bsIssenT = G.t + 8; }
         if (Math.random() < 0.08 * tl('iaido', 'specA2')) s.cd = Math.min(s.cd, 0.2);
+        s.cdFull = Math.max(1.5, s.cd);   // 凝神以這一次實際的冷卻為準（至少 1.5 秒，一閃重置時不會瞬間疊滿）
         s.wait = 0; SFX.play('iai'); shake(2); P.atkT = 0; P.facing = e.x < P.x ? -1 : 1;
       }
-    } else if (S.iai) { S.iai.wait = (S.iai.wait || 0) + dt; if (S.calm && hasUlt('calm') && S.iai.wait >= BASE_CD.iai) G.bsMirror = true; }
+    } else if (S.iai) { S.iai.wait = (S.iai.wait || 0) + dt; if (S.calm && hasUlt('calm') && S.iai.wait >= (S.iai.cdFull || BASE_CD.iai) * 0.95) G.bsMirror = true; }
     // ---- 無想刀客專屬 ----
     if ((s = S.senjin) && s.cd <= 0) {
       const r = 150 * st.area, near = G.enemies.filter(o => !o.dead && !o.under && Math.hypot(o.x - P.x, o.y - P.y) <= r + o.r);

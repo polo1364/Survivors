@@ -72,7 +72,7 @@ function wlExtra(id) {
   return v;
 }
 function wlVuln(e, v, t) { if (!e.dead && v > 0) { e.vuln = Math.max(e.vulnT > 0 && e.vuln ? e.vuln : 0, v); e.vulnT = Math.max(e.vulnT || 0, t || 3); } }
-function wlSlow(e, k, t) { e.slowT = Math.max(e.slowT || 0, t); e.slowK = Math.min(e.slowK && e.slowT > 0 ? e.slowK : 1, k); }
+function wlSlow(e, k, t) { e.slowK = Math.min(e.slowK && e.slowT > 0 ? e.slowK : 1, k); e.slowT = Math.max(e.slowT || 0, t); }
 function wlNear(x, y, r) { return G.enemies.filter(o => !o.dead && !o.under && Math.hypot(o.x - x, o.y - y) <= r + o.r); }
 function wlCursed(e) { return e.wlC && e.wlC.t > 0; }
 function wlCurseDur() { const s = G.skills.curse; return WL_CURSE_T + (s ? s.b.dur : 0) + (hasUlt('curse') ? 3 * ultA('curse') : 0); }
@@ -325,7 +325,7 @@ CLS_HOOK.warlock = {
       if (hasUlt('mire')) m.r = m.r0 * (1 + 0.5 * ultA('mire') * Math.min(1, m.t / m.dur));
       const inside = wlNear(m.x, m.y, m.r);
       if (S.mireM) for (const o of inside) wlSlow(o, hasUlt('mireM') ? 0.6 : 0.8, 0.3);
-      if (S.fester) for (const o of inside) wlVuln(o, (hasUlt('fester') ? 0.25 : 0.15 + S.fester.b.far) * (1 + talentEff('fester')), 0.4);
+      if (S.fester) for (const o of inside) wlVuln(o, ((hasUlt('fester') ? 0.25 : 0.15) + S.fester.b.far) * (1 + talentEff('fester')), 0.4);
       if (m.tick <= 0 && sm) {
         m.tick += 0.5;
         const k = S.rotmire ? 1 + S.rotmire.b.dmg : 1;

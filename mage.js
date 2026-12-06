@@ -312,7 +312,7 @@ CLS_HOOK.mage = {
     const z = G.mfield;
     if (z) {
       z.t += dt;
-      for (const e of G.enemies) if (!e.dead && Math.hypot(e.x - P.x, e.y - P.y) <= z.r + e.r) { e.slowT = Math.max(e.slowT || 0, 0.3); e.slowK = Math.min(e.slowK && e.slowT > 0 ? e.slowK : 1, MG_FIELD_SLOW); e.vuln = Math.max(e.vulnT > 0 && e.vuln ? e.vuln : 0, z.vuln); e.vulnT = Math.max(e.vulnT || 0, 0.3); }
+      for (const e of G.enemies) if (!e.dead && Math.hypot(e.x - P.x, e.y - P.y) <= z.r + e.r) { e.slowK = Math.min(e.slowK && e.slowT > 0 ? e.slowK : 1, MG_FIELD_SLOW); e.slowT = Math.max(e.slowT || 0, 0.3); e.vuln = Math.max(e.vulnT > 0 && e.vuln ? e.vuln : 0, z.vuln); e.vulnT = Math.max(e.vulnT || 0, 0.3); }
       if (z.t >= z.dur) G.mfield = null;
     }
     for (const b of G.mzaps) b.t += dt;
