@@ -1,0 +1,257 @@
+class_name Inventory
+extends RefCounted
+## 同件裝備可跨職業共用。保存穩定編號，分解不會讓其餘配置錯位。
+const CAP := 200
+var gear := {}
+var worn := {}
+var cards := {}
+var pets := {}
+var evolution := {}
+var active := ""
+var stones := {}
+var reserve: Array = []
+var serial := 0
+var starters := {}
+
+
+func snapshot() -> Dictionary:
+	return {"gear":gear,"worn":worn,"cards":cards,"pets":pets,"active":active,
+		"evolution":evolution,"stones":stones,"reserve":reserve,"starters":starters}
+
+
+func restore(data: Variant) -> void:
+	if not data is Dictionary: return
+	if data.get("starters") is Dictionary:
+		for job in Jobs.IDS:
+			if data.starters.get(job)==true: starters[job] = true
+	for pair in [[cards,LootData.CARDS,"cards"],[pets,LootData.PETS,"pets"],[evolution,LootData.PETS,"evolution"],[stones,LootData.STONES+["通用"],"stones"]]:
+		var counts: Variant = data.get(pair[2])
+		if not counts is Dictionary: continue
+		for key in counts:
+			if key in pair[1] and typeof(counts[key]) in [TYPE_INT,TYPE_FLOAT]:
+				pair[0][key] = maxi(0,int(counts[key]))
+	if pets.has(data.get("active")): active = data.active
+	var items: Variant = data.get("gear")
+	if items is Dictionary:
+		for uid in items:
+			if not uid is String or not uid.is_valid_int() or not valid_gear(items[uid]): continue
+			gear[uid] = items[uid]
+			serial = maxi(serial,uid.to_int())
+	if data.get("reserve") is Array:
+		for g in data.reserve:
+			if valid_gear(g): reserve.append(g)
+	if data.get("worn") is Dictionary:
+		for job in data.worn:
+			if not data.worn[job] is Dictionary: continue
+			for slot in data.worn[job]:
+				var uid: Variant = data.worn[job][slot]
+				if job is String and slot is String and gear.has(uid): equip(job,uid,slot)
+			if job is String: fix_hands(job)
+
+
+# 舊存檔優先沿用已穿戴的武器或背包內的同款初始武器。
+func equip_starter(job: String) -> bool:
+	if job not in Jobs.IDS: return false
+	if starters.has(job): return true
+	if worn.get(job,{}).has("武器"):
+		starters[job] = true
+		return true
+	var base: String = Advancement.data.jobs[Advancement.cls(job)].starter
+	for uid in gear:
+		if gear[uid].get("legacy_base")==base and worn.get(job,{}).get("盾牌")!=uid:
+			if equip(job,uid,"武器"):
+				starters[job] = true
+				return true
+	if gear.size()>=CAP or not LegacyIds.GEAR.has(base): return false
+	var item := LegacySave.equipment({"base":base,"q":0,"tier":1,"roll":1,"slots":0})
+	receive([item],0)
+	if not equip(job,str(serial),"武器"):
+		gear.erase(str(serial))
+		serial -= 1
+		return false
+	starters[job] = true
+	return true
+
+
+func valid_gear(g: Variant) -> bool:
+	if not g is Dictionary or g.get("type")!="gear" or not LootData.BASE.has(g.get("id")): return false
+	for key in ["stage","q","plus"]:
+		if not typeof(g.get(key)) in [TYPE_FLOAT,TYPE_INT]: return false
+		g[key] = int(g[key])
+	if g.stage<1 or g.stage>6 or g.q<0 or g.q>5 or g.plus<0 or g.plus>10: return false
+	if g.get("prefix")!="" and not g.get("prefix") in GameData.ATTRS: return false
+	if g.get("extra")!="" and not RunItems.DATA.has(g.get("extra")): return false
+	if g.has("legacy_base"):
+		if not LegacyIds.GEAR.has(g.legacy_base) or not g.get("legacy_lines") is Array: return false
+		for key in ["rank","slots","prefix_value","roll"]:
+			if typeof(g.get(key)) not in [TYPE_FLOAT,TYPE_INT]: return false
+		if g.rank<1 or g.rank>3 or g.slots<0 or g.slots>4: return false
+		for line in g.legacy_lines:
+			if not line is Dictionary or not line.get("k") is String or typeof(line.get("v")) not in [TYPE_FLOAT,TYPE_INT]: return false
+	elif (g.q>0)!=(g.prefix!="") or (g.q>=3)!=(g.extra!=""): return false
+	if g.extra==LootData.BASE[g.id].item: return false
+	if not g.get("cards") is Array or g.cards.size()>LootData.sockets(g): return false
+	for id in g.cards:
+		if not LootData.CARDS.has(id) or g.cards.count(id)>1: return false
+	return true
+
+
+func receive(drops: Array, seconds: float) -> Dictionary:
+	var result := {"gear":0,"card":0,"egg":0,"stone":0,"gold":0,"overflow":0,"names":[]}
+	if active!="": pets[active] += floori(seconds/60.0)
+	for d in drops:
+		result[d.type] += d.get("count",1)
+		result.names.append(LootData.title(d))
+		match d.type:
+			"gear":
+				if gear.size()>=CAP:
+					reserve.append(d)
+					result.overflow += 1
+				else:
+					serial += 1
+					gear[str(serial)] = d
+			"card": cards[d.id] = cards.get(d.id,0)+1
+			"stone": stones[d.id] = stones.get(d.id,0)+d.count
+			"egg":
+				if pets.has(d.id): result.gold += 200
+				else: pets[d.id] = 0
+	return result
+
+
+static func weapon_type(g: Dictionary) -> String:
+	if g.is_empty(): return ""
+	return Advancement.data.weaponTypes.get(g.get("legacy_base",g.id),"")
+
+
+func main_type(job: String) -> String:
+	return weapon_type(gear.get(worn.get(job,{}).get("武器",""),{}))
+
+
+func can_equip(job: String, uid: String, slot: String) -> bool:
+	if not job in Jobs.IDS or not gear.has(uid): return false
+	var g: Dictionary = gear[uid]
+	var cls := Advancement.cls(job)
+	var rule: Dictionary = Advancement.data.classGear[cls]
+	var base: Dictionary = Advancement.data.bases.get(g.get("legacy_base",""),{})
+	if base.get("saint",false) and base.cls!=cls: return false
+	var origin: String = LootData.BASE[g.id].slot
+	if slot=="武器": return origin==slot and weapon_type(g) in rule.weapons
+	if slot=="盾牌":
+		if main_type(job) in Advancement.data.twoHand: return false
+		if origin==slot: return rule.shield
+		return origin=="武器" and rule.has("dual") and weapon_type(g)==rule.dual
+	return origin==slot or (slot=="飾品Ⅱ" and origin=="飾品")
+
+
+func fix_hands(job: String) -> void:
+	var slots: Dictionary = worn.get(job,{})
+	var off: String = slots.get("盾牌","")
+	if off=="": return
+	if not can_equip(job,off,"盾牌"): slots.erase("盾牌")
+	elif not slots.has("武器") and weapon_type(gear[off])!="":
+		slots.erase("盾牌")
+		slots["武器"] = off
+
+
+func equip(job: String, uid: String, slot: String) -> bool:
+	if not can_equip(job,uid,slot): return false
+	if not worn.has(job): worn[job] = {}
+	var old: Variant = worn[job].find_key(uid)
+	if old!=null: worn[job].erase(old)
+	worn[job][slot] = uid
+	if slot=="武器": fix_hands(job)
+	return true
+
+
+func socket(uid: String, id: String) -> bool:
+	if not gear.has(uid) or cards.get(id,0)<1: return false
+	var g: Dictionary = gear[uid]
+	if g.cards.size()>=LootData.sockets(g) or id in g.cards: return false
+	g.cards.append(id)
+	cards[id] -= 1
+	return true
+
+
+func unsocket(uid: String, id: String) -> bool:
+	if not gear.has(uid) or not gear[uid].cards.has(id): return false
+	gear[uid].cards.erase(id)
+	cards[id] = cards.get(id,0)+1
+	return true
+
+
+func in_use(uid: String) -> bool:
+	for slots in worn.values():
+		if slots.values().has(uid): return true
+	return false
+
+
+func dismantle(uid: String) -> int:
+	if not gear.has(uid) or in_use(uid): return 0
+	var g: Dictionary = gear[uid]
+	for id in g.cards.duplicate(): unsocket(uid,id)
+	if g.q>=3:
+		var stone := LootData.stone_id(g.stage)
+		stones[stone] = stones.get(stone,0)+1
+	gear.erase(uid)
+	if not reserve.is_empty(): receive([reserve.pop_front()],0)
+	return LootData.SELL[g.q]*g.stage
+
+
+func refine(uid: String, gold: int, roll: float) -> int:
+	if not gear.has(uid): return 0
+	var g: Dictionary = gear[uid]
+	var stone := LootData.stone_id(g.stage)
+	if stones.get(stone,0)<1: stone = "通用"
+	var cost: int = (g.plus+1)*50
+	if g.plus>=10 or gold<cost or stones.get(stone,0)<1: return 0
+	stones[stone] -= 1
+	g.plus = g.plus+1 if roll*100<LootData.SUCCESS[g.plus] else maxi(4,g.plus-1)
+	return cost
+
+
+func pet_level(id: String) -> int:
+	var level := 0
+	for threshold in LootData.BOND:
+		if pets.get(id,-1)>=threshold: level += 1
+	return level
+
+
+func pet_factor(id: String) -> float:
+	var evo := clampi(evolution.get(id,0),0,2)
+	return [1.0,5.0,7.0][evo]+(pet_level(id)-1)*(1.0 if evo==0 else 0.5)
+
+
+func score(job: String) -> int:
+	var sum := 0
+	for uid in worn.get(job,{}).values(): sum += LootData.score(gear[uid])
+	return sum
+
+
+func bonuses(job: String) -> Dictionary:
+	var result := {}
+	var used := {}
+	var saint := 0
+	for uid in worn.get(job,{}).values():
+		var g: Dictionary = gear[uid]
+		if g.has("legacy_base") and LegacyIds.GEAR[g.legacy_base].size()==4: saint += 1
+		_add(result,LootData.gear_stats(g,worn[job].get("盾牌")==uid))
+		for id in g.cards:
+			used[id] = used.get(id,0)+1
+			if used[id]<=3: _add(result,LootData.CARDS[id].stats)
+	if saint>=2: _add(result,{"phys_damage":0.08,"magic_damage":0.08})
+	if saint>=4: _add(result,{"crit_damage":0.25,"attack_speed":0.08})
+	if active!="": _add(result,LootData.PETS[active].stats,pet_factor(active))
+	return result
+
+
+func _add(total: Dictionary, values: Dictionary, factor := 1.0) -> void:
+	for key in values: total[key] = total.get(key,0)+values[key]*factor
+
+
+func apply(job: String, stats: CharacterStats) -> void:
+	var values := bonuses(job)
+	for attr in GameData.ATTRS:
+		if values.has(attr):
+			stats.add_attr(attr,values[attr])
+			values.erase(attr)
+	stats.add_bonus(values)

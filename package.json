@@ -6,11 +6,14 @@
   "description": "RPG Survivors desktop build",
   "main": "desktop/main.js",
   "scripts": {
-    "start": "electron .",
+    "start": "node tools/godot.js start",
     "i18n:extract": "node tools/i18n_extract.js",
-    "build:win": "node tools/build_desktop.js",
+    "build:win": "node tools/godot.js win",
     "i18n:build": "node tools/i18n_build.js",
-    "build:web": "node tools/build_web.js"
+    "build:web": "node tools/godot.js web",
+    "classic:start": "electron .",
+    "classic:build:web": "node tools/build_web.js",
+    "classic:build:win": "node tools/build_desktop.js"
   },
   "devDependencies": {
     "@electron/packager": "^20.3.1",

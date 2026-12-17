@@ -1,0 +1,301 @@
+class_name BattleEffects
+extends Node2D
+## World-space draw commands from the shared skill, status and boss logic.
+var commands: Array = []
+var sheets := {}
+var hero: Player
+var colors := {}
+var gradients := {}
+var masks := {}
+var font: Font
+static var filtered := {}
+
+
+# Canvas low-quality smoothing uses bilinear sampling within one mip level.
+static func effect_texture(file: String, tex: Texture2D, level: int) -> Texture2D:
+	var key := str(file,":",level)
+	if filtered.has(key): return filtered[key]
+	var img := tex.get_image()
+	if img == null: return tex
+	if img.is_compressed(): img.decompress()
+	for i in level: img.shrink_x2()
+	filtered[key] = ImageTexture.create_from_image(img)
+	return filtered[key]
+
+
+func present(frame: Array) -> void:
+	commands = frame
+	queue_redraw()
+
+
+func tint(style: String, opacity: float) -> Color:
+	var result := Color.WHITE
+	if style.begins_with("rgb"):
+		var channels := style.get_slice("(",1).trim_suffix(")").split(",")
+		if channels.size()>=3:
+			result = Color(float(channels[0])/255,float(channels[1])/255,float(channels[2])/255,float(channels[3]) if channels.size()>3 else 1.0)
+	else:
+		if not colors.has(style): colors[style] = Color.from_string(style,Color.WHITE)
+		result = colors[style]
+	result.a = clampf(result.a*opacity,0,1)
+	return result
+
+
+func _draw() -> void:
+	for op in commands:
+		match op[0]:
+			"image","path":
+				var m: Array = op[1]
+				var tx := Transform2D(Vector2(m[0],m[1]),Vector2(m[2],m[3]),Vector2(m[4],m[5]))
+				if is_zero_approx(tx.determinant()): continue
+				draw_set_transform_matrix(tx)
+				if op[0]=="image": image_command(op)
+				else: path_command(op)
+				draw_set_transform(Vector2.ZERO)
+			"text":
+				var size := int(op[7])
+				var text := tr(str(op[3]))
+				var pos := Vector2(op[1]-font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x/2,op[2])
+				if hero and absf(op[1]-hero.position.x)<48 and absf(op[2]-hero.position.y+35)<49:
+					pos.x += 58 if op[1]>=hero.position.x else -58
+				var color := tint(op[4],op[6])
+				if op[5]>0: draw_string_outline(font,pos,text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,int(op[5]),color)
+				else: draw_string(font,pos,text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,color)
+			"ghost":
+				var shade := Color(0.35,0.35,0.35,op[5]) if op[8] else Color(1,1,1,op[5])
+				draw_set_transform(Vector2(op[1],op[2]),0,Vector2(-1 if op[4] else 1,1))
+				if hero.model.parts:
+					hero.model.draw(self,op[6],op[7],Vector2(op[1],op[2]),op[3]/212.0,op[4],shade)
+				elif hero.job_art:
+					var width: float = op[3]*1.1
+					var pose := 2 if op[6]=="attack" else 1 if op[6]=="move" else 0
+					draw_texture_rect_region(hero.job_art.atlas,Rect2(-width/2,-width,width,width),Rect2(pose*256,0,256,256),shade)
+				else: SpriteLibrary.draw_frame(self,"swordsman",op[6],int(op[7]*10)%3,0,op[3],false,shade)
+				draw_set_transform(Vector2.ZERO)
+
+
+func image_command(op: Array) -> void:
+	var file: String = op[3]
+	if file!=file.get_file() or not file.ends_with(".webp"): return
+	if op.size()>=10 and hero:
+		var slot := int(op[8])
+		var frame := int(op[9])
+		if not sheets.has(slot): sheets[slot] = SkillFx.sheet(hero.job_index,slot)
+		var r: Array = op[4]
+		var src := Rect2(frame%4*192,frame/4*192,192,192)
+		draw_texture_rect_region(sheets[slot],Rect2(r[0],r[1],r[2],r[3]),src,Color(1,1,1,op[2]))
+		return
+	var tex := SpriteLibrary.texture("battle/"+file)
+	if tex==null: return
+	var args: Array = op[4]
+	var offset := args.size()-4
+	var rect := Rect2(args[offset],args[offset+1],args[offset+2],args[offset+3])
+	if not rect.has_area(): return
+	var source := Rect2(args[0],args[1],args[2],args[3]) if offset==4 else Rect2(Vector2.ZERO,tex.get_size())
+	if op[5]!=null:
+		var clip: Array = op[5]
+		if clip[0] is Array:
+			for circle in clip:
+				var vertices := PackedVector2Array()
+				var uv := PackedVector2Array()
+				for j in 16:
+					var p: Vector2 = Vector2(circle[0],circle[1])+Vector2.from_angle(j*TAU/16)*circle[2]
+					vertices.append(p)
+					uv.append((source.position+(p-rect.position)*source.size/rect.size)/tex.get_size())
+				draw_colored_polygon(vertices,Color(1,1,1,op[2]),uv,tex)
+			return
+		var visible_part := rect.intersection(Rect2(clip[0],clip[1],clip[2],clip[3]))
+		if not visible_part.has_area(): return
+		source.position += (visible_part.position-rect.position)*source.size/rect.size
+		source.size *= visible_part.size/rect.size
+		rect = visible_part
+	if op[6]>0:
+		var scale_factor := maxf(0.001,Vector2(op[1][0],op[1][1]).length())
+		var sigma: float = op[6]*0.5/scale_factor
+		var pad := Vector2.ONE*sigma*3
+		var mask := shadow_mask(tex,source,rect.size,sigma)
+		draw_texture_rect(mask,Rect2(rect.position-pad,rect.size+pad*2),false,tint(op[7],op[2]))
+	if offset==0 and (file.begins_with("fx_") or file.begins_with("star_") or file.begins_with("icon_")):
+		var ratio := source.size.x/(rect.size.x*maxf(0.001,Vector2(op[1][0],op[1][1]).length()))
+		if ratio>=2:
+			var level := mini(5,floori(log(ratio)/log(2)))
+			var original := tex.get_size()
+			tex = effect_texture(file,tex,level)
+			source = Rect2(source.position*tex.get_size()/original,source.size*tex.get_size()/original)
+	draw_texture_rect_region(tex,rect,source,Color(1,1,1,clampf(op[2],0,1)))
+
+
+func path_command(op: Array) -> void:
+	var width: float = op[4]
+	var path: Array = op[5]
+	var style: Variant = op[3]
+	if style is Dictionary:
+		gradient_fill(style,op[2],path)
+		return
+	if not style is String: return
+	var color := tint(style,op[2])
+	if color.a<=0: return
+	var points := PackedVector2Array()
+	if path[0] is String and path[0]=="arc":
+		var center := Vector2(path[1],path[2])
+		var radii := Vector2(path[3],path[4])
+		if radii.x<=0 or radii.y<=0 or is_zero_approx(path[7]): return
+		if radii.x==radii.y and (width==0 or op[6]==0):
+			if absf(path[7])>=TAU-0.0001 and op.size()>8 and op[7]>0:
+				var sigma: float = op[7]*0.5
+				var radius := radii.x
+				var extent := radius+width*0.5+3*sigma
+				var key := str("circle:",roundi(radius*2),":",width,":",sigma)
+				if not masks.has(key):
+					var side := ceili(extent*6/sigma)
+					var pixels := PackedFloat32Array()
+					pixels.resize(side*side)
+					for y in side:
+						for x in side:
+							var d := (Vector2(x+0.5,y+0.5)*2/side-Vector2.ONE).length()*extent-radius
+							if width>0: d = absf(d)-width*0.5
+							pixels[y*side+x] = clampf(0.5-d*3/sigma,0,1)
+					blur_mask(key,pixels,side,side)
+				draw_texture_rect(masks[key],Rect2(center-Vector2.ONE*extent,Vector2.ONE*extent*2),false,tint(op[8],color.a))
+			if absf(path[7])>=TAU-0.0001:
+				draw_circle(center,radii.x,color,width==0,-1.0 if width==0 else width,true)
+				return
+			if width>0:
+				draw_arc(center,radii.x,path[6],path[6]+path[7],42,color,width,true)
+				return
+		for i in 49:
+			points.append(center+(Vector2.from_angle(path[6]+path[7]*i/48.0)*radii).rotated(path[5]))
+	else:
+		for i in range(0,path.size()-1,2): points.append(Vector2(path[i],path[i+1]))
+	if width>0:
+		var rounded: bool = op.size()>9 and op[9]
+		if op.size()>8 and op[7]>0:
+			line_shadow(points,width,op[7]*0.5,tint(op[8],color.a))
+		if rounded and op[6]==0 and op[7]>0:
+			for i in range(1,points.size()): draw_line(points[i-1],points[i],color,width,true)
+			for p in points: draw_circle(p,width/2,color,true,-1,true)
+			return
+		if rounded and op[6]==0:
+			for p in points: draw_circle(p,width/2,color)
+		if op[6]>0:
+			var distance := 0.0
+			for i in range(1,points.size()):
+				var length := points[i-1].distance_to(points[i])
+				if length>=op[6]*2: draw_dashed_line(points[i-1],points[i],color,width,op[6])
+				elif int(distance/op[6])%2==0: draw_line(points[i-1],points[i],color,width,true)
+				distance += length
+		else: draw_polyline(points,color,width,true)
+	elif points.size()>=3:
+		if points[0].is_equal_approx(points[-1]): points.resize(points.size()-1)
+		if points.size()>=3 and not Geometry2D.triangulate_polygon(points).is_empty():
+			draw_colored_polygon(points,color)
+
+
+# Battle gradients use concentric circles or a vertical beam. Keep the gradient
+# fixed in local space while the beam's painted rectangle shrinks.
+func gradient_fill(style: Dictionary, opacity: float, path: Array) -> void:
+	var args: Array = style.args
+	if style.stops.is_empty(): return
+	var radial := args.size()==6
+	var inner: float = args[2]/args[5] if radial and args[5]>0 else 0
+	var key := str(style.stops,":",inner,":",radial)
+	if not gradients.has(key):
+		var gradient := Gradient.new()
+		gradient.offsets = PackedFloat32Array(style.stops.map(func(stop): return lerpf(inner,1,stop[0])))
+		gradient.colors = PackedColorArray(style.stops.map(func(stop): return tint(stop[1],1)))
+		var tex := GradientTexture2D.new()
+		tex.width = 256 if radial else 2
+		tex.height = 256
+		tex.fill = GradientTexture2D.FILL_RADIAL if radial else GradientTexture2D.FILL_LINEAR
+		tex.fill_from = Vector2(0.5,0.5) if radial else Vector2.ZERO
+		tex.fill_to = Vector2(1,0.5) if radial else Vector2.DOWN
+		tex.gradient = gradient
+		if gradients.size()>=64: gradients.erase(gradients.keys()[0])
+		gradients[key] = tex
+	var texture: Texture2D = gradients[key]
+	var mod := Color(1,1,1,opacity)
+	if radial:
+		var r: float = args[5]
+		if r<=0: return
+		var center := Vector2(args[3],args[4])
+		var pts := PackedVector2Array()
+		var uv := PackedVector2Array()
+		for i in 80:
+			var v := Vector2.from_angle(i*TAU/80)
+			pts.append(center+v*r)
+			uv.append(Vector2.ONE*0.5+v*0.5)
+		draw_colored_polygon(pts,mod,uv,texture)
+	elif path.size()>=8 and args[3]!=args[1]:
+		var rect := Rect2(path[0],path[1],path[2]-path[0],path[5]-path[1])
+		var k: float = 256.0/(args[3]-args[1])
+		draw_texture_rect_region(texture,rect,Rect2(0,(path[1]-args[1])*k,2,rect.size.y*k),mod)
+
+
+# Rasterize a single stroke mask so overlapping segments and end caps share
+# one shadow. The lightning geometry stays fixed while its opacity fades.
+func line_shadow(points: PackedVector2Array, width: float, sigma: float, color: Color) -> void:
+	if points.size()<2: return
+	var bounds := Rect2(points[0],Vector2.ZERO)
+	for p in points: bounds = bounds.expand(p)
+	bounds = bounds.grow(3*sigma+width/2)
+	var step := sigma/3.0
+	var size := Vector2i((bounds.size/step).ceil())
+	if size.x*size.y>65536: return
+	var key := str("line:",points,":",width,":",sigma)
+	if not masks.has(key):
+		var pixels := PackedFloat32Array()
+		pixels.resize(size.x*size.y)
+		var radius := width/(step*2)
+		for i in range(1,points.size()):
+			var a := (points[i-1]-bounds.position)/step
+			var b := (points[i]-bounds.position)/step
+			var box := Rect2(a,b-a).abs().grow(radius+1)
+			for y in range(floori(box.position.y),ceili(box.end.y)):
+				for x in range(floori(box.position.x),ceili(box.end.x)):
+					var p := Vector2(x+0.5,y+0.5)
+					var dist := p.distance_to(Geometry2D.get_closest_point_to_segment(p,a,b))
+					var index := y*size.x+x
+					pixels[index] = maxf(pixels[index],clampf(radius+0.5-dist,0,1))
+		blur_mask(key,pixels,size.x,size.y)
+	draw_texture_rect(masks[key],Rect2(bounds.position,Vector2(size)*step),false,color)
+
+
+# Canvas shadowBlur uses half the blur value as sigma. Blur only the alpha
+# channel, then tint at draw time. Three box passes approximate the Gaussian.
+func shadow_mask(tex: Texture2D, source: Rect2, extent: Vector2, sigma: float) -> Texture2D:
+	var size := Vector2i((extent*3.0/sigma).round().clamp(Vector2.ONE,Vector2.ONE*128))
+	var key := str(tex.get_instance_id(),source,size)
+	if masks.has(key): return masks[key]
+	var img := tex.get_image()
+	if img.is_compressed(): img.decompress()
+	img = img.get_region(Rect2i(source))
+	img.resize(size.x,size.y,Image.INTERPOLATE_LANCZOS)
+	var w := size.x+18
+	var h := size.y+18
+	var alpha := PackedFloat32Array()
+	alpha.resize(w*h)
+	for y in size.y:
+		for x in size.x: alpha[(y+9)*w+x+9] = img.get_pixel(x,y).a
+	return blur_mask(key,alpha,w,h)
+
+
+func blur_mask(key: String, alpha: PackedFloat32Array, w: int, h: int) -> Texture2D:
+	for radius in [2,2,3]:
+		for axis in [1,w]:
+			var next := PackedFloat32Array()
+			next.resize(w*h)
+			var length := w if axis==1 else h
+			for row in (h if axis==1 else w):
+				var start := row*w if axis==1 else row
+				var sum := 0.0
+				for i in range(-radius,length):
+					if i+radius<length: sum += alpha[start+(i+radius)*axis]
+					if i>radius: sum -= alpha[start+(i-radius-1)*axis]
+					if i>=0: next[start+i*axis] = sum/(2*radius+1)
+			alpha = next
+	var mask := Image.create(w,h,false,Image.FORMAT_RGBA8)
+	for y in h:
+		for x in w: mask.set_pixel(x,y,Color(1,1,1,alpha[y*w+x]))
+	if masks.size()>=96: masks.erase(masks.keys()[0])
+	masks[key] = ImageTexture.create_from_image(mask)
+	return masks[key]

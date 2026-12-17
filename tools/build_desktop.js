@@ -1,14 +1,14 @@
-// 打包 Windows 桌面版（給 itch.io 上傳）：npm run build:win
-// 1. 只把遊戲執行時用得到的檔案複製到 dist/stage（不含 assets/ 的 PNG 原圖、art_source、備份檔、工具）
-// 2. 用 @electron/packager 包成 dist/RPG Survivors-win32-x64/
-// 3. 壓成 dist/RPG-Survivors-windows-x64.zip，這個 zip 直接上傳到 itch.io
+// 打包 Windows 桌面版（給 itch.io 上傳）：npm run classic:build:win
+// 1. 只把遊戲執行時用得到的檔案複製到 dist/original-electron/stage（不含 assets/ 的 PNG 原圖、art_source、備份檔、工具）
+// 2. 用 @electron/packager 包成 dist/original-electron/RPG Survivors-win32-x64/
+// 3. 壓成 dist/original-electron/RPG-Survivors-windows-x64.zip，這個 zip 直接上傳到 itch.io
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
-const DIST = path.join(ROOT, 'dist');
+const DIST = path.join(ROOT, 'dist', process.argv.includes('--transfer-only')?'save-import':'original-electron');
 const STAGE = path.join(DIST, 'stage');
 const NAME = 'RPG Survivors';
 const ZIP = path.join(DIST, 'RPG-Survivors-windows-x64.zip');
@@ -29,17 +29,20 @@ function copyDir(src, dst, filter = () => true) {
 
   fs.rmSync(STAGE, { recursive: true, force: true });
   fs.mkdirSync(STAGE, { recursive: true });
-  for (const f of fs.readdirSync(ROOT)) {
+  if (!process.argv.includes('--transfer-only')) for (const f of fs.readdirSync(ROOT)) {
     if (isBak(f)) continue;
     if (f === 'index.html' || f === 'manifest.webmanifest' || (f.endsWith('.js') && f !== 'sw.js')) fs.copyFileSync(path.join(ROOT, f), path.join(STAGE, f));
   }
-  for (const d of ['img', 'lang', 'icons', 'desktop']) copyDir(path.join(ROOT, d), path.join(STAGE, d));
-  copyDir(path.join(ROOT, 'assets', 'sfx'), path.join(STAGE, 'assets', 'sfx'));
+  const transferOnly=process.argv.includes('--transfer-only');
+  for (const d of transferOnly?['desktop']:['img', 'lang', 'icons', 'desktop']) copyDir(path.join(ROOT, d), path.join(STAGE, d));
+  if (!transferOnly) copyDir(path.join(ROOT, 'assets', 'sfx'), path.join(STAGE, 'assets', 'sfx'));
   fs.writeFileSync(path.join(STAGE, 'package.json'), JSON.stringify({
     name: pkg.name, productName: NAME, version: pkg.version, description: NAME, main: 'desktop/main.js',
   }, null, 2));
-  if (!fs.existsSync(path.join(STAGE, 'lang', 'en.js'))) throw new Error('lang/en.js 不存在，先跑 npm run i18n:build');
+  if (!transferOnly && !fs.existsSync(path.join(STAGE, 'lang', 'en.js'))) throw new Error('lang/en.js 不存在，先跑 npm run i18n:build');
 
+  fs.copyFileSync(path.join(__dirname, 'legacy_bridge.js'), path.join(STAGE,'desktop','legacy_bridge.js'));
+  fs.writeFileSync(path.join(STAGE,'desktop','transfer.html'), '<!doctype html><meta charset="utf-8"><script src="legacy_bridge.js"></script>');
   const out = await packager({
     dir: STAGE, out: DIST, name: NAME, executableName: NAME, platform: 'win32', arch: 'x64',
     icon: path.join(ROOT, 'desktop', 'icon.ico'), asar: true, overwrite: true, prune: false,

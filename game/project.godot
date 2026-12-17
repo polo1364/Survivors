@@ -1,0 +1,48 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="RPG Survivors"
+run/main_scene="res://scenes/title.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[autoload]
+
+HoverTips="*res://autoload/hover_tips.gd"
+
+Sounds="*res://autoload/sounds.gd"
+
+InputSetup="*res://autoload/input_setup.gd"
+SaveData="*res://autoload/save_data.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[gui]
+
+theme/custom_font="res://assets/fonts/body.tres"
+
+[layer_names]
+
+2d_physics/layer_1="玩家"
+2d_physics/layer_2="敵人"
+2d_physics/layer_3="玩家的攻擊"
+2d_physics/layer_4="敵人的彈幕"
+2d_physics/layer_5="拾取物"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

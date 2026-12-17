@@ -14,7 +14,8 @@ protocol.registerSchemesAsPrivileged([
 ]);
 app.setName('RPG Survivors');
 
-if (!app.requestSingleInstanceLock()) app.quit();
+const transfer = process.argv.includes('--legacy-backup');
+if (!app.requestSingleInstanceLock()) app.exit(1);
 
 // ── 畫面設定（全螢幕／視窗與視窗解析度）：存在 %APPDATA%\RPG Survivors\display.json，遊戲的設定頁透過 preload.js 讀寫 ──
 const RES = [[1280, 720], [1366, 768], [1600, 900], [1920, 1080], [2560, 1440], [3840, 2160]];
@@ -141,6 +142,15 @@ app.whenReady().then(() => {
     if (!file.startsWith(ROOT + path.sep)) return new Response('forbidden', { status: 403 });
     return net.fetch(pathToFileURL(file).toString());
   });
-  createWindow();
+  if (transfer) {
+    // Use the original app origin and partition without starting a run.
+    win = new BrowserWindow({show:false,webPreferences:{sandbox:true,contextIsolation:true}});
+    win.loadURL('app://game/desktop/transfer.html').then(async () => {
+      const raw = await win.webContents.executeJavaScript('window.legacyBackup()');
+      if (!Object.keys(JSON.parse(raw).saves).length) return app.exit(2);
+      fs.writeFileSync(path.join(app.getPath('userData'),'rpgs-transfer.json'),raw);
+      app.exit(0);
+    }).catch(() => app.exit(1));
+  } else createWindow();
 });
 app.on('window-all-closed', () => app.quit());

@@ -1,11 +1,11 @@
-// 打包 itch.io 網頁版（在瀏覽器裡直接玩）：npm run build:web
+// 打包 itch.io 網頁版（在瀏覽器裡直接玩）：npm run classic:build:web
 // itch.io 的網頁遊戲 zip 最多 1000 個檔案，但 img/ 有三千多張圖，所以：
-// 1. 圖片依檔名分組，合併成 dist/web/pk/*.bin 幾十個資料包，另寫一份 pk/index.json（每張圖在哪個包、第幾個位元組、多長）
+// 1. 圖片依檔名分組，合併成 dist/original-electron/web/pk/*.bin 幾十個資料包，另寫一份 pk/index.json（每張圖在哪個包、第幾個位元組、多長）
 // 2. 網頁版多一個 service worker（sw_itch.js），攔下遊戲對 img/xxx 的請求，從資料包切出那張圖回傳。
 //    遊戲程式完全不用改，用到哪包才下載哪包，下載過的存在瀏覽器快取。
 // 3. index.html 是一個很小的啟動頁：先裝好 service worker，再轉到 game.html（原本的 index.html）。
 //    瀏覽器不給裝（無痕視窗、封鎖第三方 Cookie 等）時，顯示說明與「在新分頁開啟」按鈕。
-// 4. 壓成 dist/RPG-Survivors-web.zip，上傳到 itch.io 時勾「This file will be played in the browser」。
+// 4. 壓成 dist/original-electron/RPG-Survivors-web.zip，上傳到 itch.io 時勾「This file will be played in the browser」。
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -13,7 +13,7 @@ const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
-const DIST = path.join(ROOT, 'dist');
+const DIST = path.join(ROOT, 'dist', 'original-electron');
 const WEB = path.join(DIST, 'web');
 const ZIP = path.join(DIST, 'RPG-Survivors-web.zip');
 const PACK_MAX = 2 * 1048576;   // 每包大約 2 MB：太大會讓第一次用到某隻怪時等比較久，太小檔案數會變多

@@ -1,0 +1,354 @@
+class_name SaveStore
+extends Node
+## 跨局保留的進度與存檔（GDD §7.7、§7.9）。以 SaveData 的名字自動載入。
+## 目前保存：金幣、基礎等級、各職業的職業等級、通關的關卡、累計統計。
+## 每一局結束時依表現結算一次經驗，結算完自動存檔。
+
+const SAVE_PATH := "user://save.json"
+## 用測試腳本（-s）執行時改用這個檔，而且每次從全新的進度開始，不會動到真正的存檔。
+const TEST_SAVE_PATH := "user://save_test.json"
+
+const MAX_LEVEL := 50
+## 一開始就有的屬性點，以及基礎等級每升一級再給幾點。
+const START_ATTR_POINTS := 10
+const ATTR_POINTS_PER_LEVEL := 2
+## 結算經驗的算法：每擊殺一隻、每存活一分鐘各給多少。
+const EXP_PER_KILL := 0.2
+const EXP_PER_MINUTE := 20.0
+
+var pending_trial := "" # Session only. Trial rewards never enter the expedition save.
+var legacy := {}
+var path := SAVE_PATH
+var base_level := 1
+var base_exp := 0.0
+## 職業 id → {"level": 等級, "exp": 目前累積的經驗}。
+## 本次出發的目的地，重試沿用，讀檔後回城重選。
+var destination := 1
+var selected_job := "swordsman"
+var jobs := {}
+## 屬性配點：職業 id → {屬性: 投入幾點}。每個職業各有一套。
+var allocations := {}
+## 天賦：職業 id → {"分支:節點": 等級}。
+var talents := {}
+## 單一屬性最多投入幾點。
+const ATTR_ALLOC_CAP := 30
+## 已經通關的關卡編號。
+var cleared_stages: Array = []
+var total_runs := 0
+var total_kills := 0
+var inventory := Inventory.new()
+var gold := 0
+var best_time := 0.0
+
+
+func _ready() -> void:
+	# 用 -s 執行測試腳本時，主迴圈本身掛著那支腳本；正常執行遊戲時沒有。
+	# （引擎自己的命令列參數不會出現在 OS.get_cmdline_args() 裡，所以不能用參數判斷。）
+	if Engine.get_main_loop().get_script() != null:
+		path = TEST_SAVE_PATH
+		reset()
+	else:
+		if FileAccess.file_exists("user://active.txt"):
+			var hero := FileAccess.get_file_as_string("user://active.txt")
+			if hero==hero.get_file() and hero.begins_with("hero-") and hero.ends_with(".json") and FileAccess.file_exists("user://"+hero):
+				path = "user://"+hero
+		load_file()
+
+
+func switch_profile(file: String) -> bool:
+	if file!=SAVE_PATH and not (file.begins_with("user://hero-") and file=="user://"+file.get_file() and file.ends_with(".json")): return false
+	var previous := path
+	path = file
+	if file!=SAVE_PATH and not load_file():
+		path = previous
+		load_file()
+		return false
+	if file==SAVE_PATH: load_file()
+	var active := FileAccess.open("user://active.txt",FileAccess.WRITE)
+	if active: active.store_string(path.get_file())
+	return active!=null
+
+
+## 有沒有存檔可以讀。
+func has_save() -> bool:
+	return FileAccess.file_exists(path)
+
+
+## 開始新遊戲：清掉所有進度，並立刻寫成一份全新的存檔。
+func new_game() -> void:
+	reset()
+	save_file()
+
+
+func stage_open(number: int) -> bool:
+	return number>=1 and number<=StageData.TITLES.size() and (number==1 or cleared_stages.has(number-1) or cleared_stages.has(number))
+
+
+## 回到全新的進度（不寫檔）。
+func reset() -> void:
+	pending_trial = ""
+	legacy = {}
+	inventory = Inventory.new()
+	destination = 1
+	base_level = 1
+	base_exp = 0.0
+	selected_job = "swordsman"
+	jobs = {}
+	allocations = {}
+	talents = {}
+	cleared_stages = []
+	total_runs = 0
+	total_kills = 0
+	gold = 0
+	best_time = 0.0
+
+
+## 基礎等級從 level 升到下一級需要多少經驗。
+static func base_exp_needed(level: int) -> float:
+	return 100.0 * level
+
+
+## 職業等級從 level 升到下一級需要多少經驗。
+static func job_exp_needed(level: int) -> float:
+	return 80.0 * level
+
+
+## 一局結束時依表現給多少經驗（基礎經驗與職業經驗數量相同）。
+static func run_exp(kills: int, seconds: float) -> float:
+	return kills * EXP_PER_KILL + seconds / 60.0 * EXP_PER_MINUTE
+
+
+func job_level(job: String) -> int:
+	return jobs.get(job, {}).get("level", 1)
+
+
+func job_exp(job: String) -> float:
+	return jobs.get(job, {}).get("exp", 0.0)
+
+
+## 目前總共有多少屬性點（用掉的也算）。
+func attr_points() -> int:
+	return START_ATTR_POINTS + ATTR_POINTS_PER_LEVEL * (base_level - 1)
+
+
+## 某個職業總共有多少天賦點：職業等級的每一級 1 點。
+func talent_points(job: String) -> int:
+	return mini(20,job_level(job)) if legacy.get('ranks',{}).get(job,0)>0 else job_level(job)
+
+
+# ---------------------------------------------------------------- 屬性配點
+
+## 某項屬性已經投入 current 點時，再加 1 點要花多少屬性點（越高越貴）；到上限了回傳 -1。
+static func attr_cost(current: int) -> int:
+	if current >= ATTR_ALLOC_CAP:
+		return -1
+	return current / 10 + 1
+
+
+## 把一項屬性從 0 點到 points 一共要花多少屬性點。
+static func attr_total_cost(points: int) -> int:
+	var total := 0
+	for index in points:
+		total += attr_cost(index)
+	return total
+
+
+func allocated(job: String, attr: String) -> int:
+	return allocations.get(job, {}).get(attr, 0)
+
+
+func attr_points_spent(job: String) -> int:
+	var total := 0
+	var plan: Dictionary = allocations.get(job, {})
+	for attr: String in plan:
+		total += attr_total_cost(plan[attr])
+	return total
+
+
+func attr_points_left(job: String) -> int:
+	return attr_points() - attr_points_spent(job)
+
+
+## 在一項屬性上再投入 1 點。點數不夠或到上限就不動，回傳 false。
+func add_attr_point(job: String, attr: String) -> bool:
+	var cost := attr_cost(allocated(job, attr))
+	if cost < 0 or cost > attr_points_left(job):
+		return false
+	if not allocations.has(job):
+		allocations[job] = {}
+	allocations[job][attr] = allocated(job, attr) + 1
+	save_file()
+	return true
+
+
+## 從一項屬性上拿回 1 點（退還當初花的屬性點）。
+func remove_attr_point(job: String, attr: String) -> bool:
+	if allocated(job, attr) <= 0:
+		return false
+	allocations[job][attr] -= 1
+	save_file()
+	return true
+
+
+## 重置這個職業的配點，屬性點全部退回。免費。
+func reset_attrs(job: String) -> void:
+	allocations[job] = {}
+	save_file()
+
+
+# ---------------------------------------------------------------- 天賦
+
+func talent_levels(job: String) -> Dictionary:
+	return talents.get(job, {})
+
+
+func talent_points_left(job: String) -> int:
+	return talent_points(job) - TalentData.spent(talent_levels(job))
+
+
+## 把一個天賦節點再點一級。條件不符就不動，回傳 false。
+func learn_talent(job: String, branch_id: String, node_id: String) -> bool:
+	if TalentData.blocked_reason(talent_levels(job), talent_points_left(job), branch_id, node_id) != "":
+		return false
+	if not talents.has(job):
+		talents[job] = {}
+	var node_key := TalentData.key(branch_id, node_id)
+	talents[job][node_key] = talents[job].get(node_key, 0) + 1
+	save_file()
+	return true
+
+
+## 重置這個職業的天賦，天賦點全部退回。免費。
+func reset_talents(job: String) -> void:
+	talents[job] = {}
+	save_file()
+
+
+## 把經驗加上去並處理升級。回傳 [新的等級, 剩下的經驗]。滿級之後經驗不再累積。
+static func _gain(level: int, current: float, amount: float, per_level: float, cap := MAX_LEVEL) -> Array:
+	current += amount
+	while level < cap and current >= per_level * level:
+		current -= per_level * level
+		level += 1
+	if level >= cap:
+		current = 0.0
+	return [level, current]
+
+
+## 結算一局：加經驗、記錄通關與統計，然後存檔。
+## 回傳這次結算的內容，給結算畫面顯示。
+func settle_run(job: String, kills: int, seconds: float, stage: int, cleared: bool, unspent: int = 0, drops: Array = [], exp_rate := 1.0) -> Dictionary:
+	var gained := run_exp(kills, seconds)*exp_rate
+	if legacy.has("id") or Advancement.rank(self)>0: gained = roundf(gained)
+	var gold_gained := maxi(0, unspent) + maxi(0, floori(seconds / 60.0)) * 20 + (300 if cleared else 0)
+	var loot := inventory.receive(drops,seconds)
+	gold_gained += int(loot.gold)
+	gold += gold_gained
+	var result := {
+		"gold": gold_gained,
+		"loot": loot,
+		"exp": gained,
+		"base_before": base_level,
+		"job_before": job_level(job),
+		"attr_points_before": attr_points(),
+	}
+	var cap := 75 if Advancement.rank(self)==2 or legacy.has("id") else MAX_LEVEL
+	var base_after := _gain(base_level, base_exp, gained, 100.0,maxi(cap,base_level))
+	base_level = base_after[0]
+	base_exp = base_after[1]
+	var job_after := _gain(job_level(job), job_exp(job), gained, 40.0 if legacy.has("id") or Advancement.rank(self)>0 else 80.0,maxi(cap,job_level(job)))
+	jobs[job] = {"level": job_after[0], "exp": job_after[1]}
+
+	if cleared and not cleared_stages.has(stage):
+		cleared_stages.append(stage)
+	total_runs += 1
+	total_kills += kills
+	best_time = maxf(best_time, seconds)
+
+	result["base_after"] = base_level
+	result["job_after"] = job_level(job)
+	result["attr_points_gained"] = attr_points() - int(result["attr_points_before"])
+	result["talent_points_gained"] = job_level(job) - int(result["job_before"])
+	result.saved = save_file()
+	return result
+
+
+func to_dict() -> Dictionary:
+	return {
+		"version": 1,
+		"inventory": inventory.snapshot(),
+		"legacy":legacy,
+		"base_level": base_level,
+		"base_exp": base_exp,
+		"selected_job": selected_job,
+		"jobs": jobs,
+		"allocations": allocations,
+		"talents": talents,
+		"cleared_stages": cleared_stages,
+		"total_runs": total_runs,
+		"total_kills": total_kills,
+		"gold": gold,
+		"best_time": best_time,
+	}
+
+
+func from_dict(data: Dictionary) -> void:
+	reset()
+	inventory.restore(data.get("inventory"))
+	if data.get("legacy") is Dictionary: legacy = data.legacy
+	base_level = clampi(int(data.get("base_level", 1)), 1, 75)
+	base_exp = float(data.get("base_exp", 0.0))
+	if Jobs.IDS.has(data.get("selected_job")):
+		selected_job = data.selected_job
+	if legacy.get("run") is Dictionary and data.get("inventory") is Dictionary:
+		var saved: Variant = data.inventory.get("worn")
+		if saved is Dictionary and saved.get(selected_job) is Dictionary:
+			for hand in ["武器","盾牌"]:
+				if saved[selected_job].get(hand)!=inventory.worn.get(selected_job,{}).get(hand):
+					legacy.run.rebuildGear = true
+	var saved_jobs: Dictionary = data.get("jobs", {})
+	for job: String in saved_jobs:
+		var entry: Dictionary = saved_jobs[job]
+		jobs[job] = {"level": clampi(int(entry.get("level", 1)), 1, 75), "exp": float(entry.get("exp", 0.0))}
+	# JSON 讀回來的數字都是小數，這裡轉回整數。
+	var saved_allocations: Dictionary = data.get("allocations", {})
+	for job: String in saved_allocations:
+		allocations[job] = {}
+		for attr: String in saved_allocations[job]:
+			allocations[job][attr] = clampi(int(saved_allocations[job][attr]), 0, ATTR_ALLOC_CAP)
+	var saved_talents: Dictionary = data.get("talents", {})
+	for job: String in saved_talents:
+		talents[job] = {}
+		for node_key: String in saved_talents[job]:
+			talents[job][node_key] = int(saved_talents[job][node_key])
+	for stage in data.get("cleared_stages", []):
+		cleared_stages.append(int(stage))
+	total_runs = int(data.get("total_runs", 0))
+	total_kills = int(data.get("total_kills", 0))
+	gold = maxi(0, int(data.get("gold", 0)))
+	best_time = float(data.get("best_time", 0.0))
+
+
+func save_file() -> bool:
+	var file := FileAccess.open(path+".tmp", FileAccess.WRITE)
+	if file == null:
+		push_warning("存檔寫不進去：%s" % path)
+		return false
+	file.store_string(JSON.stringify(to_dict()))
+	file.flush()
+	var ok := file.get_error()==OK
+	file.close()
+	return ok and DirAccess.rename_absolute(path+".tmp",path)==OK
+
+
+## 讀檔。檔案不存在或內容壞掉時，維持全新的進度。
+func load_file() -> bool:
+	reset()
+	if not FileAccess.file_exists(path):
+		return false
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_warning("存檔讀不懂，改用全新的進度：%s" % path)
+		return false
+	from_dict(parsed)
+	return true

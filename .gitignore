@@ -14,3 +14,10 @@ Thumbs.db
 tools/i18n/work/
 node_modules/
 dist/
+
+# Godot 4.7 本機快取與執行檔位置
+game/.godot/
+.godot-local
+
+/tmp/
+/build/

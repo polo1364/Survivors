@@ -1,0 +1,4074 @@
+{
+  "建立新角": [
+    "Create",
+    "新規作成"
+  ],
+  "用滑鼠點": [
+    "Click",
+    "クリック"
+  ],
+  "與": [
+    "and",
+    "と"
+  ],
+  "配點": [
+    "Allocate",
+    "配分"
+  ],
+  "第": [
+    "No.",
+    "第"
+  ],
+  "尚未通關": [
+    "Not cleared",
+    "未クリア"
+  ],
+  "屬性點": [
+    "Stat points",
+    "能力ポイント"
+  ],
+  "共": [
+    "Total",
+    "合計"
+  ],
+  "下一點": [
+    "Next",
+    "次"
+  ],
+  "通用": [
+    "Universal",
+    "共通"
+  ],
+  "同流派主攻傷害": [
+    "Main skill damage",
+    "主力スキル威力"
+  ],
+  "道劍氣": [
+    "waves",
+    "斬撃"
+  ],
+  "蓄力那一發的傷害": [
+    "Charged damage",
+    "チャージ威力"
+  ],
+  "迴旋斬半徑": [
+    "Whirl radius",
+    "旋風半径"
+  ],
+  "技能範圍": [
+    "Skill area",
+    "効果範囲"
+  ],
+  "每秒回復": [
+    "Regen per sec",
+    "毎秒回復"
+  ],
+  "朝最近的敵人揮劍": [
+    "Slash nearest foe",
+    "最寄りの敵を斬る"
+  ],
+  "以自己為中心環形揮砍": [
+    "Slash all around",
+    "周囲を斬る"
+  ],
+  "每": [
+    "Every",
+    "毎"
+  ],
+  "秒把周圍的敵人": [
+    "s pull nearby foes",
+    "sごとに周囲の敵を"
+  ],
+  "拉到身邊": [
+    "closer",
+    "引き寄せる"
+  ],
+  "迴旋斬的半徑": [
+    "Whirl radius",
+    "旋風半径"
+  ],
+  "朝最近的敵人放出劍氣": [
+    "Fire a wave at nearest foe",
+    "最寄りに斬撃を放つ"
+  ],
+  "下一發劍氣斬": [
+    "Next wave",
+    "次の斬撃"
+  ],
+  "必定爆擊": [
+    "Always crits",
+    "必ず会心"
+  ],
+  "劍氣穿透所有敵人": [
+    "Pierces all foes",
+    "全ての敵を貫通"
+  ],
+  "盾擊最近的敵人並擊退": [
+    "Bash and repel nearest foe",
+    "最寄りの敵を盾で弾く"
+  ],
+  "護盾被打破時": [
+    "On shield break",
+    "盾破壊時"
+  ],
+  "對周圍造成": [
+    "Deal nearby",
+    "周囲に"
+  ],
+  "打到面前扇形裡的敵人": [
+    "Hit a forward cone",
+    "前方扇形攻撃"
+  ],
+  "自動攻擊最近的敵人": [
+    "Auto-hit nearest foe",
+    "最寄りを自動攻撃"
+  ],
+  "冷卻": [
+    "Cooldown",
+    "再使用"
+  ],
+  "半徑": [
+    "Radius",
+    "半径"
+  ],
+  "穿透所有敵人": [
+    "Pierces all",
+    "全貫通"
+  ],
+  "打到第一個敵人就消失": [
+    "Stops on first hit",
+    "最初の命中で消滅"
+  ],
+  "一次": [
+    "once",
+    "回"
+  ],
+  "道": [
+    "waves",
+    "本"
+  ],
+  "每道寬": [
+    "Width",
+    "幅"
+  ],
+  "朝最近的敵人扇形盾擊": [
+    "Bash nearest in a cone",
+    "扇形に盾攻撃"
+  ],
+  "並把敵人擊退": [
+    "and repel",
+    "弾き飛ばす"
+  ],
+  "擊退": [
+    "Knockback",
+    "ノックバック"
+  ],
+  "像素": [
+    "px",
+    "ピクセル"
+  ],
+  "把周圍的敵人拉到身邊": [
+    "Pull nearby foes in",
+    "周囲の敵を引き寄せる"
+  ],
+  "不造成傷害": [
+    "No damage",
+    "ダメージなし"
+  ],
+  "秒一次": [
+    "s interval",
+    "秒ごと"
+  ],
+  "對周圍的敵人造成傷害": [
+    "Damage nearby foes",
+    "周囲の敵にダメージ"
+  ],
+  "劍氣斬的射程": [
+    "Wave range",
+    "斬撃射程"
+  ],
+  "秒蓄好一次": [
+    "s per charge",
+    "秒でチャージ"
+  ],
+  "下一發劍氣斬必定爆擊": [
+    "Next wave always crits",
+    "次の斬撃は必ず会心"
+  ],
+  "蓄好的那一發傷害再": [
+    "Charged bonus",
+    "チャージ増加"
+  ],
+  "目前護盾": [
+    "Shield",
+    "現在の盾"
+  ],
+  "秒沒受傷後每秒回復": [
+    "s unharmed, regen per sec",
+    "秒無傷で毎秒回復"
+  ],
+  "已選的強化": [
+    "Upgrades",
+    "強化済み"
+  ],
+  "每下傷害": [
+    "Damage per hit",
+    "一撃の威力"
+  ],
+  "爆擊": [
+    "Crit",
+    "会心"
+  ],
+  "站姿": [
+    "Idle",
+    "待機"
+  ],
+  "移動": [
+    "Move",
+    "移動"
+  ],
+  "倒地": [
+    "Down",
+    "戦闘不能"
+  ],
+  "技能特效": [
+    "Skill FX",
+    "スキル演出"
+  ],
+  "遠征圖鑑": [
+    "Field Guide",
+    "遠征図鑑"
+  ],
+  "返回": [
+    "Back",
+    "戻る"
+  ],
+  "城鎮按": [
+    "In town press",
+    "街で押す"
+  ],
+  "選職業": [
+    "Class",
+    "職業選択"
+  ],
+  "自動二轉": [
+    "Auto promotion",
+    "自動転職"
+  ],
+  "翻頁": [
+    "Page",
+    "ページ"
+  ],
+  "切換分類": [
+    "Category",
+    "分類切替"
+  ],
+  "點選圖片查看詳情": [
+    "Tap for details",
+    "タップで詳細"
+  ],
+  "返回列表": [
+    "Back to list",
+    "一覧に戻る"
+  ],
+  "場景預覽": [
+    "Preview",
+    "背景表示"
+  ],
+  "蛋": [
+    "Egg",
+    "卵"
+  ],
+  "關卡": [
+    "Stage",
+    "ステージ"
+  ],
+  "滾動的苔蘚團": [
+    "A rolling moss ball",
+    "転がる苔玉"
+  ],
+  "一跳一跳地逼近": [
+    "Hops closer",
+    "跳ねて近づく"
+  ],
+  "背著厚殼慢慢爬": [
+    "Crawls in heavy armor",
+    "厚い殻でゆっくり進む"
+  ],
+  "噴出孢子彈": [
+    "Fires spores",
+    "胞子を撃つ"
+  ],
+  "鼓成一顆球後炸開": [
+    "Inflates and explodes",
+    "膨らんで爆発"
+  ],
+  "死亡時分裂成兩隻蛻皮幼蟲": [
+    "Splits into two larvae on death",
+    "死亡時に幼虫二匹に分裂"
+  ],
+  "生命是本體的": [
+    "HP ratio",
+    "体力比"
+  ],
+  "不會再分裂": [
+    "No further splits",
+    "再分裂なし"
+  ],
+  "不給經驗": [
+    "No XP",
+    "経験値なし"
+  ],
+  "縮進殼裡旋轉衝撞": [
+    "Spinning shell charge",
+    "殻に籠もり回転突進"
+  ],
+  "直線移動": [
+    "Straight line",
+    "直進"
+  ],
+  "原地不動": [
+    "Stationary",
+    "移動しない"
+  ],
+  "向四周噴出一圈孢子彈": [
+    "Fires a ring of spores",
+    "胞子を円形に放つ"
+  ],
+  "並持續長出孢子蕈": [
+    "Spawns mushrooms",
+    "キノコを生む"
+  ],
+  "預警後直線衝刺": [
+    "Telegraphed charge",
+    "予告後に突進"
+  ],
+  "踏地": [
+    "Stomp",
+    "踏みつけ"
+  ],
+  "以自己為中心的環形震波": [
+    "Circular shockwave",
+    "円形衝撃波"
+  ],
+  "啃食鱗屑的蟻群": [
+    "Scale-eating ants",
+    "鱗を食べる蟻の群れ"
+  ],
+  "沿著岩壁快速奔跑": [
+    "Runs along walls",
+    "岩壁を駆ける"
+  ],
+  "背上長滿礦晶": [
+    "Crystal-covered back",
+    "背中を覆う結晶"
+  ],
+  "射出鱗刺": [
+    "Shoots scales",
+    "鱗の針を撃つ"
+  ],
+  "爆炸時噴出晶片": [
+    "Bursts into shards",
+    "爆発して破片を放つ"
+  ],
+  "鑽進地下": [
+    "Burrows",
+    "地中に潜る"
+  ],
+  "從玩家附近冒出來": [
+    "Surfaces near you",
+    "近くに出現"
+  ],
+  "甩尾": [
+    "Tail sweep",
+    "尾撃"
+  ],
+  "前方大扇形橫掃": [
+    "Wide front sweep",
+    "前方を薙ぎ払う"
+  ],
+  "在地上佈下晶簇": [
+    "Plants crystals",
+    "結晶を設置"
+  ],
+  "一段時間後爆開": [
+    "Delayed explosion",
+    "時間差で爆発"
+  ],
+  "連續撲擊": [
+    "Pounce",
+    "連続飛びかかり"
+  ],
+  "朝玩家連撲三次": [
+    "Three leaps at you",
+    "三回飛びかかる"
+  ],
+  "落鱗": [
+    "Scale fall",
+    "落鱗"
+  ],
+  "場上隨機位置落下巨大鱗片": [
+    "Giant scales fall at random",
+    "巨大な鱗が各所に落下"
+  ],
+  "飄在空中的小氣囊": [
+    "Floating air sac",
+    "浮かぶ気嚢"
+  ],
+  "乘著風俯衝": [
+    "Wind dive",
+    "風に乗り急降下"
+  ],
+  "一大團黏液": [
+    "A mass of slime",
+    "粘液の塊"
+  ],
+  "噴出霧彈": [
+    "Fires mist",
+    "霧弾を撃つ"
+  ],
+  "爆炸把玩家推開": [
+    "Blast pushes you away",
+    "爆発で吹き飛ばす"
+  ],
+  "讓附近的敵人移動變快": [
+    "Speeds up nearby foes",
+    "周囲の敵を加速"
+  ],
+  "在場上留下數片毒霧區域": [
+    "Leaves toxic clouds",
+    "毒霧を残す"
+  ],
+  "發出聲波": [
+    "Sonic waves",
+    "音波を放つ"
+  ],
+  "一圈一圈向外擴散": [
+    "Expanding rings",
+    "輪状に広がる"
+  ],
+  "吸氣": [
+    "Inhale",
+    "吸気"
+  ],
+  "把玩家往自己身邊吸": [
+    "Pulls you in",
+    "引き寄せる"
+  ],
+  "吐息": [
+    "Exhale",
+    "吐息"
+  ],
+  "朝前方吐出大範圍的風刃": [
+    "Wide frontal wind blades",
+    "前方に広く風刃を放つ"
+  ],
+  "成群的紅色血球": [
+    "Red cell swarm",
+    "赤血球の群れ"
+  ],
+  "彈跳著吸附過來": [
+    "Leaps and clings",
+    "跳ねて吸い付く"
+  ],
+  "血塊凝成的巨人": [
+    "Clotted giant",
+    "血の塊の巨人"
+  ],
+  "失控的體內守衛": [
+    "Rampaging guardian",
+    "暴走した衛兵"
+  ],
+  "射出針刺": [
+    "Fires needles",
+    "針を撃つ"
+  ],
+  "爆炸後留下一灘酸液": [
+    "Leaves acid on bursting",
+    "爆発後に酸を残す"
+  ],
+  "替附近的敵人回復生命": [
+    "Heals nearby foes",
+    "周囲の敵を回復"
+  ],
+  "把自己分成數個小凝塊": [
+    "Splits into small clots",
+    "小さな血塊に分裂"
+  ],
+  "再重新聚合": [
+    "Reforms",
+    "再合体"
+  ],
+  "標記玩家的位置": [
+    "Marks your position",
+    "位置を記録"
+  ],
+  "短暫延遲後落下一排針刺": [
+    "Delayed needle barrage",
+    "時間差で針が降る"
+  ],
+  "一道血浪橫掃半個場地": [
+    "Blood wave sweeps half the field",
+    "血の波が戦場の半分を覆う"
+  ],
+  "召喚": [
+    "Summon",
+    "召喚"
+  ],
+  "喚出大量赤球": [
+    "Calls red cells",
+    "赤血球を呼ぶ"
+  ],
+  "啃食骨頭的小蟲": [
+    "Bone-eating bugs",
+    "骨を食べる虫"
+  ],
+  "從骨縫裡飛出來": [
+    "Flies out of cracks",
+    "骨の隙間から飛び出す"
+  ],
+  "骨頭組成的守衛": [
+    "Bone guardian",
+    "骨の衛兵"
+  ],
+  "射出骨針": [
+    "Shoots bone needles",
+    "骨針を放つ"
+  ],
+  "爆炸時骨片四射": [
+    "Explodes into bone shards",
+    "爆発で骨片を放つ"
+  ],
+  "死亡後在原地留下骨刺": [
+    "Leaves bone spikes on death",
+    "死亡時に骨棘を残す"
+  ],
+  "秒內踩到會受傷": [
+    "s of damaging spikes",
+    "秒間ダメージ"
+  ],
+  "橫向衝刺": [
+    "Side charge",
+    "横突進"
+  ],
+  "沿途留下骨刺": [
+    "Leaves bone spikes",
+    "骨棘を残す"
+  ],
+  "召喚數根骨柱": [
+    "Summons pillars",
+    "骨柱を召喚"
+  ],
+  "骨柱之間連成傷害線": [
+    "Damaging links between pillars",
+    "柱の間にダメージ線"
+  ],
+  "骨雨": [
+    "Bone rain",
+    "骨雨"
+  ],
+  "大範圍連續落下骨矛": [
+    "Bone spears rain down",
+    "広範囲に骨槍の雨"
+  ],
+  "骨籠": [
+    "Bone cage",
+    "骨牢"
+  ],
+  "用骨牆圍住玩家": [
+    "Traps you in bone walls",
+    "骨壁で囲む"
+  ],
+  "再往內收縮": [
+    "Shrinks inward",
+    "内側に縮む"
+  ],
+  "蝕病凝成的小孢子": [
+    "Blight spore",
+    "蝕病の胞子"
+  ],
+  "像火苗一樣竄動": [
+    "Darts like a flame",
+    "炎のように動く"
+  ],
+  "守著心瓣的巨大守衛": [
+    "Giant valve guard",
+    "心臓弁の巨人"
+  ],
+  "射出蝕病彈": [
+    "Fires blight bolts",
+    "蝕病弾を撃つ"
+  ],
+  "跟著心跳的節奏爆炸": [
+    "Explodes on the beat",
+    "鼓動で爆発"
+  ],
+  "從地面冒出來": [
+    "Emerges from below",
+    "地面から出現"
+  ],
+  "固定在原地揮擊": [
+    "Stationary sweep",
+    "その場で薙ぎ払う"
+  ],
+  "放出一圈圈向外擴散的血環": [
+    "Expanding blood rings",
+    "広がる血の輪"
+  ],
+  "把玩家往自己身邊拉": [
+    "Pulls you close",
+    "引き寄せる"
+  ],
+  "再爆發近身傷害": [
+    "Close-range blast",
+    "近距離爆発"
+  ],
+  "蝕潮": [
+    "Blight tide",
+    "蝕潮"
+  ],
+  "從四面八方湧來的蝕病彈幕": [
+    "Barrage from all sides",
+    "全方位からの弾幕"
+  ],
+  "心跳": [
+    "Heartbeat",
+    "鼓動"
+  ],
+  "全場震波": [
+    "Arena shockwave",
+    "全域衝撃波"
+  ],
+  "要在安全區域內躲避": [
+    "Hide in the safe zone",
+    "安全地帯へ逃げる"
+  ],
+  "一轉職業": [
+    "Base classes",
+    "一次職"
+  ],
+  "力量系": [
+    "Strength",
+    "筋力系"
+  ],
+  "劍氣": [
+    "Wave",
+    "剣気"
+  ],
+  "劍舞": [
+    "Sword dance",
+    "剣舞"
+  ],
+  "血怒": [
+    "Rage",
+    "血怒"
+  ],
+  "旋斧": [
+    "Spin axe",
+    "回転斧"
+  ],
+  "裂地": [
+    "Rupture",
+    "地割れ"
+  ],
+  "荊棘": [
+    "Thorns",
+    "茨"
+  ],
+  "震地": [
+    "Quake",
+    "地震"
+  ],
+  "衝鋒": [
+    "Charge",
+    "突撃"
+  ],
+  "聖盾": [
+    "Aegis",
+    "聖盾"
+  ],
+  "聖錘": [
+    "Hammer",
+    "聖槌"
+  ],
+  "敏捷系": [
+    "Agility",
+    "敏捷系"
+  ],
+  "暗殺": [
+    "Assassinate",
+    "暗殺"
+  ],
+  "連拳": [
+    "Flurry",
+    "連拳"
+  ],
+  "氣功": [
+    "Qi",
+    "気功"
+  ],
+  "狙擊": [
+    "Snipe",
+    "狙撃"
+  ],
+  "飛鏢": [
+    "Darts",
+    "手裏剣"
+  ],
+  "陷阱": [
+    "Trap",
+    "罠"
+  ],
+  "財寶": [
+    "Treasure",
+    "財宝"
+  ],
+  "智力系": [
+    "Intellect",
+    "知力系"
+  ],
+  "火焰": [
+    "Fire",
+    "火炎"
+  ],
+  "冰霜": [
+    "Frost",
+    "氷霜"
+  ],
+  "雷電": [
+    "Lightning",
+    "雷撃"
+  ],
+  "時空賢者": [
+    "Time Sage",
+    "時空賢者"
+  ],
+  "停滯": [
+    "Stasis",
+    "停止"
+  ],
+  "加速": [
+    "Haste",
+    "加速"
+  ],
+  "裂隙": [
+    "Rift",
+    "裂け目"
+  ],
+  "亡靈": [
+    "Undead",
+    "亡霊"
+  ],
+  "瘟疫": [
+    "Plague",
+    "疫病"
+  ],
+  "怨靈": [
+    "Wraith",
+    "怨霊"
+  ],
+  "混合系": [
+    "Hybrid",
+    "複合系"
+  ],
+  "魔刃": [
+    "Spellblade",
+    "魔刃"
+  ],
+  "附魔": [
+    "Enchant",
+    "付与"
+  ],
+  "落劍": [
+    "Bladefall",
+    "落剣"
+  ],
+  "砲塔": [
+    "Turret",
+    "砲塔"
+  ],
+  "炸彈": [
+    "Bomb",
+    "爆弾"
+  ],
+  "無人機": [
+    "Drone",
+    "ドローン"
+  ],
+  "二轉職業": [
+    "Advanced classes",
+    "二次職"
+  ],
+  "脊城居民": [
+    "Residents",
+    "街の住人"
+  ],
+  "脊井廣場": [
+    "Well Square",
+    "井戸広場"
+  ],
+  "和隊長交談": [
+    "Talk to the captain",
+    "隊長と話す"
+  ],
+  "選擇遠征目的地": [
+    "Choose destination",
+    "遠征先選択"
+  ],
+  "廣場西側": [
+    "West plaza",
+    "広場西"
+  ],
+  "鍛爐還在等材料": [
+    "The forge needs materials",
+    "素材を待っている"
+  ],
+  "廣場東北": [
+    "NE plaza",
+    "広場北東"
+  ],
+  "要是你在外頭撿到蛋": [
+    "If you find an egg",
+    "卵を見つけたら"
+  ],
+  "記得帶回來給我看": [
+    "Bring it to me",
+    "持ってきてね"
+  ],
+  "廣場西南": [
+    "SW plaza",
+    "広場南西"
+  ],
+  "嶽已經馱著我們走了好幾代": [
+    "The beast has carried us for generations",
+    "何世代も巨獣に乗って暮らしている"
+  ],
+  "至": [
+    "to",
+    "～"
+  ],
+  "每級加成": [
+    "Per level",
+    "レベル毎"
+  ],
+  "物理傷害與魔法傷害各": [
+    "Phys and magic damage",
+    "物理・魔法ダメージ各"
+  ],
+  "局內道具": [
+    "Run items",
+    "局内アイテム"
+  ],
+  "功能": [
+    "Utility",
+    "機能"
+  ],
+  "掉落與材料": [
+    "Drops and materials",
+    "ドロップと素材"
+  ],
+  "掉落物": [
+    "Drops",
+    "ドロップ"
+  ],
+  "把場上所有經驗寶石吸到身上": [
+    "Collect all XP gems",
+    "経験値宝石を全回収"
+  ],
+  "攻擊速度與吟唱速度": [
+    "Attack and cast speed",
+    "攻撃・詠唱速度"
+  ],
+  "持續": [
+    "Duration",
+    "持続"
+  ],
+  "立刻獲得": [
+    "Instantly gain",
+    "即時獲得"
+  ],
+  "點額外護盾": [
+    "bonus shield",
+    "追加シールド"
+  ],
+  "這些護盾不會自動回復": [
+    "Does not regenerate",
+    "自動回復なし"
+  ],
+  "被打完就消失": [
+    "Gone when depleted",
+    "消費で消滅"
+  ],
+  "開啟後可從三件道具中選一件": [
+    "Pick one of three items",
+    "三つから一つ選択"
+  ],
+  "貨幣": [
+    "Currency",
+    "通貨"
+  ],
+  "開啟寶箱": [
+    "Open chest",
+    "宝箱を開ける"
+  ],
+  "永久強化與裝備精煉": [
+    "Upgrades and refining",
+    "恒久強化と精錬"
+  ],
+  "用於第": [
+    "For tier",
+    "対象"
+  ],
+  "到": [
+    "to",
+    "～"
+  ],
+  "階裝備": [
+    "gear",
+    "段階装備"
+  ],
+  "中階精煉石": [
+    "Mid stone",
+    "中級精錬石"
+  ],
+  "高階精煉石": [
+    "High stone",
+    "上級精錬石"
+  ],
+  "拾取後取得戰鬥經驗": [
+    "Grants battle XP",
+    "戦闘経験値を獲得"
+  ],
+  "武器與防具": [
+    "Weapons & armor",
+    "武器と防具"
+  ],
+  "上": [
+    "Upper",
+    "上"
+  ],
+  "中": [
+    "Mid",
+    "中"
+  ],
+  "護甲與飾品": [
+    "Armor & trinkets",
+    "防具と装飾品"
+  ],
+  "下": [
+    "Lower",
+    "下"
+  ],
+  "一般卡": [
+    "Common card",
+    "通常カード"
+  ],
+  "慢放": [
+    "Slow",
+    "低速"
+  ],
+  "上個職業": [
+    "Prev class",
+    "前の職"
+  ],
+  "下個職業": [
+    "Next class",
+    "次の職"
+  ],
+  "上一格": [
+    "Prev",
+    "前へ"
+  ],
+  "下一格": [
+    "Next",
+    "次へ"
+  ],
+  "逐格": [
+    "Step",
+    "コマ送り"
+  ],
+  "純美術預覽": [
+    "Preview only",
+    "演出見本"
+  ],
+  "播放": [
+    "Play",
+    "再生"
+  ],
+  "正常速度": [
+    "Normal",
+    "通常速度"
+  ],
+  "格": [
+    "Frame",
+    "コマ"
+  ],
+  "生命回復": [
+    "Regen",
+    "回復"
+  ],
+  "少量魔法傷害": [
+    "Minor magic damage",
+    "少量の魔法ダメージ"
+  ],
+  "按": [
+    "Press",
+    "押す"
+  ],
+  "你倒下了": [
+    "Defeated",
+    "戦闘不能"
+  ],
+  "空白鍵回城鎮": [
+    "Space: town",
+    "スペースで街へ"
+  ],
+  "再打一次": [
+    "Retry",
+    "再挑戦"
+  ],
+  "過關": [
+    "Stage clear",
+    "クリア"
+  ],
+  "本局傷害": [
+    "Damage",
+    "与ダメージ"
+  ],
+  "普": [
+    "ATK",
+    "普"
+  ],
+  "發現寶箱": [
+    "Chest found",
+    "宝箱発見"
+  ],
+  "空白鍵開啟": [
+    "Space: open",
+    "スペースで開く"
+  ],
+  "離開": [
+    "Exit",
+    "終了"
+  ],
+  "開啟": [
+    "Open",
+    "開く"
+  ],
+  "金幣不足": [
+    "Not enough gold",
+    "金貨不足"
+  ],
+  "免費開啟": [
+    "Free",
+    "無料"
+  ],
+  "開啟費用": [
+    "Cost",
+    "費用"
+  ],
+  "本局持有": [
+    "Held",
+    "所持"
+  ],
+  "狂暴": [
+    "Rage",
+    "狂暴"
+  ],
+  "道具格": [
+    "Item slot",
+    "アイテム枠"
+  ],
+  "空的": [
+    "Empty",
+    "空き"
+  ],
+  "開啟寶箱取得道具": [
+    "Find items in chests",
+    "宝箱で入手"
+  ],
+  "重複選取可升階": [
+    "Duplicates upgrade",
+    "重複で強化"
+  ],
+  "尚未造成傷害": [
+    "No damage yet",
+    "ダメージなし"
+  ],
+  "空白鍵或點擊角色確認轉職": [
+    "Tap or Space to promote",
+    "タップかスペースで転職"
+  ],
+  "左右鍵選卡片": [
+    "Arrows: select",
+    "左右で選択"
+  ],
+  "空白鍵確認": [
+    "Space: confirm",
+    "スペースで決定"
+  ],
+  "也可以按": [
+    "Or press",
+    "または"
+  ],
+  "或用滑鼠點選": [
+    "or tap",
+    "タップで選択"
+  ],
+  "技能": [
+    "Skills",
+    "スキル"
+  ],
+  "蝕心已淨化": [
+    "Heart purified",
+    "蝕心浄化"
+  ],
+  "六關通關": [
+    "All stages clear",
+    "全ステージクリア"
+  ],
+  "下一關": [
+    "Next stage",
+    "次のステージ"
+  ],
+  "通關時間": [
+    "Clear time",
+    "クリア時間"
+  ],
+  "帶回金幣": [
+    "Gold earned",
+    "獲得金貨"
+  ],
+  "等": [
+    "etc.",
+    "など"
+  ],
+  "含重複蛋折算": [
+    "Duplicate eggs included",
+    "重複卵の換金分を含む"
+  ],
+  "背包滿": [
+    "Bag full",
+    "バッグ満杯"
+  ],
+  "暫存": [
+    "Reserve",
+    "保留"
+  ],
+  "件": [
+    "items",
+    "個"
+  ],
+  "本局道具": [
+    "Run items",
+    "局内アイテム"
+  ],
+  "天賦點": [
+    "Talent points",
+    "才能ポイント"
+  ],
+  "穿戴部位": [
+    "Slots",
+    "装備部位"
+  ],
+  "可插入的卡片": [
+    "Available cards",
+    "所持カード"
+  ],
+  "種": [
+    "types",
+    "種"
+  ],
+  "已孵化": [
+    "Hatched",
+    "孵化済み"
+  ],
+  "階": [
+    "Tier",
+    "段階"
+  ],
+  "上一頁": [
+    "Prev",
+    "前へ"
+  ],
+  "下一頁": [
+    "Next",
+    "次へ"
+  ],
+  "擊殺敵人後靠近撿取裝備": [
+    "Approach drops to collect gear",
+    "敵を倒して装備を拾おう"
+  ],
+  "擊敗首領必得精良以上裝備": [
+    "Bosses guarantee fine gear or better",
+    "ボスは必ず上質以上の装備を落とす"
+  ],
+  "撿到怪物卡後": [
+    "Got a card?",
+    "カードを入手したら"
+  ],
+  "選擇有卡槽的裝備來插卡": [
+    "Choose gear with a socket",
+    "穴のある装備を選ぼう"
+  ],
+  "撿到寵物蛋後會在結算時孵化": [
+    "Eggs hatch after the run",
+    "卵はリザルトで孵化"
+  ],
+  "重複的蛋自動換成": [
+    "Duplicates convert to",
+    "重複卵は換金"
+  ],
+  "低": [
+    "Low",
+    "低"
+  ],
+  "高": [
+    "High",
+    "高"
+  ],
+  "低階": [
+    "Low",
+    "低級"
+  ],
+  "中階": [
+    "Mid",
+    "中級"
+  ],
+  "高階": [
+    "High",
+    "上級"
+  ],
+  "分解後自動補入": [
+    "Auto-fill after salvage",
+    "分解後に自動補充"
+  ],
+  "已穿戴": [
+    "Equipped",
+    "装備中"
+  ],
+  "同一件裝備的強化與卡片跨職業共用": [
+    "Shared upgrades and cards",
+    "強化とカードは全職共通"
+  ],
+  "與目前裝備比較": [
+    "Compared to worn gear",
+    "装備中と比較"
+  ],
+  "穿戴": [
+    "Equip",
+    "装備"
+  ],
+  "穿戴至飾品": [
+    "Equip slot",
+    "装飾品に装備"
+  ],
+  "卡槽": [
+    "Sockets",
+    "スロット"
+  ],
+  "石": [
+    "stone",
+    "石"
+  ],
+  "失敗退": [
+    "Failure loses",
+    "失敗で低下"
+  ],
+  "級": [
+    "level",
+    "段階"
+  ],
+  "最低保留": [
+    "Minimum",
+    "最低"
+  ],
+  "精煉已滿": [
+    "Max refine",
+    "精錬上限"
+  ],
+  "所有職業卸下後才能分解": [
+    "Unequip on all classes first",
+    "全職で外してから分解"
+  ],
+  "分解": [
+    "Salvage",
+    "分解"
+  ],
+  "再次點擊確認分解": [
+    "Tap again to salvage",
+    "もう一度押して分解"
+  ],
+  "退還卡片": [
+    "Cards returned",
+    "カード返却"
+  ],
+  "點左側穿戴部位選擇目標": [
+    "Select a slot on the left",
+    "左の装備部位を選択"
+  ],
+  "或從背包選擇插卡": [
+    "or socket from your bag",
+    "またはバッグから挿入"
+  ],
+  "同名卡每件限一張": [
+    "One copy per item",
+    "同じカードは一品一枚"
+  ],
+  "每個角色最多三張生效": [
+    "Up to three active per hero",
+    "同名は一人三枚まで"
+  ],
+  "目標": [
+    "Target",
+    "対象"
+  ],
+  "插入卡片": [
+    "Insert",
+    "挿入"
+  ],
+  "出戰加成": [
+    "Active bonus",
+    "出撃効果"
+  ],
+  "親密度": [
+    "Bond",
+    "親密度"
+  ],
+  "滿級": [
+    "Max",
+    "最大"
+  ],
+  "出戰每存活一分鐘": [
+    "Per minute survived",
+    "生存一分毎"
+  ],
+  "結算時親密度": [
+    "Bond gained",
+    "終了時の親密度"
+  ],
+  "存檔失敗": [
+    "Save failed",
+    "保存失敗"
+  ],
+  "請檢查儲存空間": [
+    "Check free space",
+    "空き容量を確認"
+  ],
+  "已更新出戰寵物": [
+    "Pet updated",
+    "出撃ペット更新"
+  ],
+  "已更新穿戴配置": [
+    "Gear updated",
+    "装備変更"
+  ],
+  "卡片已插入": [
+    "Card inserted",
+    "挿入完了"
+  ],
+  "沒有空卡槽": [
+    "No free socket",
+    "空きなし"
+  ],
+  "或已插入同名卡": [
+    "or duplicate card",
+    "または同名カード"
+  ],
+  "卡片已退回背包": [
+    "Card returned",
+    "カード返却"
+  ],
+  "金幣或對應階級的精煉石不足": [
+    "Need more gold or stones",
+    "金貨か精錬石が不足"
+  ],
+  "已分解": [
+    "Salvaged",
+    "分解済み"
+  ],
+  "卡片退回背包": [
+    "Cards returned",
+    "カード返却"
+  ],
+  "沒有缺點": [
+    "No drawbacks",
+    "欠点なし"
+  ],
+  "原本的傷害加成提高": [
+    "More damage",
+    "ダメージ上昇"
+  ],
+  "並額外獲得小幅攻擊速度與範圍加成": [
+    "Minor speed and area boost",
+    "攻撃速度と範囲が少し上昇"
+  ],
+  "連續命中會疊加攻擊速度": [
+    "Hits stack attack speed",
+    "命中毎に攻撃速度上昇"
+  ],
+  "一段時間沒命中就歸零": [
+    "Resets after inactivity",
+    "命中が途切れるとリセット"
+  ],
+  "攻擊速度的疊加上限提高": [
+    "Higher speed cap",
+    "速度上限上昇"
+  ],
+  "疊滿時每次攻擊附帶一道劍氣": [
+    "At max stacks attacks fire waves",
+    "最大時に剣気を放つ"
+  ],
+  "生命越低傷害越高": [
+    "Damage rises as HP falls",
+    "低体力ほど高威力"
+  ],
+  "生命低於一半時獲得吸血": [
+    "Lifesteal below half HP",
+    "体力半分未満で吸血"
+  ],
+  "受到傷害時對周圍敵人造成反彈傷害": [
+    "Reflect hits to nearby enemies",
+    "被弾時に周囲へ反射"
+  ],
+  "傷害依自身最大生命的比例計算": [
+    "Scales with max HP",
+    "最大体力に比例"
+  ],
+  "不吃力量或智力": [
+    "Ignores STR and INT",
+    "筋力・知力非依存"
+  ],
+  "反彈傷害同時把周圍敵人擊退": [
+    "Reflection also knocks back",
+    "反射で吹き飛ばす"
+  ],
+  "天生擁有護盾": [
+    "Starts shielded",
+    "初期シールド"
+  ],
+  "上限為最大生命的一定比例": [
+    "Based on max HP",
+    "最大体力に比例"
+  ],
+  "護盾被打破時造成神聖爆炸": [
+    "Holy blast on shield break",
+    "盾破壊で聖爆発"
+  ],
+  "護盾上限提高": [
+    "Higher shield cap",
+    "盾上限増加"
+  ],
+  "神聖爆炸後回復少量生命": [
+    "Heal after holy blast",
+    "聖爆発後に回復"
+  ],
+  "對滿血敵人必定爆擊": [
+    "Crit against full HP",
+    "体力満タンの敵に必ず会心"
+  ],
+  "擊殺敵人後的下一次攻擊必定爆擊": [
+    "Crit after a kill",
+    "撃破後の一撃は会心"
+  ],
+  "技能範圍縮小": [
+    "Smaller area",
+    "範囲縮小"
+  ],
+  "換取大幅攻擊速度": [
+    "Much faster attacks",
+    "攻撃速度大幅上昇"
+  ],
+  "擊殺回復少量生命": [
+    "Heal on kill",
+    "撃破で回復"
+  ],
+  "連續擊殺累積鬥氣": [
+    "Kills build spirit",
+    "連続撃破で闘気蓄積"
+  ],
+  "累積滿時釋放一次範圍衝擊波": [
+    "Shockwave at full spirit",
+    "満タンで衝撃波"
+  ],
+  "移動中傷害": [
+    "Moving damage",
+    "移動中の威力"
+  ],
+  "屬於條件增傷": [
+    "Conditional bonus",
+    "条件付き増加"
+  ],
+  "移動中的傷害加成提高": [
+    "More damage while moving",
+    "移動中の威力上昇"
+  ],
+  "投射物多穿透": [
+    "Extra pierce",
+    "追加貫通"
+  ],
+  "個敵人": [
+    "foes",
+    "体"
+  ],
+  "金幣獲得量提高": [
+    "More gold",
+    "金貨増加"
+  ],
+  "寶箱掉落機率提高": [
+    "More chests",
+    "宝箱増加"
+  ],
+  "拾取範圍大": [
+    "Wider pickup",
+    "拾取範囲拡大"
+  ],
+  "撿到金幣時有機率對周圍敵人造成傷害": [
+    "Coins may damage nearby enemies",
+    "金貨取得時に確率で周囲を攻撃"
+  ],
+  "範圍加成提高": [
+    "Larger area",
+    "範囲増加"
+  ],
+  "技能有機率施放後不進入冷卻": [
+    "Chance to skip cooldown",
+    "確率で再使用待ちなし"
+  ],
+  "同一技能不會連續觸發兩次": [
+    "Cannot trigger twice in a row",
+    "同一スキルで連続発動不可"
+  ],
+  "對常駐的冰霜光環無效": [
+    "Excludes Frost Aura",
+    "氷のオーラ対象外"
+  ],
+  "定時讓周圍敵人緩速": [
+    "Periodically slow nearby foes",
+    "定期的に周囲を減速"
+  ],
+  "自身固定獲得一筆吟唱速度": [
+    "Bonus cast speed",
+    "詠唱速度上昇"
+  ],
+  "定時緩速升級為短暫定身": [
+    "Slow becomes root",
+    "減速が束縛に変化"
+  ],
+  "擊殺的敵人有機率變成替玩家作戰的": [
+    "Kills may summon",
+    "撃破で確率召喚"
+  ],
+  "亡靈僕從": [
+    "Undead minion",
+    "死霊の従者"
+  ],
+  "亡靈僕從的數量上限提高": [
+    "More minions",
+    "従者上限増加"
+  ],
+  "僕從死亡時爆炸": [
+    "Minions explode on death",
+    "従者死亡時に爆発"
+  ],
+  "被詛咒的敵人死亡時": [
+    "When cursed foes die",
+    "呪われた敵の死亡時"
+  ],
+  "詛咒傳染給旁邊的一個敵人": [
+    "Curse spreads to one foe",
+    "近くの一体に呪い伝播"
+  ],
+  "詛咒是一種持續傷害": [
+    "Curse deals damage over time",
+    "呪いは持続ダメージ"
+  ],
+  "主要由瘟疫流的主攻卡": [
+    "Mainly via Plague",
+    "主に疫病系で"
+  ],
+  "施加": [
+    "Apply",
+    "付与"
+  ],
+  "其他技能命中時也有": [
+    "Other hits also have",
+    "他の攻撃も"
+  ],
+  "機率施加一次較弱的詛咒": [
+    "chance of a lesser curse",
+    "の確率で弱い呪い"
+  ],
+  "每秒": [
+    "Per sec",
+    "毎秒"
+  ],
+  "詛咒可以疊加": [
+    "Curses stack",
+    "呪い重複可"
+  ],
+  "傳染範圍加大": [
+    "Wider spread",
+    "伝播範囲増加"
+  ],
+  "交替增傷": [
+    "Alternating damage",
+    "交互強化"
+  ],
+  "物理技能命中後": [
+    "After physical hit",
+    "物理命中後"
+  ],
+  "下一次魔法技能傷害提高": [
+    "Next magic hit boosted",
+    "次の魔法威力上昇"
+  ],
+  "反之亦然": [
+    "And vice versa",
+    "逆も同様"
+  ],
+  "物理與魔法的交替加成改為可同時存在": [
+    "Both bonuses can coexist",
+    "物理と魔法の強化が共存"
+  ],
+  "定時在原地架設自動砲塔": [
+    "Periodically deploy a turret",
+    "定期的に砲塔設置"
+  ],
+  "可同時存在兩座砲塔": [
+    "Two turrets at once",
+    "砲塔二基まで"
+  ],
+  "迴旋斬改為持續": [
+    "Whirl becomes a",
+    "旋風斬が"
+  ],
+  "秒的旋風": [
+    "s whirlwind",
+    "秒の旋風に変化"
+  ],
+  "期間每": [
+    "Every",
+    "持続中毎"
+  ],
+  "秒造成一次傷害": [
+    "s per hit",
+    "秒ごとに攻撃"
+  ],
+  "每次為原傷害的": [
+    "Damage ratio",
+    "威力比"
+  ],
+  "劍氣斬每次以瞄準的方向為前": [
+    "Use aim as forward",
+    "照準を正面に"
+  ],
+  "同時朝前後左右四個方向各放一道": [
+    "Fire waves in four directions",
+    "四方向に剣気"
+  ],
+  "身上有護盾時防禦": [
+    "Defense while shielded",
+    "盾ありで防御"
+  ],
+  "護盾被打破": [
+    "Shield breaks",
+    "盾破壊"
+  ],
+  "秒後": [
+    "s later",
+    "秒後"
+  ],
+  "直接回復一半的護盾": [
+    "Restore half shield",
+    "盾を半分回復"
+  ],
+  "不必等原本的回復等待時間": [
+    "Skip regen delay",
+    "回復待ちなし"
+  ],
+  "朝最近的敵人扇形快斬": [
+    "Quick cone slash",
+    "最寄りに素早い扇形斬撃"
+  ],
+  "攻擊命中後": [
+    "On hit",
+    "命中後"
+  ],
+  "秒內移動速度": [
+    "s move speed",
+    "秒間移動速度"
+  ],
+  "疾風連斬每": [
+    "Flurry every",
+    "連斬の"
+  ],
+  "次多斬一刀": [
+    "hits adds a slash",
+    "回ごとに追加斬撃"
+  ],
+  "殘像連斬": [
+    "Echo slash",
+    "残像連斬"
+  ],
+  "每次疾風連斬在": [
+    "Repeat Flurry after",
+    "連斬を"
+  ],
+  "秒後重複一次": [
+    "s delay",
+    "秒後に再発動"
+  ],
+  "傷害為": [
+    "Damage",
+    "威力"
+  ],
+  "朝最近的敵人方向斬出一道長直線": [
+    "Long slash toward nearest foe",
+    "最寄りに直線斬撃"
+  ],
+  "居合冷卻期間爆擊率逐漸上升": [
+    "Crit rises during Iaido cooldown",
+    "居合待機中に会心率上昇"
+  ],
+  "出招後歸零": [
+    "Resets on use",
+    "発動でリセット"
+  ],
+  "居合擊殺至少一個敵人時": [
+    "On Iaido kill",
+    "居合で撃破時"
+  ],
+  "冷卻縮短": [
+    "Cooldown reduced",
+    "再使用短縮"
+  ],
+  "居合爆擊時冷卻立刻重置": [
+    "Iaido crit resets cooldown",
+    "居合会心で再使用可能"
+  ],
+  "秒最多觸發一次": [
+    "s trigger limit",
+    "秒に一度"
+  ],
+  "把劍常駐環繞自己": [
+    "orbiting swords",
+    "本の剣が周回"
+  ],
+  "碰到的敵人每": [
+    "Contact every",
+    "接触時毎"
+  ],
+  "秒受到": [
+    "s take",
+    "秒ごとに"
+  ],
+  "飛劍數量": [
+    "Sword count",
+    "飛剣数"
+  ],
+  "飛劍的環繞半徑與轉速": [
+    "Orbit radius and speed",
+    "周回半径と速度"
+  ],
+  "所有飛劍一齊射向最近的敵人再飛回": [
+    "All swords strike and return",
+    "全飛剣が最寄りを攻撃し戻る"
+  ],
+  "造成": [
+    "Deal",
+    "与える"
+  ],
+  "倍傷害": [
+    "× damage",
+    "倍ダメージ"
+  ],
+  "對身前大扇形範圍造成": [
+    "Wide front cone",
+    "前方大扇形に"
+  ],
+  "生命低於": [
+    "Below HP",
+    "体力未満"
+  ],
+  "時攻擊速度": [
+    "attack speed",
+    "攻撃速度"
+  ],
+  "時": [
+    "when",
+    "時"
+  ],
+  "血怒斬改為打整個圓周": [
+    "Rage slash hits all around",
+    "血怒斬が全周化"
+  ],
+  "並額外獲得吸血": [
+    "Gain lifesteal",
+    "吸血追加"
+  ],
+  "持續旋轉": [
+    "Spin for",
+    "回転持続"
+  ],
+  "秒對周圍半徑": [
+    "s around radius",
+    "秒周囲半径"
+  ],
+  "旋轉期間移動速度": [
+    "Move speed while spinning",
+    "回転中移動速度"
+  ],
+  "旋轉時間": [
+    "Spin duration",
+    "回転時間"
+  ],
+  "旋轉期間每擊殺一個敵人": [
+    "Each kill while spinning",
+    "回転中の撃破毎"
+  ],
+  "旋轉時間延長": [
+    "Extend spin",
+    "回転延長"
+  ],
+  "最多延長": [
+    "Max extension",
+    "延長上限"
+  ],
+  "朝最近的敵人劈出直線衝擊波": [
+    "Linear shockwave at nearest foe",
+    "最寄りに直線衝撃波"
+  ],
+  "裂地斬命中的敵人緩速": [
+    "Rupture slows",
+    "地割れで減速"
+  ],
+  "裂地斬兩側各多一道衝擊波": [
+    "Add two side waves",
+    "両側に衝撃波追加"
+  ],
+  "傷害為本體的": [
+    "Damage ratio",
+    "威力比"
+  ],
+  "衝擊波經過的地面留下持續": [
+    "Shockwave leaves a",
+    "衝撃波の跡に"
+  ],
+  "秒的裂痕": [
+    "s fissure",
+    "秒の亀裂"
+  ],
+  "範圍內每": [
+    "In area every",
+    "範囲内毎"
+  ],
+  "秒造成": [
+    "s deal",
+    "秒ごとに"
+  ],
+  "碰到自己的敵人每": [
+    "On contact every",
+    "接触時毎"
+  ],
+  "秒受到相當於自己最大生命": [
+    "s take max HP ×",
+    "秒毎に最大体力の"
+  ],
+  "的傷害": [
+    "damage",
+    "ダメージ"
+  ],
+  "秒把半徑": [
+    "s in radius",
+    "秒ごとに半径"
+  ],
+  "內的敵人牽引到身邊": [
+    "pull foes in",
+    "内の敵を引き寄せる"
+  ],
+  "荊棘甲的作用範圍向外擴大": [
+    "Thorns radius increases",
+    "茨の範囲増加"
+  ],
+  "每累積受到相當於最大生命": [
+    "After losing max HP ×",
+    "最大体力の累積損失"
+  ],
+  "向四周爆發一次": [
+    "Burst outward",
+    "周囲に爆発"
+  ],
+  "造成最大生命": [
+    "Deal max HP ×",
+    "最大体力の"
+  ],
+  "以自己為中心大範圍震擊": [
+    "Large quake around you",
+    "周囲を震撃"
+  ],
+  "震擊命中的敵人定身": [
+    "Quake roots",
+    "震撃で束縛"
+  ],
+  "震擊半徑": [
+    "Quake radius",
+    "震撃半径"
+  ],
+  "大地震擊後": [
+    "After Quake",
+    "震撃後"
+  ],
+  "秒再震一次": [
+    "s then repeat",
+    "秒で再発動"
+  ],
+  "移動時撞到的敵人受到": [
+    "Collisions while moving deal",
+    "移動中の衝突で"
+  ],
+  "傷害並被擊退": [
+    "damage and knockback",
+    "ダメージと吹き飛ばし"
+  ],
+  "同一個敵人每秒最多一次": [
+    "Once per foe per second",
+    "各敵毎秒一回"
+  ],
+  "持續移動": [
+    "Move for",
+    "連続移動"
+  ],
+  "秒以上時": [
+    "s or more",
+    "秒以上"
+  ],
+  "鐵蹄傷害": [
+    "Trample damage",
+    "突進威力"
+  ],
+  "下一次撞擊變成範圍傷害": [
+    "Next collision hits an area",
+    "次の衝突は範囲攻撃"
+  ],
+  "並讓命中的敵人定身": [
+    "and roots",
+    "束縛付与"
+  ],
+  "以自己為中心環形衝擊": [
+    "Circular shockwave",
+    "周囲に円形衝撃波"
+  ],
+  "身上有護盾時傷害": [
+    "Damage while shielded",
+    "盾ありで威力"
+  ],
+  "護盾開始回復前的等待時間縮短": [
+    "Shorter shield delay",
+    "盾の回復待ち短縮"
+  ],
+  "護盾回復到全滿的瞬間": [
+    "When shield fills",
+    "盾全快時"
+  ],
+  "釋放一次環形衝擊": [
+    "Release a shockwave",
+    "円形衝撃波"
+  ],
+  "傷害等於護盾上限": [
+    "Damage equals max shield",
+    "盾上限分の威力"
+  ],
+  "朝最近的敵人投出戰錘": [
+    "Throw hammer at nearest foe",
+    "最寄りに槌を投げる"
+  ],
+  "飛出": [
+    "Range",
+    "飛距離"
+  ],
+  "後飛回": [
+    "then return",
+    "で戻る"
+  ],
+  "來回各造成": [
+    "Damage each way",
+    "往復各"
+  ],
+  "次投擲": [
+    "throws",
+    "投ごと"
+  ],
+  "額外多投一把": [
+    "Throw one more",
+    "追加一投"
+  ],
+  "戰錘飛回時的傷害": [
+    "Return damage",
+    "復路威力"
+  ],
+  "戰錘飛回後不消失": [
+    "Hammer stays after return",
+    "戻った槌が残る"
+  ],
+  "環繞自己": [
+    "Orbit",
+    "周回"
+  ],
+  "持續對碰到的敵人造成傷害": [
+    "Damage on contact",
+    "接触ダメージ"
+  ],
+  "秒在腳下放置一個持續": [
+    "s create a",
+    "秒ごとに足元に"
+  ],
+  "秒的區域": [
+    "s zone",
+    "秒の領域"
+  ],
+  "區域內敵人每": [
+    "Foes inside every",
+    "領域内の敵は毎"
+  ],
+  "自己站在聖域內時": [
+    "While in sanctuary",
+    "聖域内で"
+  ],
+  "聖域內的敵人緩速": [
+    "Slow foes inside",
+    "聖域内の敵減速"
+  ],
+  "瞬間斬擊最近的敵人": [
+    "Slash nearest foe instantly",
+    "最寄りを即斬撃"
+  ],
+  "對牠與周圍半徑": [
+    "Hit target and radius",
+    "対象と半径"
+  ],
+  "內的敵人造成": [
+    "around it for",
+    "内の敵に"
+  ],
+  "影襲擊殺敵人時": [
+    "On Shadow Strike kill",
+    "影襲撃破時"
+  ],
+  "有": [
+    "Has",
+    "有り"
+  ],
+  "機率立刻對下一個最近的敵人再出手一次": [
+    "chance to strike next foe",
+    "の確率で次の敵に再発動"
+  ],
+  "影襲對生命低於": [
+    "Shadow Strike below HP",
+    "影襲は体力未満"
+  ],
+  "的敵人造成": [
+    "deal",
+    "の敵に"
+  ],
+  "對身前小扇形造成": [
+    "Small front cone",
+    "前方小扇形"
+  ],
+  "並附加中毒": [
+    "Inflict poison",
+    "毒付与"
+  ],
+  "中毒的敵人死亡時": [
+    "When poisoned foe dies",
+    "毒の敵死亡時"
+  ],
+  "在原地留下持續": [
+    "Leave a",
+    "その場に"
+  ],
+  "秒的毒霧": [
+    "s poison cloud",
+    "秒の毒霧"
+  ],
+  "範圍內每秒": [
+    "Per second inside",
+    "範囲内毎秒"
+  ],
+  "中毒可以疊加到": [
+    "Poison stacks up to",
+    "毒上限"
+  ],
+  "層": [
+    "stacks",
+    "層"
+  ],
+  "中毒的傷害在持續期間每秒增加": [
+    "Poison damage rises each second",
+    "毒威力が毎秒上昇"
+  ],
+  "每移動": [
+    "Move",
+    "移動"
+  ],
+  "像素留下一個殘影": [
+    "px to leave a shade",
+    "毎に残像生成"
+  ],
+  "秒後殘影突刺最近的敵人": [
+    "s later it stabs nearest foe",
+    "秒後に最寄りを刺す"
+  ],
+  "殘影有": [
+    "Shades have",
+    "残像は"
+  ],
+  "機率突刺兩次": [
+    "chance to stab twice",
+    "の確率で二回突く"
+  ],
+  "殘影突刺後不消失": [
+    "Shade remains",
+    "残像が残る"
+  ],
+  "多停留": [
+    "Extra duration",
+    "延長"
+  ],
+  "每秒再突刺一次": [
+    "Stabs every second",
+    "毎秒突く"
+  ],
+  "對身前小範圍快速出拳": [
+    "Quick frontal punches",
+    "前方に高速連打"
+  ],
+  "每第": [
+    "Every",
+    "毎"
+  ],
+  "拳造成": [
+    "punch deals",
+    "拳目に"
+  ],
+  "倍傷害並擊退": [
+    "× damage and knockback",
+    "倍威力と吹き飛ばし"
+  ],
+  "秒進入": [
+    "s enter",
+    "秒毎に"
+  ],
+  "秒的爆發狀態": [
+    "s burst",
+    "秒のバースト"
+  ],
+  "期間攻擊速度": [
+    "Attack speed during burst",
+    "発動中の攻撃速度"
+  ],
+  "朝最近的敵人發射氣彈": [
+    "Fire Qi at nearest foe",
+    "最寄りに気弾"
+  ],
+  "可穿透": [
+    "Pierces",
+    "貫通"
+  ],
+  "每擊殺": [
+    "Every kill",
+    "撃破毎"
+  ],
+  "下一發氣功彈變成穿透所有敵人的大型氣彈": [
+    "Next shot is a giant piercing orb",
+    "次の気弾は巨大全貫通弾"
+  ],
+  "氣功彈命中後小範圍爆炸": [
+    "Qi bursts on hit",
+    "気弾が命中で爆発"
+  ],
+  "發氣功彈變成貫穿到底的光束": [
+    "shots fire a piercing beam",
+    "発ごとに貫通光線"
+  ],
+  "倍": [
+    "×",
+    "倍"
+  ],
+  "以自己為中心環形震擊並擊退": [
+    "Circular quake and knockback",
+    "円形震撃と吹き飛ばし"
+  ],
+  "震腳後": [
+    "After stomp",
+    "震脚後"
+  ],
+  "秒內防禦": [
+    "s defense",
+    "秒間防御"
+  ],
+  "震腳後留下持續": [
+    "Stomp leaves a",
+    "震脚後に"
+  ],
+  "秒的震波區域": [
+    "s quake zone",
+    "秒の震波領域"
+  ],
+  "區域內每": [
+    "Inside every",
+    "領域内毎"
+  ],
+  "崩山": [
+    "Mountain Break",
+    "崩山"
+  ],
+  "震腳的範圍": [
+    "Stomp area",
+    "震脚範囲"
+  ],
+  "命中的敵人易傷": [
+    "Hits inflict vulnerability",
+    "命中で弱体化"
+  ],
+  "朝最近的敵人射一箭": [
+    "Shoot nearest foe",
+    "最寄りに矢を放つ"
+  ],
+  "次射擊": [
+    "shots",
+    "射ごと"
+  ],
+  "額外向兩側各多射一箭": [
+    "Extra arrow on each side",
+    "左右に追加一矢"
+  ],
+  "秒向四周射出一圈箭": [
+    "s fire a ring of arrows",
+    "秒毎に円形射撃"
+  ],
+  "支": [
+    "arrows",
+    "本"
+  ],
+  "每支傷害為連射的": [
+    "Damage per arrow vs Volley",
+    "連射に対する威力"
+  ],
+  "朝最近的敵人射出貫穿整條直線的箭": [
+    "Fire a piercing arrow",
+    "最寄りに貫通矢"
+  ],
+  "敵人離自己越遠傷害越高": [
+    "Damage scales with distance",
+    "距離で威力上昇"
+  ],
+  "距離": [
+    "Distance",
+    "距離"
+  ],
+  "以上時": [
+    "or more",
+    "以上"
+  ],
+  "貫穿箭的爆擊率": [
+    "Piercing arrow crit",
+    "貫通矢会心率"
+  ],
+  "貫穿箭每穿過一個敵人": [
+    "Per foe pierced",
+    "貫通毎"
+  ],
+  "對後面敵人的傷害": [
+    "Damage to later targets",
+    "後続への威力"
+  ],
+  "在一群敵人的位置落下箭雨": [
+    "Rain arrows on a group",
+    "敵集団に矢の雨"
+  ],
+  "箭雨落點留下持續": [
+    "Arrow rain leaves",
+    "矢の雨が残す"
+  ],
+  "秒的火焰": [
+    "s fire",
+    "秒の炎"
+  ],
+  "箭雨半徑": [
+    "Rain radius",
+    "矢雨半径"
+  ],
+  "箭雨改為持續": [
+    "Rain duration",
+    "持続時間"
+  ],
+  "秒落下一波": [
+    "s per wave",
+    "秒毎に一波"
+  ],
+  "每波傷害為": [
+    "Damage per wave",
+    "一波の威力"
+  ],
+  "飛鏢扇": [
+    "Fan of Darts",
+    "扇手裏剣"
+  ],
+  "飛鏢流": [
+    "Darts",
+    "手裏剣流"
+  ],
+  "朝移動方向扇形投出": [
+    "Fan forward while moving",
+    "進行方向に扇状に放つ"
+  ],
+  "把飛鏢": [
+    "darts",
+    "枚"
+  ],
+  "每把傷害": [
+    "Each deals",
+    "一枚の威力"
+  ],
+  "回力": [
+    "Boomerang",
+    "回帰"
+  ],
+  "飛鏢飛到盡頭後飛回": [
+    "Darts return at max range",
+    "射程端で戻る"
+  ],
+  "回程傷害為": [
+    "Return damage",
+    "復路威力"
+  ],
+  "飛鏢精通": [
+    "Dart mastery",
+    "手裏剣熟練"
+  ],
+  "飛鏢數量": [
+    "Dart count",
+    "手裏剣数"
+  ],
+  "彈射飛鏢": [
+    "Ricochet",
+    "跳弾手裏剣"
+  ],
+  "飛鏢命中後彈向下一個最近的敵人": [
+    "Bounce to nearest foe",
+    "最寄りの敵に跳ねる"
+  ],
+  "最多彈": [
+    "Max bounces",
+    "最大反射"
+  ],
+  "秒在腳下放一個陷阱": [
+    "s lay a trap",
+    "秒毎に罠を設置"
+  ],
+  "敵人踩到受到": [
+    "On contact take",
+    "踏むと"
+  ],
+  "傷害並定身": [
+    "damage and root",
+    "ダメージと束縛"
+  ],
+  "最多同時存在": [
+    "Max active",
+    "同時上限"
+  ],
+  "個": [
+    "units",
+    "個"
+  ],
+  "陷阱每": [
+    "Trap every",
+    "罠は毎"
+  ],
+  "秒牽引半徑": [
+    "s pull within",
+    "秒ごとに引き寄せ半径"
+  ],
+  "內的敵人": [
+    "foes in range",
+    "内の敵"
+  ],
+  "陷阱觸發時對半徑": [
+    "Triggered trap radius",
+    "罠発動半径"
+  ],
+  "內所有敵人造成傷害": [
+    "Damage all inside",
+    "内の全敵にダメージ"
+  ],
+  "一個陷阱觸發時": [
+    "When one trap triggers",
+    "罠が発動すると"
+  ],
+  "場上其他陷阱同時引爆": [
+    "All others detonate",
+    "他の罠も起爆"
+  ],
+  "朝最近的敵人丟出金幣": [
+    "Throw coins at nearest foe",
+    "最寄りに金貨を投げる"
+  ],
+  "本局每持有": [
+    "Per held",
+    "所持毎"
+  ],
+  "金幣傷害": [
+    "Coin damage",
+    "金貨威力"
+  ],
+  "撿到金幣時": [
+    "On coin pickup",
+    "金貨取得時"
+  ],
+  "向四周射出": [
+    "Fire outward",
+    "周囲に放つ"
+  ],
+  "枚金幣彈": [
+    "coin shots",
+    "枚の金貨弾"
+  ],
+  "在周圍落下": [
+    "Rain nearby",
+    "周囲に落下"
+  ],
+  "朝最近的敵人發射火球": [
+    "Fireball at nearest foe",
+    "最寄りに火球"
+  ],
+  "命中後爆炸": [
+    "Explodes on hit",
+    "命中で爆発"
+  ],
+  "被火球炸到的敵人燃燒": [
+    "Ignites enemies",
+    "炎上付与"
+  ],
+  "火球爆炸半徑": [
+    "Blast radius",
+    "爆発半径"
+  ],
+  "顆火球變成隕石": [
+    "fireballs become meteors",
+    "個毎に隕石化"
+  ],
+  "爆炸半徑與傷害都是": [
+    "Radius and damage",
+    "半径と威力"
+  ],
+  "常駐環繞自己": [
+    "Permanent aura",
+    "常時周囲に展開"
+  ],
+  "範圍內敵人每": [
+    "Nearby foes every",
+    "範囲内の敵は毎"
+  ],
+  "傷害並緩速": [
+    "damage and slow",
+    "威力と減速"
+  ],
+  "在光環內連續停留": [
+    "Stay in aura for",
+    "範囲内に滞在"
+  ],
+  "秒的敵人定身": [
+    "s to root",
+    "秒で束縛"
+  ],
+  "同一個敵人": [
+    "Same enemy",
+    "同一の敵"
+  ],
+  "秒內只觸發一次": [
+    "s between triggers",
+    "秒毎に一回"
+  ],
+  "對緩速或定身中的敵人": [
+    "Against slowed or rooted",
+    "減速か束縛中の敵に"
+  ],
+  "冰霜光環半徑": [
+    "Frost aura radius",
+    "氷のオーラ半径"
+  ],
+  "對定身中的敵人傷害": [
+    "Damage to rooted foes",
+    "束縛中の敵への威力"
+  ],
+  "打擊最近的敵人後彈跳": [
+    "Hit nearest then bounce",
+    "最寄りから連鎖"
+  ],
+  "彈跳距離": [
+    "Bounce range",
+    "連鎖距離"
+  ],
+  "被閃電打中的敵人易傷": [
+    "Lightning inflicts vulnerability",
+    "雷で弱体化"
+  ],
+  "受到的傷害": [
+    "Damage taken",
+    "被ダメージ"
+  ],
+  "彈跳次數": [
+    "Bounces",
+    "連鎖数"
+  ],
+  "閃電彈跳結束時": [
+    "After the last bounce",
+    "連鎖終了時"
+  ],
+  "在最後一個目標身上落雷": [
+    "Lightning strikes final target",
+    "最後の対象に落雷"
+  ],
+  "秒在一群敵人的位置放置持續": [
+    "s cast on a group for",
+    "秒毎に敵集団へ設置"
+  ],
+  "區域內敵人緩速": [
+    "Slow foes inside",
+    "領域内減速"
+  ],
+  "並每": [
+    "and every",
+    "毎"
+  ],
+  "時停場消失前的最後": [
+    "Final seconds",
+    "消滅前"
+  ],
+  "區域內敵人定身": [
+    "Root foes inside",
+    "領域内束縛"
+  ],
+  "時停場持續時間": [
+    "Stasis duration",
+    "停止時間"
+  ],
+  "時停場出現的瞬間": [
+    "On appearance",
+    "出現時"
+  ],
+  "區域內的敵人定身": [
+    "Root foes inside",
+    "領域内束縛"
+  ],
+  "朝最近的敵人發射快速彈": [
+    "Quick bolt at nearest foe",
+    "最寄りに高速弾"
+  ],
+  "每施放": [
+    "Every",
+    "毎"
+  ],
+  "次時光彈": [
+    "time bolts",
+    "回の時光弾"
+  ],
+  "下一次同時射出": [
+    "Next volley fires",
+    "次の同時発射数"
+  ],
+  "發": [
+    "shots",
+    "発"
+  ],
+  "秒內吟唱速度": [
+    "s cast speed",
+    "秒間詠唱速度"
+  ],
+  "在敵人最密集的位置開啟裂隙": [
+    "Open a rift in a crowd",
+    "密集地に裂け目を開く"
+  ],
+  "秒後爆發": [
+    "s until burst",
+    "秒後に爆発"
+  ],
+  "裂隙爆發前持續牽引半徑": [
+    "Pull radius before burst",
+    "爆発前の吸引半径"
+  ],
+  "爆發後": [
+    "After burst",
+    "爆発後"
+  ],
+  "秒在同一位置再爆發一次": [
+    "s later burst again",
+    "秒後に再爆発"
+  ],
+  "裂隙的牽引範圍與爆發半徑": [
+    "Pull and burst radii",
+    "吸引・爆発半径"
+  ],
+  "被牽引的敵人易傷": [
+    "Pulled foes are vulnerable",
+    "吸引中の敵弱体化"
+  ],
+  "秒召喚一隻亡靈僕從": [
+    "s summon a minion",
+    "秒毎に死霊召喚"
+  ],
+  "同時最多": [
+    "Max active",
+    "同時上限"
+  ],
+  "僕從每次攻擊造成": [
+    "Minion damage",
+    "従者の威力"
+  ],
+  "亡靈僕從的數量上限": [
+    "Minion limit",
+    "従者上限"
+  ],
+  "亡靈僕從的傷害": [
+    "Minion damage",
+    "従者の威力"
+  ],
+  "隻召喚出來的是巨型僕從": [
+    "summons a giant",
+    "体毎に巨大化"
+  ],
+  "傷害與存在時間都是": [
+    "Damage and duration",
+    "威力と持続時間"
+  ],
+  "朝最近的敵人射出貫穿直線的骨矛": [
+    "Piercing bone spear",
+    "最寄りに貫通骨槍"
+  ],
+  "骨矛每命中一個敵人": [
+    "Per spear hit",
+    "骨槍命中毎"
+  ],
+  "向兩側濺射骨刺": [
+    "Bone splinters on both sides",
+    "両側に骨棘"
+  ],
+  "次施放": [
+    "casts",
+    "回発動"
+  ],
+  "一次射出": [
+    "Fire together",
+    "同時発射"
+  ],
+  "支成扇形": [
+    "in a fan",
+    "本扇状"
+  ],
+  "骨矛命中的第一個敵人定身": [
+    "Root first foe",
+    "最初の敵を束縛"
+  ],
+  "並從那個位置再往前射出一支骨矛": [
+    "Fire another spear from there",
+    "そこから骨槍追加"
+  ],
+  "秒朝最近的敵人射出一發骨片": [
+    "s shoot nearest with bone",
+    "秒毎に骨片を放つ"
+  ],
+  "另外": [
+    "Also",
+    "さらに"
+  ],
+  "被擊殺的敵人有": [
+    "Killed foes have",
+    "撃破した敵は"
+  ],
+  "機率爆炸": [
+    "chance to explode",
+    "の確率で爆発"
+  ],
+  "被屍爆炸死的敵人": [
+    "Kills by corpse blast",
+    "死体爆発による撃破"
+  ],
+  "爆炸機率額外": [
+    "Extra blast chance",
+    "追加爆発率"
+  ],
+  "屍爆半徑": [
+    "Corpse blast radius",
+    "死体爆発半径"
+  ],
+  "被屍爆波及的敵人中毒": [
+    "Blast poisons foes",
+    "爆発で毒付与"
+  ],
+  "秒詛咒最近的": [
+    "s curse nearest",
+    "秒毎に最寄りを呪う"
+  ],
+  "每次詛咒額外多選": [
+    "Extra curse targets",
+    "呪い対象追加"
+  ],
+  "被詛咒的敵人死亡時爆炸": [
+    "Cursed foes explode on death",
+    "呪われた敵は死亡時に爆発"
+  ],
+  "被詛咒的敵人同時易傷": [
+    "Curse inflicts vulnerability",
+    "呪いで弱体化"
+  ],
+  "放出自動追蹤敵人的慢速彈": [
+    "Slow homing shot",
+    "低速追尾弾"
+  ],
+  "命中時對半徑": [
+    "Hit radius",
+    "命中半径"
+  ],
+  "怨靈彈命中後分裂出": [
+    "On hit split into",
+    "命中で分裂"
+  ],
+  "個小怨靈": [
+    "lesser spirits",
+    "体の小怨霊"
+  ],
+  "各造成": [
+    "Each deals",
+    "各威力"
+  ],
+  "怨靈彈命中後不消失": [
+    "Spirit persists",
+    "怨霊弾が残り"
+  ],
+  "繼續追蹤下一個敵人": [
+    "Seek next foe",
+    "次の敵を追尾"
+  ],
+  "最多多命中": [
+    "Extra hits",
+    "追加命中"
+  ],
+  "秒一次放出": [
+    "s release",
+    "秒毎に放つ"
+  ],
+  "個怨靈彈": [
+    "spirits",
+    "発の怨霊弾"
+  ],
+  "秒的毒沼": [
+    "s toxic bog",
+    "秒の毒沼"
+  ],
+  "毒沼內的敵人易傷": [
+    "Bog inflicts vulnerability",
+    "毒沼で弱体化"
+  ],
+  "毒沼半徑": [
+    "Bog radius",
+    "毒沼半径"
+  ],
+  "並緩速": [
+    "and slow",
+    "減速付与"
+  ],
+  "毒沼的持續時間加倍": [
+    "Double bog duration",
+    "持続時間倍増"
+  ],
+  "最多可同時存在": [
+    "Max active",
+    "同時上限"
+  ],
+  "傷害類型每次在物理與魔法之間輪替": [
+    "Alternate physical and magic",
+    "物理と魔法を交互に発動"
+  ],
+  "職業特性": [
+    "Class trait",
+    "職業特性"
+  ],
+  "的效果": [
+    "effect",
+    "効果"
+  ],
+  "發魔刃波穿透所有敵人": [
+    "waves pierce all",
+    "発毎に全貫通"
+  ],
+  "魔刃波每次同時造成物理與魔法兩段傷害": [
+    "Each wave hits physical and magic",
+    "物理と魔法の二段攻撃"
+  ],
+  "各為": [
+    "each",
+    "各"
+  ],
+  "對身前扇形造成": [
+    "Frontal cone",
+    "前方扇形"
+  ],
+  "每次斬擊後在落點引發一次元素爆發": [
+    "Elemental burst after each slash",
+    "斬撃後に元素爆発"
+  ],
+  "元素爆發的半徑": [
+    "Burst radius",
+    "爆発半径"
+  ],
+  "元素爆發附加燃燒": [
+    "Burst ignites",
+    "爆発で炎上"
+  ],
+  "元素爆發後": [
+    "After burst",
+    "爆発後"
+  ],
+  "在同一個位置再爆發一次": [
+    "Repeat at the same spot",
+    "同じ場所で再爆発"
+  ],
+  "落劍流": [
+    "Bladefall",
+    "落剣流"
+  ],
+  "在隨機": [
+    "Random",
+    "ランダムに"
+  ],
+  "個敵人頭上落下魔劍": [
+    "targets struck by blades",
+    "体に魔剣落下"
+  ],
+  "每把對半徑": [
+    "Radius per blade",
+    "一本の半径"
+  ],
+  "落劍處留下持續": [
+    "Blades leave",
+    "落下地点に"
+  ],
+  "秒的劍痕": [
+    "s sword marks",
+    "秒の剣痕"
+  ],
+  "落劍精通": [
+    "Bladefall mastery",
+    "落剣熟練"
+  ],
+  "落劍數量": [
+    "Sword count",
+    "落剣数"
+  ],
+  "落下的魔劍留在原地": [
+    "Swords remain",
+    "剣が残る"
+  ],
+  "每秒對周圍造成": [
+    "Area damage per sec",
+    "毎秒周囲に"
+  ],
+  "消失時再爆炸一次": [
+    "Explode on expiry",
+    "消滅時に爆発"
+  ],
+  "秒在原地架設一座持續": [
+    "s deploy a",
+    "秒毎に設置"
+  ],
+  "秒的機槍塔": [
+    "s gun turret",
+    "秒の機銃塔"
+  ],
+  "秒射擊最近的敵人": [
+    "s fire at nearest foe",
+    "秒毎に最寄りを射撃"
+  ],
+  "每發": [
+    "per shot",
+    "一発"
+  ],
+  "所有砲塔": [
+    "All turrets",
+    "全砲塔"
+  ],
+  "含職業特性的砲塔": [
+    "Includes class turrets",
+    "職業特性分を含む"
+  ],
+  "所有砲塔射速": [
+    "Turret fire rate",
+    "全砲塔射撃速度"
+  ],
+  "座架設的砲塔改為重砲塔": [
+    "turrets deploy heavy guns",
+    "基毎に重砲塔"
+  ],
+  "每發子彈命中後小範圍爆炸": [
+    "Explosive rounds",
+    "命中で小爆発"
+  ],
+  "拋向一群敵人": [
+    "Throw at a group",
+    "敵集団に投げる"
+  ],
+  "落地爆炸": [
+    "Explode on landing",
+    "着弾爆発"
+  ],
+  "秒在腳下放一枚地雷": [
+    "s plant a mine",
+    "秒毎に地雷設置"
+  ],
+  "敵人踩到時對半徑": [
+    "Trigger radius",
+    "起爆半径"
+  ],
+  "枚": [
+    "mines",
+    "枚"
+  ],
+  "榴彈與地雷爆炸後留下持續": [
+    "Explosions leave",
+    "爆発後に残る"
+  ],
+  "秒的燃燒區域": [
+    "s fire zone",
+    "秒の燃焼領域"
+  ],
+  "榴彈爆炸後分裂成": [
+    "Grenade splits into",
+    "榴弾が分裂"
+  ],
+  "顆小炸彈": [
+    "bombs",
+    "個の小爆弾"
+  ],
+  "架浮游砲常駐跟隨自己": [
+    "drones follow you",
+    "機の追従砲"
+  ],
+  "浮游砲數量": [
+    "Drone count",
+    "追従砲数"
+  ],
+  "浮游砲的子彈可穿透": [
+    "Drone shots pierce",
+    "追従弾貫通"
+  ],
+  "被浮游砲打中的敵人易傷": [
+    "Drone hits weaken foes",
+    "追従砲で弱体化"
+  ],
+  "中毒": [
+    "Poison",
+    "毒"
+  ],
+  "選擇職業": [
+    "Choose class",
+    "職業選択"
+  ],
+  "每局": [
+    "Per run",
+    "毎回"
+  ],
+  "自動轉職": [
+    "Auto promotion",
+    "自動転職"
+  ],
+  "使用職業": [
+    "Use class",
+    "決定"
+  ],
+  "二轉特性": [
+    "Advanced trait",
+    "二次職特性"
+  ],
+  "之": [
+    " ",
+    "の"
+  ],
+  "寶箱獎勵": [
+    "Chest reward",
+    "宝箱報酬"
+  ],
+  "轉職確認": [
+    "Promote",
+    "転職確認"
+  ],
+  "回復生命": [
+    "Heal",
+    "回復"
+  ],
+  "讀取舊版": [
+    "Read local",
+    "旧版読込"
+  ],
+  "舊版續戰": [
+    "Classic",
+    "旧版で続行"
+  ],
+  "舊版角色另存一份": [
+    "Imported heroes are separate",
+    "旧版キャラは別保存"
+  ],
+  "未完戰局請在舊版繼續": [
+    "Resume unfinished runs in Classic",
+    "中断した戦闘は旧版で再開"
+  ],
+  "新版進度": [
+    "Current save",
+    "新版データ"
+  ],
+  "讀取失敗": [
+    "Load failed",
+    "読込失敗"
+  ],
+  "匯入失敗": [
+    "Import failed",
+    "取込失敗"
+  ],
+  "請選擇舊版匯出的備份": [
+    "Choose a Classic backup",
+    "旧版のバックアップを選択"
+  ],
+  "已匯入": [
+    "Imported",
+    "取込済み"
+  ],
+  "個角色": [
+    "heroes",
+    "人"
+  ],
+  "請點選角色": [
+    "Select a hero",
+    "キャラ選択"
+  ],
+  "讀取中": [
+    "Loading",
+    "読込中"
+  ],
+  "請從發行版啟動": [
+    "Use a release build",
+    "配布版で起動してください"
+  ],
+  "取得道具": [
+    "Item gained",
+    "アイテム取得"
+  ],
+  "普通攻擊": [
+    "Basic attack",
+    "通常攻撃"
+  ],
+  "晶簇": [
+    "Crystals",
+    "結晶"
+  ],
+  "聲波": [
+    "Sonic wave",
+    "音波"
+  ],
+  "分裂": [
+    "Split",
+    "分裂"
+  ],
+  "針刺": [
+    "Needles",
+    "針撃"
+  ],
+  "橫衝": [
+    "Charge",
+    "突進"
+  ],
+  "骨柱": [
+    "Bone pillar",
+    "骨柱"
+  ],
+  "血環": [
+    "Blood ring",
+    "血の輪"
+  ],
+  "牽引爆發": [
+    "Pull burst",
+    "吸引爆発"
+  ],
+  "冒出": [
+    "Emerge",
+    "出現"
+  ],
+  "鑽出": [
+    "Surface",
+    "浮上"
+  ],
+  "治療": [
+    "Heal",
+    "回復"
+  ],
+  "揮擊": [
+    "Swing",
+    "振り"
+  ],
+  "酸液": [
+    "Acid",
+    "酸"
+  ],
+  "爆發": [
+    "Burst",
+    "爆発"
+  ],
+  "安全區": [
+    "Safe zone",
+    "安全地帯"
+  ],
+  "進入綠色安全區": [
+    "Enter the green safe zone",
+    "緑の安全地帯へ"
+  ],
+  "主攻卡傷害": [
+    "Main damage",
+    "主力威力"
+  ],
+  "專長甲": [
+    "Spec A",
+    "特化甲"
+  ],
+  "輔助技能": [
+    "Support",
+    "補助"
+  ],
+  "解鎖輔助卡": [
+    "Unlock support",
+    "補助解放"
+  ],
+  "輔助卡效果": [
+    "Support effect",
+    "補助効果"
+  ],
+  "專長乙": [
+    "Spec B",
+    "特化乙"
+  ],
+  "主攻擴展": [
+    "Main area",
+    "主力範囲"
+  ],
+  "主攻卡的範圍與射程": [
+    "Main area and range",
+    "主力範囲・射程"
+  ],
+  "流派親和": [
+    "Affinity",
+    "親和"
+  ],
+  "這個流派的卡在三選一出現的機會": [
+    "School card chance",
+    "流派出現率"
+  ],
+  "強化技能": [
+    "Boost",
+    "強化スキル"
+  ],
+  "解鎖強化卡": [
+    "Unlock boost",
+    "強化解放"
+  ],
+  "強化卡效果": [
+    "Boost effect",
+    "強化効果"
+  ],
+  "專長甲進階": [
+    "Spec A II",
+    "特化甲上級"
+  ],
+  "主攻疾速": [
+    "Main haste",
+    "主力加速"
+  ],
+  "主攻卡的冷卻": [
+    "Main cooldown",
+    "主力再使用"
+  ],
+  "高階起手": [
+    "Head start",
+    "初期強化"
+  ],
+  "首次取得這個流派的卡時": [
+    "First card of this school",
+    "この流派の初取得時"
+  ],
+  "機率直接是": [
+    "chance to start at",
+    "の確率で開始"
+  ],
+  "專長乙進階": [
+    "Spec B II",
+    "特化乙上級"
+  ],
+  "流派精通": [
+    "Mastery",
+    "流派熟練"
+  ],
+  "這個流派所有卡的傷害與效果": [
+    "School damage and effects",
+    "流派の威力と効果"
+  ],
+  "二轉後可取得奧義卡": [
+    "Ultimate after promotion",
+    "転職後に奥義解放"
+  ],
+  "二轉後解鎖": [
+    "After promotion",
+    "転職後解放"
+  ],
+  "沒有這個節點": [
+    "Missing node",
+    "ノードなし"
+  ],
+  "天賦點不夠": [
+    "Not enough points",
+    "ポイント不足"
+  ],
+  "這個分支要先投入": [
+    "Branch requires",
+    "分岐必要点"
+  ],
+  "需要先把": [
+    "Requires",
+    "必要"
+  ],
+  "點到": [
+    "level",
+    "レベル"
+  ],
+  "把滑鼠移到節點上看說明": [
+    "Hover for details",
+    "カーソルで詳細"
+  ],
+  "點一下投入": [
+    "Tap to invest",
+    "タップで投入"
+  ],
+  "已點滿": [
+    "Maxed",
+    "最大"
+  ],
+  "可以點": [
+    "Available",
+    "取得可能"
+  ],
+  "還不能點": [
+    "Locked",
+    "取得不可"
+  ],
+  "左邊的數字": [
+    "Left numbers",
+    "左の数字"
+  ],
+  "這一排要先在分支投入幾點": [
+    "Points required in branch",
+    "分岐必要点"
+  ],
+  "專長": [
+    "Specialty",
+    "特化"
+  ],
+  "專長進階": [
+    "Advanced specialty",
+    "上級特化"
+  ],
+  "每級": [
+    "Per level",
+    "レベル毎"
+  ],
+  "可以投入": [
+    "Available",
+    "投入可能"
+  ],
+  "巨獸背上的冒險": [
+    "On the Giant’s Back",
+    "巨獣の背の冒険"
+  ],
+  "上下鍵選擇": [
+    "Arrows: select",
+    "上下で選択"
+  ],
+  "也可以用滑鼠點": [
+    "Or tap",
+    "タップでも操作可"
+  ],
+  "繁中": [
+    "繁中",
+    "繁中"
+  ],
+  "日本語": [
+    "日本語",
+    "日本語"
+  ],
+  "角色存檔": [
+    "Save slots",
+    "セーブ"
+  ],
+  "已經有一份進度了": [
+    "Progress already exists",
+    "セーブデータがあります"
+  ],
+  "開始新遊戲會把它清除": [
+    "A new game erases it",
+    "新規開始で削除されます"
+  ],
+  "而且無法復原": [
+    "This cannot be undone",
+    "元に戻せません"
+  ],
+  "清除並開始": [
+    "Erase & start",
+    "削除して開始"
+  ],
+  "要清除請用滑鼠按": [
+    "To erase click",
+    "削除するには"
+  ],
+  "或按": [
+    "or press",
+    "または"
+  ],
+  "全螢幕": [
+    "Fullscreen",
+    "全画面"
+  ],
+  "音量等其他設定": [
+    "Audio settings",
+    "音量設定"
+  ],
+  "之後有音效時再加進來": [
+    "Coming later",
+    "後日追加"
+  ],
+  "空白鍵切換全螢幕": [
+    "Space toggles fullscreen",
+    "スペースで全画面切替"
+  ],
+  "目前的進度": [
+    "Progress",
+    "現在の進度"
+  ],
+  "基礎": [
+    "Base",
+    "基礎"
+  ],
+  "還沒有存檔": [
+    "No save yet",
+    "セーブなし"
+  ],
+  "脊城": [
+    "Ridge",
+    "背の街"
+  ],
+  "鍛爐已經熱好了": [
+    "The forge is hot",
+    "炉は温まった"
+  ],
+  "帶上裝備和精煉石": [
+    "Bring gear and stones",
+    "装備と精錬石を持ってきて"
+  ],
+  "就能在這裡強化裝備": [
+    "Refine them here",
+    "ここで強化できる"
+  ],
+  "撿到的蛋在遠征結算時就會孵化": [
+    "Eggs hatch at the end of a run",
+    "卵は遠征終了時に孵化"
+  ],
+  "帶著牠出戰": [
+    "Take a pet with you",
+    "一緒に出撃"
+  ],
+  "親密度越高": [
+    "Stronger bonds",
+    "親密度が上がると"
+  ],
+  "加成就越強": [
+    "grant better bonuses",
+    "効果も上がる"
+  ],
+  "蝕病是從背脊草原那一帶開始的": [
+    "Blight began on the Ridge",
+    "蝕病は草原から始まった"
+  ],
+  "你要小心": [
+    "Be careful",
+    "気をつけて"
+  ],
+  "和": [
+    "Talk to ",
+    "話す "
+  ],
+  "說話": [
+    "Talk",
+    "会話"
+  ],
+  "目前裝備分數": [
+    "Gear score",
+    "装備スコア"
+  ],
+  "整理裝備": [
+    "Manage gear",
+    "装備管理"
+  ],
+  "選擇寵物": [
+    "Choose pet",
+    "ペット選択"
+  ],
+  "可出發": [
+    "Ready",
+    "出発可"
+  ],
+  "或方向鍵移動": [
+    "or arrows to move",
+    "または矢印で移動"
+  ],
+  "也可以用滑鼠左鍵": [
+    "or click",
+    "クリック可"
+  ],
+  "走到人物旁邊按空白鍵說話": [
+    "Space near an NPC",
+    "近くでスペース"
+  ],
+  "或直接用滑鼠點人物": [
+    "or tap an NPC",
+    "または住人をタップ"
+  ],
+  "選擇目的地": [
+    "Choose stage",
+    "目的地選択"
+  ],
+  "等級與裝備分數僅供參考": [
+    "Level and score are suggestions",
+    "レベルと装備は目安"
+  ],
+  "選關": [
+    "Stage",
+    "ステージ"
+  ],
+  "點擊或按": [
+    "Tap or press",
+    "タップかキー"
+  ],
+  "空白鍵或點一下繼續": [
+    "Tap to continue",
+    "タップで続行"
+  ],
+  "回到遊戲": [
+    "Resume",
+    "再開"
+  ],
+  "回標題畫面": [
+    "Title",
+    "タイトルへ"
+  ],
+  "離開遊戲": [
+    "Quit",
+    "終了"
+  ],
+  "和%s說話": [
+    "Talk to %s",
+    "%sと話す"
+  ],
+  "低階石": [
+    "Low stone",
+    "低級石"
+  ],
+  "中階石": [
+    "Mid stone",
+    "中級石"
+  ],
+  "高階石": [
+    "High stone",
+    "上級石"
+  ],
+  "重抽": [
+    "Reroll",
+    "再抽選"
+  ],
+  "回城鎮": [
+    "Town",
+    "街へ"
+  ],
+  "匯入": [
+    "Import",
+    "取込"
+  ],
+  "重新開始": [
+    "Restart",
+    "再開始"
+  ],
+  "Click": [
+    "Click",
+    "クリック"
+  ],
+  "點擊選項開始遊戲": [
+    "Tap to start",
+    "タップで開始"
+  ],
+  "拖曳移動": [
+    "Drag to move",
+    "ドラッグで移動"
+  ],
+  "雙指縮放": [
+    "Pinch to zoom",
+    "ピンチでズーム"
+  ],
+  "點擊居民交談": [
+    "Tap NPCs to talk",
+    "住人をタップ"
+  ],
+  "點擊關卡出發": [
+    "Tap a stage to start",
+    "タップで出発"
+  ],
+  "點擊外側返回": [
+    "Tap outside to close",
+    "外側で戻る"
+  ],
+  "點擊卡片確認": [
+    "Tap a card",
+    "カードをタップ"
+  ],
+  "長按技能查看說明": [
+    "Hold a skill for details",
+    "長押しでスキル詳細"
+  ],
+  "無法載入戰局": [
+    "Unable to load battle",
+    "戦闘を読み込めません"
+  ],
+  "選擇卡片": [
+    "Choose a card",
+    "カードを選択"
+  ],
+  "儲存並回標題": [
+    "Save and return to title",
+    "保存してタイトルへ"
+  ],
+  "通關": [
+    "Clear",
+    "クリア"
+  ],
+  "戰鬥結束": [
+    "Battle ended",
+    "戦闘終了"
+  ],
+  "無法合成": [
+    "Cannot fuse",
+    "合成不可"
+  ],
+  "已合成": [
+    "Fused",
+    "合成済み"
+  ],
+  "金幣或精煉石不足": [
+    "Not enough gold or stones",
+    "ゴールドか精錬石が不足"
+  ],
+  "三轉已完成": [
+    "Third class unlocked",
+    "三次転職済み"
+  ],
+  "成敗都消耗材料": [
+    "Materials are consumed even on failure",
+    "失敗しても素材を消費します"
+  ],
+  "插卡退還": [
+    "Cards are returned",
+    "カードは返却されます"
+  ],
+  "沒有可用的材料": [
+    "No spare gear with affixes",
+    "使用可能な素材がありません"
+  ],
+  "再次點擊確認合成": [
+    "Tap again to confirm fusion",
+    "再タップで合成を確定"
+  ],
+  "角色另存一份": [
+    "Imported heroes are saved separately",
+    "キャラクターは別に保存されます"
+  ],
+  "讀取進度即可接續戰局": [
+    "Continue resumes the battle",
+    "続きから戦闘を再開できます"
+  ],
+  "還原備份": [
+    "Restore backups",
+    "バックアップ復元"
+  ],
+  "找不到備份": [
+    "No backups found",
+    "バックアップなし"
+  ],
+  "職業或轉職階級不符": [
+    "Requires another class or rank",
+    "職業または転職段階が不一致"
+  ],
+  "跳過": [
+    "Skip",
+    "スキップ"
+  ],
+  "排除": [
+    "Banish",
+    "除外"
+  ],
+  "重試": [
+    "Retry",
+    "再試行"
+  ],
+  "每 6 小時換一批": [
+    "New stock every 6 hours",
+    "6時間ごとに入荷"
+  ],
+  "小時換一批": [
+    "hours until restock",
+    "時間ごとに入荷"
+  ],
+  "無法載入": [
+    "Unable to load",
+    "読み込み失敗"
+  ],
+  "精煉武器": [
+    "Refine weapons",
+    "武器を精錬"
+  ],
+  "防具用的": [
+    "for armor",
+    "防具用"
+  ],
+  "精煉武器、防具用的": [
+    "Used to refine weapons and armor",
+    "武器と防具の精錬に使用"
+  ],
+  "確定放棄": [
+    "Confirm release",
+    "解除を確認"
+  ],
+  "再按一次": [
+    "Press again",
+    "もう一度押す"
+  ],
+  "確定放棄？再按一次": [
+    "Press again to release",
+    "もう一度押して解除"
+  ],
+  "血池": [
+    "Blood pool",
+    "血溜まり"
+  ],
+  "夏芽": [
+    "夏芽",
+    "夏芽"
+  ],
+  "星野": [
+    "星野",
+    "星野"
+  ],
+  "月白": [
+    "月白",
+    "月白"
+  ],
+  "青嵐": [
+    "青嵐",
+    "青嵐"
+  ],
+  "米露": [
+    "米露",
+    "米露"
+  ],
+  "千晴": [
+    "千晴",
+    "千晴"
+  ],
+  "洛羽": [
+    "洛羽",
+    "洛羽"
+  ],
+  "小鹿": [
+    "小鹿",
+    "小鹿"
+  ],
+  "繁體中文": [
+    "繁體中文",
+    "繁體中文"
+  ],
+  "外觀": [
+    "Appearance",
+    "外見"
+  ],
+  "閃避率": [
+    "Evasion",
+    "回避率"
+  ],
+  "性別只影響外觀": [
+    "Gender only affects appearance",
+    "性別は外見にのみ影響します"
+  ],
+  "空": [
+    "Empty",
+    "空き"
+  ],
+  "在背包裡看": [
+    "View in bag",
+    "バッグで見る"
+  ],
+  "闔上手札": [
+    "Close journal",
+    "手帳を閉じる"
+  ],
+  "綁定後每一局從第": [
+    "Bound stars start at tier",
+    "毎回第"
+  ],
+  "階開始": [
+    "each run",
+    "段階から開始"
+  ],
+  "開寶箱有機會出現星座升階": [
+    "Chests may upgrade your star",
+    "宝箱で星座を強化できます"
+  ],
+  "開放": [
+    "Unlock",
+    "解放"
+  ],
+  "永久強化對每一局都有效": [
+    "Permanent bonuses apply to every run",
+    "永久強化は毎回有効です"
+  ],
+  "每次扣除": [
+    "Each try costs",
+    "毎回消費"
+  ],
+  "失敗會退": [
+    "Failure lowers the rank by",
+    "失敗すると低下"
+  ],
+  "敲一次": [
+    "Forge",
+    "強化"
+  ],
+  "拿到蛋之後": [
+    "Eggs hatch",
+    "卵は"
+  ],
+  "結算時就會孵化": [
+    "after a run",
+    "リザルトで孵化"
+  ],
+  "已經有的寵物再拿到": [
+    "Duplicate pets",
+    "重複したペットは"
+  ],
+  "會換成": [
+    "give",
+    "交換"
+  ],
+  "建立新角色會保留目前的角色存檔": [
+    "Your current character will be kept",
+    "現在のキャラクターは保存されます"
+  ],
+  "掉落": [
+    "Drops",
+    "ドロップ"
+  ],
+  "準備好就出發": [
+    "Depart when ready",
+    "準備ができたら出発"
+  ],
+  "病灶不會等人": [
+    "The blight won't wait",
+    "病は待たない"
+  ],
+  "重置": [
+    "Reset",
+    "リセット"
+  ],
+  "點擊地面移動": [
+    "Tap the ground to move",
+    "地面をタップして移動"
+  ],
+  "點擊": [
+    "Tap",
+    "タップ"
+  ],
+  "可以換的裝備": [
+    "Alternatives",
+    "交換可能な装備"
+  ],
+  "角色選擇": [
+    "Characters",
+    "キャラクター選択"
+  ],
+  "最多 9 個角色，進度各自分開存": [
+    "9 slots, each with its own save",
+    "最大9人、進行状況は個別に保存"
+  ],
+  "上次遊玩": [
+    "Last played",
+    "前回プレイ"
+  ],
+  "空位": [
+    "Empty",
+    "空き"
+  ],
+  "基礎 Lv %d · 職業 Lv %d": [
+    "Base %d · Job %d",
+    "基本 Lv%d · 職業 Lv%d"
+  ],
+  "點空位建立角色，再點已選角色直接開始。": [
+    "Pick an empty slot to create. Tap a selected hero to play.",
+    "空き枠で新規作成。選択中のキャラをもう一度押すと開始。"
+  ],
+  "確定刪除選取的角色？按返回取消。": [
+    "Delete this character? Choose Back to cancel.",
+    "削除しますか？戻るでキャンセル。"
+  ],
+  "刪除角色": [
+    "Delete",
+    "キャラ削除"
+  ],
+  "確認刪除": [
+    "Delete now",
+    "削除する"
+  ],
+  "開始遊戲": [
+    "Play",
+    "ゲーム開始"
+  ],
+  "返回（Esc）": [
+    "Back (Esc)",
+    "戻る (Esc)"
+  ],
+  "音效：開": [
+    "Sound on",
+    "効果音オン"
+  ],
+  "音效：關": [
+    "Sound off",
+    "効果音オフ"
+  ],
+  "戰況筆記": [
+    "Battle notes",
+    "戦闘記録"
+  ],
+  "近 5 秒每秒輸出": [
+    "DPS · last 5s",
+    "直近5秒のDPS"
+  ],
+  "平均每秒輸出": [
+    "Average DPS",
+    "平均DPS"
+  ],
+  "總傷害": [
+    "Total damage",
+    "総ダメージ"
+  ],
+  "技能佔比": [
+    "Skill share",
+    "スキル別割合"
+  ],
+  "首領還有": [
+    "Boss in",
+    "ボスまで"
+  ],
+  "小頭目還有": [
+    "Mini-boss in",
+    "中ボスまで"
+  ],
+  "下個寶箱": [
+    "Next chest",
+    "次の宝箱"
+  ],
+  "全圖": [
+    "World",
+    "全体"
+  ],
+  "附近": [
+    "Nearby",
+    "周辺"
+  ],
+  "戰況": [
+    "Stats",
+    "戦況"
+  ],
+  "選一張卡片": [
+    "Choose one card",
+    "カードを1枚選択"
+  ],
+  "升到 Lv %d！": [
+    "Level %d!",
+    "Lv %d に上昇！"
+  ],
+  "精簡掉落": [
+    "Merge drops",
+    "ドロップ集約"
+  ],
+  "優良以上": [
+    "Good+",
+    "上質以上"
+  ],
+  "精良以上": [
+    "Fine+",
+    "精良以上"
+  ],
+  "稀有以上": [
+    "Rare+",
+    "レア以上"
+  ],
+  "技能欄": [
+    "Skills",
+    "スキル枠"
+  ],
+  "主動技能、輔助技、被動卡共用 4 格。拿滿後只能強化已持有的技能。": [
+    "Active, support and passive cards share four slots. Once full, only owned skills can be upgraded.",
+    "攻撃・補助・パッシブは計4枠。満杯になると所持中のスキルだけ強化できます。"
+  ],
+  "開寶箱取得的道具會放在這裡，只在本局有效。": [
+    "Chest items go here and last for this run.",
+    "宝箱のアイテムはここに入り、この戦闘中だけ有効です。"
+  ],
+  "結算時每擊殺 5 隻敵人獲得 1 點經驗。": [
+    "Earn 1 EXP per 5 enemies defeated at the end of the run.",
+    "戦闘終了時に敵5体につき経験値を1獲得します。"
+  ],
+  "靠近寶箱且金幣足夠時會自動開啟，每開一次價格增加 5 金幣。": [
+    "Approach a chest with enough gold to open it automatically. Each purchase adds 5 gold to the next price.",
+    "金貨が足りれば近づくだけで開きます。開けるたびに価格が5金貨上がります。"
+  ],
+  "精英怪與小頭目掉落的金色寶箱免費。剩餘金幣會在結算時帶回城鎮。": [
+    "Gold chests dropped by elites and mini-bosses are free. Unspent gold returns to town with you.",
+    "エリートと中ボスの金の宝箱は無料。残った金貨は街に持ち帰れます。"
+  ],
+  "低於門檻的永久裝備會自動分解成金幣，不佔背包。": [
+    "Gear below this quality turns into gold without using backpack space.",
+    "指定品質未満の装備はバッグに入らず、自動分解で金貨になります。"
+  ],
+  "點擊切換 1×、1.5×、2×。只改變時間速度，數值與掉落不變。": [
+    "Cycle through 1×, 1.5× and 2×. Stats and drop rates stay the same.",
+    "1×・1.5×・2×に切替。能力とドロップ率は変わりません。"
+  ],
+  "合併附近的經驗寶石和金幣，總量不變。": [
+    "Group nearby gems and coins without changing totals.",
+    "近い経験値の宝石と金貨をまとめます。合計は変わりません。"
+  ],
+  "點擊切換全圖與附近範圍。": [
+    "Switch between the entire map and nearby terrain.",
+    "全体図と周辺図を切り替えます。"
+  ],
+  "白色 · 角色　紅色 · 敵人　金色 · 寶箱": [
+    "White · You   Red · Enemies   Gold · Chests",
+    "白 · 自分　赤 · 敵　金 · 宝箱"
+  ],
+  "顯示或隱藏每秒輸出、總傷害及技能佔比。": [
+    "Show or hide DPS, total damage and skill shares.",
+    "DPS・総ダメージ・スキル別割合を表示または非表示にします。"
+  ],
+  "這個職業的主推薦": [
+    "Primary attribute",
+    "最優先の能力"
+  ],
+  "這個職業的推薦": [
+    "Recommended attribute",
+    "おすすめの能力"
+  ],
+  "每 1 點給你": [
+    "Per point",
+    "1ポイントあたり"
+  ],
+  "城鎮裝備": [
+    "Stored gear",
+    "街の装備"
+  ],
+  "本局取得": [
+    "Collected",
+    "今回の入手"
+  ],
+  "最近撿到的裝備": [
+    "Recent gear",
+    "最近の装備"
+  ],
+  "其他掉落": [
+    "Other loot",
+    "その他の戦利品"
+  ],
+  "本局自動分解": [
+    "Salvaged",
+    "自動分解数"
+  ],
+  "背包裡的裝備": [
+    "Backpack",
+    "バッグ内の装備"
+  ],
+  "目前冷卻": [
+    "Cooldown",
+    "クールタイム"
+  ],
+  "裝備撿取門檻": [
+    "Pickup quality",
+    "装備の収集条件"
+  ],
+  "主動・普攻": [
+    "Active · Basic attack",
+    "アクティブ・通常攻撃"
+  ],
+  "還沒有綁定星座。到廣場找觀星人，通過試煉就能把一個星座帶在身上（基礎等級 5 開放）": [
+    "No sign bound. At base level 5, visit the Astrologer in the plaza and pass a trial.",
+    "星座未設定。基本レベル5で広場の占星術師を訪れ、試練に挑戦しましょう。"
+  ],
+  "Lv 5 之後有很低的機率抽到終極技卡，抽到才會生效": [
+    "From Lv 5, a rare ultimate card can unlock this effect.",
+    "Lv 5 以降、ごくまれに出現する究極技カードを取ると発動します。"
+  ],
+  "終極技": [
+    "Ultimate",
+    "究極技"
+  ],
+  "抽到「穿透」可以增加目標數；頭目不算在內": [
+    "Pierce adds targets. Bosses do not count toward the limit.",
+    "貫通で対象数が増えます。ボスは上限に含まれません。"
+  ],
+  "抽到「攻擊目標」可以增加目標數；頭目不算在內": [
+    "Targets cards increase the limit. Bosses do not count toward it.",
+    "攻撃対象カードで対象数が増えます。ボスは上限に含まれません。"
+  ],
+  "難度": [
+    "Difficulty",
+    "難易度"
+  ],
+  "切換遊戲音效（M）": [
+    "Toggle sound effects (M).",
+    "効果音のオン・オフ（M）。"
+  ],
+  "暫停戰局並開啟選單。": [
+    "Pause and open the menu.",
+    "一時停止してメニューを開きます。"
+  ],
+  "每局只能帶一隻寵物。寵物不攻擊，也不會受傷。": [
+    "Bring one pet per run. It neither attacks nor takes damage.",
+    "同行できるのは1匹まで。ペットは攻撃せず、ダメージも受けません。"
+  ],
+  "每次消耗 1 顆精煉石。失敗退 1 級，最低保留 +4。": [
+    "Costs one stone. Failure lowers refinement by one, down to +4.",
+    "精錬石を1個消費。失敗すると1段階低下します（下限+4）。"
+  ],
+  "同名卡每件限一張，每個角色最多三張生效。卡片可以免費拆下來換。": [
+    "One copy per item. Up to three per character. Removal is free.",
+    "同名カードは装備ごとに1枚、キャラごとに3枚まで有効。取り外し無料。"
+  ]
+}

@@ -1,0 +1,561 @@
+class_name AdvancedBattle
+extends Node2D
+## Godot owns input, presentation and the single character save. BattleLink owns the live simulation.
+var save: SaveStore
+var player: Player
+var stage: StageData
+var link := BattleLink.new()
+var aura := BattleEffects.new()
+var objects := Node2D.new()
+var hits := Node2D.new()
+var pet := Sprite2D.new()
+var under := BattleEffects.new()
+var above := BattleEffects.new()
+var flash := ColorRect.new()
+var state := {}
+var mobs: Array[Enemy] = []
+var crowd := Node2D.new()
+var walk_bands: Array[Node2D] = []
+var band_starts := PackedInt32Array()
+var walk_atlas: Array[Texture2D] = []
+var walk_textures := {}
+var walk_rows := []
+var walk_kinds := []
+var layer := CanvasLayer.new()
+var journal := preload("res://scripts/battle_hud.gd").new()
+var banner := UiStyle.outlined("",22,UiStyle.STICKER)
+var menu := ColorRect.new()
+var paused := false
+var first_tick_frame := -1
+var job := 0
+var sheets := {}
+var hues := {}
+var settled := false
+var banishing := false
+var choices: Array[ChoiceCard] = []
+var selected := 0
+
+
+func _ready() -> void:
+	save = get_node("/root/SaveData")
+	player = get_parent().player
+	job = player.job_index
+	# Load only this job's atlases before the first cast, shared across layers.
+	for slot in 17:
+		sheets[slot] = SkillFx.sheet(job,slot)
+		hues[slot] = Color(SkillFx.info(job,slot).color)
+	for surface in [under,aura,above]:
+		surface.sheets = sheets
+	player.snapshot_control = true
+	player.show_status = false
+	player.advanced = Advancement.rank(save)>0
+	y_sort_enabled = true
+	crowd.z_index = -1
+	crowd.draw.connect(draw_crowd_shadows)
+	add_child(crowd)
+	objects.z_index = -2
+	objects.draw.connect(draw_objects)
+	add_child(objects)
+	# Put combat art above enemies but below the equipped character.
+	player.z_index = 6
+	aura.z_as_relative = false
+	aura.z_index = 3
+	hits.z_index = 5
+	hits.draw.connect(draw_hits)
+	add_child(hits)
+	pet.show_behind_parent = true
+	player.add_child(pet)
+	player.add_child(aura)
+	aura.hero = player
+	aura.font = banner.get_theme_font("font")
+	under.z_index = -4
+	above.z_index = 4
+	for surface in [under,above]:
+		surface.hero = player
+		surface.font = banner.get_theme_font("font")
+		add_child(surface)
+	layer.layer = 6
+	add_child(layer)
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(flash)
+	journal.battle = self
+	layer.add_child(journal)
+	banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	banner.offset_top = 95
+	banner.offset_left = -270
+	banner.custom_minimum_size.x = 540
+	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	layer.add_child(banner)
+	menu.color = Color("#0a100ce0")
+	menu.set_anchors_preset(Control.PRESET_FULL_RECT)
+	menu.hide()
+	layer.add_child(menu)
+	journal.sound_button.reparent(layer,false)
+	step(Advancement.request(save))
+	save.pending_trial = ""
+
+
+func _exit_tree() -> void:
+	link.close()
+
+
+func _physics_process(dt: float) -> void:
+	if paused or state.get("mode")!="play": return
+	# Scene loading time is not combat time. Ignore catch-up ticks on the first frame only.
+	if first_tick_frame < 0:
+		first_tick_frame = Engine.get_process_frames()
+	elif first_tick_frame == Engine.get_process_frames():
+		return
+	var axis := Input.get_vector("move_left","move_right","move_up","move_down")
+	if not player.pad.axis.is_zero_approx(): axis = player.pad.axis
+	var request := {"dt":dt*journal.speed,"mergeDrops":journal.merge,"minQ":journal.quality,"x":axis.x,"y":axis.y}
+	if player.move_target!=null:
+		if player._mouse_held and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT): player.set_move_target(player.get_global_mouse_position())
+		request.target = {"x":player.move_target.x,"y":player.move_target.y}
+		if not axis.is_zero_approx() or player.position.distance_to(player.move_target)<6: player.clear_move_target()
+	step(request)
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_WM_CLOSE_REQUEST] and not paused and state.get("mode")=="play":
+		toggle()
+
+
+func toggle() -> void:
+	if state.get("mode")!="play": return
+	paused = not paused
+	if paused: step({"save":true})
+	else: menu.hide()
+
+
+func _input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.echo: return
+	if event.keycode==KEY_M: journal.toggle_sound()
+	if event.keycode==KEY_ESCAPE: toggle()
+	if state.get("mode")!="cards": return
+	match event.keycode:
+		KEY_1,KEY_2,KEY_3: pick_card(event.keycode-KEY_1)
+		KEY_LEFT,KEY_A: highlight(selected-1)
+		KEY_RIGHT,KEY_D: highlight(selected+1)
+		KEY_ENTER,KEY_SPACE: pick_card(selected)
+		KEY_Q:
+			if state.levelPick and not banishing: step({"action":"skip"})
+		KEY_R:
+			if state.rerolls>0: step({"action":"reroll"})
+		KEY_X:
+			if state.levelPick and state.banishes>0: toggle_banish()
+		KEY_ESCAPE:
+			if banishing: toggle_banish()
+
+
+func highlight(index: int) -> void:
+	if choices.is_empty(): return
+	selected = posmod(index,choices.size())
+	for i in choices.size(): choices[i].set_selected(i==selected)
+
+
+func deal(column: VBoxContainer) -> void:
+	if state.levelPick:
+		var strip := HBoxContainer.new()
+		strip.alignment = BoxContainer.ALIGNMENT_CENTER
+		strip.add_theme_constant_override("separation",8)
+		column.add_child(strip)
+		for index in journal.data.bar.size():
+			var entry: Array = journal.data.bar[index]
+			var icon := TextureRect.new()
+			icon.texture = journal.bar_icon(entry)
+			icon.mouse_filter = Control.MOUSE_FILTER_STOP
+			icon.set_meta("hint_sheet",journal.skill_hint.bind(index))
+			icon.set_meta("selection_slot",true)
+			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon.custom_minimum_size = Vector2(44,44)
+			strip.add_child(icon)
+		strip.add_child(UiStyle.outlined(tr("技能欄")+" %d/4"%(journal.data.bar.size()-1),17,UiStyle.PAPER,3))
+	var spacing := Control.new()
+	spacing.custom_minimum_size.y = 8
+	column.add_child(spacing)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation",32)
+	column.add_child(row)
+	for i in state.choices.size():
+		var data: Array = state.choices[i]
+		var card := ChoiceCard.new()
+		card.dimensions = Vector2(272,375)
+		card.custom_minimum_size = card.dimensions
+		row.add_child(card)
+		var tags := PackedStringArray()
+		for k in [9,10]:
+			if data[k]!="": tags.append(tr(data[k]))
+		var desc := LocaleText.current.tip_text(data[2]) if LocaleText.current else str(data[2])
+		if data[3]!="": desc += "\n"+(LocaleText.current.tip_text(data[3]) if LocaleText.current else str(data[3]))
+		var file := str(data[7])
+		var icon := "battle/"+file if not file.is_empty() and file==file.get_file() else ""
+		if data.size()>11 and int(data[11]) in range(17):
+			icon = "fx:%d:%d"%[job,int(data[11])]
+		var color := Color.from_string(data[6],UiStyle.MOSS) if str(data[6]).begins_with("#") else UiStyle.MOSS
+		card.setup(i,{"category":tr(data[5]),"tags":" · ".join(tags),"title":tr(data[0]),"subtitle":tr(data[1]),"desc":desc,
+			"icon":icon,
+			"color":Color("#65a23e") if data[8] else color,"is_new":data[8],"ultimate":str(data[6]).begins_with("linear-gradient")})
+		if banishing and not data[4]: card.modulate.a = 0.45
+		card.chosen.connect(pick_card.bind(i))
+		card.hovered.connect(highlight.bind(i))
+		choices.append(card)
+		card.modulate.a = 0
+		card.create_tween().tween_property(card,"modulate:a",0.45 if banishing and not data[4] else 1.0,0.18).set_delay(i*0.07)
+	highlight(0)
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 16
+	column.add_child(gap)
+
+
+func pick_card(index: int) -> void:
+	if index>=state.choices.size() or (banishing and not state.choices[index][4]): return
+	var action := "banish" if banishing else "pick"
+	banishing = false
+	step({"action":action,"index":index})
+
+
+func toggle_banish() -> void:
+	banishing = not banishing
+	step({})
+
+
+func step(request: Dictionary) -> void:
+	if settled: return
+	if not request.is_empty(): banishing = false
+	var result := link.exchange(request)
+	if result.has("error"):
+		paused = true
+		state = {"mode":"error"}
+		push_error(str(result))
+		display("無法載入戰局",["回標題畫面"],[home])
+		return
+	get_node("/root/Sounds").combat(result,job)
+	if result.mode=="cards" and state.get("mode")!="cards":
+		get_node("/root/Sounds").play("levelup" if result.levelPick else "chest")
+	state = result
+	if stage==null:
+		stage = StageData.new(int(state.stage))
+		get_parent().get_node("Ground").texture_file = "battle/"+state.ground if state.has("trial") else stage.ground
+		player.terrain.visible = not state.has("trial")
+		if player.terrain.visible:
+			player.terrain.prepare(Vector2(state.x,state.y),player.get_node("Camera2D").zoom)
+			player.terrain.scenery_changed.connect(update_walk_bands)
+		for kind in stage.kinds:
+			var def := stage.definition(kind)
+			if def.has("art"):
+				SpriteLibrary.texture(def.art)
+			else:
+				for anim in SpriteLibrary.ANIMS[def.sprite].values():
+					SpriteLibrary.texture(anim.file)
+	if state.has("run"):
+		save.legacy.run = state.run
+		if not save.save_file():
+			paused = true
+			display("存檔失敗",["繼續"],[toggle])
+			return
+	draw_state(request.get("dt",0.0))
+	if state.mode=="over":
+		if player.is_dead:
+			paused = true
+			await get_tree().create_timer(0.6,false).timeout
+			if not is_inside_tree() or settled: return
+		finish()
+	elif state.mode=="cards":
+		var options := []
+		var actions := []
+		if state.rerolls>0:
+			options.append(tr("重抽")+" (R) ×%d"%state.rerolls)
+			actions.append(step.bind({"action":"reroll"}))
+		if state.levelPick:
+			if state.banishes>0:
+				options.append("取消" if banishing else tr("排除")+" (X) ×%d"%state.banishes)
+				actions.append(toggle_banish)
+			options.append(tr("跳過")+" (Q) · HP +10%")
+			actions.append(step.bind({"action":"skip"}))
+		display("排除" if banishing else "選擇卡片" if state.levelPick else "寶箱獎勵",options,actions)
+	elif paused and state.has("trial"):
+		display("暫停",["繼續","撤退回城鎮"],[toggle,step.bind({"action":"leave"})])
+	elif paused:
+		display("暫停",["繼續","儲存並回標題","撤退回城鎮"],[toggle,home,step.bind({"action":"leave"})])
+	else: menu.hide()
+
+
+func home() -> void:
+	get_tree().change_scene_to_file("res://scenes/title.tscn")
+
+
+func display(title: String, options: Array, actions: Array) -> void:
+	player.pad.cancel()
+	player.clear_move_target()
+	for child in menu.get_children():
+		menu.remove_child(child)
+		child.queue_free()
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	menu.add_child(center)
+	var board := PanelContainer.new() if state.mode=="cards" else UiStyle.panel(UiStyle.PAPER,16,7)
+	center.add_child(board)
+	if state.mode=="cards":
+		board.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation",10)
+	board.add_child(column)
+	var heading: Label
+	if state.mode=="cards":
+		if state.levelPick:
+			var level := UiStyle.outlined(tr("升到 Lv %d！")%state.level,41,Color.WHITE,5)
+			level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			column.add_child(level)
+		heading = UiStyle.outlined(tr("選一張卡片" if title=="選擇卡片" else title),21,UiStyle.PAPER,4)
+	else: heading = UiStyle.label(title,24,UiStyle.INK)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(heading)
+	choices.clear()
+	var controls: Container = column
+	if state.mode=="cards":
+		deal(column)
+		controls = HBoxContainer.new()
+		controls.alignment = BoxContainer.ALIGNMENT_CENTER
+		controls.add_theme_constant_override("separation",16)
+		column.add_child(controls)
+	for i in options.size():
+		var b := UiStyle.button(options[i],19,UiStyle.PAPER if state.mode=="cards" else UiStyle.MOSS if i==0 else UiStyle.PAPER_DARK,Vector2(208 if state.mode=="cards" else 420,48))
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.pressed.connect(actions[i])
+		controls.add_child(b)
+	menu.show()
+
+
+func finish() -> void:
+	settled = true
+	if state.has("trial"):
+		if state.won:
+			save.legacy.star = state.trial
+			if not save.save_file():
+				display("存檔失敗",["重試"],[finish])
+				return
+		display("通關" if state.won else "戰鬥結束",["回城鎮"],[get_parent().return_to_town])
+		return
+	var drops := []
+	for item in state.got.equips:
+		if item is Dictionary and LegacyIds.GEAR.has(item.get("base")):
+			drops.append(LegacySave.equipment(item))
+	for id in state.got.cards:
+		if LegacyIds.CARDS.has(id): drops.append({"type":"card","id":LegacyIds.CARDS[id]})
+	for id in state.got.eggs:
+		if LegacyIds.PETS.has(id): drops.append({"type":"egg","id":LegacyIds.PETS[id]})
+	if state.got.stones>0: drops.append({"type":"stone","id":"通用","count":int(state.got.stones)})
+	save.legacy.erase("run")
+	var summary := save.settle_run(save.selected_job,int(state.kills),state.t,int(state.stage),state.won,int(state.gold),drops,state.expRate)
+	if not summary.saved:
+		display("存檔失敗",["重試"],[retry_save])
+		return
+	var title := tr("通關" if state.won else "戰鬥結束")+"    +%d G    +%d EXP"%[summary.gold,summary.exp]
+	display(title,["回城鎮"],[get_parent().return_to_town])
+
+
+func retry_save() -> void:
+	if save.save_file(): get_parent().return_to_town()
+
+
+func draw_state(dt: float) -> void:
+	under.present(state.visuals.ground)
+	above.present(state.visuals.above)
+	flash.color = Color(1,0.97,0.86,clampf(state.visuals.flash,0,0.14))
+	var shake: float = state.visuals.shake
+	player.get_node("Camera2D").offset = Vector2(randf_range(-shake,shake),randf_range(-shake,shake)) if shake>0 else Vector2.ZERO
+	if not state.hasTarget and player.move_target!=null: player.clear_move_target()
+	player.position = Vector2(state.x,state.y)
+	aura.position = -player.position
+	aura.present(state.visuals.hero)
+	pet.visible = state.pet!=null and save.inventory.active!=""
+	if pet.visible:
+		pet.position = Vector2(state.pet.x,state.pet.y)
+		pet.texture = LootData.icon({"type":"pet","id":save.inventory.active})
+		pet.scale = Vector2(44,44)/pet.texture.get_size() if pet.texture else Vector2.ONE
+	player.facing_left = state.face<0
+	player.is_dead = state.pose=="death"
+	player.modulate = Color(1.6,0.76,0.76) if state.pose=="hurt" else Color(1,1,1,0.78 if state.blink else 1.0)
+	var pose: String = state.pose
+	var elapsed: float = state.get("attackTime",0.0)
+	# Some independent skill timers fire without resetting the basic attack.
+	if pose in ["idle","move"]:
+		for o in state.fx:
+			if o.size()>9 and o[6] and not o[9] and SkillFx.info(job,int(o[5])).mode in ["melee","travel","target"]:
+				pose = "attack"
+				elapsed = o[2]/3.0
+				break
+	player.anim.play(pose)
+	player.anim.advance(dt)
+	if pose=="attack": player.anim.time = elapsed
+	player.queue_redraw()
+	journal.update_state(state)
+	banner.text = "%s   %d / %d"%[tr(str(state.boss[0])),state.boss[1],state.boss[2]] if state.boss!=null else tr(str(state.banner))
+	if state.has("trial"):
+		banner.text = tr(state.objective)
+	walk_rows = []
+	if state.has("crowd"):
+		walk_rows = state.crowd[1]
+		walk_kinds = state.crowd[0]
+		for key in walk_kinds:
+			if walk_textures.has(key): continue
+			var kind: String = LegacyIds.CARDS.get(key,stage.kinds[0])
+			if not kind in stage.kinds: kind = stage.kinds[0]
+			var def := stage.definition(kind)
+			var file: String = def.art if def.has("art") else SpriteLibrary.anim_info(def.sprite,"move").file
+			walk_textures[key] = SpriteLibrary.texture(file)
+	crowd.queue_redraw()
+	update_walk_bands()
+	for i in maxi(mobs.size(),state.mobs.size()):
+		if i>=state.mobs.size():
+			mobs[i].hide()
+			continue
+		var row: Array = state.mobs[i]
+		var kind: String = LegacyIds.CARDS.get(row[0],stage.kinds[0])
+		if not kind in stage.kinds: kind = stage.kinds[0]
+		if i>=mobs.size():
+			var fresh := Enemy.new()
+			add_child(fresh)
+			mobs.append(fresh)
+			fresh.hide()
+		var enemy := mobs[i]
+		var changed := not enemy.visible or enemy.kind!=kind or enemy.is_elite!=bool(row[5])
+		if changed:
+			enemy.setup(kind,state.t,bool(row[5]),stage.definition(kind))
+			enemy.show()
+		enemy.position = Vector2(row[1],row[2])
+		# Movement only changes the transform. Retain the draw list between sprite frames.
+		var action: String = row[6]
+		var key := enemy.anim.character
+		var actions: Dictionary = SpriteLibrary.ANIMS[key]
+		if not actions.has(action): action = "move"
+		var info: Dictionary = actions[action]
+		var frame := int(float(row[7])*float(info.fps))
+		frame = frame%int(info.frames) if info.loop else mini(frame,int(info.frames)-1)
+		var redraw: bool = (changed or enemy.anim.action!=action or enemy.anim.frame()!=frame
+			or enemy.facing_left!=row[8] or enemy.burrowed!=row[9] or enemy.radius!=row[12]
+			or enemy.hp!=row[3] or enemy.max_hp!=row[4] or enemy.dying or row[6]=="death"
+			or row[10]>=0 or enemy.fuse_left>=0)
+		enemy.modulate = Color(1.6,1.3,1.1) if row[11] and row[6]!="death" else Color.WHITE
+		if not redraw: continue
+		enemy.hp = row[3]
+		enemy.max_hp = row[4]
+		enemy.facing_left = row[8]
+		enemy.burrowed = row[9]
+		enemy.radius = row[12]
+		enemy.dying = row[6]=="death"
+		enemy.fuse_left = maxf(0,GameData.BOMBER_FUSE_TIME-row[10]) if row[10]>=0 else -1
+		enemy.anim.play(action,true)
+		enemy.anim.advance(row[7])
+		enemy.queue_redraw()
+	objects.queue_redraw()
+	hits.queue_redraw()
+
+
+# The simulation sends walkers in foot-Y order. Split only at scenery bases so
+# the normal Y sort can place a tall prop between two groups of walkers.
+func update_walk_bands() -> void:
+	walk_atlas.clear()
+	for key in walk_kinds: walk_atlas.append(walk_textures[key])
+	var bases := PackedFloat32Array()
+	if player.terrain.visible and not walk_rows.is_empty():
+		for prop in player.terrain.tall_art:
+			if prop.visible: bases.append(prop.position.y)
+	bases.sort()
+	band_starts.clear()
+	var next := 0
+	for i in walk_rows.size():
+		var y := float(walk_rows[i][1])/16.0
+		if i>0 and (next==bases.size() or y<bases[next]): continue
+		while next<bases.size() and y>=bases[next]: next += 1
+		var index := band_starts.size()
+		if index==walk_bands.size():
+			var layer := Node2D.new()
+			layer.draw.connect(draw_walk_band.bind(index))
+			walk_bands.append(layer)
+			add_child(layer)
+		band_starts.append(i)
+		walk_bands[index].position.y = y
+		walk_bands[index].show()
+		walk_bands[index].queue_redraw()
+	for i in range(band_starts.size(),walk_bands.size()): walk_bands[i].hide()
+	band_starts.append(walk_rows.size())
+
+
+func draw_crowd_shadows() -> void:
+	var shade := Enemy.shadow_texture()
+	for row in walk_rows:
+		var p := Vector2(row[0],row[1])/16.0
+		var r: float = row[3]
+		crowd.draw_texture_rect(shade,Rect2(p.x-r*1.2,p.y-r*0.04,r*2.4,r*1.08),false,Color(15/255.0,25/255.0,10/255.0,0.35))
+
+
+func draw_walk_band(index: int) -> void:
+	if index+1>=band_starts.size(): return
+	var layer := walk_bands[index]
+	for i in range(band_starts[index],band_starts[index+1]):
+		var row: Array = walk_rows[i]
+		var p := Vector2(row[0],row[1])/16.0-layer.position
+		var code := int(row[2])
+		var frame := code%4
+		var flip := (code&4)!=0
+		var r: float = row[3]
+		var size := r*Enemy.HEIGHT_PER_RADIUS
+		var rect: Rect2
+		if stage.number==1:
+			rect = SpriteLibrary.frame_rect(r*0.5,size,flip)
+		else:
+			var bob := sin(frame*PI*0.5)*size*0.025
+			rect = Rect2(-size*0.5,r*0.5+bob-size*0.91,-size if flip else size,size)
+			frame %= 2
+		rect.position += p
+		layer.draw_texture_rect_region(walk_atlas[code/8],rect,Rect2(frame*256,0,256,256))
+
+
+func point(o: Array) -> Vector2:
+	return Vector2(o[0],o[1])
+
+
+func draw_objects() -> void:
+	if not state.has("mobs"): return
+	for o in state.gems: objects.draw_circle(point(o),5,UiStyle.EXP_FILL)
+	for key in ["chests","goldDrops","drops","loot"]:
+		for o in state[key]:
+			if key=="chests":
+				objects.draw_set_transform(point(o)+Vector2(0,14),0,Vector2(1,0.45))
+				objects.draw_circle(Vector2.ZERO,22,Color(15/255.0,25/255.0,10/255.0,0.35))
+			objects.draw_set_transform(point(o))
+			var icon := "chest" if key=="chests" else "gold" if key=="goldDrops" else str(o[2])
+			if not SpriteLibrary.draw_icon(objects,RunItems.icon(icon),44 if key=="chests" else 22): objects.draw_circle(Vector2.ZERO,7,UiStyle.STICKER)
+			objects.draw_set_transform(Vector2.ZERO)
+
+
+func draw_hits() -> void:
+	var crowded: bool = state.fx.size()>6
+	for o in state.fx:
+		var slot := clampi(int(o[5]),0,16)
+		var hue: Color = hues[slot]
+		var cast: bool = o.size()>6 and o[6]
+		var pos := player.position-Vector2(0,22) if cast else point(o)
+		var size := clampf(o[3],40,460)
+		var age := clampf(o[2],0,1)
+		if cast:
+			var mode: String = SkillFx.info(job,slot).mode
+			var learned: bool = o.size()>9 and o[9]
+			if not learned and mode in ["melee","travel","target"] and player.anim.action=="attack":
+				pos = player.attack_origin(job==0 and slot==7)
+				var release := 5 if player.model.kind=="bow" else 3 if player.model.kind=="gun" else 4
+				var n := HeroMotion.index("attack",player.anim.time)
+				size *= 0.45+0.35*(1.0-absf(n-release)/5.0)
+			else:
+				size *= 0.8
+				if mode=="area" and not learned: pos = player.position
+			if crowded: size *= 0.82
+		elif crowded:
+			size *= 0.73
+		var alpha := 0.74 if crowded else 0.92
+		SkillFx.frame(hits,sheets[slot],hue,age,pos,size,o[4],Color(1,1,1,alpha))
+		SkillFx.particles(hits,pos,hue,age*SkillFx.LIFE,not cast,0.8,4 if crowded else 8)

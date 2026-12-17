@@ -1,0 +1,103 @@
+const assert=require('node:assert/strict');
+const source=require('./battle_rules')();
+const mod={exports:{}};
+const hooks=`module.exports={dispatch,orders:CLS_ORDER,pool:buildPool,icons(){
+  const ids=new Set(['basic',...clsOrder().skills,...clsOrder().saint,...clsOrder().support]);
+  const result=[];
+  for(const id of ids){
+    const skill=SKILLS[id],file=skill.icon,slot=cardSlot({id});
+    const previous=G.skills[id];
+    G.skills[id]={...mkSkill(),castT:0.1,castDur:0.5};
+    result.push([id,file,slot,activeLayers()[file]]);
+    if(previous)G.skills[id]=previous;
+    else delete G.skills[id];
+  }
+  for(const [id,p] of Object.entries(PASSIVES))result.push([id,p.icon,-1]);
+  return result;
+},offer(id){
+  cards=[{type:'new',id}];cardCtx='test';mode='cards';impacts=[];
+},learn(ids){
+  G.god=true;
+  for(const id of ids)G.skills[id]=mkSkill();
+  for(const br of CLASS_DEF[heroClass()].branches)G.tal[br]={ultimate:1,support:1,enhance:1};
+  for(let n=0;n<18;n++)spawnEnemy(stageData().swarm,65*Math.sin(n),65*Math.cos(n),false);
+  for(const mob of G.enemies)mob.hp=mob.maxHp=1e7;
+  recalc();
+},`;
+new Function('module','require',source.replace('module.exports={dispatch,',hooks))(mod,require);
+const {dispatch,orders,learn,pool,artSlot,offer}=mod.exports;
+function run(req){
+  const result=JSON.parse(dispatch(JSON.stringify(req)));
+  assert(!result.error,result.error+' '+result.where);
+  return result;
+}
+const fs=require('node:fs');
+const output=process.argv[2];
+if(output)fs.mkdirSync(output,{recursive:true});
+let verified=0;
+for(const [cls,order] of Object.entries(orders)){
+  const stream=output&&fs.createWriteStream(output+'/'+cls+'.jsonl');
+  function capture(state,rank,frame){
+    if(!stream)return;
+    const {run,...data}=state;
+    stream.write(JSON.stringify({...data,rank,frame,branch:-1})+'\n');
+  }
+  run({profile:{cls,jobLv:18},stage:1});
+  // Support art is assigned during class selection, including shared skill IDs.
+  for(const [id,file,slot,layer] of mod.exports.icons()){
+    if(slot>=0)assert.equal(layer,slot,cls+' '+id);
+    else assert(require('node:fs').existsSync('game/assets/sprites/battle/'+file),cls+' '+file);
+  }
+  learn([]);
+  const first=order.skills.filter((_,i)=>i%4!==3);
+  for(const [i,id] of first.entries()){
+    offer(id);
+    assert.equal(run({}).choices[0][11],i+1,cls+' card '+id);
+    const state=run({action:'pick',index:0});
+    capture(state,1,0);
+    if(stream)for(let n=1;n<21;n++)capture(run({dt:1/60}),1,n);
+    assert(state.fx.some(x=>x[5]===i+1),cls+' learned '+id);
+  }
+  const observed=new Set();
+  for(let i=0;i<90;i++){
+    const state=run({dt:1/60,x:0.2,y:0.1});
+    capture(state,1,i);
+    for(const fx of state.fx)observed.add(fx[5]);
+    if(state.mode==='cards')run({action:'pick',index:0});
+  }
+  assert(observed.has(0),cls+' basic '+[...observed]);
+  verified+=10;
+  const ults=[3,7,11].map(i=>order.skills[i]);
+  const mains=[0,4,8].map(i=>order.skills[i]);
+  for(let rank=1;rank<=3;rank++){
+    run({profile:{cls,job2:rank>=2,job3:rank===3,jobLv:75},stage:1});
+    learn(mains);
+    const unlocked=new Set(pool().filter(c=>c.type==='new').map(c=>c.id));
+    for(const id of ults)assert.equal(unlocked.has(id),rank>=2,cls+' '+id+' '+rank);
+    for(const id of order.saint)assert.equal(unlocked.has(id),rank===3,cls+' '+id+' '+rank);
+  }
+  const slots=new Set();
+  for(const [index,id] of [...order.skills,...order.saint].entries()){
+    const slot=artSlot(order,id,true);
+    assert.equal(slot,[1,2,3,10,4,5,6,11,7,8,9,12,14,15,16][index]);
+    slots.add(slot);
+  }
+  assert.equal(slots.size,15);
+  learn(ults.concat(order.saint));
+  const effects=new Set();
+  for(let frame=0;frame<150;frame++){
+    const state=run({dt:1/60,x:0.5,y:0.3});
+    capture(state,3,frame);
+    for(const fx of state.fx){
+      assert(Number.isInteger(fx[5])&&fx[5]>=0&&fx[5]<=16);
+      effects.add(fx[5]);
+    }
+    if(state.mode==='cards')run({action:'pick',index:0});
+  }
+  for(const slot of [10,11,12,14,15,16])assert(effects.has(slot),cls+' missing skill art '+slot);
+  console.log(cls,[...effects].sort((a,b)=>a-b).join(','));
+  assert(effects.has(13),cls+' advanced basic');
+  stream?.end();
+  verified+=7;
+}
+console.log('Verified rank gates and effect mapping:',verified);

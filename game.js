@@ -1667,12 +1667,20 @@ function separateEnemies() {
   };
   const NEAR = [[1, 0], [-1, 1], [0, 1], [1, 1]];
   // 一大群同時往玩家擠的時候，推一輪不夠（推開這隻又擠到那隻），所以多推幾輪。
-  for (let pass = 0; pass < 3; pass++) for (const [key, cell] of grid) {
-    for (let i = 0; i < cell.length; i++) for (let j = i + 1; j < cell.length; j++) push(cell[i], cell[j]);
-    const gx = cell[0].gx, gy = cell[0].gy;
+  // 三輪使用相同的分格，保留每輪的推擠順序，只查一次鄰格。
+  const cells = [];
+  for (const cell of grid.values()) {
+    const gx = cell[0].gx, gy = cell[0].gy, neighbours = [];
     for (const [ox, oy] of NEAR) {
-      const other = grid.get((gx + ox) * 4096 + gy + oy); if (!other) continue;
-      for (const a of cell) for (const b of other) push(a, b);
+      const other = grid.get((gx + ox) * 4096 + gy + oy);
+      if (other) neighbours.push(other);
+    }
+    cells.push({cell,neighbours});
+  }
+  for (let pass = 0; pass < 3; pass++) for (const {cell,neighbours} of cells) {
+    for (let i = 0; i < cell.length; i++) for (let j = i + 1; j < cell.length; j++) push(cell[i], cell[j]);
+    for (const other of neighbours) {
+      for (let i = 0; i < cell.length; i++) for (let j = 0; j < other.length; j++) push(cell[i], other[j]);
     }
   }
   // 頭目體型比格子大，另外跟所有敵人比一次。
