@@ -33,3 +33,32 @@ for(const [i,cls] of Object.keys(catalog.jobs).entries()){
  assert.equal(step({dt:0.03}).mode,'over');
  console.log(cls,stage,s.kills);
 }
+
+// Compare the same crowded encounter with and without Web frame batching.
+function replay(ticks){
+  let seed=42;
+  const math=Object.create(Math);
+  math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const mod={exports:{}};
+  const hooks=`module.exports={dispatch,pack(){
+    for(let i=0;i<320;i++)spawnEnemy(stageData().swarm,i%20*18-180,Math.floor(i/20)*18-144,false);
+  },`;
+  new Function('module','require','Math',src.replace('module.exports={dispatch,',hooks))(mod,require,math);
+  const send=req=>JSON.parse(mod.exports.dispatch(JSON.stringify({...req,compact:true})));
+  send({profile:{cls:'knight',job2:true,job3:true,jobLv:75},stage:1});
+  mod.exports.pack();
+  const audio=[];
+  let frame;
+  for(let i=0;i<48;i+=ticks){
+    frame=send({dt:1/60,ticks,x:0.3,y:0.1});
+    assert(!frame.error,frame.error);
+    for(const cue of [...(frame.priorAudio||[]),frame]){
+      if(cue.sounds.length||cue.casts)audio.push([cue.sounds,cue.casts,cue.weapon]);
+    }
+    if(frame.mode==='cards')break;
+  }
+  assert.equal(frame.mode,'cards');
+  const {t,x,y,hp,kills,crowd,mobs,visuals,fx,choices}=frame;
+  return {t,x,y,hp,kills,crowd,mobs,visuals,fx,choices,audio};
+}
+assert.deepEqual(replay(8),replay(1));

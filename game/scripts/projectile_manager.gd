@@ -36,6 +36,7 @@ class EnemyShot extends RefCounted:
 	var damage := 10.0
 	var radius := 7.0
 	var range_left := 900.0
+	var ring := false
 
 
 var player: Player
@@ -110,6 +111,9 @@ func _draw() -> void:
 	var stage_number := enemies.stage.number if enemies else 1
 	var color: Color = [ENEMY_SHOT_COLOR,Color("#ffb435"),Color("#50e2ff"),Color("#ff517a"),Color("#ffc760"),Color("#ff3564")][stage_number-1]
 	for shot in enemy_shots:
+		if stage_number==1:
+			SkillFx.burst_frame(self,16 if shot.ring else 8,shot.position,shot.radius*3.6,fposmod(shot.range_left/90.0,1.0),shot.velocity.angle())
+			continue
 		var tail := shot.velocity.normalized() * shot.radius
 		draw_line(shot.position - tail * 2.8, shot.position, Color(color, 0.48), shot.radius, true)
 		draw_circle(shot.position, shot.radius + 2.0, Color(0.15, 0.05, 0.2, 0.8))

@@ -139,13 +139,19 @@ const clean=s=>String(s||'').replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]*>/g,'')
 function splitCrowd(state){
   const kinds=[],indices=new Map(),walk=[],other=[];
   for(const row of state.mobs){
-    if(row[5]||row[6]!=='move'||row[9]||row[10]>=0||row[11]||ENEMIES[row[0]].rank){
+    const hurt=state.mobs.length>=100&&row[6]==='hurt';
+    const attack=state.mobs.length>=100&&state.stage>1&&row[6]==='attack';
+    if(row[5]||(!hurt&&!attack&&(row[6]!=='move'||row[11]))||row[9]||row[10]>=0||ENEMIES[row[0]].rank){
       other.push(row);
       continue;
     }
     let index=indices.get(row[0]);
     if(index===undefined){index=kinds.length;indices.set(row[0],index);kinds.push(row[0]);}
-    walk.push([Math.round(row[1]*16),Math.round(row[2]*16),index*8+(row[8]?4:0)+(Math.floor(row[7]*8)%4),row[12]]);
+    const frame=attack?2:hurt?Math.min(1,Math.floor(row[7]*10)):Math.floor(row[7]*8)%4;
+    const packed=[Math.round(row[1]*16),Math.round(row[2]*16),index*8+(row[8]?4:0)+frame,row[12]];
+    // Optional flash flag distinguishes special poses from walking.
+    if(hurt||attack)packed.push(+row[11]);
+    walk.push(packed);
   }
   walk.sort((a,b)=>a[1]-b[1]);
   state.crowd=[kinds,walk];
@@ -211,6 +217,13 @@ function journal(){
     bag:G.got.equips.length,extent:MAP,markers:G.enemies.filter(e=>!e.dead).map(e=>[Math.round(e.x),Math.round(e.y),e.rank?2:e.elite?1:0]),
     boxes:G.chests.map(c=>[c.x,c.y])};
 }
+function attachAudio(frame){
+  frame.sounds=[...sounds];
+  if(castAudio.size){
+    frame.casts=[...castAudio];
+    frame.weapon=weaponType(findItem(SAVE.equipped.weapon)||{base:CLASS_DEF[SAVE.cls]?.starter});
+  }
+}
 function advance(r){
   sounds.clear();
   castAudio.clear();
@@ -245,9 +258,22 @@ function advance(r){
   if(r.action==='leave') mode='over';
   STICK.x=r.x||0; STICK.y=r.y||0;
   if(r.target && (!G.P.target || r.target.x!==G.P.target.x || r.target.y!==G.P.target.y)) G.P.target=r.target;
-  let dt=Math.min(0.1,r.dt||0);
-  while(mode==='play' && dt>0){
-    const step=Math.min(dt,1/60); animateCasts(step);dt-=step;
+  // Godot schedules up to eight physics ticks before presenting one frame.
+  const count=Number.isInteger(r.ticks) && r.ticks>1 ? Math.min(8,r.ticks) : 1;
+  let ticks=0,priorAudio;
+  while(mode==='play' && ticks<count && r.dt>0){
+    if(ticks && (sounds.size || castAudio.size)){
+      const cue={};
+      attachAudio(cue);
+      (priorAudio??=[]).push(cue);
+      sounds.clear();
+      castAudio.clear();
+    }
+    let dt=Math.min(0.1,r.dt);
+    while(mode==='play' && dt>0){
+      const step=Math.min(dt,1/60); animateCasts(step);dt-=step;
+    }
+    ticks++;
   }
   const p=G.P;
   const near=o=>Math.abs(o.x-p.x)<1300 && Math.abs(o.y-p.y)<840;
@@ -266,12 +292,21 @@ function advance(r){
     fx:impacts,
     banner:bannerT>0?bannerText:'',pet:G.pet?G.petPos:null
   };
-  if(r.compact)splitCrowd(state);
-  state.sounds=[...sounds];
-  if(castAudio.size){
-    state.casts=[...castAudio];
-    state.weapon=weaponType(findItem(SAVE.equipped.weapon)||{base:CLASS_DEF[SAVE.cls]?.starter});
+  // The generic hit layer must not replay an atlas already drawn at its live position.
+  const drawn=new Set();
+  for(const layer of [state.visuals.ground,state.visuals.hero,state.visuals.above]){
+    for(const op of layer)if(op[0]==='image'&&op.length>=10&&!op[3].startsWith('icon_'))drawn.add(op[8]);
   }
+  const casting=new Set(impacts.filter(f=>f[6]).map(f=>f[5]));
+  state.fx=impacts.filter(f=>f[9]||(!drawn.has(f[5])&&(f[6]||!casting.has(f[5]))));
+  // A suppressed duplicate cast still drives the player's attack pose.
+  if(state.pose==='idle'||state.pose==='move'){
+    state.motion=impacts.filter(f=>f[6]&&!f[9]).map(f=>[f[5],f[2]]);
+  }
+  if(r.compact)splitCrowd(state);
+  attachAudio(state);
+  if(ticks>1)state.ticks=ticks;
+  if(priorAudio)state.priorAudio=priorAudio;
   if(G.t-hudTime>=0.2||!r.dt||mode!=='play'){state.journal=journal();hudTime=G.t;}
   if(mode==='cards') state.choices=cards.map(c=>{
     const v=cardView(c);
@@ -310,11 +345,16 @@ function prepareBattle(){
     begin({profile:{cls:'swordsman'},stage:1});
     const desktop=typeof window==='undefined';
     const kinds=[stageData().swarm,...stageData().kinds.flatMap(row=>row.slice(1))];
-    for(let i=0;i<(desktop?320:60);i++){
+    for(let i=0;i<(desktop?320:220);i++){
       const r=80+Math.sqrt(i)*16;
-      spawnEnemy(kinds[i%kinds.length],Math.cos(i)*r,Math.sin(i)*r,false);
+      const enemy=spawnEnemy(kinds[i%kinds.length],Math.cos(i)*r,Math.sin(i)*r,false);
+      if(i<4)enemy.hp=1;
     }
-    for(let i=0;i<(desktop?16:2);i++)JSON.stringify(advance({dt:1/60,compact:true}));
+    for(let i=0;i<(desktop?16:8);i++)JSON.stringify(advance({dt:1/60,compact:true}));
+    G.pending=1;
+    nextPrompt();
+    JSON.stringify(advance({compact:true}));
+    JSON.stringify(advance({action:'pick',index:0,compact:true}));
   }finally{
     SAVE=previous;G=null;impacts=[];bannerText='';bannerT=0;
   }
@@ -336,5 +376,11 @@ if(typeof module!=='undefined' && module.exports){
   });
 }else{
   window.rpgBattle=dispatch;
+  window.rpgEndBattle=()=>{
+    G=null;SAVE=defaultSave();ctx=null;cards=[];impacts=[];extra={};
+    sounds.clear();castAudio.clear();bannerText='';bannerT=0;
+  };
   window.rpgPrepare=()=>{if(!warmed&&!G)setTimeout(prepareBattle,0)};
+  // Use the WASM download window, even when resuming straight from the title.
+  window.rpgPrepare();
 }

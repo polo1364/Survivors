@@ -50,8 +50,10 @@ Get-Content -Raw -Encoding UTF8 <提示詞檔> | codex exec --skip-git-repo-chec
 切格的指令：
 
 ```powershell
-& "D:\Download\Godot_v4.7-stable_win64.exe\Godot_v4.7-stable_win64_console.exe" --headless --path "C:\Users\User\Desktop\RPG Survivors" -s res://tools/slice_sheet.gd -- "C:\Users\User\Desktop\RPG Survivors\art_source\manifest_batch1.json"
+& "D:\Download\Godot_v4.7-stable_win64.exe\Godot_v4.7-stable_win64_console.exe" --headless --path "C:\Users\User\Desktop\RO Survivors\game" -s res://tools/slice_sheet.gd -- "C:\Users\User\Desktop\RO Survivors\art_source\rpg-survivors\art_source\manifest_batch1.json"
 ```
+
+舊清單檔內的 `src` 與 `output_dir` 仍是已移除的 `RPG Survivors` 路徑，執行前先改成新位置，並避免輸出覆蓋現有圖片。
 
 ### 試做的經驗
 

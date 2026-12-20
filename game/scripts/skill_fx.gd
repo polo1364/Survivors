@@ -20,6 +20,15 @@ var caster: Player
 var bursts: Array[Burst] = []
 
 
+# Shared atlas with tools/battle_canvas.js. Each row contains two 12-frame sequences.
+static func burst_frame(canvas: CanvasItem, sequence: int, pos: Vector2, width: float, age: float, angle := 0.0, alpha := 1.0) -> void:
+	var frame_index := clampi(int(age * 12), 0, 11) + (sequence % 2) * 12
+	var source := Rect2(frame_index * 128, floori(sequence / 2.0) * 128, 128, 128)
+	canvas.draw_set_transform(pos, angle)
+	canvas.draw_texture_rect_region(preload("res://assets/sprites/battle/meadow_fx.png"), Rect2(-width/2,-width/2,width,width), source, Color(1,1,1,alpha))
+	canvas.draw_set_transform(Vector2.ZERO)
+
+
 static func sheet(job: int, slot: int) -> Texture2D:
 	return load("res://assets/skill_fx/%d_%d.png" % [job, slot])
 
@@ -127,7 +136,11 @@ static func particles(canvas: CanvasItem, pos: Vector2, color: Color, age: float
 			p.y += (46 * t * t - 24 * t) * force
 			var edge := dir.rotated(t * 7) * (5.8 * force * fade)
 			var side := edge.orthogonal() * 0.52
-			canvas.draw_colored_polygon(PackedVector2Array([p + edge, p - side, p - edge, p + side]), Color(color.darkened(0.35), fade))
+			# The fading diamond is always a convex quad. Submit it directly even
+			# when its last subpixel frame is too small for polygon triangulation.
+			var ink := Color(color.darkened(0.35), fade)
+			canvas.draw_primitive(PackedVector2Array([p + edge, p - side, p - edge, p + side]),
+				PackedColorArray([ink, ink, ink, ink]), PackedVector2Array())
 			canvas.draw_line(p + edge, p + side, hot, 1.5 * force, true)
 		else:
 			canvas.draw_line(p, p + dir * 15.0 * fade * force, hot, 2.6 * force * fade, true)

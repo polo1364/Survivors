@@ -7,6 +7,9 @@ var stage: StageData
 var link := BattleLink.new()
 var aura := BattleEffects.new()
 var objects := Node2D.new()
+var gems := Node2D.new()
+var gem_circle := PackedVector2Array()
+var gem_indices := PackedInt32Array()
 var hits := Node2D.new()
 var pet := Sprite2D.new()
 var under := BattleEffects.new()
@@ -17,7 +20,8 @@ var mobs: Array[Enemy] = []
 var crowd := Node2D.new()
 var walk_bands: Array[Node2D] = []
 var band_starts := PackedInt32Array()
-var walk_atlas: Array[Texture2D] = []
+var walk_atlas: Array[int] = []
+var walk_sheet: ImageTexture
 var walk_textures := {}
 var walk_rows := []
 var walk_kinds := []
@@ -26,23 +30,51 @@ var journal := preload("res://scripts/battle_hud.gd").new()
 var banner := UiStyle.outlined("",22,UiStyle.STICKER)
 var menu := ColorRect.new()
 var paused := false
+var dealing := false
 var first_tick_frame := -1
+var web_ticks := 0
+var web_tick_dt := 0.0
+var previous_textures := {}
 var job := 0
 var sheets := {}
+var skill_icons := {}
 var hues := {}
 var settled := false
 var banishing := false
 var choices: Array[ChoiceCard] = []
+var card_center := CenterContainer.new()
+var card_level := UiStyle.outlined("",41,Color.WHITE,5)
+var card_heading := UiStyle.outlined("",21,UiStyle.PAPER,4)
+var card_strip := HBoxContainer.new()
+var card_row := HBoxContainer.new()
+var card_buttons := HBoxContainer.new()
+var card_fades: Array[Tween] = []
 var selected := 0
 
 
 func _ready() -> void:
+	if OS.has_feature("web"):
+		# Battle-only drops and choice icons should not accumulate across trips.
+		previous_textures = SpriteLibrary._textures
+		SpriteLibrary._textures = previous_textures.duplicate()
 	save = get_node("/root/SaveData")
 	player = get_parent().player
 	job = player.job_index
+	# A single hit can drop several items and open a deal in the same frame.
+	for item in ["magnet","gold","chest","rage","haste"]:
+		SpriteLibrary.texture(RunItems.icon(item))
+	for file in ResourceLoader.list_directory("res://assets/sprites/battle/"):
+		if file.begins_with("item_") and file.ends_with(".webp"):
+			SpriteLibrary.texture("battle/"+file)
 	# Load only this job's atlases before the first cast, shared across layers.
 	for slot in 17:
 		sheets[slot] = SkillFx.sheet(job,slot)
+		# Use the same icon cell as SpriteLibrary without reading the atlas back from the GPU.
+		var icon := AtlasTexture.new()
+		icon.atlas = sheets[slot]
+		icon.region = Rect2(192,192,192,192)
+		icon.filter_clip = true
+		skill_icons[slot] = icon
 		hues[slot] = Color(SkillFx.info(job,slot).color)
 	for surface in [under,aura,above]:
 		surface.sheets = sheets
@@ -56,6 +88,10 @@ func _ready() -> void:
 	objects.z_index = -2
 	objects.draw.connect(draw_objects)
 	add_child(objects)
+	if OS.has_feature("web"):
+		gems.show_behind_parent = true
+		gems.draw.connect(draw_gems)
+		objects.add_child(gems)
 	# Put combat art above enemies but below the equipped character.
 	player.z_index = 6
 	aura.z_as_relative = false
@@ -91,25 +127,50 @@ func _ready() -> void:
 	menu.set_anchors_preset(Control.PRESET_FULL_RECT)
 	menu.hide()
 	layer.add_child(menu)
+	prepare_cards()
 	journal.sound_button.reparent(layer,false)
 	step(Advancement.request(save))
 	save.pending_trial = ""
 
 
 func _exit_tree() -> void:
+	if OS.has_feature("web"):
+		SpriteLibrary._textures = previous_textures
+		BattleEffects.filtered.clear()
+		var page := JavaScriptBridge.get_interface("window")
+		if page.rpgEndBattle!=null: page.rpgEndBattle()
 	link.close()
 
 
 func _physics_process(dt: float) -> void:
 	if paused or state.get("mode")!="play": return
-	# Scene loading time is not combat time. Ignore catch-up ticks on the first frame only.
+	# Time spent loading or deciding on a card is not combat time.
 	if first_tick_frame < 0:
 		first_tick_frame = Engine.get_process_frames()
 	elif first_tick_frame == Engine.get_process_frames():
 		return
+	if OS.has_feature("web"):
+		web_ticks += 1
+		web_tick_dt = dt
+	else:
+		advance_battle(dt,1)
+
+
+# Web can run several physics ticks before one draw. Only transfer and apply
+# the final scene, while the battle engine still simulates each fixed tick.
+func _process(_delta: float) -> void:
+	if web_ticks==0: return
+	var ticks := web_ticks
+	web_ticks = 0
+	if not paused and state.get("mode")=="play":
+		advance_battle(web_tick_dt,ticks)
+
+
+func advance_battle(dt: float, ticks: int) -> void:
 	var axis := Input.get_vector("move_left","move_right","move_up","move_down")
 	if not player.pad.axis.is_zero_approx(): axis = player.pad.axis
 	var request := {"dt":dt*journal.speed,"mergeDrops":journal.merge,"minQ":journal.quality,"x":axis.x,"y":axis.y}
+	if ticks>1: request.ticks = ticks
 	if player.move_target!=null:
 		if player._mouse_held and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT): player.set_move_target(player.get_global_mouse_position())
 		request.target = {"x":player.move_target.x,"y":player.move_target.y}
@@ -133,7 +194,7 @@ func _input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo: return
 	if event.keycode==KEY_M: journal.toggle_sound()
 	if event.keycode==KEY_ESCAPE: toggle()
-	if state.get("mode")!="cards": return
+	if dealing or state.get("mode")!="cards": return
 	match event.keycode:
 		KEY_1,KEY_2,KEY_3: pick_card(event.keycode-KEY_1)
 		KEY_LEFT,KEY_A: highlight(selected-1)
@@ -155,36 +216,68 @@ func highlight(index: int) -> void:
 	for i in choices.size(): choices[i].set_selected(i==selected)
 
 
-func deal(column: VBoxContainer) -> void:
-	if state.levelPick:
-		var strip := HBoxContainer.new()
-		strip.alignment = BoxContainer.ALIGNMENT_CENTER
-		strip.add_theme_constant_override("separation",8)
-		column.add_child(strip)
-		for index in journal.data.bar.size():
-			var entry: Array = journal.data.bar[index]
-			var icon := TextureRect.new()
-			icon.texture = journal.bar_icon(entry)
-			icon.mouse_filter = Control.MOUSE_FILTER_STOP
-			icon.set_meta("hint_sheet",journal.skill_hint.bind(index))
-			icon.set_meta("selection_slot",true)
-			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			icon.custom_minimum_size = Vector2(44,44)
-			strip.add_child(icon)
-		strip.add_child(UiStyle.outlined(tr("技能欄")+" %d/4"%(journal.data.bar.size()-1),17,UiStyle.PAPER,3))
+# Keep the card controls in the tree so successive levels only replace their data.
+func prepare_cards() -> void:
+	menu.add_child(card_center)
+	card_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation",10)
+	card_center.add_child(column)
+	card_level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	card_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(card_level)
+	column.add_child(card_heading)
+	card_strip.alignment = BoxContainer.ALIGNMENT_CENTER
+	card_strip.add_theme_constant_override("separation",8)
+	column.add_child(card_strip)
 	var spacing := Control.new()
 	spacing.custom_minimum_size.y = 8
 	column.add_child(spacing)
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation",32)
-	column.add_child(row)
-	for i in state.choices.size():
-		var data: Array = state.choices[i]
+	column.add_child(card_row)
+	card_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	card_row.add_theme_constant_override("separation",32)
+	for i in 3:
 		var card := ChoiceCard.new()
 		card.dimensions = Vector2(272,375)
 		card.custom_minimum_size = card.dimensions
-		row.add_child(card)
+		card.chosen.connect(pick_card.bind(i))
+		card.hovered.connect(highlight.bind(i))
+		card_row.add_child(card)
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 16
+	column.add_child(gap)
+	card_buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	card_buttons.add_theme_constant_override("separation",16)
+	column.add_child(card_buttons)
+
+
+func deal(title: String) -> void:
+	card_heading.text = tr("選一張卡片" if title=="選擇卡片" else title)
+	card_level.visible = state.levelPick
+	card_strip.visible = state.levelPick
+	if state.levelPick:
+		card_level.text = tr("升到 Lv %d！")%state.level
+		var count: int = journal.data.bar.size()
+		if card_strip.get_child_count()!=count+1:
+			for child in card_strip.get_children():
+				card_strip.remove_child(child)
+				child.queue_free()
+			for index in count:
+				var icon := TextureRect.new()
+				icon.mouse_filter = Control.MOUSE_FILTER_STOP
+				icon.set_meta("hint_sheet",journal.skill_hint.bind(index))
+				icon.set_meta("selection_slot",true)
+				icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				icon.custom_minimum_size = Vector2(44,44)
+				card_strip.add_child(icon)
+			card_strip.add_child(UiStyle.outlined(tr("技能欄")+" %d/4"%(count-1),17,UiStyle.PAPER,3))
+		for index in count:
+			card_strip.get_child(index).texture = journal.bar_icon(journal.data.bar[index])
+	for tween in card_fades: tween.kill()
+	card_fades.clear()
+	for i in state.choices.size():
+		var data: Array = state.choices[i]
+		var card := card_row.get_child(i) as ChoiceCard
 		var tags := PackedStringArray()
 		for k in [9,10]:
 			if data[k]!="": tags.append(tr(data[k]))
@@ -196,22 +289,19 @@ func deal(column: VBoxContainer) -> void:
 			icon = "fx:%d:%d"%[job,int(data[11])]
 		var color := Color.from_string(data[6],UiStyle.MOSS) if str(data[6]).begins_with("#") else UiStyle.MOSS
 		card.setup(i,{"category":tr(data[5]),"tags":" · ".join(tags),"title":tr(data[0]),"subtitle":tr(data[1]),"desc":desc,
-			"icon":icon,
+			"icon":icon,"texture":skill_icons.get(int(data[11])) if data.size()>11 else null,
 			"color":Color("#65a23e") if data[8] else color,"is_new":data[8],"ultimate":str(data[6]).begins_with("linear-gradient")})
 		if banishing and not data[4]: card.modulate.a = 0.45
-		card.chosen.connect(pick_card.bind(i))
-		card.hovered.connect(highlight.bind(i))
 		choices.append(card)
 		card.modulate.a = 0
-		card.create_tween().tween_property(card,"modulate:a",0.45 if banishing and not data[4] else 1.0,0.18).set_delay(i*0.07)
+		var fade := card.create_tween()
+		card_fades.append(fade)
+		fade.tween_property(card,"modulate:a",0.45 if banishing and not data[4] else 1.0,0.18).set_delay(i*0.07)
 	highlight(0)
-	var gap := Control.new()
-	gap.custom_minimum_size.y = 16
-	column.add_child(gap)
 
 
 func pick_card(index: int) -> void:
-	if index>=state.choices.size() or (banishing and not state.choices[index][4]): return
+	if dealing or state.get("mode")!="cards" or index>=state.choices.size() or (banishing and not state.choices[index][4]): return
 	var action := "banish" if banishing else "pick"
 	banishing = false
 	step({"action":action,"index":index})
@@ -232,9 +322,12 @@ func step(request: Dictionary) -> void:
 		push_error(str(result))
 		display("無法載入戰局",["回標題畫面"],[home])
 		return
+	for cue in result.get("priorAudio",[]):
+		get_node("/root/Sounds").combat(cue,job)
 	get_node("/root/Sounds").combat(result,job)
 	if result.mode=="cards" and state.get("mode")!="cards":
 		get_node("/root/Sounds").play("levelup" if result.levelPick else "chest")
+	if state.get("mode")=="cards" and result.mode=="play": first_tick_frame = -1
 	state = result
 	if stage==null:
 		stage = StageData.new(int(state.stage))
@@ -250,13 +343,18 @@ func step(request: Dictionary) -> void:
 			else:
 				for anim in SpriteLibrary.ANIMS[def.sprite].values():
 					SpriteLibrary.texture(anim.file)
+		prepare_walk_sheet()
+		var prefix: String = "starfx_" if state.has("trial") else ["","canyon_","lung_","canal_","bone_","heart_"][stage.number-1]
+		if prefix!="":
+			for file in ResourceLoader.list_directory("res://assets/sprites/battle/"):
+				if file.begins_with(prefix) and file.ends_with(".png"): SpriteLibrary.texture("battle/"+file)
 	if state.has("run"):
 		save.legacy.run = state.run
 		if not save.save_file():
 			paused = true
 			display("存檔失敗",["繼續"],[toggle])
 			return
-	draw_state(request.get("dt",0.0))
+	draw_state(request.get("dt",0.0)*result.get("ticks",1))
 	if state.mode=="over":
 		if player.is_dead:
 			paused = true
@@ -264,6 +362,12 @@ func step(request: Dictionary) -> void:
 			if not is_inside_tree() or settled: return
 		finish()
 	elif state.mode=="cards":
+		# The simulation is already stopped. Present the hit before laying out the deal.
+		if request.has("dt"):
+			dealing = true
+			await RenderingServer.frame_post_draw
+			await get_tree().process_frame
+			dealing = false
 		var options := []
 		var actions := []
 		if state.rerolls>0:
@@ -291,36 +395,30 @@ func display(title: String, options: Array, actions: Array) -> void:
 	player.pad.cancel()
 	player.clear_move_target()
 	for child in menu.get_children():
+		if child==card_center: continue
 		menu.remove_child(child)
 		child.queue_free()
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	menu.add_child(center)
-	var board := PanelContainer.new() if state.mode=="cards" else UiStyle.panel(UiStyle.PAPER,16,7)
-	center.add_child(board)
-	if state.mode=="cards":
-		board.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation",10)
-	board.add_child(column)
-	var heading: Label
-	if state.mode=="cards":
-		if state.levelPick:
-			var level := UiStyle.outlined(tr("升到 Lv %d！")%state.level,41,Color.WHITE,5)
-			level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			column.add_child(level)
-		heading = UiStyle.outlined(tr("選一張卡片" if title=="選擇卡片" else title),21,UiStyle.PAPER,4)
-	else: heading = UiStyle.label(title,24,UiStyle.INK)
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(heading)
+	card_center.visible = state.mode=="cards"
 	choices.clear()
-	var controls: Container = column
-	if state.mode=="cards":
-		deal(column)
-		controls = HBoxContainer.new()
-		controls.alignment = BoxContainer.ALIGNMENT_CENTER
-		controls.add_theme_constant_override("separation",16)
-		column.add_child(controls)
+	var controls: Container
+	if card_center.visible:
+		deal(title)
+		controls = card_buttons
+		for child in controls.get_children():
+			controls.remove_child(child)
+			child.queue_free()
+	else:
+		var center := CenterContainer.new()
+		center.set_anchors_preset(Control.PRESET_FULL_RECT)
+		menu.add_child(center)
+		var board := UiStyle.panel(UiStyle.PAPER,16,7)
+		center.add_child(board)
+		controls = VBoxContainer.new()
+		controls.add_theme_constant_override("separation",10)
+		board.add_child(controls)
+		var heading := UiStyle.label(title,24,UiStyle.INK)
+		heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		controls.add_child(heading)
 	for i in options.size():
 		var b := UiStyle.button(options[i],19,UiStyle.PAPER if state.mode=="cards" else UiStyle.MOSS if i==0 else UiStyle.PAPER_DARK,Vector2(208 if state.mode=="cards" else 420,48))
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -362,6 +460,14 @@ func retry_save() -> void:
 
 
 func draw_state(dt: float) -> void:
+	# Dense packs should not hide ground warnings. Keep the hero and shots in front.
+	var dense: bool = state.mobs.size()+(state.crowd[1].size() if state.has("crowd") else 0)>=100
+	under.dense = dense
+	aura.dense = dense
+	above.dense = dense
+	under.z_index = 2 if dense else -4
+	under.modulate.a = 0.84 if dense else 1.0
+	aura.modulate.a = 0.72 if dense else 1.0
 	under.present(state.visuals.ground)
 	above.present(state.visuals.above)
 	flash.color = Color(1,0.97,0.86,clampf(state.visuals.flash,0,0.14))
@@ -383,10 +489,10 @@ func draw_state(dt: float) -> void:
 	var elapsed: float = state.get("attackTime",0.0)
 	# Some independent skill timers fire without resetting the basic attack.
 	if pose in ["idle","move"]:
-		for o in state.fx:
-			if o.size()>9 and o[6] and not o[9] and SkillFx.info(job,int(o[5])).mode in ["melee","travel","target"]:
+		for motion in state.get("motion",[]):
+			if SkillFx.info(job,int(motion[0])).mode in ["melee","travel","target"]:
 				pose = "attack"
-				elapsed = o[2]/3.0
+				elapsed = motion[1]/3.0
 				break
 	player.anim.play(pose)
 	player.anim.advance(dt)
@@ -402,11 +508,9 @@ func draw_state(dt: float) -> void:
 		walk_kinds = state.crowd[0]
 		for key in walk_kinds:
 			if walk_textures.has(key): continue
-			var kind: String = LegacyIds.CARDS.get(key,stage.kinds[0])
+			var kind: String = LegacyIds.CARDS.get("molter" if key=="molter_larva" else key,stage.kinds[0])
 			if not kind in stage.kinds: kind = stage.kinds[0]
-			var def := stage.definition(kind)
-			var file: String = def.art if def.has("art") else SpriteLibrary.anim_info(def.sprite,"move").file
-			walk_textures[key] = SpriteLibrary.texture(file)
+			walk_textures[key] = clampi(stage.kinds.find(kind),0,5)
 	crowd.queue_redraw()
 	update_walk_bands()
 	for i in maxi(mobs.size(),state.mobs.size()):
@@ -414,16 +518,19 @@ func draw_state(dt: float) -> void:
 			mobs[i].hide()
 			continue
 		var row: Array = state.mobs[i]
-		var kind: String = LegacyIds.CARDS.get(row[0],stage.kinds[0])
+		var star: String = row[0] if row[0] in ["star_lion","star_twin","star_hunter"] else ""
+		var kind: String = LegacyIds.CARDS.get("molter" if row[0]=="molter_larva" else row[0],stage.kinds[0])
 		if not kind in stage.kinds: kind = stage.kinds[0]
+		if star!="": kind = stage.kinds[6]
 		if i>=mobs.size():
 			var fresh := Enemy.new()
 			add_child(fresh)
 			mobs.append(fresh)
 			fresh.hide()
 		var enemy := mobs[i]
-		var changed := not enemy.visible or enemy.kind!=kind or enemy.is_elite!=bool(row[5])
+		var changed := not enemy.visible or enemy.kind!=kind or enemy.trial_sprite!=star or enemy.is_elite!=bool(row[5])
 		if changed:
+			enemy.trial_sprite = star
 			enemy.setup(kind,state.t,bool(row[5]),stage.definition(kind))
 			enemy.show()
 		enemy.position = Vector2(row[1],row[2])
@@ -451,12 +558,31 @@ func draw_state(dt: float) -> void:
 		enemy.anim.play(action,true)
 		enemy.anim.advance(row[7])
 		enemy.queue_redraw()
+	if OS.has_feature("web"): gems.queue_redraw()
 	objects.queue_redraw()
 	hits.queue_redraw()
 
 
 # The simulation sends walkers in foot-Y order. Split only at scenery bases so
 # the normal Y sort can place a tall prop between two groups of walkers.
+# One texture for the six ordinary walk cycles, still sorted by feet and scenery.
+func prepare_walk_sheet() -> void:
+	var sheet := Image.create(1536,1536,false,Image.FORMAT_RGBA8)
+	for i in 6:
+		var def := stage.definition(stage.kinds[i])
+		var file: String = def.art if def.has("art") else SpriteLibrary.anim_info(def.sprite,"move").file
+		var image := SpriteLibrary.texture(file).get_image()
+		if image.is_compressed(): image.decompress()
+		image.convert(Image.FORMAT_RGBA8)
+		sheet.blit_rect(image,Rect2i(0,0,1024,256),Vector2i(0,256*i))
+		if stage.number==1:
+			var hurt := SpriteLibrary.texture(SpriteLibrary.anim_info(def.sprite,"hurt").file).get_image()
+			if hurt.is_compressed(): hurt.decompress()
+			hurt.convert(Image.FORMAT_RGBA8)
+			sheet.blit_rect(hurt,Rect2i(0,0,512,256),Vector2i(1024,256*i))
+	walk_sheet = ImageTexture.create_from_image(sheet)
+
+
 func update_walk_bands() -> void:
 	walk_atlas.clear()
 	for key in walk_kinds: walk_atlas.append(walk_textures[key])
@@ -479,6 +605,7 @@ func update_walk_bands() -> void:
 			add_child(layer)
 		band_starts.append(i)
 		walk_bands[index].position.y = y
+		walk_bands[index].modulate = Color(0.70,0.74,0.81) if walk_rows.size()>=100 else Color.WHITE
 		walk_bands[index].show()
 		walk_bands[index].queue_redraw()
 	for i in range(band_starts.size(),walk_bands.size()): walk_bands[i].hide()
@@ -486,6 +613,7 @@ func update_walk_bands() -> void:
 
 
 func draw_crowd_shadows() -> void:
+	if walk_rows.size()>=300: return
 	var shade := Enemy.shadow_texture()
 	for row in walk_rows:
 		var p := Vector2(row[0],row[1])/16.0
@@ -500,28 +628,49 @@ func draw_walk_band(index: int) -> void:
 		var row: Array = walk_rows[i]
 		var p := Vector2(row[0],row[1])/16.0-layer.position
 		var code := int(row[2])
+		var special := row.size()>4
 		var frame := code%4
 		var flip := (code&4)!=0
 		var r: float = row[3]
 		var size := r*Enemy.HEIGHT_PER_RADIUS
 		var rect: Rect2
 		if stage.number==1:
+			if special: frame += 4
 			rect = SpriteLibrary.frame_rect(r*0.5,size,flip)
 		else:
-			var bob := sin(frame*PI*0.5)*size*0.025
+			var bob := 0.0 if special else sin(frame*PI*0.5)*size*0.025
 			rect = Rect2(-size*0.5,r*0.5+bob-size*0.91,-size if flip else size,size)
-			frame %= 2
+			if special: frame = 2 if frame==2 else 0
+			else: frame %= 2
 		rect.position += p
-		layer.draw_texture_rect_region(walk_atlas[code/8],rect,Rect2(frame*256,0,256,256))
+		layer.draw_texture_rect_region(walk_sheet,rect,Rect2(frame*256,walk_atlas[code/8]*256,256,256),Color(1.6,1.3,1.1) if special and row[4] else Color.WHITE)
 
 
 func point(o: Array) -> Vector2:
 	return Vector2(o[0],o[1])
 
 
+# One draw_circle per gem costs a WebGL buffer and a draw call each in the
+# compatibility renderer. Submit every gem as the same 64-segment fan in a
+# single triangle list instead, rebuilt once per frame.
+func draw_gems() -> void:
+	var count: int = state.gems.size()
+	if count==0: return
+	if gem_circle.is_empty():
+		for i in 64: gem_circle.append(Vector2(cos(i*TAU/64),sin(i*TAU/64))*5)
+		gem_circle.append(Vector2.ZERO)
+	while gem_indices.size()<count*192:
+		var base := gem_indices.size()/192*65
+		for i in 64: gem_indices.append_array([base+64,base+i,base+(i+1)%64])
+	var points := PackedVector2Array()
+	for o in state.gems: points.append_array(Transform2D(0,point(o))*gem_circle)
+	RenderingServer.canvas_item_add_triangle_array(gems.get_canvas_item(),gem_indices.slice(0,count*192),points,PackedColorArray([UiStyle.EXP_FILL]))
+
+
 func draw_objects() -> void:
 	if not state.has("mobs"): return
-	for o in state.gems: objects.draw_circle(point(o),5,UiStyle.EXP_FILL)
+	if not OS.has_feature("web"):
+		for o in state.gems: objects.draw_circle(point(o),5,UiStyle.EXP_FILL)
 	for key in ["chests","goldDrops","drops","loot"]:
 		for o in state[key]:
 			if key=="chests":
@@ -534,7 +683,7 @@ func draw_objects() -> void:
 
 
 func draw_hits() -> void:
-	var crowded: bool = state.fx.size()>6
+	var crowded: bool = state.fx.size()>6 or walk_rows.size()+state.mobs.size()>=100
 	for o in state.fx:
 		var slot := clampi(int(o[5]),0,16)
 		var hue: Color = hues[slot]
@@ -557,5 +706,9 @@ func draw_hits() -> void:
 		elif crowded:
 			size *= 0.73
 		var alpha := 0.74 if crowded else 0.92
+		# These moves already draw at their actual world position in battleDraw.
+		# Keep the learn preview, but never replay a projectile on the caster or every victim.
+		if (job==0 and slot in [1,2,7,15] or job==9 and slot in [1,7,10,14]) and not (cast and o.size()>9 and o[9]):
+			continue
 		SkillFx.frame(hits,sheets[slot],hue,age,pos,size,o[4],Color(1,1,1,alpha))
-		SkillFx.particles(hits,pos,hue,age*SkillFx.LIFE,not cast,0.8,4 if crowded else 8)
+		SkillFx.particles(hits,pos,hue,age*SkillFx.LIFE,not cast,0.8,2 if crowded else 8)

@@ -23,6 +23,15 @@ func _key(code: Key) -> void:
 	await process_frame
 
 
+# Compare alpha only so a palette swap cannot pass as a new animation.
+func _check_silhouette(img: Image, key: String, seen: Dictionary) -> void:
+	var mask := BitMap.new()
+	mask.create_from_image_alpha(img,0.2)
+	var fingerprint := hash(mask.convert_to_image().get_data())
+	_check(not seen.has(fingerprint),"%s 與 %s 動畫輪廓相同" % [key,seen.get(fingerprint,"")])
+	seen[fingerprint] = key
+
+
 func _run() -> void:
 	change_scene_to_file("res://scenes/field_guide.tscn")
 	await scene_changed
@@ -41,6 +50,7 @@ func _run() -> void:
 		quit(failures)
 		return
 	var seen := {}
+	var silhouettes := {}
 	for i in 45:
 		if i==30:
 			preview.final_rank = true
@@ -61,8 +71,21 @@ func _run() -> void:
 				_check(cell.get_used_rect().has_area(), "%s frame %d" % [key,k])
 				frames[hash(cell.get_data())] = true
 			_check(frames.size() == 12,key)
+			_check_silhouette(img,key,silhouettes)
 		preview.turn(1)
 	_check(seen.size() == 255, "圖集數")
+	var effects := preload("res://assets/sprites/battle/meadow_fx.png").get_image()
+	for i in 47:
+		var strip := effects.get_region(Rect2i(i%2*1536,floori(i/2.0)*128,1536,128))
+		for k in 12:
+			_check(strip.get_region(Rect2i(k*128,0,128,128)).get_used_rect().has_area(), "M1 %d frame %d" % [i,k])
+		_check_silhouette(strip,"M1 %d"%i,silhouettes)
+	for file in ResourceLoader.list_directory("res://assets/sprites/battle/"):
+		if not (file.begins_with("canyon_") or file.begins_with("lung_") or file.begins_with("canal_") or file.begins_with("bone_") or file.begins_with("heart_") or file.begins_with("starfx_")) or not file.ends_with(".png"): continue
+		var canyon := SpriteLibrary.texture("battle/"+file).get_image()
+		_check(canyon.get_size()==Vector2i(768,576),file)
+		_check_silhouette(canyon,file,silhouettes)
+	_check(silhouettes.size()==563,"七批 255 張玩家圖集與 308 段特效")
 	for id in [CardData.BASIC] + CardData.SWORDSMAN_CARDS:
 		_check(SkillFx.JOBS[0][SkillFx.slot_for(id)].name == CardData.info(id).name, id)
 	await _key(KEY_RIGHT)

@@ -222,6 +222,7 @@ const CARDS := {
 	"red_cell": "red_cell",
 	"leech": "leech",
 	"clot_giant": "clot_giant",
+	"clot_shard": "clot_giant",
 	"white_guard": "white_guard",
 	"pustule": "pustule",
 	"transfuser": "transfuser",

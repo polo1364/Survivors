@@ -173,6 +173,7 @@ func batch(job: String, rows: Array) -> void:
 				views[i].queue_redraw()
 				players[i].anim.action = action
 				players[i].anim.time = (n+0.15)/HeroMotion.RATE[action]
+				views[i].pose_time = players[i].anim.time
 				players[i].is_dead = action=="death"
 			for mirror in [false,true]:
 				for i in rows.size():

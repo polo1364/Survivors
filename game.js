@@ -1319,10 +1319,10 @@ function updateEnrage(dt) {
     h.t += dt;
     if (h.t < h.delay) continue;
     h.done = true;
-    G.blasts.push({ x: h.x, y: h.y, r: h.r, t: 0 });
+    G.blasts.push({ x: h.x, y: h.y, r: h.r, t: 0, source: h.sfx === 'burrow' ? 'burrow_worm' : h.fx });
     // 頭目招式的圈：落地時放專屬的特效與音效（蝕雷是直立的閃電，底部對在圈的中心）。
     if (!h.fx && h.sfx) SFX.play(h.sfx);
-    if (h.fx) { if (h.tall) addFx(h.fx, h.x, h.y - h.r * 1.45, h.r * 3.4, 0, 0.32); else addFx(h.fx, h.x, h.y, h.r * 2.5, rand(0, 6.28), 0.45); SFX.play(h.sfx); if (h.tall) shake(3); }
+    if (h.fx) { if (h.tall) addFx(h.fx, h.x, h.y - h.r * 1.45, h.r * 3.4, 0, 0.32, false, 0, h.ownerKind); else addFx(h.fx, h.x, h.y, h.r * 2.5, rand(0, 6.28), 0.45); SFX.play(h.sfx); if (h.tall) shake(3); }
     if (Math.hypot(G.P.x - h.x, G.P.y - h.y) <= h.r + G.P.r) hurtPlayer(h.dmg, !h.phys);
   }
   G.hazards = G.hazards.filter(h => !h.done);
@@ -1353,7 +1353,9 @@ function updateEnemy(e, dt) {
     e.healT = (e.healT || 0) - dt;
     if (e.healT <= 0) {
       e.healT = e.def.heal.every; let any = false;
-      for (const o of G.enemies) if (o !== e && !o.dead && !o.rank && !o.def.heal && o.hp < o.maxHp && Math.hypot(o.x - e.x, o.y - e.y) <= e.def.heal.r) { o.hp = Math.min(o.maxHp, o.hp + o.maxHp * e.def.heal.pct); any = true; }
+      for (const o of G.enemies) if (o !== e && !o.dead && !o.rank && !o.def.heal && o.hp < o.maxHp && Math.hypot(o.x - e.x, o.y - e.y) <= e.def.heal.r) { o.hp = Math.min(o.maxHp, o.hp + o.maxHp * e.def.heal.pct);
+        if (!any && G.stage === 3) e.healFx = { x: o.x, y: o.y - o.r * 2, at: G.t };
+        any = true; }
       if (any) { addRing(e.x, e.y - 8, 10, e.def.heal.r * 0.55, 0.5, 'rgba(255,120,140,.55)', 4); SFX.play('transfuse'); }
     }
   }
@@ -1361,7 +1363,7 @@ function updateEnemy(e, dt) {
     e.auraT = (e.auraT || 0) - dt;
     if (e.auraT <= 0) {
       e.auraT = 0.5;
-      for (const o of G.enemies) if (o !== e && !o.dead && !o.rank && !o.def.aura && Math.hypot(o.x - e.x, o.y - e.y) <= e.def.aura) o.hasteT = 0.8;
+      for (const o of G.enemies) if (o !== e && !o.dead && !o.rank && !o.def.aura && (o.x - e.x) ** 2 + (o.y - e.y) ** 2 <= e.def.aura ** 2) o.hasteT = 0.8;
       if (Math.random() < 0.5) addRing(e.x, e.y - 10, 10, e.def.aura * 0.5, 0.5, 'rgba(120,200,235,.5)', 3);
     }
   }
@@ -1401,7 +1403,7 @@ function updateEnemy(e, dt) {
       e.fuse += dt;
       if (e.fuse >= 1) {
         const r = 70 * (e.elite ? 1.8 : 1);
-        G.blasts.push({ x: e.x, y: e.y, r, t: 0 }); SFX.play(e.def.shardKind === 'bone' ? 'bonepop' : e.def.shards ? 'shardpop' : 'boom');
+        G.blasts.push({ x: e.x, y: e.y, r, t: 0, source: e.kind }); SFX.play(e.def.shardKind === 'bone' ? 'bonepop' : e.def.shards ? 'shardpop' : 'boom');
         if (e.def.shards) for (let i = 0; i < e.def.shards; i++) {   // 晶爆蟲：爆炸後晶片再往外飛
           const a = i / e.def.shards * Math.PI * 2 + rand(0, 0.5);
           G.shots.push({ x: e.x, y: e.y - 10, vx: Math.cos(a) * 210, vy: Math.sin(a) * 210, r: 6, dmg: e.damage * 0.5, left: 260, shard: true, kind: e.def.shardKind });
@@ -1464,6 +1466,7 @@ function updateEnemy(e, dt) {
   if ((b === 'chase' || (b === 'boss' && !e.under) || (b === 'burrow' && !e.under)) && Math.hypot(P.x - e.x, P.y - e.y) < e.r + P.r) {
     const dmg = e.state === 'dash' ? e.def.moves.dash.damage : e.damage;
     if (hurtPlayer(dmg, false)) {
+      if (e.rank) e.contactAt = G.t;
       e.atkT = 0;
       // 盾刺：身上有護盾時，碰到你的敵人會受傷。
       if (tl('wall', 'specA2') && P.shield + P.extraShield > 0) hitEnemy(e, 4 * tl('wall', 'specA2') / (1 + G.st.phys), 'talent');
@@ -1481,7 +1484,7 @@ function updateBoss(e, dt, dx, dy, dist) {
       e.tideN--; e.tideT = mv.gap; SFX.play('blighttide');
       for (let i = 0; i < mv.count; i++) {
         const a = off + i / mv.count * Math.PI * 2, aim = a + Math.PI + rand(-0.12, 0.12);
-        G.shots.push({ x: P.x + Math.cos(a) * mv.radius, y: P.y + Math.sin(a) * mv.radius, vx: Math.cos(aim) * mv.speed, vy: Math.sin(aim) * mv.speed, r: 9, dmg: mv.damage, left: mv.radius * 1.8, kind: 'blight' });
+        G.shots.push({ x: P.x + Math.cos(a) * mv.radius, y: P.y + Math.sin(a) * mv.radius, vx: Math.cos(aim) * mv.speed, vy: Math.sin(aim) * mv.speed, r: 9, dmg: mv.damage, left: mv.radius * 1.8, ownerKind: e.kind, kind: 'blight' });
       }
     }
   }
@@ -1507,7 +1510,7 @@ function updateBoss(e, dt, dx, dy, dist) {
       const off = rand(0, Math.PI * 2);
       for (let i = 0; i < moves.ring.count; i++) {
         const a = off + i / moves.ring.count * Math.PI * 2;
-        G.shots.push({ x: e.x, y: e.y - 20, vx: Math.cos(a) * moves.ring.speed, vy: Math.sin(a) * moves.ring.speed, r: 8, dmg: moves.ring.damage, left: 900 });
+        G.shots.push({ x: e.x, y: e.y - 20, vx: Math.cos(a) * moves.ring.speed, vy: Math.sin(a) * moves.ring.speed, r: 8, dmg: moves.ring.damage, left: 900, ring: true });
       }
     } else if (moves.quake && e.timers.quake <= 0 && dist < 900 && !G.quakes.length) {
       // 心跳：在玩家附近標出幾個安全圈，預警結束時全場震波。
@@ -1543,7 +1546,7 @@ function updateBoss(e, dt, dx, dy, dist) {
       e.timers.pool = moves.pool.interval * fz; e.atkT = 0; SFX.play('bspore');
       for (let i = 0; i < moves.pool.count; i++) {
         const a = rand(0, Math.PI * 2), d = i === 0 ? 0 : rand(70, moves.pool.scatter);
-        G.pools.push({ x: P.x + Math.cos(a) * d, y: P.y + Math.sin(a) * d, r: moves.pool.radius, t: -i * 0.2, delay: moves.pool.delay, life: moves.pool.life, tick: moves.pool.tick, tk: 0, dmg: moves.pool.damage, a: rand(0, 6.28), img: moves.pool.img, sfx: moves.pool.sfx });
+        G.pools.push({ x: P.x + Math.cos(a) * d, y: P.y + Math.sin(a) * d, r: moves.pool.radius, t: -i * 0.2, delay: moves.pool.delay, life: moves.pool.life, tick: moves.pool.tick, tk: 0, dmg: moves.pool.damage, a: rand(0, 6.28), ownerKind: e.kind, img: moves.pool.img, sfx: moves.pool.sfx });
       }
     } else if (moves.pulse && e.timers.pulse <= 0 && dist < 620) {
       // 聲波：先蓄力，再連續放出幾圈往外擴散的環。
@@ -1557,11 +1560,11 @@ function updateBoss(e, dt, dx, dy, dist) {
       const base = Math.atan2(dy, dx), n = moves.fan.count;
       for (let i = 0; i < n; i++) {
         const a = base + (n > 1 ? (i / (n - 1) - 0.5) * moves.fan.spread : 0);
-        G.shots.push({ x: e.x, y: e.y - e.h * 0.3, vx: Math.cos(a) * moves.fan.speed, vy: Math.sin(a) * moves.fan.speed, r: 7, dmg: moves.fan.damage, left: 700, needle: !moves.fan.shard && !moves.fan.kind, shard: !!moves.fan.shard, kind: moves.fan.kind });
+        G.shots.push({ x: e.x, y: e.y - e.h * 0.3, vx: Math.cos(a) * moves.fan.speed, vy: Math.sin(a) * moves.fan.speed, r: 7, dmg: moves.fan.damage, left: 700, needle: !moves.fan.shard && !moves.fan.kind, shard: !!moves.fan.shard, kind: moves.fan.kind, ownerKind: e.kind });
       }
     } else if (moves.summon && e.timers.summon <= 0) {
       // 召喚：在身邊叫出一群小怪。
-      e.timers.summon = moves.summon.interval * fz; e.atkT = 0; SFX.play('hatch'); addFx('fx_hatch.webp', e.x, e.y - 6, e.r * 5.5, rand(0, 6.28), 0.5);
+      e.timers.summon = moves.summon.interval * fz; e.atkT = 0; SFX.play('hatch'); addFx('fx_hatch.webp', e.x, e.y - 6, e.r * 5.5, rand(0, 6.28), 0.5, false, 0, e.kind);
       for (let i = 0; i < moves.summon.count; i++) {
         const a = rand(0, Math.PI * 2);
         spawnEnemy(moves.summon.kind, e.x + Math.cos(a) * (e.r + 40), e.y + Math.sin(a) * (e.r + 40));
@@ -1573,13 +1576,14 @@ function updateBoss(e, dt, dx, dy, dist) {
       for (let i = 0; i < moves.rain.count; i++) {
         // 有 line 的是「排成一直線」（白衛隊長的針雨）：穿過玩家腳下、方向隨機的一整排，幾乎同時落下。
         const ln = moves.rain.line, a = ln ? e.lineA : rand(0, Math.PI * 2), d = ln ? (i - (moves.rain.count - 1) / 2) * ln : i === 0 ? 0 : rand(40, moves.rain.scatter);
-        G.hazards.push({ x: P.x + Math.cos(a) * d, y: P.y + Math.sin(a) * d, r: moves.rain.radius, t: ln ? -i * 0.05 : -i * 0.18, delay: moves.rain.delay, dmg: moves.rain.damage, fx: moves.rain.fx, sfx: moves.rain.sfx, tall: moves.rain.tall, warn: !moves.rain.icon, icon: moves.rain.icon });
+        G.hazards.push({ x: P.x + Math.cos(a) * d, y: P.y + Math.sin(a) * d, r: moves.rain.radius, t: ln ? -i * 0.05 : -i * 0.18, delay: moves.rain.delay, dmg: moves.rain.damage, ownerKind: e.kind, fx: moves.rain.fx, sfx: moves.rain.sfx, tall: moves.rain.tall, warn: !moves.rain.icon, icon: moves.rain.icon });
       }
     } else if (moves.sprout && e.timers.sprout <= 0) {
       e.timers.sprout = moves.sprout.interval;
       for (let i = 0; i < moves.sprout.count; i++) {
         const a = rand(0, Math.PI * 2);
-        spawnEnemy('sporecap', e.x + Math.cos(a) * 70, e.y + Math.sin(a) * 70);
+        const bud = spawnEnemy('sporecap', e.x + Math.cos(a) * 70, e.y + Math.sin(a) * 70);
+        if (bud) bud.sproutAt = G.t;
       }
     }
   } else if (e.state === 'dashWind') {
@@ -1602,7 +1606,7 @@ function updateBoss(e, dt, dx, dy, dist) {
     if (e.stateT >= moves.split.time || !live.length) {
       if (live.length) { e.x = live.reduce((a, o) => a + o.x, 0) / live.length; e.y = live.reduce((a, o) => a + o.y, 0) / live.length; }
       for (const o of live) { o.dead = true; o.deadT = 9; addParts(o.x, o.y - 10, 6, '#8a1f2a', 200, 0.4, 5); }
-      e.under = false; e.state = 'chase'; e.stateT = 0; e.atkT = 0; SFX.play('reform');
+      e.under = false; e.state = 'chase'; e.stateT = 0; e.atkT = 0; e.reformAt = G.t; SFX.play('reform');
       addRing(e.x, e.y, e.r * 3, e.r, 0.4, '#b0352f', 8); shake(5);
     }
   } else if (e.state === 'pulseWind') {
@@ -1627,12 +1631,12 @@ function updateBoss(e, dt, dx, dy, dist) {
       const pdx = P.x - e.x, pdy = P.y - e.y, pd = Math.hypot(pdx, pdy);
       if (pd <= R + P.r && angleDiff(Math.atan2(pdy, pdx), ang) <= moves.sweep.arc) hurtPlayer(moves.sweep.damage, false);
       SFX.play(moves.sweep.sfx || 'sweep'); shake(5); e.atkT = 0;
-      addFx(moves.sweep.fx || 'fx_sweep.webp', e.x + Math.cos(ang) * R * 0.5, e.y + Math.sin(ang) * R * 0.5, R * 1.9, moves.sweep.fx ? ang : ang + Math.PI, moves.sweep.fx ? 0.45 : 0.3);   // 圖上的弧是往左鼓的，轉半圈讓它朝揮出去的方向
+      addFx(moves.sweep.fx || 'fx_sweep.webp', e.x + Math.cos(ang) * R * 0.5, e.y + Math.sin(ang) * R * 0.5, R * 1.9, moves.sweep.fx ? ang : ang + Math.PI, moves.sweep.fx ? 0.45 : 0.3, false, 0, e.kind);   // 圖上的弧是往左鼓的，轉半圈讓它朝揮出去的方向
       e.state = 'chase'; e.stateT = 0;
     }
   } else if (e.state === 'stompWind') {
     if (e.stateT >= moves.stomp.windup) {
-      G.blasts.push({ x: e.x, y: e.y, r: moves.stomp.radius, t: 0 });
+      G.blasts.push({ x: e.x, y: e.y, r: moves.stomp.radius, t: 0, source: e.kind });
       if (Math.hypot(P.x - e.x, P.y - e.y) <= moves.stomp.radius + P.r) hurtPlayer(moves.stomp.damage, false);
       e.state = 'chase'; e.stateT = 0;
     }
@@ -1643,34 +1647,41 @@ function updateBoss(e, dt, dx, dy, dist) {
 // 場上最多 600 多隻，兩兩比對太慢，所以先把敵人放進格子，每隻只跟自己和右邊、下面幾格的比。
 // 正在被擊退或被牽引的敵人先不管，讓那些技能照常把牠們甩開或聚過來；頭目不會被小怪推動。
 const SEP_CELL = 64;
+// Collision passes touch only these four fields. Keep double precision and
+// the original pair order, without looking up heterogeneous enemy properties.
+let separationData = new Float64Array(0);
 function separateEnemies() {
+  if (separationData.length < G.enemies.length * 4) separationData = new Float64Array(G.enemies.length * 4 + 256);
+  const data = separationData;
   const grid = new Map(), list = [];
   for (const e of G.enemies) {
     if (e.dead || e.kb || e.pull) continue;
     e.gx = Math.floor(e.x / SEP_CELL); e.gy = Math.floor(e.y / SEP_CELL);
     const key = e.gx * 4096 + e.gy, c = grid.get(key);
-    if (c) c.push(e); else grid.set(key, [e]);
+    const i = list.length * 4;
+    data[i] = e.x; data[i + 1] = e.y; data[i + 2] = e.r; data[i + 3] = e.rank || e.speed <= 0 ? 1 : 0;
+    if (c) c.push(i); else grid.set(key, [i]);
     list.push(e);
   }
   const push = (a, b) => {
-    const dx = b.x - a.x, dy = b.y - a.y, min = a.r + b.r, d2 = dx * dx + dy * dy;
+    const dx = data[b] - data[a], dy = data[b + 1] - data[a + 1], min = data[a + 2] + data[b + 2], d2 = dx * dx + dy * dy;
     if (d2 >= min * min) return;
     let d = Math.sqrt(d2), nx, ny;
     if (d < 0.01) { const ang = Math.random() * 6.283; nx = Math.cos(ang); ny = Math.sin(ang); d = 0; } else { nx = dx / d; ny = dy / d; }
     const over = (min - d) * 0.5;
     // 體型大的、不會動的不讓位：頭目完全不動，其餘各退一半。
-    const fa = a.rank || a.speed <= 0, fb = b.rank || b.speed <= 0;
+    const fa = data[a + 3], fb = data[b + 3];
     if (fa && fb) return;
     const ka = fa ? 0 : fb ? 1 : 0.5, kb = fb ? 0 : fa ? 1 : 0.5;
-    a.x -= nx * over * 2 * ka; a.y -= ny * over * 2 * ka;
-    b.x += nx * over * 2 * kb; b.y += ny * over * 2 * kb;
+    data[a] -= nx * over * 2 * ka; data[a + 1] -= ny * over * 2 * ka;
+    data[b] += nx * over * 2 * kb; data[b + 1] += ny * over * 2 * kb;
   };
   const NEAR = [[1, 0], [-1, 1], [0, 1], [1, 1]];
   // 一大群同時往玩家擠的時候，推一輪不夠（推開這隻又擠到那隻），所以多推幾輪。
   // 三輪使用相同的分格，保留每輪的推擠順序，只查一次鄰格。
   const cells = [];
   for (const cell of grid.values()) {
-    const gx = cell[0].gx, gy = cell[0].gy, neighbours = [];
+    const {gx, gy} = list[cell[0] / 4], neighbours = [];
     for (const [ox, oy] of NEAR) {
       const other = grid.get((gx + ox) * 4096 + gy + oy);
       if (other) neighbours.push(other);
@@ -1684,7 +1695,12 @@ function separateEnemies() {
     }
   }
   // 頭目體型比格子大，另外跟所有敵人比一次。
-  for (const b of list) if (b.rank) for (const e of list) if (e !== b && !e.rank) push(b, e);
+  for (let b = 0; b < list.length; b++) if (list[b].rank) {
+    for (let i = 0; i < list.length; i++) if (!list[i].rank) push(b * 4, i * 4);
+  }
+  for (let i = 0; i < list.length; i++) {
+    list[i].x = data[i * 4]; list[i].y = data[i * 4 + 1];
+  }
 }
 
 // ---------- 技能 ----------
@@ -1697,7 +1713,7 @@ function nearest(range) {
   }
   return best;
 }
-function addFx(file, x, y, size, rot, dur, follow, spin) { G.fx.push({ file, x, y, size, rot, dur, t: 0, follow, spin: spin || 0 }); }
+function addFx(file, x, y, size, rot, dur, follow, spin, ownerKind) { G.fx.push({ file, x, y, size, rot, dur, t: 0, follow, spin: spin || 0, ownerKind }); }
 // max 有給的話，只打扇形裡離自己最近的 max 隻（普攻用）；沒給就是扇形裡全部都打。
 function fanHit(ang, radius, id, base, knock, stun, max) {
   const P = G.P;
@@ -2212,6 +2228,7 @@ function drawUltFx() {
   drawAfxStatus();
   for (const r of G.rings) {
     if (r.t < 0) continue;
+    if (ctx.accent && (r.color === 'rgba(120,200,235,.5)' || (r.color === '#bfe8ff' && r.r1 === 34)) && !ctx.accent(r.x, r.y)) continue;
     const k = r.t / r.dur, rad = r.r0 + (r.r1 - r.r0) * (1 - (1 - k) * (1 - k));
     ctx.globalAlpha = 1 - k; ctx.strokeStyle = r.color; ctx.lineWidth = r.width * (1 - k * 0.6);
     ctx.beginPath(); ctx.arc(r.follow ? P.x : r.x, r.follow ? P.y : r.y, rad, 0, Math.PI * 2); ctx.stroke();
@@ -2329,7 +2346,9 @@ function drawUltFx() {
     ctx.globalAlpha = a; ctx.strokeStyle = '#6fc3ff'; ctx.lineWidth = 9; path(); ctx.stroke();
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 3.5; path(); ctx.stroke();
   }
-  for (const p of G.parts) {
+  const stride = ctx.skillFrame ? Math.max(1, Math.ceil(G.parts.length / (G.enemies.length >= 100 ? 24 : 72))) : 1;
+  for (let i = 0; i < G.parts.length; i += stride) {
+    const p = G.parts[i];
     const k = p.t / p.dur;
     ctx.globalAlpha = 1 - k; ctx.fillStyle = p.color;
     ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (1 - k * 0.5), 0, Math.PI * 2); ctx.fill();
@@ -3022,20 +3041,32 @@ function stallCheck(P, dt) {
   else if ((P.stallT += dt) > 1.2) P.target = null;
 }
 // 關卡裡：把 o 推出附近所有會擋路的擺設。只查它所在的那一格和相鄰的格子。
+const collisionCells = new Map();
 function mapCollide(o, r, slide) {
   if (!mapCells) buildMap();
   const cx = Math.floor(o.x / MAP_CELL), cy = Math.floor(o.y / MAP_CELL);
-  let hit = false;
-  for (let gy = cy - 1; gy <= cy + 1; gy++) for (let gx = cx - 1; gx <= cx + 1; gx++) {
-    const cell = mapCells.get(gx + ',' + gy); if (!cell) continue;
-    for (const pr of cell.props) if (pr.col && pushOutEllipse(o, pr.col, r, slide)) hit = true;
+  // Props are fixed until buildMap. Share the ordered 3x3 neighbourhood.
+  const edge = Math.ceil(MAP / MAP_CELL) + 1;
+  if (Math.abs(cx) > edge || Math.abs(cy) > edge) return false;
+  const key = cy * (edge * 2 + 1) + cx;
+  let nearby = collisionCells.get(key);
+  if (!nearby) {
+    nearby = [];
+    for (let gy = cy - 1; gy <= cy + 1; gy++) for (let gx = cx - 1; gx <= cx + 1; gx++) {
+      const cell = mapCells.get(gx + ',' + gy); if (!cell) continue;
+      for (const pr of cell.props) if (pr.col) nearby.push(pr.col);
+    }
+    collisionCells.set(key, nearby);
   }
+  let hit = false;
+  for (const col of nearby) if (pushOutEllipse(o, col, r, slide)) hit = true;
   return hit;
 }
 const MAP_CELL = 400;
 let mapCells = null;
 let mapForTrial = false;   // 現在這份擺設是不是給星座試煉用的（試煉場是空曠的星空場地，沒有草原的擺設）
 function buildMap() {
+  collisionCells.clear();
   mapCells = new Map(); mapForTrial = !!(G && G.trial);
   if (mapForTrial) return;
   const cell = (x, y) => {
@@ -3278,7 +3309,12 @@ function drawTelegraphs() {
     const left = p.delay + p.life - p.t, al = Math.min(1, (p.t - p.delay) / 0.3) * Math.min(1, left / 0.6), s2 = p.r * 2.3 * (1 + 0.04 * Math.sin(p.t * 3));
     ctx.save(); ctx.globalAlpha = 0.82 * al; ctx.translate(p.x, p.y); ctx.rotate(p.still ? 0 : p.a + p.t * 0.25);
     const pim = p.img ? img(p.img) : poolImg;   // 毒霧、酸液、血池各有自己的圖
-    if (ready(pim)) ctx.drawImage(pim, -s2 / 2, -s2 / 2, s2, s2);
+    if (ctx.heart && G.stage === 5 && p.img === 'fx_blightpool.webp') ctx.heart(p.ownerKind === 'right_heart' ? 'm7-pool' : 'm8-pool', 0, 0, p.r * 2.4, p.t % 1);
+    else if (ctx.bone && G.stage === 4 && p.img === 'fx_bonespikes.webp') ctx.bone(p.delay === 0.35 ? 'm6-trail' : 'm5-trail', 0, -14, p.r * 2.42, p.t % 1);
+    else if (ctx.lung && G.stage === 2 && !p.img) ctx.lung('m6-cast', 0, 0, p.r * 2.36, p.t % 1);
+    else if (ctx.canal && G.stage === 3 && (p.img === 'fx_acidpool.webp' || p.img === 'fx_bloodpool.webp'))
+      ctx.canal(p.img === 'fx_acidpool.webp' ? 'm4-pool' : 'm9-pool', 0, 0, p.r * 2.4, p.t % 1);
+    else if (ready(pim)) ctx.drawImage(pim, -s2 / 2, -s2 / 2, s2, s2);
     else { ctx.fillStyle = 'rgba(150,190,70,.5)'; ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI * 2); ctx.fill(); }
     ctx.restore();
   }
@@ -3294,7 +3330,8 @@ function drawTelegraphs() {
     }
     for (const p of b.pts) {
       const s3 = 96 * Math.min(1, b.t / 0.25);
-      if (ready(pillarImg)) { ctx.save(); ctx.globalAlpha = al; ctx.drawImage(pillarImg, p.x - s3 / 2, p.y - s3 * 0.86, s3, s3); ctx.restore(); }
+      if (ctx.bone && G.stage === 4) ctx.bone('m7-link', p.x, p.y - 39, 121, b.t % 1, 0, al);
+      else if (ready(pillarImg)) { ctx.save(); ctx.globalAlpha = al; ctx.drawImage(pillarImg, p.x - s3 / 2, p.y - s3 * 0.86, s3, s3); ctx.restore(); }
       else { ctx.fillStyle = '#e8dcc0'; ctx.fillRect(p.x - 8, p.y - 60, 16, 60); }
     }
   }
@@ -3306,7 +3343,8 @@ function drawTelegraphs() {
       const a = i / n * Math.PI * 2;
       if (angleDiff(a, c.gapAng) <= c.gap) continue;
       const px = c.x + Math.cos(a) * c.r, py = c.y + Math.sin(a) * c.r;
-      if (ready(postImg)) ctx.drawImage(postImg, px - 24, py - 40, 48, 48);
+      if (ctx.bone && G.stage === 4) ctx.bone('m8-post', px, py - 24, 79, G.t % 1);
+      else if (ready(postImg)) ctx.drawImage(postImg, px - 24, py - 40, 48, 48);
       else { ctx.fillStyle = '#e8dcc0'; ctx.strokeStyle = '#211a17'; ctx.lineWidth = 2; ctx.fillRect(px - 5, py - 30, 10, 32); ctx.strokeRect(px - 5, py - 30, 10, 32); }
     }
     if (!c.out) { ctx.strokeStyle = 'rgba(120,230,120,.9)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(c.x, c.y, c.r, c.gapAng - c.gap, c.gapAng + c.gap); ctx.stroke(); }
@@ -3315,6 +3353,9 @@ function drawTelegraphs() {
   for (const r of G.pulses) {
     if (r.t < 0) continue;
     const al = Math.min(1, (r.max - r.r) / 120);
+    // The painted sound waves sit inside the live collision arc. Keep its safe opening.
+    if (ctx.heart && G.stage === 5 && r.col === 'blood') ctx.heart('m6-cast', r.x, r.y, r.r * 2.22, r.t % 1, r.safeAng, 0.83 * al);
+    if (ctx.lung && G.stage === 2 && !r.col) ctx.lung('m7-cast', r.x, r.y, r.r * 2.22, (r.t * 2) % 1, r.safeAng, 0.58 * al);
     ctx.strokeStyle = r.col === 'blood' ? `rgba(215,40,60,${0.9 * al})` : `rgba(90,190,235,${0.85 * al})`; ctx.lineWidth = 9;
     ctx.beginPath(); ctx.arc(r.x, r.y, r.r, r.safeAng + r.safe, r.safeAng - r.safe + Math.PI * 2); ctx.stroke();
     ctx.strokeStyle = `rgba(235,250,255,${0.9 * al})`; ctx.lineWidth = 3;
@@ -3339,7 +3380,9 @@ function drawTelegraphs() {
     if (b.t < 0) continue;
     const k = Math.min(1, b.t / SKY_FALL), sz = b.r * 2.3, al = b.done ? Math.max(0, 1 - (b.t - SKY_FALL) / 0.4) : 1;
     if (!b.done) { ctx.fillStyle = `rgba(255,220,120,${0.10 + 0.25 * k})`; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = 'rgba(255,214,110,.9)'; ctx.lineWidth = 2; ctx.stroke(); }
-    if (ready(skyImg)) { ctx.save(); ctx.globalAlpha = al; ctx.drawImage(skyImg, b.x - sz / 2, b.y - sz * 0.93 - (1 - k) * (1 - k) * 460, sz, sz); ctx.restore(); }
+    if (ready(skyImg)) { ctx.save();
+      if (ctx.meadow) ctx.effectFrame = Math.min(11, Math.floor(k * 6 + Math.max(0, b.t - SKY_FALL) * 15));
+      ctx.globalAlpha = al; ctx.drawImage(skyImg, b.x - sz / 2, b.y - sz * 0.93 - (1 - k) * (1 - k) * 460, sz, sz); ctx.restore(); }
   }
   // 心臟搏動：跳的那一下整個畫面泛紅
   if (G.beat.on > 0) { const sb = stageData().beat, k = G.beat.on / (sb ? sb.time : 1); ctx.fillStyle = `rgba(255,60,50,${0.13 * k})`; ctx.fillRect(G.P.x - 1400, G.P.y - 900, 2800, 1800); }
@@ -3351,7 +3394,8 @@ function drawTelegraphs() {
     ctx.fillStyle = `rgba(200,20,40,${0.10 + 0.22 * k + 0.04 * Math.sin(q.t * 18)})`; ctx.fillRect(G.P.x - 1400, G.P.y - 900, 2800, 1800);
     for (const z of q.zones) {
       ctx.fillStyle = 'rgba(190,255,240,.30)'; ctx.beginPath(); ctx.arc(z.x, z.y, q.r, 0, Math.PI * 2); ctx.fill();
-      if (ready(safeImg)) ctx.drawImage(safeImg, z.x - q.r * 1.12, z.y - q.r * 1.12, q.r * 2.24, q.r * 2.24);
+      if (ctx.heart && G.stage === 5) ctx.heart('m8-safe', z.x, z.y, q.r * 2.27, k);
+      else if (ready(safeImg)) ctx.drawImage(safeImg, z.x - q.r * 1.12, z.y - q.r * 1.12, q.r * 2.24, q.r * 2.24);
       ctx.strokeStyle = 'rgba(210,255,245,.95)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(z.x, z.y, q.r, 0, Math.PI * 2); ctx.stroke();
       ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(z.x, z.y, q.r + 10, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - k)); ctx.stroke();
     }
@@ -3374,8 +3418,9 @@ function drawTelegraphs() {
     // 頭目招式的圈多畫一個警告紋章，和蝕病爆發的圈分得出來；越接近落下越清楚。
     const wi = img('fx_warn.webp');
     const ic = h.icon && img(h.icon);
-    if (ic && ready(ic)) { const s2 = h.r * (1.0 + 0.5 * k); ctx.drawImage(ic, h.x - s2, h.y - s2 * 1.1, s2 * 2, s2 * 2); }   // 晶簇越長越大、鱗片的影子越來越清楚
-    if (h.warn && ready(wi)) { ctx.save(); ctx.globalAlpha = 0.35 + 0.6 * k; ctx.drawImage(wi, h.x - h.r, h.y - h.r, h.r * 2, h.r * 2); ctx.restore(); }
+    if (ctx.canyon && G.stage === 1 && h.fx === 'fx_crystal_burst.webp') ctx.canyon('m7-cast', h.x, h.y - h.r * 0.48, h.r * 3.02, k * 0.57);
+    else if (ic && ready(ic)) { const s2 = h.r * (1.0 + 0.5 * k); ctx.drawImage(ic, h.x - s2, h.y - s2 * 1.1, s2 * 2, s2 * 2); }   // 晶簇越長越大、鱗片的影子越來越清楚
+    if (h.warn && ready(wi) && !(ctx.meadow && (h.fx === 'fx_sporefall.webp' || h.fx === 'fx_blightbolt.webp'))) { ctx.save(); ctx.globalAlpha = 0.35 + 0.6 * k; ctx.drawImage(wi, h.x - h.r, h.y - h.r, h.r * 2, h.r * 2); ctx.restore(); }
   }
   for (const e of G.enemies) {
     if (e.dead || !e.rank) continue;
@@ -3392,7 +3437,9 @@ function drawTelegraphs() {
       ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 30 + 60 * (1 - k), 0, Math.PI * 2); ctx.stroke();
     } else if (e.state === 'inhale') {
       const sw = img('fx_inhale.webp'), s3 = 520 * (1 - 0.12 * Math.sin(e.stateT * 9));
-      if (ready(sw)) { ctx.save(); ctx.globalAlpha = 0.55; ctx.translate(e.x, e.y - 20); ctx.rotate(-e.stateT * 4); ctx.drawImage(sw, -s3 / 2, -s3 / 2, s3, s3); ctx.restore(); }
+      if (ctx.heart && G.stage === 5) ctx.heart('m7-cast', e.x, e.y - 20, 478, e.stateT / m.inhale.time);
+      else if (ctx.lung && G.stage === 2) ctx.lung('m8-cast', e.x, e.y - 20, 477, e.stateT / m.inhale.time, 0, 0.8);
+      else if (ready(sw)) { ctx.save(); ctx.globalAlpha = 0.55; ctx.translate(e.x, e.y - 20); ctx.rotate(-e.stateT * 4); ctx.drawImage(sw, -s3 / 2, -s3 / 2, s3, s3); ctx.restore(); }
       ctx.strokeStyle = 'rgba(230,71,69,.85)'; ctx.lineWidth = 3; ctx.setLineDash([10, 8]);
       ctx.beginPath(); ctx.arc(e.x, e.y, m.inhale.radius, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
     } else if (e.state === 'sweepWind') {
@@ -3415,9 +3462,18 @@ function drawTelegraphs() {
   }
 }
 function drawFx(f) {
+  if (ctx.canyon && G.stage === 1 && drawCanyonFx(f)) return;
+  if (ctx.lung && G.stage === 2 && drawLungFx(f)) return;
+  if (ctx.canal && G.stage === 3 && drawCanalFx(f)) return;
+  if (ctx.bone && G.stage === 4 && drawBoneFx(f)) return;
+  if (ctx.heart && G.stage === 5 && drawHeartFx(f)) return;
+  if (ctx.skillFrame && f.ownerKind === 'mine') return ctx.skillFrame(f.file, 5, f.x, f.y - f.size * 0.13, f.size, Math.min(11, 3 + Math.floor(9 * f.t / f.dur)));
+  if (ctx.bearTrap && f.ownerKind === 'beartrap') return ctx.bearTrap(f.x, f.y, Math.min(11, 6 + Math.floor(6 * f.t / f.dur)));
   const im = img(f.file), a = 1 - f.t / f.dur;
   const x = f.follow ? G.P.x : f.x, y = f.follow ? G.P.y - 10 : f.y;
-  ctx.save(); ctx.globalAlpha = Math.min(1, a * 1.6); ctx.translate(x, y); ctx.rotate(f.rot + f.spin * f.t);
+  ctx.save(); ctx.globalAlpha = Math.min(1, a * 1.6); ctx.translate(x, y);
+  const fixed = ctx.meadow && (f.file === 'fx_whirl.webp' || f.file === 'fx_sporefall.webp');
+  ctx.rotate(fixed ? 0 : f.rot + f.spin * f.t);
   const s = f.size * (0.8 + 0.2 * (f.t / f.dur));
   if (ready(im)) ctx.drawImage(im, -s / 2, -s / 2, s, s);
   else { ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, s / 2, 0, Math.PI * 2); ctx.stroke(); }
@@ -3506,11 +3562,43 @@ function render() {
   }
   const needleImg = img('fx_needle.webp'), warnImg = img('fx_warn.webp');
   for (const s of G.shots) {
+    if (ctx.trialFx && G.trial && !s.kind && !s.shard) {
+      ctx.trialFx(s.needle ? 'm8-shot' : s.ring ? 'm8-orb' : 'm3-shot', s.x, s.y, s.needle ? 64 : s.ring ? 65 : 59, (G.t * 2) % 1, Math.atan2(s.vy, s.vx));
+      continue;
+    }
+    if (ctx.heart && G.stage === 5 && (s.ring || s.kind === 'blight')) {
+      const tide = s.ownerKind === 'blight_heart';
+      ctx.heart(s.ring ? 'm6-shot' : tide ? 'm8-shot' : 'm3-shot', s.x, s.y, s.ring ? 69 : tide ? 85 : 59, (G.t * 2) % 1, Math.atan2(s.vy, s.vx));
+      continue;
+    }
+    if (ctx.bone && G.stage === 4 && (s.needle || s.kind === 'bone')) {
+      const queen = s.ownerKind === 'crab_empress';
+      ctx.bone(s.needle ? 'm3-shot' : queen ? 'm6-shot' : 'm4-shot', s.x, s.y, s.needle ? 63 : queen ? 58 : 39, (G.t * 2) % 1, Math.atan2(s.vy, s.vx));
+      continue;
+    }
+    if (ctx.lung && G.stage === 2 && (s.kind === 'mist' || s.kind === 'blade')) {
+      const id = s.kind === 'mist' ? (s.ownerKind === 'choke_mist' ? 'm6-shot' : 'm3-shot') : (s.ownerKind === 'wheeze_queen' ? 'm8-blade' : 'm7-blade');
+      ctx.lung(id, s.x, s.y, s.ownerKind ? 60 : 51, (G.t * 2) % 1, Math.atan2(s.vy, s.vx));
+      continue;
+    }
     if (s.kind === 'mist' || s.kind === 'blade' || s.kind === 'bone' || s.kind === 'blight') {   // 霧彈、風刃、骨片、蝕病彈
       const ki = img(s.kind === 'mist' ? 'fx_mistbolt.webp' : s.kind === 'bone' ? 'fx_boneshard.webp' : s.kind === 'blight' ? 'fx_blightshot.webp' : 'fx_windblade.webp');
       if (ready(ki)) { const sz = s.kind === 'mist' ? 40 : 52; ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(Math.atan2(s.vy, s.vx)); ctx.drawImage(ki, -sz / 2, -sz / 2, sz, sz); ctx.restore(); continue; }
     }
+    if (ctx.canal && G.stage === 3 && s.needle) {
+      ctx.canal(s.ownerKind === 'guard_captain' ? 'm8-shot' : 'm3-shot', s.x, s.y, s.ownerKind ? 73 : 63, (G.t * 2) % 1, Math.atan2(s.vy, s.vx));
+      continue;
+    }
+    if (ctx.canyon && G.stage === 1 && (s.needle || s.shard)) {
+      const id = s.needle ? 'm3-dart' : s.ownerKind === 'crystal_queen' ? 'm7-prism' : 'm4-shard';
+      ctx.canyon(id, s.x, s.y, s.needle ? 60 : s.ownerKind ? 54 : 40, (G.t * 2) % 1, Math.atan2(s.vy, s.vx));
+      continue;
+    }
     const shardImg = img('fx_shard.webp');
+    if (ctx.meadow && !G.stage && !G.trial && !s.shard && !s.kind) {
+      ctx.meadow(s.needle ? 15 : s.ring ? 16 : 8, s.x, s.y, s.needle ? 68 : s.r * 3.4, (G.t * 2) % 1, Math.atan2(s.vy, s.vx));
+      continue;
+    }
     if (s.shard && ready(shardImg)) { ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(Math.atan2(s.vy, s.vx)); ctx.drawImage(shardImg, -22, -22, 44, 44); ctx.restore(); continue; }
     if (s.needle && ready(needleImg)) {   // 針刺：照飛行方向轉
       const w = 72, hh = w * needleImg.naturalHeight / needleImg.naturalWidth;
@@ -3523,11 +3611,43 @@ function render() {
   }
   for (const b of G.blasts) {
     const k = b.t / 0.35;
+    if (ctx.trialFx && G.trial && ['star_lion','star_hunter','bloater'].includes(b.source)) {
+      ctx.trialFx(b.source === 'star_lion' ? 'm7-stomp' : b.source === 'star_hunter' ? 'm9-cast' : 'm4-cast', b.x, b.y, b.r * 2.23, k);
+      continue;
+    }
+    if (ctx.heart && G.stage === 5) {
+      if (b.source === 'fx_heartburst.webp' || b.source === 'fx_tendrilwhip.webp') continue;
+      if (b.source === 'throb_tumor') { ctx.heart('m4-cast', b.x, b.y, b.r * 2.18, k); continue; }
+    }
+    if (ctx.bone && G.stage === 4) {
+      if (b.source === 'fx_bonespear.webp') continue;
+      if (b.source === 'calc_bomb') { ctx.bone('m4-cast', b.x, b.y, b.r * 2.13, k); continue; }
+    }
+    if (ctx.canal && G.stage === 3) {
+      if (b.source === 'fx_needlefall.webp') continue;
+      if (b.source === 'pustule' || b.source === 'clot_general') {
+        ctx.canal(b.source === 'pustule' ? 'm4-cast' : 'm7-stomp', b.x, b.y, b.r * 2.26, k);
+        continue;
+      }
+    }
+    if (ctx.lung && G.stage === 2 && b.source === 'burst_sac') {
+      ctx.lung('m4-cast', b.x, b.y, b.r * 2.28, k);
+      continue;
+    }
+    if (ctx.canyon && G.stage === 1) {
+      if (b.source === 'shard_bomber') { ctx.canyon('m4-cast', b.x, b.y, b.r * 2.1, k); continue; }
+      if (b.source === 'burrow_worm') { ctx.canyon('m5-cast', b.x, b.y - 20, b.r * 2.46, 0.22 + k * 0.78); continue; }
+      if (b.source === 'fx_crystal_burst.webp' || b.source === 'fx_scalefall.webp') continue;
+    }
+    if (ctx.meadow && (b.source === 'bloater' || b.source === 'horn_king')) {
+      ctx.meadow(b.source === 'bloater' ? 4 : 7, b.x, b.y, b.r * 2, k, 0, 1 - k);
+      continue;
+    }
     ctx.fillStyle = `rgba(255,190,90,${0.5 * (1 - k)})`; ctx.strokeStyle = `rgba(33,26,23,${1 - k})`; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(b.x, b.y, b.r * (0.6 + 0.4 * k), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   }
   ctx.textAlign = 'center'; ctx.lineJoin = 'round';
-  for (const n of G.nums) {
+  for (const n of ctx.damageLabels ? ctx.damageLabels(G.nums) : G.nums) {
     const k = Math.max(0, n.t) / 0.7, size = n.crit ? 24 : n.own || n.heal || n.loot ? 20 : 16;
     ctx.font = `900 ${size}px "Microsoft JhengHei",sans-serif`;
     ctx.globalAlpha = 1 - k * k;

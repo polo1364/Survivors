@@ -107,10 +107,14 @@ func position_sheet() -> void:
 	if target.has_meta("selection_slot"):
 		x = 12 if r.get_center().x<view.x/2 else view.x-extent.x-14
 		y = (view.y-extent.y)/2
-	elif target.has_meta("hud_slot") and extent.y<view.y-160:
-		# Leave the hero at the center and the entire skill tray unobscured.
-		x = r.end.x+15 if r.get_center().x>=view.x/2 else r.position.x-extent.x-15
-		y = view.y-146-extent.y
+	elif target.has_meta("hud_slot"):
+		if extent.y<view.y-160:
+			x = r.end.x+15 if r.get_center().x>=view.x/2 else r.position.x-extent.x-15
+			y = view.y-146-extent.y
+		else:
+			# Tall translated tooltips must clear both the hero and the hovered slot.
+			x = view.x-extent.x-14 if r.get_center().x<view.x/2 else 12
+			y = (view.y-extent.y)/2
 	elif y<10:
 		y = r.end.y+13
 		if y+extent.y>view.y-12:
@@ -134,7 +138,8 @@ func build(data: Array) -> void:
 	for child in rows.get_children():
 		rows.remove_child(child)
 		child.queue_free()
-	var dense := str(data[1]).count("\n")>=12
+	var body_text := str(data[1])
+	var dense := body_text.count("\n")>=12 or "\n卡槽   3 /" in body_text or "\n卡槽   4 /" in body_text
 	var width := 488 if dense else WIDTH
 	rows.custom_minimum_size.x = width
 	rows.add_theme_constant_override("separation",1 if dense else 3)
@@ -179,8 +184,9 @@ func build(data: Array) -> void:
 		if parts.size()==2 and not special:
 			var pair := HBoxContainer.new()
 			row.add_child(pair)
-			pair.add_child(label(parts[0],16,Color("#10574e"),155))
-			var value := label(parts[1],16,Color("#914000"),width-190)
+			var left := 222 if dense and parts[1].begins_with("精煉") else 155
+			pair.add_child(label(parts[0],16,Color("#10574e"),left))
+			var value := label(parts[1],16,Color("#914000"),width-left-35)
 			value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 			value.add_theme_font_override("font",UiStyle.BOLD)
 			pair.add_child(value)

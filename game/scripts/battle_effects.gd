@@ -2,6 +2,9 @@ class_name BattleEffects
 extends Node2D
 ## World-space draw commands from the shared skill, status and boss logic.
 var commands: Array = []
+var image_cache := {}
+var curse_marks := {}
+var dense := false
 var sheets := {}
 var hero: Player
 var colors := {}
@@ -9,6 +12,18 @@ var gradients := {}
 var masks := {}
 var font: Font
 static var filtered := {}
+static var disc_texture: ImageTexture
+
+
+static func disc() -> ImageTexture:
+	if not disc_texture:
+		var image := Image.create(64,64,false,Image.FORMAT_RGBA8)
+		# Same pixel centres and radius, one native fill per scanline.
+		for y in 64:
+			var left := ceili(31.5-sqrt(1024.0-(y-31.5)*(y-31.5)))
+			image.fill_rect(Rect2i(left,y,64-2*left,1),Color.WHITE)
+		disc_texture = ImageTexture.create_from_image(image)
+	return disc_texture
 
 
 # Canvas low-quality smoothing uses bilinear sampling within one mip level.
@@ -52,6 +67,16 @@ func _draw() -> void:
 				if op[0]=="image": image_command(op)
 				else: path_command(op)
 				draw_set_transform(Vector2.ZERO)
+			"curse":
+				var stacks := int(op[3])
+				if not curse_marks.has(stacks):
+					var image := Image.create(stacks*10,14,false,Image.FORMAT_RGBA8)
+					for y in 14:
+						for x in stacks*10:
+							var d := absf(x%10-4.5)+absf(y-6.5)*0.7
+							if d<5.4: image.set_pixel(x,y,Color("#b070e0") if d<3.5 else Color("#2a1238"))
+					curse_marks[stacks] = ImageTexture.create_from_image(image)
+				draw_texture(curse_marks[stacks],Vector2(op[1]-5*stacks,op[2]-7),Color(1,1,1,op[4]))
 			"text":
 				var size := int(op[7])
 				var text := tr(str(op[3]))
@@ -76,7 +101,7 @@ func _draw() -> void:
 
 func image_command(op: Array) -> void:
 	var file: String = op[3]
-	if file!=file.get_file() or not file.ends_with(".webp"): return
+	if not image_cache.has(file) and (file!=file.get_file() or (not file.ends_with(".webp") and file!="meadow_fx.png" and not ((file.begins_with("canyon_") or file.begins_with("lung_") or file.begins_with("canal_") or file.begins_with("bone_") or file.begins_with("heart_") or file.begins_with("starfx_")) and file.ends_with(".png")))): return
 	if op.size()>=10 and hero:
 		var slot := int(op[8])
 		var frame := int(op[9])
@@ -85,7 +110,9 @@ func image_command(op: Array) -> void:
 		var src := Rect2(frame%4*192,frame/4*192,192,192)
 		draw_texture_rect_region(sheets[slot],Rect2(r[0],r[1],r[2],r[3]),src,Color(1,1,1,op[2]))
 		return
-	var tex := SpriteLibrary.texture("battle/"+file)
+	if not image_cache.has(file):
+		image_cache[file] = SpriteLibrary.texture("battle/"+file)
+	var tex: Texture2D = image_cache[file]
 	if tex==null: return
 	var args: Array = op[4]
 	var offset := args.size()-4
@@ -109,7 +136,7 @@ func image_command(op: Array) -> void:
 		source.position += (visible_part.position-rect.position)*source.size/rect.size
 		source.size *= visible_part.size/rect.size
 		rect = visible_part
-	if op[6]>0:
+	if op[6]>0 and not dense:
 		var scale_factor := maxf(0.001,Vector2(op[1][0],op[1][1]).length())
 		var sigma: float = op[6]*0.5/scale_factor
 		var pad := Vector2.ONE*sigma*3
@@ -140,6 +167,17 @@ func path_command(op: Array) -> void:
 		var center := Vector2(path[1],path[2])
 		var radii := Vector2(path[3],path[4])
 		if radii.x<=0 or radii.y<=0 or is_zero_approx(path[7]): return
+		# Avoid triangulation and per-vertex round caps in crowds.
+		if dense and op[6]==0:
+			if width>0:
+				var segments := 36 if radii.x>50 else 18
+				for i in segments+1:
+					points.append(center+(Vector2.from_angle(path[6]+path[7]*i/segments)*radii).rotated(path[5]))
+				draw_polyline(points,color,width,false)
+				return
+			if absf(path[7])>=TAU-0.0001 and is_zero_approx(path[5]):
+				draw_texture_rect(disc(),Rect2(center-radii,radii*2),false,color)
+				return
 		if radii.x==radii.y and (width==0 or op[6]==0):
 			if absf(path[7])>=TAU-0.0001 and op.size()>8 and op[7]>0:
 				var sigma: float = op[7]*0.5
@@ -163,11 +201,23 @@ func path_command(op: Array) -> void:
 			if width>0:
 				draw_arc(center,radii.x,path[6],path[6]+path[7],42,color,width,true)
 				return
+		# Ellipses use short dash segments. Submit them together instead of one call per dash.
+		if width>0 and op[6]>0 and is_zero_approx(path[5]) and absf(path[7])>=TAU-0.0001:
+			var count := clampi(roundi(PI*(radii.x+radii.y)/(2*op[6])),8,72)
+			for i in count:
+				points.append(center+Vector2.from_angle(TAU*i/count)*radii)
+				points.append(center+Vector2.from_angle(TAU*(i+0.5)/count)*radii)
+			draw_multiline(points,color,width)
+			return
 		for i in 49:
 			points.append(center+(Vector2.from_angle(path[6]+path[7]*i/48.0)*radii).rotated(path[5]))
 	else:
 		for i in range(0,path.size()-1,2): points.append(Vector2(path[i],path[i+1]))
 	if width>0:
+		if dense and op[6]==0 and points.size()>=2:
+			if op[7]>0: draw_polyline(points,tint(op[8],color.a*0.36),width+5)
+			draw_polyline(points,color,width)
+			return
 		var rounded: bool = op.size()>9 and op[9]
 		if op.size()>8 and op[7]>0:
 			line_shadow(points,width,op[7]*0.5,tint(op[8],color.a))

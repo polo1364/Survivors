@@ -396,7 +396,8 @@ CLS_HOOK.spellblade = {
     if (f) {
       const k = Math.min(1, f.t / 0.3) * Math.min(1, (f.dur - f.t) / 0.4);
       ctx.save(); ctx.translate(P.x, P.y); ctx.scale(1, 0.72); ctx.globalAlpha = 0.5 * k;
-      if (ready(fi)) { ctx.rotate(now * 0.25); ctx.drawImage(fi, -f.r, -f.r, f.r * 2, f.r * 2); }
+      if (ctx.skillFrame) ctx.skillFrame(fi.file, 16, 0, 0, f.r * 2.46);
+      else if (ready(fi)) { ctx.rotate(now * 0.25); ctx.drawImage(fi, -f.r, -f.r, f.r * 2, f.r * 2); }
       else { ctx.strokeStyle = 'rgba(154,122,255,.9)'; ctx.fillStyle = 'rgba(154,122,255,.14)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, f.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
       ctx.restore();
     }
@@ -405,7 +406,8 @@ CLS_HOOK.spellblade = {
     if (sm) {
       const k = Math.min(1, sm.t / 0.25) * Math.min(1, (sm.dur - sm.t) / 0.3);
       ctx.save(); ctx.translate(P.x, P.y); ctx.scale(1, 0.72); ctx.lineCap = 'round';
-      for (let i = 0; i < 6; i++) {
+      if (ctx.skillFrame) { ctx.globalAlpha = 0.76 * k; ctx.skillFrame(fi.file, 15, 0, 0, sm.r * 2.37); }
+      else for (let i = 0; i < 6; i++) {
         const a = now * 5 + i / 6 * Math.PI * 2, r = sm.r * (0.45 + 0.5 * ((i * 0.37 + now * 0.8) % 1));
         ctx.globalAlpha = 0.55 * k; ctx.strokeStyle = SB_ELEM[i % 3]; ctx.lineWidth = 6;
         ctx.beginPath(); ctx.arc(0, 0, r, a, a + 1.1); ctx.stroke();
@@ -415,6 +417,7 @@ CLS_HOOK.spellblade = {
     // 劍痕：地上發亮的裂痕
     for (const c of G.sbscars) {
       const k = Math.min(1, (c.dur - c.t) / 0.4);
+      if (ctx.skillFrame) { ctx.skillFrame(si.file, 8, c.x, c.y, c.r * 2.4 * k); continue; }
       ctx.save(); ctx.translate(c.x, c.y); ctx.scale(1, 0.6); ctx.globalAlpha = 0.55 * k;
       ctx.strokeStyle = '#b08aff'; ctx.lineWidth = 3; ctx.fillStyle = 'rgba(140,100,255,.16)';
       ctx.beginPath(); ctx.arc(0, 0, c.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -434,7 +437,8 @@ CLS_HOOK.spellblade = {
       }
       const up = Math.min(1, (w.t - 0.3) / 0.1), fade = Math.min(1, Math.max(0, w.stay) / 0.3), h = 62 * up;
       ctx.save(); ctx.translate(w.x, w.y); ctx.rotate(w.rot); ctx.globalAlpha = fade;
-      if (ready(si)) { ctx.beginPath(); ctx.rect(-40, -80, 80, 82); ctx.clip(); ctx.drawImage(si, -24, -h, 48, 72); }
+      if (ctx.skillFrame) ctx.skillFrame(si.file, w.tomb ? 12 : 7, 0, -h * 0.52, 104 * up, Math.min(11, Math.floor((w.t - 0.3) * 12 / (w.tomb ? 4 : 0.45))));
+      else if (ready(si)) { ctx.beginPath(); ctx.rect(-40, -80, 80, 82); ctx.clip(); ctx.drawImage(si, -24, -h, 48, 72); }
       else {
         ctx.fillStyle = '#c8b8ff'; ctx.strokeStyle = '#2a1e50'; ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.moveTo(0, -h); ctx.lineTo(7, -h + 14); ctx.lineTo(5, 0); ctx.lineTo(-5, 0); ctx.lineTo(-7, -h + 14); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -451,6 +455,12 @@ CLS_HOOK.spellblade = {
     for (const a of G.sbarcs) {
       const k = a.t / a.dur, col = a.aurora ? (a.kind === 'p' ? '#ffd87a' : '#8af0e0') : SB_COL[a.kind];
       ctx.save(); ctx.translate(P.x, P.y - 18); ctx.scale(1, 0.8); ctx.rotate(a.ang); ctx.lineCap = 'round';
+      if (ctx.skillFrame) {
+        const slot = a.aurora ? 14 : a.big ? 4 : jobTier() ? 13 : 0;
+        ctx.globalAlpha = a.aurora && a.kind === 'm' ? 0.48 : 0.88;
+        ctx.skillFrame(si.file, slot, 0, 0, a.r * 2.28, Math.min(11, Math.floor(k * 12)));
+        ctx.restore(); continue;
+      }
       const sweep = a.half * 2, a0 = -a.half + sweep * Math.min(1, k * 1.6) - sweep * 0.55, a1 = -a.half + sweep * Math.min(1, k * 1.6);
       ctx.globalAlpha = 0.85 * (1 - k); ctx.strokeStyle = col; ctx.lineWidth = a.big ? 16 : 10;
       ctx.beginPath(); ctx.arc(0, 0, a.r * 0.82, Math.max(-a.half, a0), a1); ctx.stroke();
@@ -464,7 +474,8 @@ CLS_HOOK.spellblade = {
       ctx.lineCap = 'round'; ctx.globalAlpha = 0.6; ctx.strokeStyle = SB_COL[w.kind]; ctx.lineWidth = w.all ? 13 : 9;
       ctx.beginPath(); ctx.arc(-16, 0, 26, -0.85, 0.85); ctx.stroke();
       ctx.globalAlpha = 1;
-      if (ready(wi)) ctx.drawImage(wi, -26, -26, 52, 52);
+      if (ctx.skillFrame) ctx.skillFrame(wi.file, G.skills.twinblade ? 10 : 1, 0, 0, 75);
+      else if (ready(wi)) ctx.drawImage(wi, -26, -26, 52, 52);
       else { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(-16, 0, 26, -0.7, 0.7); ctx.stroke(); }
       ctx.restore();
     }

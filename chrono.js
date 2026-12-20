@@ -325,34 +325,44 @@ CLS_HOOK.chrono = {
   draw() {
     const P = G.P, now = G.t;
     const fi = img('fx_chrono_0.webp'), ri = img('fx_chrono_2.webp'), oi = img('fx_chrono_1.webp');
-    const ringAt = (x, y, r, k, rot) => {
+    const ringAt = (x, y, r, k, rot, slot, frame) => {
+      if (ctx.skillFrame) {
+        ctx.save(); ctx.globalAlpha = k;
+        ctx.skillFrame(fi.file, slot, x, y, r * 2.45, frame);
+        ctx.restore(); return;
+      }
       ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.72); ctx.globalAlpha = k;
       if (ready(fi)) { ctx.rotate(rot); ctx.drawImage(fi, -r, -r, r * 2, r * 2); }
       else { ctx.strokeStyle = 'rgba(150,200,255,.9)'; ctx.fillStyle = 'rgba(150,200,255,.15)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
       ctx.restore();
     };
-    if (G.chsf) { const z = G.chsf; ringAt(P.x, P.y, z.r, 0.5 * Math.min(1, z.t / 0.3) * Math.min(1, (z.dur - z.t) / 0.4), now * 0.3); }
-    if (G.chPulse > 0) ringAt(P.x, P.y, CH_SLOW_R * G.st.area, 0.35 * G.chPulse / 0.5, -now);
-    for (const f of G.chfields) ringAt(f.x, f.y, f.r, 0.6 * Math.min(1, f.t / 0.2) * Math.min(1, (f.dur - f.t) / 0.4), -now * 0.6);
+    if (G.chsf) { const z = G.chsf; ringAt(P.x, P.y, z.r, 0.5 * Math.min(1, z.t / 0.3) * Math.min(1, (z.dur - z.t) / 0.4), now * 0.3, 16); }
+    if (G.chPulse > 0) ringAt(P.x, P.y, CH_SLOW_R * G.st.area, 0.35 * G.chPulse / 0.5, -now, 1, 6);
+    for (const f of G.chfields) ringAt(f.x, f.y, f.r, 0.6 * Math.min(1, f.t / 0.2) * Math.min(1, (f.dur - f.t) / 0.4), -now * 0.6, G.skills.freezeT && f.t < 0.5 ? 10 : G.skills.stillness && f.dur - f.t < 0.8 ? 2 : 1, Math.min(11, Math.floor(12 * f.t / f.dur)));
     for (const r of G.chrifts) {
       const k = Math.min(1, r.t / 0.3), sz = r.r * (0.5 + 0.5 * k);
       ctx.save(); ctx.translate(r.x, r.y - 10); ctx.scale(1, 0.75); ctx.rotate(now * 4); ctx.globalAlpha = 0.85;
-      if (ready(ri)) ctx.drawImage(ri, -sz, -sz, sz * 2, sz * 2);
+      if (ctx.skillFrame) { ctx.rotate(-now * 4); ctx.skillFrame(ri.file, G.skills.blackhole ? 12 : 7, 0, 0, sz * 2.25); }
+      else if (ready(ri)) ctx.drawImage(ri, -sz, -sz, sz * 2, sz * 2);
       else { ctx.fillStyle = 'rgba(60,20,110,.6)'; ctx.beginPath(); ctx.arc(0, 0, sz * 0.6, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore();
     }
     for (const bm of G.chbooms) { const k = bm.t / 0.35; ctx.save(); ctx.globalAlpha = 1 - k; ctx.fillStyle = 'rgba(170,120,255,.5)'; ctx.beginPath(); ctx.ellipse(bm.x, bm.y - 8, bm.r * (0.6 + 0.5 * k), bm.r * 0.7 * (0.6 + 0.5 * k), 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
-    for (const p of G.chprisons) { const e = p.e; if (e.dead) continue; ctx.save(); ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 3; ctx.globalAlpha = 0.8; ctx.beginPath(); ctx.ellipse(e.x, e.y - e.h * 0.5, e.r + 10, e.h * 0.6 + 6, 0, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(e.x, e.y - e.h * 0.5); ctx.lineTo(e.x + Math.cos(now * 6) * (e.r + 4), e.y - e.h * 0.5 + Math.sin(now * 6) * (e.r + 4)); ctx.stroke(); ctx.restore(); }
+    for (const p of G.chprisons) { const e = p.e; if (e.dead) continue;
+      if (ctx.skillFrame) { ctx.skillFrame(fi.file, 14, e.x, e.y - e.h * 0.5, e.h * 1.65, Math.min(11, Math.floor(p.t * 8))); continue; }
+      ctx.save(); ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 3; ctx.globalAlpha = 0.8; ctx.beginPath(); ctx.ellipse(e.x, e.y - e.h * 0.5, e.r + 10, e.h * 0.6 + 6, 0, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(e.x, e.y - e.h * 0.5); ctx.lineTo(e.x + Math.cos(now * 6) * (e.r + 4), e.y - e.h * 0.5 + Math.sin(now * 6) * (e.r + 4)); ctx.stroke(); ctx.restore(); }
     if (G.chbeam) {
       const b = G.chbeam, k = Math.min(1, b.t / 0.15) * Math.min(1, (b.dur - b.t) / 0.2);
       ctx.save(); ctx.translate(P.x, P.y - 20); ctx.rotate(b.ang); ctx.globalAlpha = k; ctx.lineCap = 'round';
-      for (const [w, c] of [[26, 'rgba(255,214,110,.45)'], [14, '#ffe08a'], [5, '#ffffff']]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(420, 0); ctx.stroke(); }
+      if (ctx.skillFrame) { ctx.scale(1, 0.23); ctx.skillFrame(oi.file, 15, 215, 0, 466); }
+      else for (const [w, c] of [[26, 'rgba(255,214,110,.45)'], [14, '#ffe08a'], [5, '#ffffff']]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(420, 0); ctx.stroke(); }
       ctx.restore();
     }
     for (const a of G.chorbs) {
       ctx.save(); ctx.translate(a.x, a.y - 18); ctx.rotate(a.ang);
       const sz = a.big ? 34 : 28;
-      if (ready(oi)) ctx.drawImage(oi, -sz / 2, -sz / 2, sz, sz);
+      if (ctx.skillFrame) ctx.skillFrame(oi.file, a.big ? 4 : jobTier() ? 13 : 0, 0, 0, sz * 1.62);
+      else if (ready(oi)) ctx.drawImage(oi, -sz / 2, -sz / 2, sz, sz);
       else { ctx.fillStyle = '#ffd86a'; ctx.strokeStyle = '#211a17'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, sz * 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
       ctx.restore();
     }

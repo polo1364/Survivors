@@ -16,7 +16,7 @@ class BowProbe extends HeroMotion:
 		var guide: Array = BOW_STRING[main_key]
 		var src := base*tx*Transform2D(0,rect.size/256,0,rect.position)
 		grip_pos = src*Vector2(g[0],g[1])
-		anchors = [src*Vector2(guide[0],guide[1]),src*Vector2(guide[0],guide[2])]
+		anchors = [src*Vector2(guide[0][0],guide[0][1]),src*Vector2(guide[1][0],guide[1][1])]
 		super.gear(c,slot,tx,rect)
 
 var sampled := {}
@@ -63,7 +63,7 @@ func run() -> void:
 				if pixels.is_compressed(): pixels.decompress()
 				var guide: Array = HeroMotion.BOW_STRING[model.main_key]
 				var g: Array = model.grip[0]
-				for pt in [Vector2i(g[0],g[1]),Vector2i(guide[0],guide[1]),Vector2i(guide[0],guide[2])]:
+				for pt in [Vector2i(g[0],g[1]),Vector2i(guide[0][0],guide[0][1]),Vector2i(guide[1][0],guide[1][1])]:
 					if pixels.get_pixelv(pt).a<0.5: fail("empty anchor "+model.main_key)
 				sampled[model.main_key] = true
 			rigs.append(model)

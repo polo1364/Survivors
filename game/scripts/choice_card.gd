@@ -14,6 +14,7 @@ var dimensions := CARD_SIZE
 var _body: Control
 var _button: Button
 var _band: Panel
+var _ribbon: TextureRect
 var _band_label: Label
 var icon_holder: Control
 var _icon: Panel
@@ -181,13 +182,15 @@ func setup(index: int, choice: Dictionary) -> void:
 		_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_desc.custom_minimum_size.x = dimensions.x-36
-		if choice.get("ultimate",false):
+		if _ribbon: _ribbon.visible = choice.get("ultimate",false)
+		elif choice.get("ultimate",false):
 			var strip := GradientTexture1D.new()
 			var gradient := Gradient.new()
 			gradient.colors = PackedColorArray([Color("#b0352f"),Color("#f28524"),Color("#ffd23a"),Color("#f28524"),Color("#b0352f")])
 			gradient.offsets = PackedFloat32Array([0,0.25,0.5,0.75,1])
 			strip.gradient = gradient
 			var ribbon := TextureRect.new()
+			_ribbon = ribbon
 			ribbon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			ribbon.texture = strip
 			ribbon.position = Vector2(6,3)
@@ -200,7 +203,7 @@ func setup(index: int, choice: Dictionary) -> void:
 	_icon.scale = Vector2.ONE * (0.7 if compact else 1.0)
 	_icon.position.y = -10 if compact else 4
 
-	UiStyle.set_icon(_icon, choice.get("icon", ""), String(choice.get("title", "？")).left(1))
+	UiStyle.set_icon(_icon, choice.get("icon", ""), String(choice.get("title", "？")).left(1), choice.get("texture"))
 	if choice.get("type","") == "promote":
 		(_icon.get_node("Picture") as TextureRect).texture = Jobs.portrait(choice.job,true,Jobs.saved_gender(self))
 	(_icon.get_theme_stylebox("panel") as StyleBoxFlat).bg_color = Color("#102238") if str(choice.get("icon","")).begins_with("fx:") else UiStyle.PAPER.lerp(color, 0.35)

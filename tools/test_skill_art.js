@@ -34,6 +34,21 @@ function run(req){
 const fs=require('node:fs');
 const output=process.argv[2];
 if(output)fs.mkdirSync(output,{recursive:true});
+// Some skills render directly at a projectile or target instead of replaying a generic cast.
+function observeArt(state,slots){
+  for(const fx of state.fx){
+    assert(Number.isInteger(fx[5])&&fx[5]>=0&&fx[5]<=16);
+    slots.add(fx[5]);
+  }
+  for(const layer of [state.visuals.ground,state.visuals.hero,state.visuals.above]){
+    for(const op of layer){
+      if(op[0]!=='image'||op.length<10||op[3].startsWith('icon_'))continue;
+      assert(Number.isInteger(op[8])&&op[8]>=0&&op[8]<=16);
+      assert(Number.isInteger(op[9])&&op[9]>=0&&op[9]<12);
+      slots.add(op[8]);
+    }
+  }
+}
 let verified=0;
 for(const [cls,order] of Object.entries(orders)){
   const stream=output&&fs.createWriteStream(output+'/'+cls+'.jsonl');
@@ -62,7 +77,7 @@ for(const [cls,order] of Object.entries(orders)){
   for(let i=0;i<90;i++){
     const state=run({dt:1/60,x:0.2,y:0.1});
     capture(state,1,i);
-    for(const fx of state.fx)observed.add(fx[5]);
+    observeArt(state,observed);
     if(state.mode==='cards')run({action:'pick',index:0});
   }
   assert(observed.has(0),cls+' basic '+[...observed]);
@@ -88,10 +103,7 @@ for(const [cls,order] of Object.entries(orders)){
   for(let frame=0;frame<150;frame++){
     const state=run({dt:1/60,x:0.5,y:0.3});
     capture(state,3,frame);
-    for(const fx of state.fx){
-      assert(Number.isInteger(fx[5])&&fx[5]>=0&&fx[5]<=16);
-      effects.add(fx[5]);
-    }
+    observeArt(state,effects);
     if(state.mode==='cards')run({action:'pick',index:0});
   }
   for(const slot of [10,11,12,14,15,16])assert(effects.has(slot),cls+' missing skill art '+slot);

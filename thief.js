@@ -124,6 +124,7 @@ function thTrapGo(t, first) {
   }
   if (s.cd > 0 && tl('trap', 'haste')) s.cd = Math.max(0, s.cd - cooldown('beartrap') * 0.01 * tl('trap', 'haste') * Math.min(10, list.length));
   addRing(t.x, t.y, 6, S.trapM || !first ? r : 26, 0.3, '#b08a5a', 6); addParts(t.x, t.y - 6, 8, '#c8ccd0', 200, 0.35, 4);
+  if (typeof BattleCanvas !== 'undefined') addFx('fx_thief_0.webp', t.x, t.y, 86, 0, 0.25, false, 0, 'beartrap');
   SFX.play('trap');
   if (first && S.chaintrap) for (const o of G.thtraps) if (o !== t && !o.done) G.thdelay.push({ t: 0.12, trap: o });
 }
@@ -400,6 +401,7 @@ CLS_HOOK.thief = {
     // 捕獸夾：兩排鋸齒
     for (const t of G.thtraps) {
       const k = Math.min(1, t.t / 0.3);
+      if (ctx.bearTrap) { ctx.bearTrap(t.x, t.y, Math.floor(k * 4)); continue; }
       ctx.save(); ctx.translate(t.x, t.y); ctx.scale(k, 0.6 * k);
       ctx.fillStyle = '#8a9098'; ctx.strokeStyle = '#1e2228'; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();

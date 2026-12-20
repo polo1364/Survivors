@@ -23,5 +23,17 @@ func run() -> void:
 	sound.combat({"casts":[0,1,10,14],"weapon":"sword","sounds":["crit","hurt"]},0)
 	for channel in sound.voices: assert(not channel.playing)
 	print("Battle audio: ",tested," slot mappings and mute OK")
-	await create_timer(0.4).timeout
-	quit()
+	GameSettings.sound = true
+	sound.play("click")
+	sound.combat({"casts":[0,1,10,14],"weapon":"sword","sounds":["crit","hurt"]},0)
+	var clips: Array = sound.bank.values().map(func(clip: AudioStream): return weakref(clip))
+	check_stopped.call_deferred(sound)
+	await sound.quit_game()
+	assert(clips.all(func(clip: WeakRef): return clip.get_ref()==null))
+	print("Audio shutdown OK")
+
+
+func check_stopped(sound: Node) -> void:
+	sound.play("coin")
+	assert(sound.bank.is_empty())
+	for channel in sound.voices: assert(not channel.playing and channel.stream==null)

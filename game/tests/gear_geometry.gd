@@ -12,10 +12,10 @@ class Probe extends HeroMotion:
 		if cell==2: wrists.append(_tx*Vector2(3,48))
 	func face(_c: CanvasItem, _head: Transform2D) -> void:
 		layer.append(-4)
-	func weapon(c: CanvasItem, slot: int, hand: Vector2, degrees: float) -> void:
+	func weapon(c: CanvasItem, slot: int, hand: Vector2, degrees: float, depth := 1.0) -> void:
 		if not grip.has(slot): return
 		hands[slot] = hand
-		super.weapon(c,slot,hand,degrees)
+		super.weapon(c,slot,hand,degrees,depth)
 	func gear(_c: CanvasItem, slot: int, tx: Transform2D, rect: Rect2) -> void:
 		if not wear.has(slot): return
 		layer.append(slot)

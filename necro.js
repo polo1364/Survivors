@@ -373,27 +373,31 @@ CLS_HOOK.necro = {
       ctx.restore();
     }
     for (const th of G.ncthorns) { ctx.save(); ctx.globalAlpha = 0.5 * Math.min(1, (th.dur - th.t) / 0.4); ctx.fillStyle = 'rgba(230,224,200,.5)'; ctx.beginPath(); ctx.ellipse(th.x, th.y, th.r, th.r * 0.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
-    for (const p of G.ncpops) { const k = p.t / 0.35; ctx.save(); ctx.globalAlpha = 1 - k; ctx.fillStyle = 'rgba(150,90,210,.5)'; ctx.beginPath(); ctx.ellipse(p.x, p.y - 8, p.r * (0.6 + 0.5 * k), p.r * 0.7 * (0.6 + 0.5 * k), 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+    for (const p of G.ncpops) { const k = p.t / 0.35;
+      if (ctx.skillFrame) { ctx.skillFrame(mi.file, 7, p.x, p.y - 8, p.r * 2, Math.min(11, Math.floor(k * 12))); continue; }
+      ctx.save(); ctx.globalAlpha = 1 - k; ctx.fillStyle = 'rgba(150,90,210,.5)'; ctx.beginPath(); ctx.ellipse(p.x, p.y - 8, p.r * (0.6 + 0.5 * k), p.r * 0.7 * (0.6 + 0.5 * k), 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
     for (const w of G.ncwisps) { const k = Math.min(1, (w.dur - w.t) / 0.4); ctx.save(); ctx.globalAlpha = 0.8 * k; ctx.fillStyle = '#9be060'; ctx.strokeStyle = '#2a3a1a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(w.x, w.y - 26 + Math.sin(now * 5 + w.x) * 4, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore(); }
     // 骨之雨：落下中的骨矛
     for (const r of G.ncrain) {
       if (r.t < -0.3) continue;
       const k = Math.min(1, (r.t + 0.3) / 0.3), y = r.y - 18 - (1 - k) * 220;
       ctx.save(); ctx.translate(r.x, y); ctx.rotate(Math.PI / 2); ctx.globalAlpha = r.done ? 1 - r.t / 0.25 : 1;
-      if (ready(si)) ctx.drawImage(si, -30, -10, 60, 20); else { ctx.fillStyle = '#f0ead8'; ctx.fillRect(-24, -3, 48, 6); }
+      if (ctx.skillFrame) ctx.skillFrame(si.file, 4, 0, 0, 70);
+      else if (ready(si)) ctx.drawImage(si, -30, -10, 60, 20); else { ctx.fillStyle = '#f0ead8'; ctx.fillRect(-24, -3, 48, 6); }
       ctx.restore();
     }
     // 僕從
-    const drawMin = (x, y, face, sz, a) => {
+    const drawMin = (x, y, face, sz, a, slot = 14) => {
       ctx.save(); ctx.translate(x, y); ctx.scale(face, 1); ctx.globalAlpha = a;
-      if (ready(mi)) ctx.drawImage(mi, -sz / 2, -sz, sz, sz);
+      if (ctx.skillFrame) ctx.skillFrame(mi.file, slot, 0, -sz * 0.5, sz * 1.26, slot === 14 ? Math.min(11, Math.floor(G.ncmarch.t * 11)) : slot === 10 ? Math.floor(3 + 2 * Math.sin(now * 6)) : undefined);
+      else if (ready(mi)) ctx.drawImage(mi, -sz / 2, -sz, sz, sz);
       else { ctx.fillStyle = '#efe8d4'; ctx.strokeStyle = '#211a17'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -sz * 0.6, sz * 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
       ctx.restore();
     };
     for (const m of G.ncmin) {
       const sz = m.big ? 84 : 50, hop = Math.abs(Math.sin(now * 9 + m.bob)) * 3, lunge = m.hitT > 0 ? m.face * 6 : 0;
       ctx.save(); ctx.globalAlpha = 0.25; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(m.x, m.y, sz * 0.3, sz * 0.1, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-      drawMin(m.x + lunge, m.y - hop, m.face, sz, Math.min(1, (m.life - m.t) / 0.5, m.t / 0.2));
+      drawMin(m.x + lunge, m.y - hop, m.face, sz, Math.min(1, (m.life - m.t) / 0.5, m.t / 0.2), m.big ? 10 : 1);
     }
     // 亡者行軍
     const mr = G.ncmarch;
@@ -405,7 +409,7 @@ CLS_HOOK.necro = {
     // 飛行物
     for (const a of G.ncshots) {
       ctx.save(); ctx.translate(a.x, a.y - 18); ctx.rotate(a.ang);
-      if (a.kind === 'spear') { if (ready(si)) ctx.drawImage(si, -34, -12, 68, 24); else { ctx.fillStyle = '#f0ead8'; ctx.fillRect(-26, -3, 52, 6); } }
+      if (a.kind === 'spear') { if (ctx.skillFrame) ctx.skillFrame(si.file, 4, 0, 0, 77); else if (ready(si)) ctx.drawImage(si, -34, -12, 68, 24); else { ctx.fillStyle = '#f0ead8'; ctx.fillRect(-26, -3, 52, 6); } }
       else if (a.kind === 'shard') { ctx.fillStyle = '#efe8d4'; ctx.strokeStyle = '#211a17'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(-6, -5); ctx.lineTo(-3, 0); ctx.lineTo(-6, 5); ctx.closePath(); ctx.fill(); ctx.stroke(); }
       else { ctx.fillStyle = '#8fe060'; ctx.strokeStyle = '#1e3a12'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(180,120,240,.6)'; ctx.beginPath(); ctx.arc(-9, 0, 5, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore();

@@ -369,7 +369,8 @@ CLS_HOOK.ranger = {
         const sd = r.seeds[i], ph = ((r.t * 2.4 + sd[2]) % 1), fall = pre ? Math.min(1, r.t / RG_RAIN_DELAY + sd[2] * 0.3) : ph;
         const x = r.x + sd[0] * r.r, gy = r.y + sd[1] * r.r * 0.7, y = gy - (1 - fall) * 260;
         ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 2 + 0.12); ctx.globalAlpha = 0.9;
-        rgArrowShape(ai, 32, false, null);
+        if (ctx.skillFrame) ctx.skillFrame(ai.file, 7, 0, 0, 39, Math.floor(fall * 11));
+        else rgArrowShape(ai, 32, false, null);
         ctx.restore();
       }
     }
@@ -385,7 +386,8 @@ CLS_HOOK.ranger = {
     // 箭
     for (const a of G.arrows) {
       ctx.save(); ctx.translate(a.x, a.y - 18); ctx.rotate(a.ang);
-      rgArrowShape(ai, a.heavy ? 58 : a.big ? 46 : 36, a.heavy, a.glow || (a.boom ? '#ff9a3c' : a.heavy ? '#bfe0ff' : null));
+      if (ctx.skillFrame) ctx.skillFrame(ai.file, artSlot(clsOrder(), a.id, jobTier() > 0), 0, 0, a.heavy ? 82 : a.big ? 65 : 52);
+      else rgArrowShape(ai, a.heavy ? 58 : a.big ? 46 : 36, a.heavy, a.glow || (a.boom ? '#ff9a3c' : a.heavy ? '#bfe0ff' : null));
       ctx.restore();
     }
   },

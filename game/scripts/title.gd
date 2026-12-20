@@ -294,7 +294,7 @@ func activate(index: int) -> void:
 		"settings":
 			open_panel("settings")
 		"quit":
-			get_tree().quit()
+			get_node("/root/Sounds").quit_game()
 
 
 func open_panel(id: String, new_game := false) -> void:

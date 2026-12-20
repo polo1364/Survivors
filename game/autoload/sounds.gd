@@ -14,6 +14,7 @@ const GROUPS := {
 	"boss":"boss miniboss elite roar quakewarn inhale march fall",
 	"magic":"magic magicbolt timebolt beam fireball frost laser timestop pulse qiball talisman starfield starfist soulbolt domain elemstorm ghostgate summon wraith pillar reform rift runefield bonerain bspore frenzy"
 }
+var closing := false
 var bank := {}
 var groups := {}
 var last := {}
@@ -25,6 +26,9 @@ func _ready() -> void:
 	GameSettings.ensure_loaded()
 	for family in GROUPS:
 		bank[family] = load("res://assets/sfx/"+family+".wav")
+		# Decode Web Audio samples once, before a burst of simultaneous first hits.
+		if OS.has_feature("web") and not AudioServer.is_stream_registered_as_sample(bank[family]):
+			AudioServer.register_stream_as_sample(bank[family])
 		for id in GROUPS[family].split(" "): groups[id] = family
 	for channel in ["GameFX","Interface"]:
 		if AudioServer.get_bus_index(channel)<0:
@@ -37,6 +41,36 @@ func _ready() -> void:
 		add_child(voice)
 		voices.append(voice)
 	get_tree().node_added.connect(watch_button)
+	get_tree().auto_accept_quit = false
+	get_tree().root.close_requested.connect(quit_game)
+
+
+func release_streams() -> void:
+	closing = true
+	for voice in voices:
+		voice.stop()
+		voice.stream = null
+	bank.clear()
+
+
+func quit_game() -> void:
+	if closing: return
+	# Stopped voices can still be held by the mixer, including voices reused
+	# earlier in this frame. Observe the clips without keeping them alive.
+	var clips := bank.values().map(func(clip: AudioStream): return weakref(clip))
+	release_streams()
+	var tree := get_tree()
+	var deadline := Time.get_ticks_msec()+2000
+	while clips.any(func(clip: WeakRef): return clip.get_ref()!=null):
+		if Time.get_ticks_msec()>=deadline:
+			push_warning("Audio shutdown timed out waiting for sound resources")
+			break
+		await tree.process_frame
+	tree.quit()
+
+
+func _exit_tree() -> void:
+	release_streams()
 
 
 func watch_button(node: Node) -> void:
@@ -52,7 +86,7 @@ func toggle() -> void:
 
 
 func play(id: String) -> void:
-	if not GameSettings.sound: return
+	if closing or not GameSettings.sound: return
 	var family: String = groups.get(id,"magic")
 	if id=="crit": family = "hit"
 	var now := Time.get_ticks_msec()
@@ -103,7 +137,7 @@ const BRANCHES := {
 
 
 func combat(frame: Dictionary, job: int) -> void:
-	if not GameSettings.sound: return
+	if closing or not GameSettings.sound: return
 	var played := {}
 	for raw in frame.get("casts",[]):
 		var slot := int(raw)

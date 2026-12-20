@@ -75,10 +75,10 @@ function mgExtra(id) {
   return v;
 }
 function mgNear(x, y, r, skip) { let b = null, bd = r; for (const o of G.enemies) { if (o.dead || o.under || (skip && skip.has(o))) continue; const d = Math.hypot(o.x - x, o.y - y) - o.r; if (d < bd) { bd = d; b = o; } } return b; }
-function mgZap(x1, y1, x2, y2, big) {   // 一道閃電的畫面：中間隨機折幾下
+function mgZap(x1, y1, x2, y2, big, hop = null) {   // 一道閃電的畫面：中間隨機折幾下
   const pts = [[x1, y1]], n = Math.max(2, Math.round(Math.hypot(x2 - x1, y2 - y1) / 36));
   for (let i = 1; i < n; i++) pts.push([x1 + (x2 - x1) * i / n + rand(-10, 10), y1 + (y2 - y1) * i / n + rand(-10, 10)]);
-  pts.push([x2, y2]); G.mzaps.push({ pts, t: 0, big });
+  pts.push([x2, y2]); G.mzaps.push({ pts, t: 0, big, hop });
 }
 // 火球（或隕石、連環爆）爆炸。
 function mgExplode(x, y, r, base, opts) {
@@ -102,7 +102,7 @@ function mgExplode(x, y, r, base, opts) {
 function mgChain(sx, sy, e, hops, hopR, base, id, extra) {
   const S = G.skills, hit = new Set(); let cur = e, px = sx, py = sy, last = e;
   for (let i = 0; i <= hops && cur; i++) {
-    hit.add(cur); mgZap(px, py - 16, cur.x, cur.y - cur.h * 0.5, id === 'skybolt');
+    hit.add(cur); mgZap(px, py - 16, cur.x, cur.y - cur.h * 0.5, id === 'skybolt', id === 'chain' ? i : 0);
     const was = cur.vulnT > 0 && cur.shocked;
     const res = hitEnemy(cur, base, id, false, extra);
     if (id === 'chain') {
@@ -289,7 +289,7 @@ CLS_HOOK.mage = {
       if (!f.done && f.t >= f.delay) {
         f.done = true;
         if (f.kind === 'meteor') mgExplode(f.x, f.y, f.r, f.base, { main: true, big: true });
-        else { for (const e of G.enemies) if (!e.dead && !e.under && Math.hypot(e.x - f.x, e.y - f.y) <= f.r + e.r) hitEnemy(e, f.base, 'skyfire', false, mgExtra('skyfire')); addRing(f.x, f.y - 8, f.r * 0.3, f.r, 0.3, '#ffb347', 8); addParts(f.x, f.y - 8, 12, '#ffe0a0', 280, 0.4, 5); shake(4); SFX.play('impact'); G.mbooms.push({ x: f.x, y: f.y, r: f.r, t: 0 }); }
+        else { for (const e of G.enemies) if (!e.dead && !e.under && Math.hypot(e.x - f.x, e.y - f.y) <= f.r + e.r) hitEnemy(e, f.base, 'skyfire', false, mgExtra('skyfire')); addRing(f.x, f.y - 8, f.r * 0.3, f.r, 0.3, '#ffb347', 8); addParts(f.x, f.y - 8, 12, '#ffe0a0', 280, 0.4, 5); shake(4); SFX.play('impact'); G.mbooms.push({ x: f.x, y: f.y, r: f.r, t: 0, sky: true }); }
       }
     }
     G.mfalls = G.mfalls.filter(f => !f.done);
@@ -357,7 +357,8 @@ CLS_HOOK.mage = {
       ctx.beginPath(); ctx.arc(0, 0, f.r * (0.4 + 0.6 * k), 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
       const sz = f.kind === 'meteor' ? 110 : 70, fy = f.y - (1 - k) * 300;
       ctx.save(); ctx.translate(f.x + (1 - k) * 90, fy - 20);
-      if (ready(mi)) ctx.drawImage(mi, -sz / 2, -sz / 2, sz, sz);
+      if (ctx.fallingFire) ctx.fallingFire(f.kind, k, sz);
+      else if (ready(mi)) ctx.drawImage(mi, -sz / 2, -sz / 2, sz, sz);
       else { ctx.fillStyle = '#ff7a2c'; ctx.strokeStyle = '#211a17'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, sz * 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
       ctx.restore();
     }
@@ -366,7 +367,8 @@ CLS_HOOK.mage = {
     for (const b of G.mbooms) {
       const k = b.t / 0.35, r = b.r * (0.6 + 0.5 * k);
       ctx.save(); ctx.globalAlpha = 1 - k; ctx.translate(b.x, b.y - 10);
-      if (ready(bi)) ctx.drawImage(bi, -r, -r, r * 2, r * 2);
+      if (ctx.meadow) ctx.meadow(b.sky ? 25 : b.big ? 13 : 30, 0, 0, r * 2, k);
+      else if (ready(bi)) ctx.drawImage(bi, -r, -r, r * 2, r * 2);
       else { const g = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, r); g.addColorStop(0, 'rgba(255,240,170,.95)'); g.addColorStop(0.5, 'rgba(255,150,50,.7)'); g.addColorStop(1, 'rgba(220,70,20,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore();
     }
@@ -388,7 +390,13 @@ CLS_HOOK.mage = {
     }
     // 閃電
     for (const b of G.mzaps) {
-      const k = 1 - b.t / 0.22;
+      const delay = ctx.meadow ? Math.min(b.hop || 0, 6) * 0.018 : 0;
+      if (b.t < delay) continue;
+      const k = 1 - (b.t - delay) / (0.22 - delay);
+      if (ctx.meadow && !b.big && b.hop != null) {
+        const [x, y] = b.pts.at(-1);
+        ctx.meadow(45, x, y, 54, 1 - k, 0, k);
+      }
       ctx.save(); ctx.globalAlpha = k; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.shadowColor = '#9fd0ff'; ctx.shadowBlur = 14;
       for (const [w, c] of [[b.big ? 12 : 8, '#3d6fd0'], [b.big ? 6 : 4, '#ffffff']]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(b.pts[0][0], b.pts[0][1]); for (let i = 1; i < b.pts.length; i++) ctx.lineTo(b.pts[i][0], b.pts[i][1]); ctx.stroke(); }
       ctx.restore();

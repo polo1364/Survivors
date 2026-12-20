@@ -167,7 +167,8 @@ static func title(job: String, legacy: Dictionary) -> String:
 static func affix_text(a: Dictionary, q: int) -> String:
 	var d: Dictionary = data.affixes[a.id]
 	var mult := 1.0+0.1*maxi(0,q-3)
-	var value := lerpf(d.v[0],d.v[1],a.p)*(1.0/mult if d.get("inv",false) else mult)
+	var raw := lerpf(d.v[0],d.v[1],a.p)
+	var value := raw/mult if d.get("inv",false) else raw*mult
 	if d.get("int",false): value = roundf(value)
-	if d.get("dec",false): value = snappedf(value,0.01)
-	return str(d.template).replace("@%",String.num(value*100,1)+"%").replace("@",String.num(value,2))
+	if d.get("dec",false): value = roundf(value*100)/100
+	return str(d.template).replace("@%",String.num(roundf(value*1000)/10,1).trim_suffix(".0")+"%").replace("@",String.num(value,2).trim_suffix(".0"))

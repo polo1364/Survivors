@@ -1,6 +1,6 @@
 class_name HeroMotion
 extends RefCounted
-## Discrete poses. Local coordinates are relative to the feet, facing right.
+## Key poses. Local coordinates are relative to the feet, facing right.
 ## x, y, lean, nod, rear/front leg, rear/front arm, weapon heading, lift L/R.
 const POSES := {
 	"idle":[
@@ -11,14 +11,14 @@ const POSES := {
 		[0,-1,0,1,11,-10,20,-20,140,0,0],
 		[0,1,1,2,11,-10,19,-21,142,0,0]],
 	"move":[
-		[1,7,12,-4,44,-38,-59,59,-30,12,0],
-		[0,10,14,-3,57,-14,-40,38,-15,18,0],
-		[0,4,13,-3,23,11,-4,6,68,16,0],
-		[1,-4,11,-5,-19,28,42,-40,157,9,6],
-		[1,7,12,-4,-38,44,60,-59,169,0,12],
-		[0,10,14,-3,-14,57,42,-42,156,0,18],
-		[0,4,13,-3,11,23,5,-7,98,0,16],
-		[1,-4,11,-5,28,-19,-35,37,20,6,9]],
+		[1,3,9,-7,35,-29,-48,45,-30,12,0],
+		[0,7,11,-8,43,-13,-34,33,-15,19,0],
+		[-1,3,10,-9,19,5,-4,6,68,16,0],
+		[0,-3,8,-7,-13,22,34,-33,157,7,4],
+		[1,3,9,-7,-29,35,45,-48,169,0,12],
+		[0,7,11,-8,-13,43,33,-34,156,0,19],
+		[-1,3,10,-9,5,19,6,-4,98,0,16],
+		[0,-3,8,-7,22,-13,-33,34,20,4,7]],
 	"attack":[
 		[-4,3,-6,4,17,-17,42,-24,152,0,0],
 		[-9,7,-13,9,10,-21,84,-38,193,0,0],
@@ -43,49 +43,51 @@ const CELLS := [Rect2(0,0,192,192),Rect2(192,0,192,192),Rect2(384,0,192,192),Rec
 # Eye centres on a 76 px head proof. Female I–III then male I–III.
 # Keep these independent of job order and of the animated head transform.
 const EYES := {
-	"assassin":[[53,55],[56,58],[54,51],[53,56],[54,55],[53,54]],
-	"berserker":[[56,47],[54,48],[57,45],[53,49],[56,48],[53,47]],
-	"bladesaint":[[58,50],[56,49],[55,48],[59,56],[55,53],[51,51]],
-	"chrono":[[53,49],[52,50],[56,50],[52,54],[54,54],[53,55]],
-	"engineer":[[52,51],[56,54],[53,51],[51,56],[54,49],[55,54]],
-	"knight":[[55,48],[57,51],[55,50],[54,50],[55,49],[54,43]],
-	"mage":[[56,55],[53,51],[52,47],[53,59],[54,55],[54,43]],
-	"monk":[[57,54],[57,53],[58,50],[54,54],[56,52],[55,55]],
-	"necro":[[54,52],[54,47],[53,53],[55,51],[53,44],[50,50]],
-	"paladin":[[55,51],[57,49],[58,47],[52,54],[53,48],[54,53]],
-	"ranger":[[54,52],[57,42],[56,48],[53,56],[56,48],[55,55]],
-	"spellblade":[[54,46],[54,52],[55,48],[54,54],[55,57],[53,55]],
-	"swordsman":[[54,51],[53,52],[53,49],[53,55],[51,56],[55,55]],
-	"thief":[[55,51],[55,47],[55,46],[52,55],[53,52],[53,52]],
-	"warlock":[[52,54],[52,49],[56,52],[53,56],[54,57],[55,52]]
+	"assassin":[[48,46],[48,47],[48,47],[44,54],[45,51],[44,51]],
+	"berserker":[[46,52],[47,51],[48,51],[44,54],[44,54],[45,56]],
+	"bladesaint":[[53,49],[53,49],[56,49],[49,58],[52,57],[51,56]],
+	"chrono":[[46,47],[48,44],[48,48],[43,54],[44,51],[47,52]],
+	"engineer":[[50,47],[51,47],[52,47],[44,51],[44,51],[47,51]],
+	"knight":[[50,49],[52,49],[51,49],[47,53],[49,53],[50,52]],
+	"mage":[[49,52],[48,51],[47,52],[45,57],[43,57],[44,58]],
+	"monk":[[45,53],[48,51],[51,52],[43,51],[45,50],[45,51]],
+	"necro":[[49,45],[49,46],[51,45],[44,54],[46,51],[45,54]],
+	"paladin":[[50,45],[52,46],[51,46],[46,53],[49,52],[47,54]],
+	"ranger":[[48,51],[49,50],[48,51],[44,56],[46,56],[43,57]],
+	"spellblade":[[49,50],[53,50],[53,50],[46,54],[46,54],[45,54]],
+	"swordsman":[[47,46],[47,50],[49,51],[44,52],[46,53],[44,54]],
+	"thief":[[48,45],[49,45],[52,48],[46,51],[46,46],[47,55]],
+	"warlock":[[46,49],[49,47],[50,47],[43,54],[45,54],[44,56]]
 }
+var phase := 0.0
 var eyes: Vector2
 var parts: Texture2D
 var wear := {}
 var tips := {}
 var shield: Texture2D
+var shield_key := ""
+var shield_size := 66.0
 var grip := {}
-# Source-space string anchors, and the strip occupied by the painted string.
-# Keep ornaments outside the strip. The live string shares the drawing wrist.
+# Independent upper and lower limb anchors in the 256 px weapon texture.
 const BOW_STRING := {
-	"bow":[90,34,225,80,99],
-	"bow_2":[84,24,231,67,94],
-	"bow_3":[178,53,195,170,186],
-	"longbow":[148,23,230,131,180],
-	"longbow_2":[153,37,216,144,231],
-	"longbow_3":[174,56,198,168,181],
-	"sky_bow":[86,42,198,81,91]
+	"bow":[[89,15],[89,240]],
+	"longbow":[[100,14],[105,240]],
+	"bow_2":[[92,15],[96,241]],
+	"longbow_2":[[78,15],[75,239]],
+	"bow_3":[[91,14],[90,241]],
+	"longbow_3":[[81,17],[75,240]],
+	"sky_bow":[[71,19],[71,240]]
 }
 # Hip x/y, lean, head nod, extended wrist x/y, pull, released wrist x/y.
 const ARCHERY := [
-	[0,2,1,2,99,-88,0,0,0],
+	[0,2,1,2,94,-89,0,0,0],
 	[1,5,2,0,105,-98,0.16,0,0],
 	[-2,6,-1,-2,111,-106,0.55,0,0],
 	[-5,7,-4,-1,114,-110,0.89,0,0],
 	[-6,7,-5,0,115,-111,1,0,0],
-	[-3,5,-3,-1,117,-110,-0.08,-7,-109],
-	[1,3,1,0,111,-102,0.04,-17,-103],
-	[1,1,1,1,105,-92,0,1,-83]
+	[-3,5,-3,-1,112,-110,-0.08,10,-109],
+	[1,3,1,0,105,-102,0.04,0,-103],
+	[1,1,1,1,96,-92,0,14,-80]
 ]
 var main_key := ""
 var shot := -1
@@ -93,7 +95,6 @@ var nock := Vector2.ZERO
 var top_tip := Vector2.ZERO
 var bottom_tip := Vector2.ZERO
 var draw_hand := Vector2.ZERO
-var reverse_bow := {}
 var kind := ""
 var items := {}
 var base: Transform2D
@@ -104,15 +105,16 @@ func setup(job: int, tier: int, gender: String, bag: Inventory = null, starter :
 	var id: String = Jobs.IDS[job]
 	var key := Advancement.cls(id)
 	var sex := "f" if gender=="f" else "m"
-	var mark: Array = EYES[key][tier+(3 if sex=="m" else 0)]
+	var look := tier+(3 if sex=="m" else 0)
+	var mark: Array = EYES[key][look]
 	eyes = Vector2(mark[0]-38,mark[1]-38)*Vector2(128,117)/76.0
 	parts = load("res://assets/sprites/parts/%s_%s%d.png"%[key,sex,tier+1])
 	wear.clear()
 	tips.clear()
 	shield = null
+	shield_key = ""
 	items.clear()
 	grip.clear()
-	reverse_bow.clear()
 	kind = ""
 	main_key = ""
 	if starter:
@@ -124,7 +126,13 @@ func setup(job: int, tier: int, gender: String, bag: Inventory = null, starter :
 		var g: Dictionary = bag.gear.get(slots.get(LootData.SLOTS[i],""),{})
 		if g.is_empty(): continue
 		if i==1 and LootData.BASE[g.id].slot=="盾牌" and bag.can_equip(id,slots["盾牌"],"盾牌"):
-			shield = LootData.icon(g.merged({"type":"gear"}))
+			shield_key = g.get("legacy_base",g.id)
+			var rank := int(g.get("rank",1))
+			var file := shield_key+("_"+str(rank) if rank>1 and LegacyIds.RANKS.has(shield_key) else "")
+			var path := "res://assets/sprites/guards/"+file+".png"
+			shield = load(path) if ResourceLoader.exists(path) else LootData.icon(g.merged({"type":"gear"}))
+			shield_size = {"buckler":59,"tower_shield":91,"bastion_lance_shield":93,
+				"spiked_shield":78,"saint_aegis":82,"dawn_hammer_shield":82}.get(shield_key,74)
 			continue
 		if LootData.BASE[g.id].slot!=LootData.SLOTS[0]: continue
 		var item: String = g.get("legacy_base",g.id)
@@ -139,7 +147,6 @@ func arm(slot: int, item: String, rank: int) -> void:
 	items[slot] = item
 	wear[slot] = tex
 	tips[slot] = Advancement.data.tips[key]
-	reverse_bow[slot] = key in ["longbow","longbow_2","longbow_3","bow_3"]
 	grip[slot] = Advancement.data.grips[key]
 	if slot==0 or not grip.has(0):
 		kind = Advancement.data.weaponTypes.get(item,"")
@@ -153,42 +160,66 @@ static func index(action: String, time: float) -> int:
 	return step%n if action in ["idle","move"] else mini(step,n-1)
 
 
+# Bend the sleeve at the elbow. Shoulder cap and glove retain their size
+# even when a thrust or bow draw takes the wrist far from the shoulder.
+var wrist_angle := 0.0
+var gripping := false
+
+# Keep the glove rigid. Each joint is shared by the two neighbouring crops.
+func segment(c:CanvasItem, start:Vector2, finish:Vector2, src:Rect2, pivot:Vector2, joint:Vector2, width:float, color:Color) -> void:
+	var v := finish-start
+	var axis := joint-pivot
+	var along := v.length()/axis.length()
+	var matrix := Transform2D(v.angle(),Vector2(along,width),0,start)*Transform2D(-axis.angle(),Vector2.ZERO)
+	c.draw_set_transform_matrix(base*matrix)
+	c.draw_texture_rect_region(parts,Rect2(src.position-pivot,src.size),Rect2(src.position+Vector2(384,0),src.size),color)
+
+func sleeve(c: CanvasItem, tx: Transform2D, color: Color) -> void:
+	var palm := tx*Vector2(3,48)
+	var shoulder := tx.origin
+	var delta := palm-shoulder
+	shoulder += delta.limit_length(15.0)*smoothstep(74.0,110.0,delta.length())
+	delta = palm-shoulder
+	var axis := delta.normalized()
+	var span := delta.length()
+	var elbow := shoulder+delta*0.48+Vector2(-axis.y,axis.x)*clampf((82-span)*0.46,3,21)
+	var angle := clampf((palm-elbow).angle(),-0.8,0.75)
+	if gripping:
+		angle = clampf(wrist_angle,-0.8,0.85)
+	var wrist := palm-Vector2.from_angle(angle)*10
+	var tint := color
+	segment(c,shoulder,elbow,Rect2(0,0,192,104),Vector2(90,42),Vector2(47,104),0.29,tint)
+	segment(c,elbow,wrist,Rect2(0,100,118,92),Vector2(47,104),Vector2(119,148),0.29,tint)
+	c.draw_set_transform_matrix(base*Transform2D(angle,Vector2.ONE*0.27,0,palm))
+	c.draw_texture_rect_region(parts,Rect2(-46,-45,84,87),Rect2(492,105,84,87),tint)
+	gripping = false
+
 func part(c: CanvasItem, cell: int, tx: Transform2D, rect: Rect2, dark := false) -> void:
+	var color := ink*Color(0.81,0.83,0.89) if dark else ink
+	if cell==2:
+		sleeve(c,tx,color)
+		return
 	c.draw_set_transform_matrix(base*tx)
-	c.draw_texture_rect_region(parts,rect,CELLS[cell],ink*Color(0.81,0.83,0.89) if dark else ink)
+	c.draw_texture_rect_region(parts,rect,CELLS[cell],color)
 
 
 func gear(c: CanvasItem, slot: int, tx: Transform2D, rect: Rect2) -> void:
 	if not wear.has(slot): return
+	gripping = items[slot] not in ["claw","cestus"]
+	wrist_angle = tx.get_rotation()*0.48-0.18
+	if kind in ["gun","knuckle","katar"]: wrist_angle = tx.get_rotation()-(0.0 if kind=="gun" else PI/2)
 	c.draw_set_transform_matrix(base*tx)
-	if shot>=0 and slot==0:
-		draw_bow(c,tx,rect)
-	else:
-		if slot==0 and main_key in HANDLE: draw_handle(c,main_key,ink)
-		c.draw_texture_rect(wear[slot],rect,false,ink)
-
-
-func draw_bow(c: CanvasItem, tx: Transform2D, rect: Rect2) -> void:
-	var guide: Array = BOW_STRING[main_key]
-	var k := rect.size.x/256.0
-	# Draw from the original atlas, omitting just the baked string.
-	var cut := Rect2(guide[3],guide[1],guide[4]-guide[3],guide[2]-guide[1])
-	# Third-tier bows have a central jewel joining the limbs.
-	if main_key in ["longbow_3","bow_3"]:
-		var mid := Rect2(cut.position.x,99,cut.size.x,58)
-		c.draw_texture_rect_region(wear[0],Rect2(rect.position+mid.position*k,mid.size*k),mid,ink)
-	elif main_key in ["longbow","longbow_2"]:
-		var cap := 142 if main_key=="longbow" else 144
-		var join := Rect2(cut.position.x,cut.position.y,cap-cut.position.x,88-cut.position.y)
-		if join.size.x>0:
-			c.draw_texture_rect_region(wear[0],Rect2(rect.position+join.position*k,join.size*k),join,ink)
-	for region in [Rect2(0,0,256,cut.position.y),Rect2(0,cut.end.y,256,256-cut.end.y),
-			Rect2(0,cut.position.y,cut.position.x,cut.size.y),Rect2(cut.end.x,cut.position.y,256-cut.end.x,cut.size.y)]:
-		c.draw_texture_rect_region(wear[0],Rect2(rect.position+region.position*k,region.size*k),region,ink)
-	c.draw_set_transform_matrix(base)
-	var cord := PackedVector2Array([top_tip,nock,bottom_tip])
-	c.draw_polyline(cord,Color("#281b30")*ink,3.0,true)
-	c.draw_polyline(cord,Color("#ffe6a0")*ink,1.2,true)
+	if slot==0 and main_key in HANDLE: draw_handle(c,main_key,ink)
+	c.draw_texture_rect(wear[slot],rect,false,ink)
+	if kind=="bow":
+		var ends: Array = BOW_STRING[main_key]
+		var cord := PackedVector2Array()
+		for i in 2:
+			if i and shot>=0: cord.append(nock)
+			cord.append(tx*(rect.position+Vector2(ends[i][0],ends[i][1])*rect.size/256))
+		c.draw_set_transform_matrix(base)
+		c.draw_polyline(cord,Color("#281b30")*ink,3.0,true)
+		c.draw_polyline(cord,Color("#ffe6a0")*ink,1.2,true)
 
 
 func draw_arrow(c: CanvasItem, palm: Vector2) -> void:
@@ -211,24 +242,21 @@ func wide_guard() -> bool:
 
 
 func weapon_scale(g: Array) -> float:
-	return maxf(g[3]*1.34,0.205)*(0.78 if wide_guard() else 1.0)
+	return maxf(g[3]*1.34,0.205)*(0.96 if wide_guard() else 1.0)
 
 
 func guard_reach(n: int) -> float:
 	if not shield: return 0
-	return ([20,20,18,12,7,12,19,21] if wide_guard() else [4,8,13,7,0,7,10,5])[n]
+	return between([20,20,18,12,7,12,19,21] if wide_guard() else [4,8,13,7,0,7,10,5],n)
 
 
 func weapon(c: CanvasItem, slot: int, hand: Vector2, degrees: float, depth := 1.0) -> void:
 	if not grip.has(slot): return
 	var g: Array = grip[slot]
 	var k := weapon_scale(g)
-	if Advancement.data.weaponTypes.get(items[slot],"")=="bow":
-		degrees = clampf(degrees,-98,-82)
 	var tx := Transform2D(deg_to_rad(degrees-g[2]),hand)
 	tx.x.y *= depth
 	tx.y.y *= depth
-	if reverse_bow.get(slot,false): tx.x = -tx.x
 	gear(c,slot,tx,Rect2(-g[0]*k,-g[1]*k,256*k,256*k))
 
 
@@ -238,24 +266,47 @@ func face(c: CanvasItem, head: Transform2D) -> void:
 
 
 func draw(c: CanvasItem, action: String, time: float, feet: Vector2, size: float, flip := false, tint := Color.WHITE) -> void:
-	frame(c,"idle" if action=="hurt" else action,index(action,time),feet,size,flip,tint)
+	if action=="hurt":
+		var recoil := sin(PI*clampf(time/0.2,0,1))
+		feet += Vector2(9 if flip else -9,4)*size*recoil
+		action = "idle"
+		time = 0
+	var n := index(action,time)
+	phase = fposmod(maxf(0.0,time)*RATE[action],1.0)
+	if action not in ["idle","move"] and n==POSES[action].size()-1: phase = 0
+	frame(c,action,n,feet,size,flip,tint)
+	phase = 0
+
+
+func between(keys: Array, n: int) -> float:
+	if phase==0: return keys[n]
+	return lerpf(keys[n],keys[(n+1)%keys.size()],phase)
+
+
+func sample_pose(keys: Array, n: int) -> Array:
+	if phase==0: return keys[n]
+	var a: Array = keys[n]
+	var b: Array = keys[(n+1)%keys.size()]
+	var result := []
+	for i in a.size(): result.append(lerpf(a[i],b[i],phase))
+	return result
 
 
 func pose_data(action: String, n: int) -> Array:
-	var p: Array = POSES[action][n]
+	var p := sample_pose(POSES[action],n)
 	if action=="attack" and (kind in STRIKES or kind in SINGLE):
 		# Keep the head behind the lead wrist even at full extension.
 		p = p.duplicate()
-		p[0] = [0,-3,-6,-3,6,8,4,1][n]
-		p[1] = [2,4,6,3,5,7,5,2][n]
-		p[2] = [0,-4,-8,-6,3,6,4,1][n]
-		p[3] = [0,2,3,1,-3,-4,-2,0][n]
+		p[0] = between([0,-3,-6,-3,6,8,4,1],n)
+		p[1] = between([2,4,6,3,5,7,5,2],n)
+		p[2] = between([0,-4,-8,-6,3,6,4,1],n)
+		p[3] = between([0,2,3,1,-3,-4,-2,0],n)
 	return p
 
 
 func body_lean(action: String, n: int) -> float:
 	# Keep the string clear of the face instead of using the melee lunge.
-	if action=="attack" and kind=="bow": return deg_to_rad(ARCHERY[n][2])
+	if action=="attack" and kind=="bow": return deg_to_rad(sample_pose(ARCHERY,n)[2])
 	return deg_to_rad(pose_data(action,n)[2])
 
 
@@ -273,21 +324,22 @@ func reach_arm(shoulder: Vector2, wrist: Vector2) -> Transform2D:
 
 func archery_frame(c: CanvasItem, n: int) -> void:
 	shot = n
-	var p: Array = ARCHERY[n]
+	var p := sample_pose(ARCHERY,n)
 	var hip := Vector2(p[0],-65+p[1])
 	var body := Transform2D(body_lean("attack",n),hip)
 	var head := Transform2D(body.get_rotation()+deg_to_rad(p[3]),body*Vector2(-7,-100))
 	var palm := Vector2(p[4],p[5])
 	var g: Array = grip[0]
-	var guide: Array = BOW_STRING[main_key]
+	var ends: Array = BOW_STRING[main_key]
 	var k: float = g[3]*1.34
-	var dx: float = (guide[0]-g[0])*k*(-1 if reverse_bow[0] else 1)
-	top_tip = palm+Vector2(dx,(guide[1]-g[1])*k)
-	bottom_tip = palm+Vector2(dx,(guide[2]-g[1])*k)
-	nock = Vector2(lerpf(palm.x+dx,43.0,p[6]),palm.y-10)
+	top_tip = palm+(Vector2(ends[0][0],ends[0][1])-Vector2(g[0],g[1]))*k
+	bottom_tip = palm+(Vector2(ends[1][0],ends[1][1])-Vector2(g[0],g[1]))*k
+	var dx := (top_tip.x+bottom_tip.x)*0.5-palm.x
+	var pull: float = 1.0 if n==4 else p[6]
+	nock = Vector2(lerpf(palm.x+dx,43.0,pull),palm.y-10)
 	draw_hand = nock if n<5 else Vector2(p[7],p[8])
-	var right := reach_arm(body*Vector2(24,-44),palm)
-	var left := reach_arm(body*Vector2([-16,-17,-23,-29,-35,-51,-61,-43][n],-38),draw_hand)
+	var right := reach_arm(body*Vector2(32,-44),palm)
+	var left := reach_arm(body*Vector2(between([-13,-15,-19,-23,-25,-32,-35,-29],n),-38),draw_hand)
 	part(c,2,right,Rect2(-20,-13,40,73),true)
 	for i in 2:
 		var boot := Vector2(-32 if i else 36,0)
@@ -317,35 +369,60 @@ const STRIKES := {
 
 # Front palm in the original artwork, plus the slope of curved handles.
 const HANDLE := {
-	"battle_axe":[152,164,0],"battle_axe_2":[131,164,0],"battle_axe_3":[132,167,0],
-	"halberd":[136,164,0],"halberd_2":[134,174,0],"halberd_3":[138,164,0],
-	"rift_axe":[128,168,0],"scythe":[173,165,0],"scythe_2":[146,164,-4],"scythe_3":[149,168,0],
-	"bone_scythe":[161,165,0],"bone_scythe_2":[142,165,-5],"bone_scythe_3":[137,173,-4],
-	"nether_scythe":[112,170,0],"oak_staff":[131,168,0],"oak_staff_2":[134,168,0],
-	"oak_staff_3":[132,168,0],"star_staff":[128,166,0],"crystal_staff":[128,161,0],
-	"crystal_staff_2":[130,164,0],"crystal_staff_3":[129,165,0],
-	"katana":[122,195,14],"katana_2":[116,195,14],"katana_3":[121,193,15],
-	"odachi":[117,195,20],"odachi_2":[115,194,20],"odachi_3":[116,194,29],
-	"void_katana":[126,191,5],"greatsword":[128,193,0],"greatsword_2":[128,193,0],
-	"greatsword_3":[129,191,0],
-	"sawblade":[128,279,0],"sawblade_2":[128,279,0],"sawblade_3":[128,279,0]
+	"katana":[126,188,0],
+	"greatsword":[127,188,0],
+	"odachi":[126,188,0],
+	"sawblade":[127,188,0],
+	"katana_2":[127,188,0],
+	"greatsword_2":[128,188,0],
+	"odachi_2":[127,188,0],
+	"sawblade_2":[128,188,0],
+	"katana_3":[127,188,0],
+	"greatsword_3":[127,188,0],
+	"odachi_3":[127,188,0],
+	"sawblade_3":[127,188,0],
+	"battle_axe":[163,188,0],
+	"halberd":[136,188,0],
+	"battle_axe_2":[130,188,0],
+	"halberd_2":[143,188,0],
+	"battle_axe_3":[130,188,0],
+	"halberd_3":[125,188,0],
+	"oak_staff":[123,188,0],
+	"crystal_staff":[126,188,0],
+	"scythe":[96,188,0],
+	"bone_scythe":[109,188,0],
+	"oak_staff_2":[131,188,0],
+	"crystal_staff_2":[129,188,0],
+	"scythe_2":[81,188,0],
+	"bone_scythe_2":[88,188,0],
+	"oak_staff_3":[128,188,0],
+	"crystal_staff_3":[128,188,0],
+	"scythe_3":[95,188,0],
+	"bone_scythe_3":[97,188,0],
+	"void_katana":[128,203,0],
+	"rift_axe":[128,174,0],
+	"star_staff":[127,188,0],
+	"nether_scythe":[84,188,0]
 }
 
 func held_pose(action: String, n: int, body: Transform2D, head: Transform2D) -> Array:
-	if action=="attack": return STRIKES[kind][n]
+	if action=="attack": return sample_pose(STRIKES[kind],n)
 	var paired := kind in ["knuckle","katar"]
 	if action=="death":
-		var fall: float = [0,0.14,0.32,0.55,0.76,0.91,1,0.98][n]
+		var fall: float = between([0,0.14,0.32,0.55,0.76,0.91,1,0.98],n)
 		var x := lerpf(28,54,fall)
 		var y := lerpf(-71,-4,fall)
 		if paired: return [x-36-44*fall,y-6,-32+fall*28,x+42-49*fall,y-20+26*fall,fall*14-12]
-		return [x,y,lerpf(-44,-5,fall)]
-	var swing: float = [-4,-7,-4,0,4,7,4,0][n] if action=="move" else 0
-	var y := body.origin.y-9+absf(swing)*0.3
+		return [x,y,lerpf(-44,6,fall)]
+	var swing: float = between([-4,-7,-4,0,4,7,4,0],n) if action=="move" else 0
+	var y := body.origin.y-12+absf(swing)*0.3
 	if paired:
 		return [4+swing,y,-36+swing,74-swing,y-24,-24-swing]
 	var guard: float = {"katana":-35,"axe":-48,"scythe":-43,"staff":-54,"greatsword":-45}[kind]
-	var x := maxf(29.0,head.origin.x+25)+swing*0.4
+	var x := maxf(24.0,head.origin.x+24)+swing*0.4
+	if main_key=="rift_axe":
+		x += 12
+		guard += 12
 	return [x,y,guard+swing*0.65]
 
 
@@ -359,27 +436,30 @@ func held_frame(c: CanvasItem, action: String, n: int, body: Transform2D, head: 
 	var right := reach_arm(body*Vector2(24,-44),front)
 	part(c,2,right,Rect2(-20,-13,40,73),true)
 	part(c,1,body,Rect2(-39,-64,78,86))
+	var glove: bool = items[0] in ["claw","cestus"]
 	if paired:
-		weapon(c,0,right*Vector2(3,48),pose[5])
+		if not glove: weapon(c,0,right*Vector2(3,48),pose[5])
 	else:
 		var guide: Array = HANDLE[main_key]
 		var k: float = grip[0][3]*1.34
-		if items[0]=="sawblade": k = 0.415
+
 		var tx := Transform2D(deg_to_rad(pose[2]+90-guide[2]),right*Vector2(3,48))
 		gear(c,0,tx,Rect2(-guide[0]*k,-guide[1]*k,256*k,256*k))
 	part(c,2,right,Rect2(-20,-13,40,73),true)
-	if paired: weapon(c,0,left*Vector2(3,48),pose[2])
+	if glove: weapon(c,0,right*Vector2(3,48),pose[5])
+	if paired and not glove: weapon(c,0,left*Vector2(3,48),pose[2])
 	part(c,2,left,Rect2(-20,-13,40,73))
+	if glove: weapon(c,0,left*Vector2(3,48),pose[2])
 	face(c,head)
 	c.draw_set_transform(Vector2.ZERO)
 
 
-# Extend the short sword tangs and connect the disc variants to a haft.
+# Extend the grip to the rear hand for two-handed weapons.
 # All dimensions are in character units, independent of the source texture.
 static func draw_handle(c: CanvasItem, key: String, tint: Color) -> void:
 	var guide: Array = HANDLE[key]
 	var shaft := Vector2.DOWN.rotated(deg_to_rad(guide[2]))
-	var start := -63.0 if key.begins_with("sawblade") else -4.0
+	var start := -3.0
 	var end := 47.0 if key.contains("sword") or key.contains("katana") or key.begins_with("odachi") or key.begins_with("sawblade") else 54.0
 	c.draw_line(shaft*start,shaft*end,Color("#22192a")*tint,12,true)
 	c.draw_line(shaft*start,shaft*end,Color("#854637")*tint,8,true)
@@ -393,7 +473,7 @@ static func draw_handle(c: CanvasItem, key: String, tint: Color) -> void:
 # Palm x/y and heading, relative to the feet. The hand and the item share
 # one transform, including the recoil, follow-through and return frames.
 const SINGLE := {
-	"sword":[[68,-85,-42],[64,-91,-63],[65,-101,-84],[82,-106,-63],[104,-94,-20],[99,-78,13],[80,-66,24],[67,-76,-13]],
+	"sword":[[65,-82,-57],[64,-89,-69],[63,-98,-86],[77,-105,-75],[99,-97,-36],[98,-79,-2],[80,-72,-8],[65,-82,-57]],
 	"runeblade":[[68,-78,-40],[55,-68,-19],[49,-58,4],[68,-62,-2],[98,-80,-19],[105,-99,-41],[89,-108,-61],[73,-92,-55]],
 	"dagger":[[65,-78,-20],[49,-74,-6],[36,-72,7],[65,-81,-3],[112,-98,-9],[106,-92,0],[80,-77,13],[66,-74,2]],
 	"mace":[[68,-80,-46],[64,-92,-62],[70,-102,-88],[84,-105,-76],[104,-91,-35],[102,-71,9],[86,-66,21],[71,-75,-14]],
@@ -418,24 +498,35 @@ const DUAL_HOOK := [
 
 
 func shield_wrist(n: int) -> Vector2:
-	var wrist := Vector2([-43,-39,-36,-39,-46,-50,-47,-44][n],[-63,-60,-55,-58,-62,-61,-62,-63][n])
+	var wrist := Vector2(between([-32,-24,-14,-19,-35,-45,-43,-34],n),
+		between([-70,-76,-83,-82,-70,-65,-67,-70],n))
 	# The long counterweight crosses the near hand during the wind-up.
-	if main_key in ["spear_2","spear_3"]:
-		wrist.x -= [0,4,9,4,0,0,0,0][n]
+	if kind=="spear":
+		wrist.x -= between([5,13,26,19,7,3,2,5],n)
 	return wrist
 
 
 # Same grip, scale and rotation as weapon() and held_frame(). Tips are
 # opaque points on each 256px sprite, measured before mirroring.
+func timed_attack_point(time: float, guard: bool) -> Vector2:
+	var n := index("attack",time)
+	phase = clampf(time*RATE.attack-n,0,1) if n<7 else 0.0
+	var tip := attack_point(n,guard)
+	phase = 0
+	return tip
+
+
 func attack_point(n: int, guard := false) -> Vector2:
 	if guard and shield: return shield_wrist(n)
-	if not grip.has(0): return Vector2(60,-84)
-	if kind=="bow": return Vector2(ARCHERY[n][4]+4,ARCHERY[n][5]-10)
+	if grip.is_empty(): return Vector2(60,-84)
+	if kind=="bow":
+		var bow := sample_pose(ARCHERY,n)
+		return Vector2(bow[4]+4,bow[5]-10)
 	if kind not in STRIKES and kind not in SINGLE: return Vector2(60,-84)
-	var pose: Array = STRIKES[kind][n] if kind in STRIKES else SINGLE[kind][n]
-	if grip.has(1): pose = (DUAL_DAGGER if kind=="dagger" else DUAL_HOOK)[n]
+	var pose := sample_pose(STRIKES[kind] if kind in STRIKES else SINGLE[kind],n)
+	if grip.size()==2: pose = sample_pose(DUAL_DAGGER if kind=="dagger" else DUAL_HOOK,n)
 	var i := 3 if pose.size()==6 and n<4 else 0
-	var slot := 1 if i==3 and grip.has(1) else 0
+	var slot := 1 if not grip.has(0) or (i==0 and grip.has(1)) else 0
 	var palm := Vector2(pose[i],pose[i+1])
 	var angle: float = pose[i+2]
 	var g: Array = grip[slot]
@@ -445,7 +536,7 @@ func attack_point(n: int, guard := false) -> Vector2:
 	if kind in STRIKES and pose.size()==3:
 		palm += Vector2.from_angle(deg_to_rad(angle))*(35 if kind in ["katana","greatsword"] else 43)
 		angle += 90
-		k = 0.415 if items[0]=="sawblade" else g[3]*1.34
+		k = g[3]*1.34
 		g = HANDLE[main_key]
 	return palm+Vector2(tip[0]-g[0],tip[1]-g[1]).rotated(deg_to_rad(angle-g[2]))*k
 
@@ -458,13 +549,15 @@ const FALL_GUARD := [Vector2(-43,-64),Vector2(-48,-53),Vector2(-47,-44),
 
 func guard_transform(wrist: Vector2, action: String, n: int) -> Transform2D:
 	var tilt := -9.0
-	if action=="attack": tilt = [-7,-4,3,11,16,9,-3,-9][n]
-	elif action=="move": tilt = -8+POSES.move[n][7]*0.12
-	elif action=="death": tilt = [-9,-14,-23,-37,-49,-62,-75,-72][n]
+	if action=="attack": tilt = between([-7,-4,3,11,16,9,-3,-9],n)
+	elif action=="move": tilt = -8+sample_pose(POSES.move,n)[7]*0.12
+	elif action=="death": tilt = between([-9,-14,-23,-37,-49,-62,-75,-72],n)
 	var tx := Transform2D(deg_to_rad(tilt),wrist)
+	# Present the face of the shield on the brace and turn it edge-on on release.
+	tx.x *= between([0.88,0.95,1,0.96,0.81,0.72,0.79,0.88],n) if action=="attack" else 0.88
 	if action=="death":
 		# Project the shield edge-on as the forearm settles.
-		var depth: float = [1,1,0.94,0.82,0.73,0.61,0.48,0.53][n]
+		var depth: float = between([1,1,0.94,0.82,0.73,0.61,0.48,0.53],n)
 		tx.x.y *= depth
 		tx.y.y *= depth
 	return tx
@@ -473,37 +566,40 @@ func guard_transform(wrist: Vector2, action: String, n: int) -> Transform2D:
 func draw_shield(c: CanvasItem, wrist: Vector2, action: String, n: int) -> void:
 	if not shield: return
 	c.draw_set_transform_matrix(base*guard_transform(wrist,action,n))
-	c.draw_texture_rect(shield,Rect2(-33,-33,66,66),false,ink)
+	var rect := Rect2(Vector2.ONE*(-shield_size*0.5),Vector2.ONE*shield_size)
+	c.draw_texture_rect(shield,Rect2(rect.position+Vector2(-3,2),rect.size),false,ink*Color(0.34,0.27,0.36))
+	c.draw_texture_rect(shield,rect,false,ink)
 
 
 func single_frame(c: CanvasItem, action: String, n: int, body: Transform2D, head: Transform2D) -> void:
 	var dual := grip.has(0) and grip.has(1)
 	var pose: Array = SINGLE[kind][0]
 	var high := Vector2(pose[0],pose[1])
-	var low := Vector2(-36,-64)
+	var low := Vector2(-16,-62)
 	var high_angle: float = pose[2]
 	var low_angle := 146.0
+	var swing: float = between([-5,-8,-5,0,5,8,5,0],n) if action=="move" else 0
 	if action=="attack":
 		if dual:
-			var pair: Array = (DUAL_DAGGER if kind=="dagger" else DUAL_HOOK)[n]
+			var pair := sample_pose(DUAL_DAGGER if kind=="dagger" else DUAL_HOOK,n)
 			low = Vector2(pair[0],pair[1])
 			high = Vector2(pair[3],pair[4])
 			low_angle = pair[2]
 			high_angle = pair[5]
 		else:
-			pose = SINGLE[kind][n]
+			pose = sample_pose(SINGLE[kind],n)
 			high = Vector2(pose[0],pose[1])
 			high_angle = pose[2]
 			if kind in ["tome","talisman","wand"]:
-				low = Vector2([-24,-12,9,23,42,36,10,-13][n],[-64,-64,-66,-67,-71,-66,-60,-62][n])
+				low = Vector2(between([-24,-12,9,23,42,36,10,-13],n),between([-64,-64,-66,-67,-71,-66,-60,-62],n))
 			else:
-				low = Vector2([-38,-30,-22,-33,-57,-65,-55,-43][n],[-63,-60,-61,-68,-79,-84,-74,-65][n])
+				low = Vector2(between([-16,-10,-4,-10,-27,-36,-29,-16],n),between([-62,-69,-76,-74,-64,-58,-59,-62],n))
 	elif action=="death":
-		var fall: float = [0,0.13,0.32,0.53,0.74,0.9,1,0.97][n]
+		var fall: float = between([0,0.13,0.32,0.53,0.74,0.9,1,0.97],n)
 		high = high.lerp(Vector2(34,10),fall)
 		if shield and main_key in ["spear_3","shuriken_3"]:
 			# Put the wide rear edge beyond the shield as it settles.
-			high.x += [0,0,0,2,7,15,23,20][n]
+			high.x += between([0,0,0,2,7,15,23,20],n)
 		if not dual and kind=="gun":
 			# Rest the short barrel below the hair as the body rolls.
 			high.x -= 9*fall
@@ -511,45 +607,55 @@ func single_frame(c: CanvasItem, action: String, n: int, body: Transform2D, head
 		high_angle = lerpf(high_angle,16 if kind=="gun" else (-4 if kind=="spear" else 11),fall)
 		low_angle = lerpf(146,182,fall)
 	else:
-		var swing: float = [-5,-8,-5,0,5,8,5,0][n] if action=="move" else 0
 		var bob := body.origin.y+65
 		if dual:
 			low = Vector2(-52,-75)
 			high = Vector2(77,-94)
-		high += Vector2(swing*0.55+maxf(0,head.origin.x-4)*0.64,bob*0.55+swing*0.3)
+		var breath := between([0,1,2,1,-1,-2],n) if action=="idle" else 0.0
+		high += Vector2(swing*0.65+maxf(0,head.origin.x-4)*0.45,bob*0.7+swing*0.35-breath)
+		if main_key=="saint_blade":
+			high.x += 19
+			high_angle += 10
+		high_angle -= breath*1.6
 		low += Vector2(-swing,bob*0.6-swing*0.4)
 		high_angle += swing*0.7+body.get_rotation()*5
 		low_angle -= swing
 	var depth := 1.0
+	if action=="death" and not shield:
+		depth = between([1,1,1,0.87,0.68,0.51,0.43,0.45],n)
+		high.y += between([0,0,1,5,11,15,17,16],n)
 	if shield:
 		if action=="attack":
 			low = shield_wrist(n)
 			high.x += guard_reach(n)
 		elif action=="death":
-			low = FALL_GUARD[n]
+			low = FALL_GUARD[n].lerp(FALL_GUARD[mini(n+1,7)],phase)
 			# Both hands roll towards the ground. Project around the grip,
 			# keeping the weapon below the head through the last bounce.
-			depth = [1,1,1,0.9,0.76,0.63,0.54,0.58][n]
+			depth = between([1,1,1,0.9,0.76,0.63,0.54,0.58],n)
 			if wide_guard():
-				high.x += [13,10,19,24,13,4,0,0][n]
-				high.y += [0,0,5,15,18,21,24,22][n]
+				high.x += between([13,10,19,24,13,4,0,0],n)
+				high.y += between([0,0,5,15,18,21,24,22],n)
 			else:
-				high.x += [0,3,10,17,9,4,0,0][n]
-				high.y += [0,0,2,8,12,16,20,18][n] if kind=="spear" else [0,0,2,7,9,11,13,12][n]
+				high.x += between([0,3,10,17,9,4,0,0],n)
+				high.y += between([0,0,2,8,12,16,20,18],n) if kind=="spear" else between([0,0,2,7,9,11,13,12],n)
 		else:
-			low.x = minf(low.x-7,-39)
+			low.x = -34-swing*0.7
+			low.y -= 6+swing*0.12
 			if action=="move":
-				if wide_guard(): high.x += [34,37,34,28,26,24,26,28][n]
-				elif main_key=="bastion_lance": high.x += [24,28,24,14,14,14,15,14][n]
-				else: high.x += [17,23,17,10,7,6,7,10][n]
+				if wide_guard(): high.x += between([34,37,34,28,26,24,26,28],n)
+				elif main_key=="bastion_lance": high.x += between([24,28,24,14,14,14,15,14],n)
+				else: high.x += between([17,23,17,10,7,6,7,10],n)
 			elif wide_guard(): high.x += 18
+	if kind=="gun" and not shield and not dual and action!="death":
+		low = Vector2(6,-79) if action!="attack" else Vector2(between([6,11,16,19,12,9,7,6],n),between([-79,-84,-86,-86,-84,-83,-80,-79],n))
 	var right := reach_arm(body*Vector2(24,-44),high)
 	var left := reach_arm(body*Vector2(-24,-44),low)
 	part(c,2,right,Rect2(-20,-13,40,73),true)
 	part(c,1,body,Rect2(-39,-64,78,86))
-	weapon(c,1 if grip.has(1) else 0,right*Vector2(3,48),high_angle,depth)
+	weapon(c,0 if grip.has(0) else 1,right*Vector2(3,48),high_angle,depth)
 	part(c,2,right,Rect2(-20,-13,40,73),true)
-	if dual: weapon(c,0,left*Vector2(3,48),low_angle)
+	if dual: weapon(c,1,left*Vector2(3,48),low_angle)
 	part(c,2,left,Rect2(-20,-13,40,73))
 	draw_shield(c,left*Vector2(3,48),action,n)
 	face(c,head)
@@ -569,7 +675,7 @@ func frame(c: CanvasItem, action: String, n: int, feet: Vector2, size: float, fl
 	var stride := action=="move"
 	var lean := deg_to_rad(p[2])
 	var hip := Vector2(p[0],-65+p[1])
-	if dead and n>=4: hip.y = [-42,-46,-55,-53][n-4]
+	if dead: hip.y = between([-65,-59,-44,-28,-42,-46,-55,-53],n)
 	var body := Transform2D(lean,hip)
 	var head := Transform2D(lean+deg_to_rad(p[3]),body*Vector2(-6 if kind in STRIKES or kind in SINGLE else 4,-100))
 	base = Transform2D(0,Vector2(-size if flip else size,size),0,feet)
@@ -577,7 +683,14 @@ func frame(c: CanvasItem, action: String, n: int, feet: Vector2, size: float, fl
 	for i in [1,0]:
 		var leg := Transform2D(deg_to_rad(p[4+i]),hip+Vector2(10 if i else -10,0))
 		var length := 65.0
-		if not dead:
+		if not dead and not stride:
+			# The weight shifts over planted feet during anticipation and release.
+			var spread := 27.0 if hit else 22.0
+			var foot := Vector2(spread if i else -spread,-p[9+i])
+			var delta := foot-leg.origin
+			leg = Transform2D(delta.angle()-PI/2,leg.origin)
+			length = delta.length()
+		elif stride:
 			length = clampf((-hip.y-p[9+i])/maxf(0.5,cos(leg.get_rotation())),45,81)
 		part(c,3,leg,Rect2(-19,-10,40,length+10),i==1)
 	if kind in STRIKES:
@@ -587,15 +700,11 @@ func frame(c: CanvasItem, action: String, n: int, feet: Vector2, size: float, fl
 		single_frame(c,action,n,body,head)
 		return
 	# Only archery carry poses and unarmed characters reach this path.
-	var bow := kind=="bow" and not dead
+	var bow := kind=="bow"
 	var a: float = p[6]
 	var b: float = p[7]
-	var angle: float = p[8]
-	if bow:
-		b = -76+p[7]*0.06
-		a = -48
-		angle = -85
-	elif stride:
+	var angle := -86.0
+	if stride:
 		a = 22+p[6]*0.32
 		b = -24+p[7]*0.22
 	elif hit and n<4:
@@ -607,18 +716,26 @@ func frame(c: CanvasItem, action: String, n: int, feet: Vector2, size: float, fl
 	var left := Transform2D(deg_to_rad(a),body*Vector2(-24,-44)+Vector2(18,22) if drive else body*Vector2(-24,-44))
 	var right := Transform2D(deg_to_rad(b),body*Vector2(24,-44))
 	if bow:
-		right.y *= 1.73+maxf(0.0,lean)*0.62
-		left.y *= 1.39
-	if shield and dead: left = reach_arm(body*Vector2(-24,-44),FALL_GUARD[n])
-	var hand := left*Vector2(3,48)
+		var cycle := between([-3,-5,-3,0,3,5,3,0],n) if stride else 0.0
+		var palm := body*Vector2(108+cycle,-23+cycle*0.45)
+		right = reach_arm(body*Vector2(24,-44),palm)
+		left = reach_arm(body*Vector2(-24,-44),body*Vector2(16-cycle,-8))
+		angle = -75+cycle*0.65
+		if dead:
+			var collapse := between([0,0.12,0.3,0.53,0.72,0.91,1,0.98],n)
+			right = reach_arm(body*Vector2(24,-44),Vector2(108,-88).lerp(Vector2(50,19),collapse))
+			angle = lerpf(-75,23,collapse)
+	if shield:
+		var guard := body*Vector2(-34,-6)
+		if hit: guard = shield_wrist(n)
+		elif dead: guard = FALL_GUARD[n].lerp(FALL_GUARD[mini(n+1,7)],phase)
+		left = reach_arm(body*Vector2(-24,-44),guard)
 	var off := right*Vector2(3,48)
-	if dead and n>=3: angle = [113,139,164,180,178][n-3]
 	part(c,2,right,Rect2(-20,-13,40,73),true)
 	part(c,1,body,Rect2(-39,-64,78,86))
 	if bow:
-		weapon(c,0,off,angle)
+		weapon(c,0,off,angle,between([1,1,0.92,0.75,0.6,0.47,0.43,0.45],n) if dead else 1.0)
 		part(c,2,right,Rect2(-20,-13,40,73),true)
-	if not bow: weapon(c,0,hand,angle)
 	part(c,2,left,Rect2(-20,-13,40,73))
 	draw_shield(c,left*Vector2(3,48),action,n)
 	face(c,head)

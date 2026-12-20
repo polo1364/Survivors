@@ -176,6 +176,11 @@ func _paint() -> void:
 			target.x = 422
 			pos.x = 363
 			width = 310
+	# Sky attacks land on the target, not halfway between the caster and the target.
+	if job==0 and slot==15 or job==9 and slot==14:
+		pos = target - Vector2(0, 92 + 135 * pow(maxf(0.0, 1.0 - 2.0*t), 2))
+		width = 222
+		impact_time = DURATION * 0.5
 	var age := elapsed - impact_time
 	var hit := age >= 0 and age < 0.16
 	_stage.draw_style_box(UiStyle.box(Color("#10283e"), 22, 2, UiStyle.MOSS), Rect2(0,-54,698,458))

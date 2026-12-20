@@ -354,7 +354,7 @@ func _input(event: InputEvent) -> void:
 		if key == KEY_ESCAPE or (key == KEY_I and panel_open == "gear") or (key == KEY_J and panel_open == "jobs") or (key == KEY_C and panel_open == "character") or (key == KEY_T and panel_open == "talent"):
 			close_panel()
 		elif key == KEY_Q and panel_open == "menu":
-			get_tree().quit()
+			get_node("/root/Sounds").quit_game()
 		elif key == KEY_B and panel_open == "menu":
 			get_tree().change_scene_to_file(TITLE_SCENE)
 		return

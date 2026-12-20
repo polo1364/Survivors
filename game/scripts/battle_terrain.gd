@@ -134,12 +134,36 @@ func visible_cells() -> Array:
 
 func draw_floor() -> void:
 	var cells := visible_cells()
+	var items := []
 	for area in cells:
-		for d in area.decals: paint(layout.decals[d.kind],d,d.size,0.9)
+		for d in area.decals: items.append([layout.decals[d.kind],d,d.size,0.9])
 	for area in cells:
 		for p in area.props:
 			var def: Dictionary = layout.props[p.kind]
-			if def.get("flat",false): paint(def.file,p,def.h*p.s,1)
+			if def.get("flat",false): items.append([def.file,p,def.h*p.s,1.0])
+	# Quads only share a draw call when the same texture is drawn back to back.
+	# Draw one texture at a time, holding back any piece that overlaps something
+	# still waiting, so every overlap keeps its original order.
+	var left := range(items.size())
+	while not left.is_empty():
+		var file: String = items[left[0]][0]
+		var waiting: Array[Rect2] = []
+		var rest := []
+		for i in left:
+			var item: Array = items[i]
+			var area := Rect2(item[1].x-item[2]/2.0,item[1].y-item[2]/2.0,item[2],item[2])
+			var held: bool = item[0]!=file
+			if not held:
+				for other in waiting:
+					if other.intersects(area):
+						held = true
+						break
+			if held:
+				waiting.append(area)
+				rest.append(i)
+			else:
+				paint(item[0],item[1],item[2],item[3])
+		left = rest
 
 
 func update_scenery() -> void:

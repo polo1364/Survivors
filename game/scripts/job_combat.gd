@@ -119,7 +119,19 @@ func draw_fx(slot: int, point: Vector2, width: float, age: float, angle := 0.0) 
 
 func _draw() -> void:
 	for v in visuals:
-		draw_fx(v.slot,v.pos,v.width,(clock-v.start)/v.duration,v.angle)
+		var age: float = (clock-v.start)/v.duration
+		if v.has("from"):
+			if age<0: continue
+			var d: Vector2 = v.pos-v.from
+			var normal := d.orthogonal().normalized()*minf(d.length()*0.14,17)
+			var path := PackedVector2Array([v.from,v.from+d*0.32+normal,v.from+d*0.45-normal,v.from+d*0.7+normal*.6,v.pos])
+			draw_polyline(path,Color(0.38,0.32,1,1-age),8,true)
+			draw_polyline(path,Color(0.8,1,1,1-age),3,true)
+			SkillFx.burst_frame(self,45,v.pos,54,age,0,1-age)
+		elif v.has("explosion"):
+			SkillFx.burst_frame(self,13 if v.slot==10 else 30,v.pos,v.width,age,0,1-age)
+		else:
+			draw_fx(v.slot,v.pos,v.width,age,v.angle)
 	for shot in shots:
 		var slot: int = 0 if job==14 and shot.size<=42 else shot.slot
 		var tint := Color(SkillFx.JOBS[job][shot.slot].color)
@@ -128,7 +140,8 @@ func _draw() -> void:
 			at = player.attack_origin().lerp(at,(clock-shot.start)/0.08)
 		draw_line(at-shot.dir*16,at,tint,3,true)
 		draw_circle(at,3,Color.WHITE)
-		draw_fx(slot,at,shot.size,fmod((clock-shot.start)*3.5,1.0),shot.dir.angle())
+		var rotation_offset := 1.14 if job==9 and slot==10 else 0.0
+		draw_fx(slot,at,shot.size,fmod((clock-shot.start)*3.5,1.0),shot.dir.angle()+rotation_offset)
 	for unit in allies:
 		draw_fx(unit.slot,unit.pos,110 if unit.slot==10 else 82,0.45+0.18*sin(clock*6))
 	for trap in traps:
@@ -373,6 +386,7 @@ func area(s: SkillBase, pos: Vector2, radius: float, damage: float, slot: int, f
 	var reach := s.scaled(radius)
 	var targets := enemies.get_in_radius(pos,reach)
 	fx(slot,pos,reach*2.3)
+	if job==9 and slot in [1,10]: visuals.back().explosion = true
 	for e in targets:
 		s.hit(e,false,0,damage/s.base_damage,0,fixed)
 	return targets
@@ -675,7 +689,7 @@ func attack(s: JobSkill) -> int:
 	var dir := origin.direction_to(pos) if pos!=origin else Vector2.RIGHT
 	if slot>0:
 		var ultimate := 10+floori((slot-1)/3.0)
-		if loadout.has(Jobs.card(job,ultimate)):
+		if loadout.has(Jobs.card(job,ultimate)) and not (job==9 and slot==1):
 			fx(ultimate,pos,112)
 	if job==1 and player.advanced and combo>=15:
 		fire(s,origin,dir,350,0.4,3,7)
@@ -799,13 +813,17 @@ func attack(s: JobSkill) -> int:
 				s.hit(e,false,0,3 if e.root_left>0 and has_card("暴風雪") else 1)
 		"連鎖閃電":
 			var hit := []
+			var previous := origin
 			for i in (6 if has_card("雷電精通") else 4):
 				if not target: break
 				hit.append(target)
 				pos = target.position
 				s.hit(target)
 				if has_card("感電"): weaken(target,0.15,4)
-				fx(7,pos,157)
+				fx(7,pos,157,0,0.22)
+				visuals.back().from = previous
+				visuals.back().start += i*0.018
+				previous = pos
 				target = nearest(pos,150,hit)
 			if has_card("雷暴"): area(s,pos,80,20,12)
 		"時停場":

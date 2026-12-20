@@ -9,6 +9,7 @@ const ELITE_RING := Color(1.0, 0.78, 0.25, 0.85)
 
 ## 種類（GameData.ENEMIES 的鍵）與行為。
 var stage_art: Texture2D
+var trial_sprite := ""
 static var _shadow: GradientTexture2D
 
 
@@ -80,6 +81,11 @@ var anim := AnimState.new("mossball", "move")
 var facing_left := false
 ## 已經死亡、正在播死亡動作；這段時間不再有碰撞與傷害。
 var dying := false
+# EnemyManager owns these effects. AdvancedBattle supplies its own world-space commands.
+var meadow_fx := false
+var sprouting := 0.0
+const MEADOW_DEATH := {"mossball":0,"flea":1,"tick":2,"sporecap":3,"bloater":24,"molter":18,"molter_larva":19,"tick_king":20,"spore_tree":21,"horn_king":22}
+const MEADOW_ATTACK := {"mossball":26,"flea":27,"tick":28,"sporecap":23,"molter":5,"molter_larva":6}
 
 var _flash_left := 0.0
 var _flash_color := Color.WHITE
@@ -90,6 +96,7 @@ var _fade := 0.0
 ## 套用某一種敵人的資料。elite 為真時是精英怪。
 func setup(enemy_kind: String, elapsed: float, elite: bool = false, definition: Dictionary = {}) -> void:
 	spawn_serial += 1
+	sprouting = 0.0
 	blight_time = 0.0
 	blight_dps = 0.0
 	slow_left = 0
@@ -256,6 +263,9 @@ func apply_forced_motion(delta: float) -> bool:
 ## 每幀推進動作與閃光；畫面有變化時才重畫。
 func update_visual(delta: float) -> void:
 	var redraw := anim.advance(delta)
+	if meadow_fx and (anim.action!="move" or sprouting>0):
+		sprouting = maxf(0, sprouting-delta)
+		redraw = true
 	if not dying and anim.action != "move" and anim.finished():
 		anim.play("move")
 		redraw = true
@@ -316,6 +326,15 @@ func _draw() -> void:
 	if swell > 1.0:
 		# 快爆炸時越來越紅，提醒玩家走開。
 		tint = tint.lerp(Color(1.6, 0.5, 0.4), swell - 1.0)
+	if trial_sprite!="":
+		var pose := "death" if dying else "attack" if anim.action=="attack" else "move"
+		var tex := SpriteLibrary.texture("battle/"+trial_sprite+"_"+pose+".webp")
+		if tex:
+			var frame := mini(anim.frame(),int(tex.get_width()/256)-1)
+			draw_set_transform(Vector2.ZERO,0,Vector2(-1 if facing_left else 1,1))
+			draw_texture_rect_region(tex,Rect2(-62.5,-110.5,125,125),Rect2(frame*256,0,256,256),tint)
+			draw_set_transform(Vector2.ZERO)
+			return
 	if stage_art:
 		var pose := 3 if dying else 2 if anim.action=="attack" or boss_state!="idle" else 1 if anim.action=="move" and speed>0 and anim.frame()%2==1 else 0
 		var size := radius * HEIGHT_PER_RADIUS * swell
@@ -329,6 +348,7 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO)
 		return
 	if SpriteLibrary.draw_frame(self, anim.character, anim.action, anim.frame(), radius*0.5, radius * HEIGHT_PER_RADIUS * swell, facing_left, tint):
+		if meadow_fx: _draw_meadow()
 		return
 
 	# 圖片不存在時畫佔位圖形；死亡時逐漸變淡。
@@ -343,6 +363,28 @@ func _draw() -> void:
 	color.a = alpha
 	draw_circle(Vector2.ZERO, radius * swell, outline)
 	draw_circle(Vector2.ZERO, radius * swell - 2.0, color)
+
+
+func _draw_meadow() -> void:
+	var point := Vector2(0,-radius*2)
+	var t := clampf(anim.time/maxf(anim.duration(),0.01),0,1)
+	if dying:
+		SkillFx.burst_frame(self,MEADOW_DEATH[kind],point,7*radius,t,0,1-t)
+		return
+	if is_elite:
+		SkillFx.burst_frame(self,46,point-Vector2(0,radius*2.6),radius*1.6,t)
+	if sprouting>0:
+		SkillFx.burst_frame(self,10,point,82,1-sprouting*2,0,sprouting*2)
+	if fuse_left>=0:
+		var reach := GameData.BOMBER_BLAST_RADIUS*(GameData.ELITE_SIZE_MULT if is_elite else 1.0)
+		draw_arc(Vector2.ZERO,reach,-PI/2,TAU-PI/2,48,Color("#eb592f"),3)
+		draw_arc(Vector2.ZERO,reach,-PI/2,TAU*(1-fuse_left/GameData.BOMBER_FUSE_TIME)-PI/2,48,Color("#ffeb87"),3)
+	elif boss_state=="dash":
+		SkillFx.burst_frame(self,29 if kind=="horn_king" else 44,dash_direction*radius,radius*3,t,dash_direction.angle())
+	elif anim.action=="attack" and MEADOW_ATTACK.has(kind):
+		SkillFx.burst_frame(self,MEADOW_ATTACK[kind],point,5*radius,t,PI if facing_left else 0.0,1-t)
+	elif anim.action=="hurt":
+		SkillFx.burst_frame(self,31+MEADOW_DEATH.keys().find(kind),point,radius*4,t,0,1-t)
 
 
 ## 頭上的血條：深色底、墨色外框，紅色的部分是剩下的生命。
@@ -370,7 +412,11 @@ func _draw_warning() -> void:
 			for i in 5:
 				var tip := far * ((i + progress) / 5.0)
 				var back := tip - dash_direction * radius * 0.4
-				draw_polyline(PackedVector2Array([back + side * 0.55, tip, back - side * 0.55]), Color(1, 0.88, 0.52, 0.85), 3, true)
+				if meadow_fx and kind=="horn_king":
+					for sign_ in [-1,1]:
+						draw_polyline(PackedVector2Array([back+side*sign_*.7,back+side*sign_*.25,tip+side*sign_*.15]),Color("#ffcc73"),4,true)
+				else:
+					draw_polyline(PackedVector2Array([back + side * 0.55, tip, back - side * 0.55]), Color(1, 0.88, 0.52, 0.85), 3, true)
 		"stomp_windup":
 			var reach: float = active_move["radius"]
 			draw_arc(Vector2.ZERO, reach * progress, 0, TAU, 64, Color(1, 0.88, 0.52), 2, true)

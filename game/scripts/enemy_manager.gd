@@ -232,18 +232,18 @@ func _start_move(enemy: Enemy, move: String, to_player: Vector2, distance: float
 				var count: int = data["count"]
 				for index in count:
 					var direction := Vector2.from_angle(TAU * index / count)
-					projectiles.add_enemy_shot(enemy.position, enemy.position + direction, data["damage"], data["speed"])
+					projectiles.add_enemy_shot(enemy.position, enemy.position + direction, data["damage"], data["speed"]).ring = true
 		"sprout":
 			var count: int = data["count"]
 			for index in count:
 				var offset := Vector2.from_angle(rng.randf() * TAU) * (enemy.radius + GameData.TREE_SPROUT_DISTANCE)
-				spawn_at((enemy.position + offset).clamp(bounds.position, bounds.end), "sporecap")
+				spawn_at((enemy.position + offset).clamp(bounds.position, bounds.end), "sporecap").sprouting = 0.5
 
 
 ## 踏地：震波範圍內的玩家受到物理傷害。
 func _stomp(enemy: Enemy) -> void:
 	var reach: float = enemy.active_move["radius"]
-	_blasts.append([enemy.position, reach, BLAST_TIME])
+	_blasts.append([enemy.position, reach, BLAST_TIME, 7])
 	if enemy.position.distance_to(player.global_position) <= reach + Player.BODY_RADIUS:
 		player.try_hit(enemy.active_move["damage"], "physical")
 	queue_redraw()
@@ -305,7 +305,7 @@ func _explode(enemy: Enemy) -> void:
 	if enemy.dying:
 		return
 	var blast_radius := GameData.BOMBER_BLAST_RADIUS * (GameData.ELITE_SIZE_MULT if enemy.is_elite else 1.0)
-	_blasts.append([enemy.position, blast_radius, BLAST_TIME])
+	_blasts.append([enemy.position, blast_radius, BLAST_TIME, 4])
 	if enemy.position.distance_to(player.global_position) <= blast_radius + Player.BODY_RADIUS:
 		player.try_hit(enemy.damage, "physical")
 	if events: events.explosion(enemy,blast_radius)
@@ -408,6 +408,7 @@ func spawn_at(pos: Vector2, kind: String = "", elite: bool = false) -> Enemy:
 		enemy.visible = true
 
 	enemy.setup(kind, elapsed, elite,stage.definition(kind))
+	enemy.meadow_fx = stage.number==1 and Enemy.MEADOW_DEATH.has(kind)
 	enemy.position = pos
 	enemy.reset_visual(rng.randf())
 	if events: events.spawned(enemy)
@@ -512,6 +513,9 @@ func _draw() -> void:
 	for blast in _blasts:
 		var progress: float = 1.0 - blast[2] / BLAST_TIME
 		var blast_radius: float = blast[1]
+		if stage.number==1:
+			SkillFx.burst_frame(self,blast[3],blast[0],blast_radius*2,progress,0,1-progress)
+			continue
 		for i in 12:
 			var ray := Vector2.from_angle(TAU * i / 12.0) * blast_radius
 			var start := ray * (0.25 + progress * 0.7)

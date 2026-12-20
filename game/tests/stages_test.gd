@@ -34,6 +34,8 @@ func run() -> void:
 	save = root.get_node("SaveData")
 	save.path = "user://stage_campaign_test.json"
 	save.reset()
+	# 本測試直接操作 EnemyManager。避免城鎮發放進階裝備後改走 AdvancedBattle。
+	save.inventory.starters[save.selected_job] = true
 	set_meta("basic_attack_off",true)
 	check(save.stage_open(1) and not save.stage_open(2) and not save.stage_open(7),"初始解鎖")
 	for number in range(1,7):

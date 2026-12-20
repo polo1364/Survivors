@@ -170,7 +170,7 @@ CLS_HOOK.warlock = {
     const r = WL_SPREAD_R[Math.min(2, P.job)] * G.st.area;
     let best = null, bd = r;
     for (const o of G.enemies) { if (o === e || o.dead || o.under) continue; const d = Math.hypot(o.x - e.x, o.y - e.y) + (wlCursed(o) ? 60 : 0); if (d < bd) { bd = d; best = o; } }
-    if (best) { wlCurse(best, e.wlC.id, P.job >= 1 ? e.wlC.n : 1); G.wlpops.push({ x1: e.x, y1: e.y, x2: best.x, y2: best.y, t: 0 }); }
+    if (best) { wlCurse(best, e.wlC.id, P.job >= 1 ? e.wlC.n : 1); G.wlpops.push({ spread: true, x1: e.x, y1: e.y, x2: best.x, y2: best.y, t: 0 }); }
     e.wlC = null;
     if (S.hexM) G.wlbooms.push({ x: e.x, y: e.y, t: -0.1 });   // 排進佇列，下一格才炸（連鎖時不會一口氣遞迴到底）
   },
@@ -363,7 +363,8 @@ CLS_HOOK.warlock = {
     for (const m of G.wlmires) {
       const k = Math.min(1, m.t / 0.3) * Math.min(1, (m.dur - m.t) / 0.5);
       ctx.save(); ctx.translate(m.x, m.y); ctx.scale(1, 0.72); ctx.globalAlpha = 0.6 * k;
-      if (ready(mi)) { ctx.rotate(now * 0.15 + m.x); ctx.drawImage(mi, -m.r, -m.r, m.r * 2, m.r * 2); }
+      if (ctx.skillFrame) ctx.skillFrame(mi.file, G.skills.rotmire ? 12 : 7, 0, 0, m.r * 2.45);
+      else if (ready(mi)) { ctx.rotate(now * 0.15 + m.x); ctx.drawImage(mi, -m.r, -m.r, m.r * 2, m.r * 2); }
       else { ctx.fillStyle = 'rgba(70,110,50,.35)'; ctx.strokeStyle = 'rgba(40,70,30,.8)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, m.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
       ctx.restore();
     }
@@ -372,13 +373,15 @@ CLS_HOOK.warlock = {
     if (f) {
       const k = Math.min(1, f.t / 0.3) * Math.min(1, (f.dur - f.t) / 0.4);
       ctx.save(); ctx.translate(P.x, P.y); ctx.scale(1, 0.72); ctx.globalAlpha = 0.5 * k;
-      if (ready(fi)) { ctx.rotate(-now * 0.3); ctx.drawImage(fi, -f.r, -f.r, f.r * 2, f.r * 2); }
+      if (ctx.skillFrame) ctx.skillFrame(fi.file, 16, 0, 0, f.r * 2.45);
+      else if (ready(fi)) { ctx.rotate(-now * 0.3); ctx.drawImage(fi, -f.r, -f.r, f.r * 2, f.r * 2); }
       else { ctx.strokeStyle = 'rgba(160,96,216,.9)'; ctx.fillStyle = 'rgba(160,96,216,.15)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, f.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
       ctx.restore();
     }
     // 鬼門：一道直立的紫黑色門縫
     for (const g of G.wlgates) {
       const k = Math.min(1, g.t / 0.25) * Math.min(1, (g.dur - g.t) / 0.3), h = 90 * k, w = 34 * k;
+      if (ctx.skillFrame) { ctx.skillFrame(gi.file, 15, g.x, g.y - 40, 154 * k); continue; }
       ctx.save(); ctx.globalAlpha = 0.9;
       ctx.fillStyle = '#2a1238'; ctx.strokeStyle = '#a060d8'; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.ellipse(g.x, g.y - 40, w, h / 2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -389,6 +392,7 @@ CLS_HOOK.warlock = {
     for (const o of G.enemies) {
       if (o.dead || !wlCursed(o)) continue;
       const n = o.wlC.n, y = o.y - o.h - 8 + Math.sin(now * 4 + o.x) * 2;
+      if (ctx.curseMark) { ctx.curseMark(o.x, y, n, o.rank || o.elite); continue; }
       ctx.save(); ctx.globalAlpha = 0.85; ctx.strokeStyle = '#2a1238'; ctx.fillStyle = '#b070e0'; ctx.lineWidth = 2;
       for (let i = 0; i < n; i++) { const x = o.x + (i - (n - 1) / 2) * 10; ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x + 4, y); ctx.lineTo(x, y + 6); ctx.lineTo(x - 4, y); ctx.closePath(); ctx.fill(); ctx.stroke(); }
       ctx.restore();
@@ -396,6 +400,8 @@ CLS_HOOK.warlock = {
     // 詛咒飛過去的線、傳染的線
     for (const p of G.wlpops) {
       const k = p.t / 0.3;
+      if (ctx.accent && G.wlpops.length > 18 && !ctx.accent(p.x2, p.y2)) continue;
+      if (ctx.skillFrame) ctx.skillFrame(fi.file, p.burst ? 14 : p.spread ? 2 : G.skills.doom ? 10 : 1, p.x2, p.y2 - 21, 74, Math.min(11, Math.floor(k * 12)));
       ctx.save(); ctx.globalAlpha = 0.7 * (1 - k); ctx.strokeStyle = '#b070e0'; ctx.lineWidth = p.burst ? 6 : 3; ctx.setLineDash(p.burst ? [] : [6, 5]);
       ctx.beginPath(); ctx.moveTo(p.x1, p.y1 - 20); ctx.lineTo(p.x2, p.y2 - 20); ctx.stroke(); ctx.restore();
     }
@@ -403,13 +409,15 @@ CLS_HOOK.warlock = {
     for (const b of G.wlbolts) {
       const sz = b.kind === 'big' ? 76 : b.kind === 'mini' ? 30 : 46;
       ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.ang); ctx.globalAlpha = Math.min(1, (b.life - b.t) / 0.3);
-      if (ready(gi)) ctx.drawImage(gi, -sz / 2, -sz / 2, sz, sz);
+      if (ctx.skillFrame) ctx.skillFrame(gi.file, b.kind === 'mini' && b.id === 'wraithbolt' ? 5 : 4, 0, 0, sz * 1.32);
+      else if (ready(gi)) ctx.drawImage(gi, -sz / 2, -sz / 2, sz, sz);
       else { ctx.fillStyle = '#bff0f4'; ctx.strokeStyle = '#1e3a40'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, sz * 0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
       ctx.restore();
     }
     // 咒符
     for (const a of G.wlshots) {
       ctx.save(); ctx.translate(a.x, a.y - 18); ctx.rotate(a.ang + Math.sin(a.spin) * 0.3);
+      if (ctx.skillFrame) { ctx.skillFrame(fi.file, jobTier() ? 13 : 0, 0, 0, 43); ctx.restore(); continue; }
       ctx.fillStyle = a.mark ? '#f0d8ff' : '#f4ead0'; ctx.strokeStyle = '#2a1238'; ctx.lineWidth = 2;
       ctx.fillRect(-9, -5, 18, 10); ctx.strokeRect(-9, -5, 18, 10);
       ctx.strokeStyle = '#a040c0'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(5, 0); ctx.moveTo(0, -3); ctx.lineTo(0, 3); ctx.stroke();

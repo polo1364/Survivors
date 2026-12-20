@@ -126,6 +126,18 @@ static func gear_lines(g: Dictionary, base: Dictionary, offhand: bool) -> Array:
 	return result
 
 
+static func socket_lines(g: Dictionary) -> Array[String]:
+	var rules := Advancement.data
+	var body: Array[String] = []
+	body.append("卡槽   %d / %d"%[g.cards.size(),LootData.sockets(g)])
+	for id in g.cards:
+		var key: String = LegacyIds.CARDS.find_key(id)
+		var effect: Dictionary = rules.cards.get(key,{})
+		var text: String = rules.cardSources[key][3] if rules.bases.has(g.get("legacy_base","")) else LootData.describe(LootData.CARDS[id].stats)
+		body.append("◆ "+LootData.CARDS[id].name+" · "+text+("【"+effect.name+"】" if not effect.is_empty() else ""))
+	return body
+
+
 static func gear_hint(b: Button, g: Dictionary, offhand := false) -> void:
 	var body := ["%s  ·  T%d   %s %d"%[GameData.TIER_NAMES[g.q],g.stage,b.tr("裝備分數"),LootData.score(g)]]
 	var slot: String = LootData.BASE[g.id].slot
@@ -188,18 +200,16 @@ static func gear_hint(b: Button, g: Dictionary, offhand := false) -> void:
 	for a in g.get("afx",[]):
 		var affix: Dictionary = Advancement.data.affixes[a.id]
 		title += "・"+b.tr(a.get("fz",affix.name))
-		body.append("✦ "+b.tr(affix.name)+" · "+b.tr(Advancement.affix_text(a,g.q)))
+		body.append("✦ "+b.tr(affix.name)+" · 擲到 %d%% · "%roundi(a.p*100)+b.tr(Advancement.affix_text(a,g.q)))
 		if a.has("fz"):
 			var pair := [a.id,a.fz2]
 			pair.sort()
 			var result: Dictionary = Advancement.data.fusions["+".join(pair)]
 			body.append("✦ "+b.tr(result.name)+" · "+b.tr(result.text))
-	body.append("卡槽   %d / %d"%[g.cards.size(),LootData.sockets(g)])
-	for id in g.cards:
-		var key: String = LegacyIds.CARDS.find_key(id)
-		var effect: Dictionary = rules.cards.get(key,{})
-		var text: String = rules.cardSources[key][3] if not base.is_empty() else LootData.describe(LootData.CARDS[id].stats)
-		body.append("◆ "+LootData.CARDS[id].name+" · "+text+("【"+effect.name+"】" if not effect.is_empty() else ""))
+			if a.fz2!=a.id:
+				var secondary := {"id":a.fz2,"p":0.0}
+				body.append("✦ "+b.tr(Advancement.data.affixes[a.fz2].name)+" · 最低值 · "+b.tr(Advancement.affix_text(secondary,g.q)))
+	body.append_array(socket_lines(g))
 	b.set_meta("hint_sheet",[title,"\n".join(body),LootData.icon(g),tier_color(g.q)])
 
 
@@ -349,10 +359,10 @@ static func icon_slot(size: float, radius: int, background: Color, border_width:
 
 
 ## 設定圖示格的內容。icon_file 為空字串代表空格，顯示 placeholder。
-static func set_icon(slot: Panel, icon_file: String, placeholder: String = "") -> void:
+static func set_icon(slot: Panel, icon_file: String, placeholder: String = "", image: Texture2D = null) -> void:
 	var picture: TextureRect = slot.get_node("Picture")
 	var fallback: Label = slot.get_node("Fallback")
-	var image: Texture2D = SpriteLibrary.texture(icon_file) if icon_file != "" else null
+	if not image and icon_file != "": image = SpriteLibrary.texture(icon_file)
 	picture.texture = image
 	picture.visible = image != null
 	fallback.visible = image == null

@@ -28,8 +28,7 @@ const MODEL_SCALE := 0.38
 
 
 func attack_origin(guard := false) -> Vector2:
-	var n := HeroMotion.index("attack",anim.time)
-	var tip := model.attack_point(n,guard)*MODEL_SCALE
+	var tip := model.timed_attack_point(anim.time,guard)*MODEL_SCALE
 	if facing_left: tip.x = -tip.x
 	return position+Vector2(0,8.0 if terrain else FEET_Y)+tip
 

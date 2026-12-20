@@ -53,6 +53,19 @@ func run():
 	for i in 40: await physics_frame
 	var battle: AdvancedBattle = current_scene.get_node("AdvancedBattle")
 	assert(battle.state.t>=7)
+	# Promoted jobs use art slot 13 for their basic attack.
+	assert(battle.journal.data.bar[0][0]==13)
+	var sword: Dictionary = save.inventory.gear["1"]
+	var original_slots: int = sword.slots
+	sword.slots = 4
+	for card in ["guard_captain","left_heart","flayer","blight_heart"]:
+		sword.cards.append(LegacyIds.CARDS[card])
+		if sword.cards.size()>=3:
+			var hint: String = battle.journal.skill_hint(0)[1]
+			assert(hint.ends_with("\n".join(UiStyle.socket_lines(sword))))
+			assert(hint.contains("爆擊率 +3%【剝鱗】"))
+	sword.cards.clear()
+	sword.slots = original_slots
 	battle.toggle()
 	assert(battle.paused)
 	battle.step({"action":"leave"})
@@ -109,4 +122,4 @@ func run():
 	battle.step({"action":"leave"})
 	assert(save.gold==money and save.total_runs==1 and not save.legacy.has("run"))
 	print("advanced integration ok")
-	quit()
+	root.get_node("Sounds").quit_game()

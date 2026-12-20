@@ -121,6 +121,7 @@ function enTurretEnd(t, quiet) {
 }
 // 爆炸（榴彈、地雷、小炸彈）。ratio：傷害倍率；id：算在哪一招
 function enBoom(x, y, r, base, id, small) {
+  if (typeof BattleCanvas !== 'undefined' && id === 'mine') addFx('fx_engineer_1.webp', x, y, r * 2, 0, 0.3, false, 0, 'mine');
   const S = G.skills, ex = enExtra(id), hit = enNear(x, y, r);
   for (const o of hit) { hitEnemy(o, base, id, false, ex); if (!o.dead && id === 'grenade') enVuln(o, 0.03 * tl('bomb', 'specB2')); }
   addRing(x, y, r * 0.2, r, 0.3, '#f08a3a', small ? 6 : 9); addParts(x, y - 8, small ? 6 : 12, '#ffc060', 260, 0.4, small ? 4 : 5);
@@ -410,6 +411,7 @@ CLS_HOOK.engineer = {
     // 地雷
     for (const m of G.enmines) {
       const k = Math.min(1, m.t / 0.3);
+      if (ctx.skillFrame) { ctx.skillFrame(ti.file, 5, m.x, m.y - 9, 60, Math.floor(k * 2)); continue; }
       ctx.save(); ctx.translate(m.x, m.y); ctx.scale(k, 0.65 * k);
       ctx.fillStyle = '#5a5f66'; ctx.strokeStyle = '#1a1c20'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.fillStyle = Math.floor(now * 3 + m.x) % 2 ? '#ff5040' : '#8a2a20'; ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -428,7 +430,12 @@ CLS_HOOK.engineer = {
       const k = Math.min(1, t.t / 0.25) * Math.min(1, (t.life - t.t) / 0.25), sz = (t.kind === 'rail' ? 96 : t.heavy ? 64 : t.kind === 'auto' ? 46 : 54) * k;
       ctx.save(); ctx.translate(t.x, t.y);
       if (Math.cos(t.ang) < 0) ctx.scale(-1, 1);
-      if (ready(ti)) ctx.drawImage(ti, -sz / 2, -sz * 0.82, sz, sz);
+      if (ctx.skillFrame) {
+        const slot = t.kind === 'rail' ? 14 : t.heavy ? 10 : 1;
+        ctx.translate(0, -sz * 0.32);
+        ctx.rotate(Math.atan2(Math.sin(t.ang), Math.abs(Math.cos(t.ang))) + (slot === 10 ? 0.56 : 0));
+        ctx.skillFrame(ti.file, slot, 0, 0, sz * 1.32);
+      } else if (ready(ti)) ctx.drawImage(ti, -sz / 2, -sz * 0.82, sz, sz);
       else { ctx.fillStyle = '#c8a050'; ctx.strokeStyle = '#2a2010'; ctx.lineWidth = 2.5; ctx.fillRect(-sz * 0.2, -sz * 0.6, sz * 0.4, sz * 0.4); ctx.strokeRect(-sz * 0.2, -sz * 0.6, sz * 0.4, sz * 0.4); ctx.fillRect(0, -sz * 0.48, sz * 0.5, sz * 0.12); }
       ctx.restore();
       if (t.heavy || t.kind === 'rail') { ctx.save(); ctx.globalAlpha = 0.5; ctx.strokeStyle = t.kind === 'rail' ? '#6ad0ff' : '#f0a040'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(t.x, t.y, sz * 0.45, sz * 0.2, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
@@ -436,6 +443,7 @@ CLS_HOOK.engineer = {
     // 拋物線上的炸彈、黏住的炸彈
     for (const l of G.enlobs) {
       const k = Math.min(1, l.t / l.dur), x = l.sx + (l.x - l.sx) * k, y = l.sy + (l.y - l.sy) * k - Math.sin(k * Math.PI) * (l.kind === 'mini' ? 30 : 70), r = l.kind === 'mini' ? 6 : 9;
+      if (ctx.skillFrame) { ctx.skillFrame(ti.file, 4, x, y - 8, r * 5, Math.min(11, Math.floor(k * 12))); continue; }
       ctx.save(); ctx.fillStyle = '#2e3238'; ctx.strokeStyle = '#0c0e10'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y - 8, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#ffb030'; ctx.beginPath(); ctx.arc(x + r * 0.7, y - 8 - r, 3, 0, Math.PI * 2); ctx.fill(); ctx.restore();
     }
@@ -446,7 +454,8 @@ CLS_HOOK.engineer = {
     for (const d of G.endrones) {
       ctx.save(); ctx.translate(d.x, d.y + Math.sin(now * 5 + d.x) * 2);
       if (Math.cos(d.ang) < 0) ctx.scale(-1, 1);
-      if (ready(di)) ctx.drawImage(di, -19, -19, 38, 38);
+      if (ctx.skillFrame) ctx.skillFrame(di.file, 7, 0, 0, 49);
+      else if (ready(di)) ctx.drawImage(di, -19, -19, 38, 38);
       else { ctx.fillStyle = '#7ac8f0'; ctx.strokeStyle = '#10283a'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
       ctx.restore();
     }

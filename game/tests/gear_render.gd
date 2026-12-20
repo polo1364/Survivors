@@ -1,7 +1,9 @@
 extends SceneTree
 ## Offscreen regression run. Every visual in every slot on all 90 rigs.
 ## Four actions are drawn by the production renderer, one row per loadout.
-const CELL := 128
+# Keep the full extended lance inside its tile in both directions.
+const CELL := 160
+const FEET := Vector2(CELL/2,100)
 const ROWS := 10
 var body_pairs := false
 var weapon_pairs := false
@@ -18,7 +20,7 @@ var face_probes: Array[Vector2i] = []
 var reference: Image
 var eye_checks := 0
 var combinations := 0
-var proof := Image.create_empty(128*12,128*8,false,Image.FORMAT_RGBA8)
+var proof := Image.create_empty(CELL*12,CELL*8,false,Image.FORMAT_RGBA8)
 
 
 func _initialize() -> void:
@@ -43,7 +45,7 @@ func paint() -> void:
 		var col := 0
 		for action in ["idle","move","attack","death"]:
 			for n in HeroMotion.POSES[action].size():
-				rig.frame(surface,action,n,Vector2(col*CELL+61,row*CELL+100),0.25,mirrored)
+				rig.frame(surface,action,n,Vector2(col,row)*CELL+FEET,0.25,mirrored)
 				col += 1
 
 
@@ -115,7 +117,7 @@ func locate_eyes(rig: HeroMotion) -> void:
 			var body := Transform2D(rig.body_lean(action,n),Vector2(p[0],y))
 			var head := body*Transform2D(deg_to_rad(p[3]),Vector2(-7 if shooting else (-6 if rig.kind in HeroMotion.STRIKES or rig.kind in HeroMotion.SINGLE else 4),-100))
 			var eye := (head*rig.eyes)*Vector2(-0.25 if mirrored else 0.25,0.25)
-			face_probes.append(Vector2i((Vector2(61,100)+eye).floor()))
+			face_probes.append(Vector2i((FEET+eye).floor()))
 
 
 func run() -> void:
