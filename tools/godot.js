@@ -20,7 +20,7 @@ if (target === 'start') {
   execFileSync(godot, [], options);
 } else {
   const web = target === 'web';
-  const PART = 128 * 1024 * 1024, packs = [];
+  const PART = 32 * 1024 * 1024, packs = [];
   if(!web) execFileSync(process.execPath,[path.join(__dirname,'build_desktop.js'),'--transfer-only'],options);
   const dir = path.join(dist, web ? 'web' : 'windows');
   const zip = path.join(dist, web ? 'RPG-Survivors-web.zip' : 'RPG-Survivors-windows-x64.zip');
@@ -71,9 +71,9 @@ if (target === 'start') {
     const scissor = 'blitOffscreenFramebuffer:context=>{var gl=context.GLctx;var prevScissorTest=gl.getParameter(3089);';
     if (source.split(scissor).length !== 2) throw new Error('Review Web offscreen blit with this Godot export template');
     // itch.io rejects browser games with any file over 200 MB. Ship the pack in
-    // parts and join them into the single stream the loader already expects.
+    // parts; web_pack.js checks each part's size and joins them into one buffer.
     const request = 'return fetch(file).then(function (response) {';
-    if (source.split(request).length !== 2) throw new Error('Review Web pack parts with this Godot export template');
+    if (source.split(request).length !== 2 || source.split('const loadingFiles = {};').length !== 2) throw new Error('Review Web pack parts with this Godot export template');
     const pack = path.join(dir,'index.pck');
     const data = fs.readFileSync(pack);
     for (const old of fs.readdirSync(dir)) if (/^index\.part\d+\.pck$/.test(old)) fs.rmSync(path.join(dir,old));
@@ -83,29 +83,12 @@ if (target === 'start') {
       packs.push(name);
     }
     fs.rmSync(pack);
-    const join = `return (file === 'index.pck' ? Promise.all(${JSON.stringify(packs)}.map((part) => fetch(part))).then(function (parts) {
-			if (parts.some((part) => !part.ok)) {
-				return new Response(null, { status: 404 });
-			}
-			let reader = parts.shift().body.getReader();
-			return new Response(new ReadableStream({
-				pull: async function (controller) {
-					for (;;) {
-						const result = await reader.read();
-						if (!result.done) {
-							controller.enqueue(result.value);
-							return;
-						}
-						if (!parts.length) {
-							controller.close();
-							return;
-						}
-						reader = parts.shift().body.getReader();
-					}
-				},
-			}));
-		}) : fetch(file)).then(function (response) {`;
-    fs.writeFileSync(loader,require('./web_gl_ids')(source).replace(request,() => join).replace(write,
+    const parts = packs.map((name,i) => ({name,at:i*PART,size:fs.statSync(path.join(dir,name)).size}));
+    const join = `if (file === 'index.pck') {
+			return (${require('./web_pack')})(${JSON.stringify(parts)}, ${data.length}, loadPackState, tracker[file]);
+		}
+		${request}`;
+    fs.writeFileSync(loader,require('./web_gl_ids')(source).replace(request,() => join).replace('const loadingFiles = {};','const loadingFiles = {};\n\tconst loadPackState = {};').replace(write,
       'FS.writeFile(path,new Uint8Array(buffer),{canOwn:path==="index.pck"&&buffer instanceof ArrayBuffer})')
       .replace(audio,'getAudioBuffer(){const b=this._audioBuffer;return b!=null&&b.numberOfChannels===this.numberOfChannels?b:this._duplicateAudioBuffer()}')
       .replace(scissor,scissor.replace('getParameter(3089)','isEnabled(3089)')));
