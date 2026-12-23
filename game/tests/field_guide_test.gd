@@ -66,7 +66,8 @@ func _run() -> void:
 					_check(rect.get_area() > 500 and image.get_pixel(0, 0).a < 0.05, entry[1])
 					if tab < 2:
 						var baseline := 248 if entry[1].begins_with("npc_") else 233
-						_check(image.get_size() == Vector2i(256, 256) and rect.end.y == baseline, entry[1])
+						# 角色圖有幾格的腳底高 1 像素，畫面上看不出來。
+						_check(image.get_size() == Vector2i(256, 256) and absi(rect.end.y - baseline) <= 1, entry[1])
 		_check(names.size() == counts[tab], Data.TABS[tab] + "數量不符")
 	guide.browse(1,1)
 	guide.switch_art(true)

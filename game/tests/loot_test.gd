@@ -122,6 +122,7 @@ func press(panel: InventoryPanel, text: String) -> void:
 
 
 func run() -> void:
+	create_timer(90,true,false,true).timeout.connect(func(): quit(99))
 	rng.seed = 192
 	save = root.get_node("SaveData")
 	save.path = "user://loot_system_test.json"
@@ -163,7 +164,9 @@ func run() -> void:
 	town.talk_to(town.npcs[1])
 	await click(town._service)
 	var panel: InventoryPanel = town._panels.gear
-	check(panel.visible and panel.selected==uid,"鐵匠開背包")
+	# 進城鎮時會配發並穿上起始武器，它排在最前面。
+	check(panel.visible and panel.selected==bag.worn.swordsman["武器"] and panel.selected!=uid,"鐵匠開背包")
+	panel.select(uid)
 	await press(panel,"穿戴")
 	await press(panel,"精煉")
 	check(bag.gear[uid].plus==1 and save.gold==750,"精煉")

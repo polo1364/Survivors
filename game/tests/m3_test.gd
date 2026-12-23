@@ -410,12 +410,17 @@ func _test_panels() -> void:
 	click.position = tree.node_rect(TalentData.node_def("spec_b")).get_center()
 	var spec_before := TalentData.level(live.talent_levels(JOB), "whirl", "spec_b")
 	tree._gui_input(click)
+	_check("只按下還沒放開時不會投入", TalentData.level(live.talent_levels(JOB), "whirl", "spec_b") == spec_before)
+	click.pressed = false
+	tree._gui_input(click)
 	_check("滑鼠左鍵點在節點上會投入 1 點", TalentData.level(live.talent_levels(JOB), "whirl", "spec_b") == spec_before + 1)
 	var empty_click := InputEventMouseButton.new()
 	empty_click.button_index = MOUSE_BUTTON_LEFT
 	empty_click.pressed = true
 	empty_click.position = Vector2(2, 2)
 	var spent_before := TalentData.spent(live.talent_levels(JOB))
+	tree._gui_input(empty_click)
+	empty_click.pressed = false
 	tree._gui_input(empty_click)
 	_check("點在節點之間的空白處沒有反應", TalentData.spent(live.talent_levels(JOB)) == spent_before)
 	live.talents[JOB].erase("whirl:spec_b")

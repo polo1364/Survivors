@@ -90,7 +90,7 @@ func _test_save() -> void:
 	_check("基礎等級升級要 100 × 等級，職業等級要 80 × 等級", _near(SaveStore.base_exp_needed(3), 300.0) and _near(SaveStore.job_exp_needed(3), 240.0))
 
 	var save := SaveStore.new()
-	save.path = "user://save_unit_test.json"
+	save.path = "user://m2c_unit_test.json"
 	_check("全新的進度：基礎 Lv 1、職業 Lv 1、屬性點 10、天賦點 1", save.base_level == 1 and save.job_level("swordsman") == 1 and save.attr_points() == 10 and save.talent_points("swordsman") == 1)
 	var result := save.settle_run("swordsman", 500, 600.0, 1, true)
 	_check("擊殺 500、存活 10 分鐘：獲得 300 經驗", _near(result["exp"], 300.0), str(result["exp"]))
@@ -521,23 +521,49 @@ func _test_town() -> void:
 	_check("在對話框按空白鍵：出發到打怪的地圖", battle != null and battle.name == "Main", str(battle.name) if battle != null else "沒有場景")
 	if battle == null or battle.name != "Main":
 		return
-	_check("到了之後直接開始戰鬥：不會先跳出選擇，只有普攻", not paused and not battle.hud.is_level_up_open() and battle.loadout.order.is_empty())
-	_check("從 0 秒、1 級開始", battle.level == 1 and battle.elapsed < 0.2)
+	# 進城鎮時配發的起始武器會啟用新版戰鬥。
+	var live: SaveStore = root.get_node("SaveData")
+	var fight: AdvancedBattle = battle.get_node_or_null("AdvancedBattle")
+	_check("出發後使用新版戰鬥", fight != null)
+	if fight == null:
+		return
+	_check("到了之後直接開始戰鬥：不會先跳出選擇", not fight.paused and fight.state.mode == "play" and fight.choices.is_empty())
+	_check("從 0 秒、1 級開始", int(live.legacy.run.P.level) == 1 and fight.state.t < 0.2)
 
-	# 倒下之後回城鎮。
-	var hero: Player = battle.player
-	hero.invulnerable_time = 0.0
-	hero.hp = 1.0
-	hero.stats.bonus["dodge_rate"] = -1.0
-	hero.try_hit_with_roll(500.0, "physical", 0.99)
-	await _frames(70)
-	_check("倒下後顯示結算", paused and battle.hud._over_panel.visible)
-	_check("倒下也會結算，結算畫面寫出獲得的經驗", (root.get_node("SaveData") as SaveStore).total_runs == 2 and battle.hud._over_stats.text.contains("獲得經驗"), battle.hud._over_stats.text.replace("\n", "／"))
-	_check("每次進地圖都從戰鬥等級 1 開始", battle.level == 1)
-	await _press_key(KEY_SPACE)
+	# 倒下之後回城鎮：用剩一點生命的進度續玩，等敵人打倒。
+	fight.step({"save": true})
+	live.legacy.run.P.hp = 0.1
+	change_scene_to_file("res://scenes/main.tscn")
+	await scene_changed
 	await process_frame
+	fight = current_scene.get_node("AdvancedBattle")
+	fight.set_physics_process(false)
+	for i in 3000:
+		if fight.state.mode == "over":
+			break
+		if fight.state.mode == "cards":
+			await process_frame
+			fight.pick_card(0)
+		else:
+			fight.step({"dt": 0.05})
+	_check("生命歸零就倒下", fight.state.mode == "over" and not fight.state.won and fight.player.is_dead, "%.1f 秒" % fight.state.t)
+	for i in 120:
+		if fight.settled:
+			break
+		await process_frame
+	_check("倒下後顯示結算", fight.settled and fight.menu.visible)
+	_check("倒下也會結算，而且不會留下進行中的戰局", live.total_runs == 2 and not live.legacy.has("run"), "出戰 %d 次" % live.total_runs)
+	var back: Button
+	for child in fight.menu.find_children("*", "Button", true, false):
+		if child.text == "回城鎮" and child.is_visible_in_tree():
+			back = child
+	_check("結算畫面有「回城鎮」按鈕", back != null)
+	if back == null:
+		return
+	back.pressed.emit()
+	await scene_changed
 	await _frames(3)
-	_check("結算畫面按空白鍵回到城鎮", current_scene != null and current_scene.name == "Town" and not paused, str(current_scene.name) if current_scene != null else "沒有場景")
+	_check("按「回城鎮」回到城鎮", current_scene != null and current_scene.name == "Town" and not paused, str(current_scene.name) if current_scene != null else "沒有場景")
 
 
 func _screenshot_dir() -> String:
