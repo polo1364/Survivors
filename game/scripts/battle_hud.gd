@@ -460,10 +460,11 @@ func pickup_hint() -> Array:
 	return ["裝備撿取門檻",buttons.pickup.text+"\n低於門檻的永久裝備會自動分解成金幣，不佔背包。\n本局自動分解   %d"%data.salvage]
 
 
-func region(bounds: Rect2, hint: Callable, bottom := false) -> void:
+func region(bounds: Rect2, hint: Callable, bottom := false, centered := false) -> void:
 	var area := Control.new()
 	add_child(area)
 	if bottom: area.set_anchors_preset(PRESET_CENTER_BOTTOM)
+	elif centered: area.set_anchors_preset(PRESET_CENTER_TOP)
 	area.position = bounds.position
 	area.size = bounds.size
 	area.set_meta("hint_sheet",hint)
@@ -479,7 +480,7 @@ func difficulty_hint() -> Array:
 
 
 func setup_regions() -> void:
-	region(Rect2(size.x/2-117,62,106,34),difficulty_hint)
+	region(Rect2(size.x/2-117,62,106,34),difficulty_hint,false,true)
 	for i in 3:
 		region(Rect2(0,132+i*40,[106,204,143][i],34),counter_hint.bind(i))
 	buttons.sound.set_meta("hint_sheet",["音效","切換遊戲音效（M）"])

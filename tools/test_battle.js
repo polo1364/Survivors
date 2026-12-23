@@ -34,6 +34,18 @@ for(const [i,cls] of Object.keys(catalog.jobs).entries()){
  console.log(cls,stage,s.kills);
 }
 
+// A resumed deal keeps every pending card, including a fourth one or a short deal.
+{
+ const profile={cls:'swordsman'},run=step({profile,stage:1}).run;
+ const deal=[{type:'new',id:'bash'},{type:'pnew',id:'swift'},{type:'scroll',id:'constitution'},{type:'pnew',id:'rend'}];
+ for(let n=1;n<=4;n++){
+  const s=step({profile,stage:1,run:{...run,pending:1,chestPick:false,pendingCards:deal.slice(0,n)}});
+  assert.equal(s.mode,'cards');
+  assert.deepEqual(s.run.pendingCards,deal.slice(0,n));
+  assert.equal(s.choices.length,n);
+ }
+}
+
 // Compare the same crowded encounter with and without Web frame batching.
 function replay(ticks){
   let seed=42;

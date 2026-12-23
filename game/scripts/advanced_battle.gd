@@ -196,7 +196,7 @@ func _input(event: InputEvent) -> void:
 	if event.keycode==KEY_ESCAPE: toggle()
 	if dealing or state.get("mode")!="cards": return
 	match event.keycode:
-		KEY_1,KEY_2,KEY_3: pick_card(event.keycode-KEY_1)
+		KEY_1,KEY_2,KEY_3,KEY_4: pick_card(event.keycode-KEY_1)
 		KEY_LEFT,KEY_A: highlight(selected-1)
 		KEY_RIGHT,KEY_D: highlight(selected+1)
 		KEY_ENTER,KEY_SPACE: pick_card(selected)
@@ -236,19 +236,23 @@ func prepare_cards() -> void:
 	column.add_child(card_row)
 	card_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	card_row.add_theme_constant_override("separation",32)
-	for i in 3:
-		var card := ChoiceCard.new()
-		card.dimensions = Vector2(272,375)
-		card.custom_minimum_size = card.dimensions
-		card.chosen.connect(pick_card.bind(i))
-		card.hovered.connect(highlight.bind(i))
-		card_row.add_child(card)
+	for i in 3: add_card()
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 16
 	column.add_child(gap)
 	card_buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	card_buttons.add_theme_constant_override("separation",16)
 	column.add_child(card_buttons)
+
+
+func add_card() -> void:
+	var index := card_row.get_child_count()
+	var card := ChoiceCard.new()
+	card.dimensions = Vector2(272,375)
+	card.custom_minimum_size = card.dimensions
+	card.chosen.connect(pick_card.bind(index))
+	card.hovered.connect(highlight.bind(index))
+	card_row.add_child(card)
 
 
 func deal(title: String) -> void:
@@ -275,6 +279,9 @@ func deal(title: String) -> void:
 			card_strip.get_child(index).texture = journal.bar_icon(journal.data.bar[index])
 	for tween in card_fades: tween.kill()
 	card_fades.clear()
+	# A fused suffix can deal a fourth card, and a nearly maxed build fewer than three.
+	while card_row.get_child_count()<state.choices.size(): add_card()
+	for i in card_row.get_child_count(): card_row.get_child(i).visible = i<state.choices.size()
 	for i in state.choices.size():
 		var data: Array = state.choices[i]
 		var card := card_row.get_child(i) as ChoiceCard

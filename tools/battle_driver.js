@@ -122,7 +122,7 @@ function begin(request){
       restoreRun({...run,gear,attrs});
     }else restoreRun(run);
     for(const chest of G.chests)placeChest(chest,chest.x,chest.y);
-    if(Array.isArray(run.pendingCards)&&run.pendingCards.length===3&&!G.won&&!G.P.dead&&(run.chestPick||G.pending>0))
+    if(Array.isArray(run.pendingCards)&&run.pendingCards.length>=1&&run.pendingCards.length<=4&&!G.won&&!G.P.dead&&(run.chestPick||G.pending>0))
       openCards(run.pendingCards,run.chestPick?'chest':'level');
     else if(request.run.chestPick && !G.won && !G.P.dead) openCards(rollItems(),'chest');
     else nextPrompt();
