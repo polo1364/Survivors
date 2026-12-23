@@ -67,7 +67,7 @@ func _ready() -> void:
 	_animated.position = Vector2(169,341)
 	_put(_name_label, 12, 356, 352, 44)
 	_put(_kind, 14, 402, 348, 30)
-	_description.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if LocaleText.lang=="en" else TextServer.AUTOWRAP_ARBITRARY
 	_put(_description, 26, 440, 324, 82)
 	for label in [_name_label, _kind, _description, _heading]:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -47,7 +47,7 @@ func _ready() -> void:
 		label.mouse_filter = MOUSE_FILTER_IGNORE
 		tile.add_child(label)
 	put(heading,750,22,350,54)
-	detail.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if LocaleText.lang=="en" else TextServer.AUTOWRAP_ARBITRARY
 	put(detail,750,88,337,365)
 	var confirm := UiStyle.button("使用職業",20,UiStyle.MOSS)
 	confirm.pressed.connect(func(): chosen.emit(selected))

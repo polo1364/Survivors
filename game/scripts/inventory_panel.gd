@@ -140,7 +140,7 @@ func refresh() -> void:
 		var tint := UiStyle.PAPER
 		if tab=="gear":
 			if id in equipped.values(): text += "　穿戴中"
-			text += "\n第%d階　%s　分數 %d"%[d.stage,GameData.TIER_NAMES[d.q],LootData.score(d)]
+			text += "\n"+("第%d階" if LocaleText.lang=="zh" else "T%d")%d.stage+"　%s　分數 %d"%[GameData.TIER_NAMES[d.q],LootData.score(d)]
 			tint = tint.lerp(UiStyle.tier_color(d.q),0.27)
 		elif tab=="card": text += "　× %d"%bag.cards[id]
 		else: text += "　Lv %d%s"%[bag.pet_level(id),"　出戰中" if id==bag.active else ""]

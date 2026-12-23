@@ -3611,6 +3611,14 @@
     "Restore backups",
     "バックアップ復元"
   ],
+  "這裡找不到舊版存檔。如果有匯出備份，請按「匯入 JSON」。": [
+    "No saves from the old version were found here. If you exported a backup, use Import JSON.",
+    "ここには旧版のセーブがありません。書き出したバックアップがあれば「取込 JSON」を押してください。"
+  ],
+  "第 5、6 關掉落 · 12%": [
+    "Drops in Stages 5 and 6 · 12%",
+    "ステージ5・6でドロップ · 12%"
+  ],
   "找不到備份": [
     "No backups found",
     "バックアップなし"

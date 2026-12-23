@@ -27,6 +27,7 @@ func tip_text(value: String) -> String:
 	return TranslationServer.translate(value)
 
 var han := RegEx.create_from_string("[一-龥]+")
+var stage := RegEx.create_from_string("第 ([0-9]+(?:(?: 至 |、)[0-9]+)*) 關")
 
 
 static func initialize() -> void:
@@ -66,17 +67,29 @@ func _get_message(src_message: StringName, _context: StringName) -> StringName:
 	var src := String(src_message)
 	if cache.has(src): return cache[src]
 	if words.has(src): return words[src]
+	var original := src
+	src = stage_names(src)
 	var result := ""
 	var end := 0
 	for m in han.search_all(src):
 		result += src.substr(end,m.get_start()-end)
 		result += translate_group(m.get_string())
 		end = m.get_end()
-	if not end: return &""
+	if not end and src==original: return &""
 	result += src.substr(end)
 	if cache.size()>3000: cache.clear()
-	cache[src] = result
+	cache[original] = result
 	return result
+
+
+# 「第 1 關」要整組翻，拆開會變成「No. 1 Off」。
+func stage_names(text: String) -> String:
+	for m in stage.search_all(text):
+		var number := m.get_string(1)
+		var label := "ステージ"+number.replace(" 至 ","～")
+		if lang=="en": label = ("Stage " if number.is_valid_int() else "Stages ")+number.replace(" 至 ","–").replace("、",", ")
+		text = text.replace(m.get_string(),label)
+	return text
 
 
 # 動態名稱如「敏捷之鐵劍」可由既有詞條組合，保留沒有對照的自訂角色名。

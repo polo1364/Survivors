@@ -22,7 +22,7 @@ const START_POSITION := Vector2(0.0, 150.0)
 const Journal = preload("res://scripts/npc_journal.gd")
 const NPCS: Array[Dictionary] = [
 	{"id": "captain", "name": "遠征隊長", "sprite": "npc_captain", "action": "expedition", "pos": Vector2(210.0, 110.0)},
-	{"id": "smith", "name": "鐵匠", "sprite": "npc_smith", "action": "talk", "pos": Vector2(-430.0, -30.0),
+	{"id": "smith", "name": "鐵匠", "sprite": "npc_smith", "action": "talk", "pos": Vector2(-430.0, 15.0),
 		"lines": ["鍛爐已經熱好了。", "帶上裝備和精煉石，就能在這裡強化裝備。"]},
 	{"id": "keeper", "name": "寵物管理員", "sprite": "npc_keeper", "action": "talk", "pos": Vector2(440.0, -170.0),
 		"lines": ["撿到的蛋在遠征結算時就會孵化。", "帶著牠出戰，親密度越高，加成就越強。"]},

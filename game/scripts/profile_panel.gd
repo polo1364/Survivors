@@ -7,6 +7,7 @@ const PAPER := Color("#f5eed0")
 const INK := Color("#282018")
 const GREEN := Color("#406d2d")
 const MUTED := Color("#73634d")
+const NO_LEGACY := "這裡找不到舊版存檔。如果有匯出備份，請按「匯入 JSON」。"
 const HINT := "點空位建立角色，再點已選角色直接開始。"
 const COUNT := 9
 var files: Array[String] = []
@@ -290,9 +291,17 @@ func import_exe() -> String:
 	return OS.get_executable_path().get_base_dir().path_join("save-import/RPG Survivors.exe")
 
 
+# An empty list means nothing to transfer. The bridge returns no list when storage is blocked.
+func import_browser(text: String) -> void:
+	var data: Variant = JSON.parse_string(text)
+	if not data is Dictionary or not data.get("saves") is Dictionary: status.text = "讀取失敗"
+	elif data.saves.is_empty(): status.text = NO_LEGACY
+	else: import_text(text)
+
+
 func read_local() -> void:
 	if OS.has_feature("web"):
-		import_text(str(JavaScriptBridge.get_interface("window").legacyBackup()))
+		import_browser(str(JavaScriptBridge.get_interface("window").legacyBackup()))
 	elif FileAccess.file_exists(import_exe()):
 		status.text = "讀取中…"
 		var pid := OS.create_process(import_exe(),["--legacy-backup"])
@@ -302,9 +311,10 @@ func read_local() -> void:
 		for i in 100:
 			await get_tree().create_timer(0.15).timeout
 			if not OS.is_process_running(pid):
-				if OS.get_process_exit_code(pid)==0:
-					import_file(OS.get_data_dir().path_join("RPG Survivors/rpgs-transfer.json"))
-				else: status.text = "讀取失敗"
+				match OS.get_process_exit_code(pid):
+					0: import_file(OS.get_data_dir().path_join("RPG Survivors/rpgs-transfer.json"))
+					2: status.text = NO_LEGACY # desktop/main.js: no characters saved
+					_: status.text = "讀取失敗"
 				return
 		status.text = "讀取失敗"
 	else: choose()

@@ -105,13 +105,13 @@ func refresh() -> void:
 		button("男" if i==0 else "女",Rect2(403+i*351,202,337,60),pick.bind(job,sex,pose),sex==gender,hero_icon(job,0,sex))
 	label("職業",410,273,655,18,UiStyle.MOSS_DARK)
 	for i in Jobs.IDS.size():
-		var b := button(Jobs.LIST[i].name,Rect2(404+(i%8)*87,305+int(i/8.0)*90,78,79),pick.bind(i,gender,pose),i==job,hero_icon(i,0,gender))
+		var b := button(Jobs.LIST[i].name,Rect2(404+(i%8)*87,305+int(i/8.0)*90,82,83),pick.bind(i,gender,pose),i==job,hero_icon(i,0,gender))
 		b.set_meta("hint_sheet",[Jobs.LIST[i].name,Jobs.LIST[i].desc,b.icon])
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-		b.add_theme_constant_override("icon_max_width",46)
+		b.add_theme_constant_override("icon_max_width",35)
 		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.add_theme_font_size_override("font_size",14)
+		fit_name(b,Vector2(82,83))
 	panel(Rect2(404,488,691,96))
 	picture(SpriteLibrary.texture("legacy/equip_"+str(data.starter)+".webp"),Vector2(416,501),68)
 	label(Jobs.LIST[job].name,496,497,550,20)
@@ -121,6 +121,19 @@ func refresh() -> void:
 	board.add_child(warning)
 	button("取消（Esc）",Rect2(688,611,177,52),closed.emit)
 	button("建立角色",Rect2(883,611,210,52),create_hero,true)
+
+
+# Keep long class names on one line inside their tile.
+func fit_name(tile: Button, bounds: Vector2) -> void:
+	var points := 14
+	while points>10 and UiStyle.BOLD.get_string_size(tr(tile.text),HORIZONTAL_ALIGNMENT_LEFT,-1,points).x>bounds.x-9: points -= 1
+	tile.add_theme_font_size_override("font_size",points)
+	for state in ["normal","hover","pressed","disabled"]:
+		var style := tile.get_theme_stylebox(state)
+		style.content_margin_left = 2
+		style.content_margin_right = 2
+	tile.autowrap_mode = TextServer.AUTOWRAP_OFF
+	tile.size = bounds
 
 
 func create_hero() -> void:
