@@ -23,6 +23,11 @@ func run() -> void:
 	for row in [["en","Stage 1","Stages 1–3","Drops in Stages 5 and 6 · 12%"],["ja","ステージ1","ステージ1～3","ステージ5・6でドロップ · 12%"],["zh","第 1 關","第 1 至 3 關","第 5、6 關掉落 · 12%"]]:
 		LocaleText.set_language(row[0])
 		check([tr("第 1 關"),tr("第 1 至 3 關"),tr("第 5、6 關掉落 · 12%")]==row.slice(1),row[0]+" 關卡名稱")
+		var shown := [tr("脊城"),tr("時停"),tr("時緩"),tr("首領　蝕角獸王　出現！"),tr("蝕角獸王狂暴了！"),tr("牡羊座升到第 2 階")]
+		print(shown)
+		check(shown[0]=={"en":"Spinehold","ja":"脊城","zh":"脊城"}[row[0]] and shown[1]=={"en":"Time Stop","ja":"時間停止","zh":"時停"}[row[0]],row[0]+" 城鎮名與時停")
+		if row[0]=="en": check(shown.all(func(line: String): return RegEx.create_from_string("[一-龥]").search(line)==null),"en 戰鬥訊息沒有殘留中文")
+		if row[0]=="ja": check(not "".join(shown).contains("狂暴了") and not "".join(shown).contains("升到第"),"ja 戰鬥訊息沒有殘留中文")
 		change_scene_to_file("res://scenes/field_guide.tscn")
 		await scene_changed
 		await process_frame

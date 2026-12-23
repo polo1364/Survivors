@@ -28,6 +28,7 @@ func tip_text(value: String) -> String:
 
 var han := RegEx.create_from_string("[一-龥]+")
 var stage := RegEx.create_from_string("第 ([0-9]+(?:(?: 至 |、)[0-9]+)*) 關")
+var tier := RegEx.create_from_string("升到第 ([0-9]+) 階")
 
 
 static func initialize() -> void:
@@ -89,7 +90,7 @@ func stage_names(text: String) -> String:
 		var label := "ステージ"+number.replace(" 至 ","～")
 		if lang=="en": label = ("Stage " if number.is_valid_int() else "Stages ")+number.replace(" 至 ","–").replace("、",", ")
 		text = text.replace(m.get_string(),label)
-	return text
+	return tier.sub(text," reached Tier $1" if lang=="en" else "が第$1段階に上昇",true)
 
 
 # 動態名稱如「敏捷之鐵劍」可由既有詞條組合，保留沒有對照的自訂角色名。
