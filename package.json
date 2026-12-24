@@ -11,6 +11,7 @@
     "build:win": "node tools/godot.js win",
     "i18n:build": "node tools/i18n_build.js",
     "build:web": "node tools/godot.js web",
+    "build:pwa": "node tools/build_pwa.js",
     "classic:start": "electron .",
     "classic:build:web": "node tools/build_web.js",
     "classic:build:win": "node tools/build_desktop.js"
