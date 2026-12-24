@@ -23,15 +23,35 @@ static func cost(save: SaveStore) -> Array:
 
 
 static func promote(save: SaveStore) -> bool:
-	var need := cost(save)
-	var job := save.selected_job
-	if need.is_empty() or save.job_level(job)<need[0] or not save.cleared_stages.has(need[1]) or save.inventory.score(job)<need[2]: return false
-	save.legacy.get_or_add("ranks",{})[job] = rank(save)+1
+	if not can_promote(save): return false
+	save.legacy.get_or_add("ranks",{})[save.selected_job] = rank(save)+1
 	return save.save_file()
 
 
+static func tier_points(job_level: int, tier: int) -> int:
+	return clampi(job_level-[0,20,50][tier],0,[20,30,25][tier])
+
+
+## 重置某一轉的天賦，點數全部退回。免費。
+static func reset_tier(save: SaveStore, tier: int) -> void:
+	for id in data.jobs[cls(save.selected_job)].branches: save.legacy.get("advanced",{}).erase(id+str(tier+1))
+	save.save_file()
+
+
+## 還沒用掉、而且現在就點得下去的天賦點（二轉、三轉）。
+static func unspent(save: SaveStore) -> int:
+	var total := 0
+	for tier in range(1,rank(save)+1): total += remaining(save,tier)
+	return total
+
+
+static func can_promote(save: SaveStore) -> bool:
+	var need := cost(save)
+	return not need.is_empty() and save.job_level(save.selected_job)>=need[0] and save.cleared_stages.has(need[1]) and save.inventory.score(save.selected_job)>=need[2]
+
+
 static func remaining(save: SaveStore, tier: int) -> int:
-	var points := clampi(save.job_level(save.selected_job)-[0,20,50][tier],0,[20,30,25][tier])
+	var points := tier_points(save.job_level(save.selected_job),tier)
 	var talents: Dictionary = save.legacy.get("advanced",{})
 	for id in data.jobs[cls(save.selected_job)].branches:
 		for lv in talents.get(id+str(tier+1),{}).values(): points -= int(lv)

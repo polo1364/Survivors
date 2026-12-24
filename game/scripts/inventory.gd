@@ -30,6 +30,11 @@ func restore(data: Variant) -> void:
 		for key in counts:
 			if key in pair[1] and typeof(counts[key]) in [TYPE_INT,TYPE_FLOAT]:
 				pair[0][key] = maxi(0,int(counts[key]))
+	# 精煉石現在只有一種。以前分解得到的低、中、高階石換成同樣數量的通用石。
+	for id in LootData.STONES:
+		if stones.has(id):
+			stones["通用"] = stones.get("通用",0)+stones[id]
+			stones.erase(id)
 	if pets.has(data.get("active")): active = data.active
 	var items: Variant = data.get("gear")
 	if items is Dictionary:
@@ -43,7 +48,12 @@ func restore(data: Variant) -> void:
 	if data.get("worn") is Dictionary:
 		for job in data.worn:
 			if not data.worn[job] is Dictionary: continue
-			for slot in data.worn[job]:
+			# 主手先穿，副手才不會被當成主手。
+			var slots: Array = data.worn[job].keys()
+			if slots.has("武器"):
+				slots.erase("武器")
+				slots.push_front("武器")
+			for slot in slots:
 				var uid: Variant = data.worn[job][slot]
 				if job is String and slot is String and gear.has(uid): equip(job,uid,slot)
 			if job is String: fix_hands(job)
@@ -111,7 +121,7 @@ func receive(drops: Array, seconds: float) -> Dictionary:
 					serial += 1
 					gear[str(serial)] = d
 			"card": cards[d.id] = cards.get(d.id,0)+1
-			"stone": stones[d.id] = stones.get(d.id,0)+d.count
+			"stone": stones["通用"] = stones.get("通用",0)+d.count
 			"egg":
 				if pets.has(d.id): result.gold += 200
 				else: pets[d.id] = 0
@@ -159,7 +169,7 @@ func equip(job: String, uid: String, slot: String) -> bool:
 	var old: Variant = worn[job].find_key(uid)
 	if old!=null: worn[job].erase(old)
 	worn[job][slot] = uid
-	if slot=="武器": fix_hands(job)
+	fix_hands(job)
 	return true
 
 
@@ -190,8 +200,7 @@ func dismantle(uid: String) -> int:
 	var g: Dictionary = gear[uid]
 	for id in g.cards.duplicate(): unsocket(uid,id)
 	if g.q>=3:
-		var stone := LootData.stone_id(g.stage)
-		stones[stone] = stones.get(stone,0)+1
+		stones["通用"] = stones.get("通用",0)+1
 	gear.erase(uid)
 	if not reserve.is_empty(): receive([reserve.pop_front()],0)
 	return LootData.SELL[g.q]*g.stage
@@ -214,6 +223,36 @@ func pet_level(id: String) -> int:
 	for threshold in LootData.BOND:
 		if pets.get(id,-1)>=threshold: level += 1
 	return level
+
+
+func stone_count() -> int:
+	var total := 0
+	for n in stones.values(): total += int(n)
+	return total
+
+
+## 寵物進化：親密度滿級之後花金幣。進化後親密度重新累積，但 1 級的加成就等於進化前的滿級。
+func evolve_cost(id: String) -> int:
+	var evo: int = evolution.get(id,0)
+	return LootData.EVOLVE_COST[evo] if evo<LootData.EVOLVE_COST.size() else 0
+
+
+## 不能進化的原因；可以的話回傳空字串。
+func evolve_blocked(id: String, gold: int) -> String:
+	if not pets.has(id): return "尚未取得"
+	var cost := evolve_cost(id)
+	if cost==0: return "已經是完全體"
+	if pet_level(id)<LootData.BOND.size(): return "親密度還沒滿"
+	return "金幣不夠" if gold<cost else ""
+
+
+## 回傳花掉的金幣；不能進化時回傳 0。
+func evolve(id: String, gold: int) -> int:
+	if evolve_blocked(id,gold)!="": return 0
+	var cost := evolve_cost(id)
+	evolution[id] = int(evolution.get(id,0))+1
+	pets[id] = 0
+	return cost
 
 
 func pet_factor(id: String) -> float:

@@ -11,6 +11,12 @@ var tip_templates := {}
 
 func tip_text(value: String) -> String:
 	if value=="" or words.has(value): return TranslationServer.translate(value)
+	var whole := sentence(value)
+	return whole if whole!="" else TranslationServer.translate(value)
+
+
+## 只有數字不同的整句說明；沒有對照時回傳空字串。
+func sentence(value: String) -> String:
 	var first := value.left(1)
 	if not tip_patterns.has(first):
 		var matches := []
@@ -24,7 +30,7 @@ func tip_text(value: String) -> String:
 			for i in pattern[2].size():
 				message = message.replace("{"+pattern[2][i]+"}",result.get_string(i+1))
 			return message
-	return TranslationServer.translate(value)
+	return ""
 
 var han := RegEx.create_from_string("[一-龥]+")
 var stage := RegEx.create_from_string("第 ([0-9]+(?:(?: 至 |、)[0-9]+)*) 關")
@@ -50,6 +56,18 @@ static func choose(language: String) -> void:
 	set_language(language)
 
 
+## 沒取名字的角色存的是「無名劍士」，換語言時跟著翻；自己取的名字照原樣。
+static func hero_name(value: Variant) -> String:
+	var words := str(value)
+	return String(TranslationServer.translate(words)) if words.begins_with("無名") else words
+
+
+## 關閉遊戲前收走翻譯；留到引擎收尾才釋放會閃退。
+static func release() -> void:
+	if current: TranslationServer.remove_translation(current)
+	current = null
+
+
 static func set_language(language: String) -> void:
 	if current: TranslationServer.remove_translation(current)
 	lang = language
@@ -68,6 +86,16 @@ func _get_message(src_message: StringName, _context: StringName) -> StringName:
 	var src := String(src_message)
 	if cache.has(src): return cache[src]
 	if words.has(src): return words[src]
+	# 「名稱 · 說明」和多行文字先拆開，每一段都先找整句翻譯。
+	for mark in ["\n"," · "]:
+		if src.contains(mark):
+			var parts := PackedStringArray()
+			for part in src.split(mark): parts.append(part if part=="" else String(TranslationServer.translate(part)))
+			return mark.join(parts)
+	var whole := sentence(src)
+	if whole!="":
+		cache[src] = whole
+		return whole
 	var original := src
 	src = stage_names(src)
 	var result := ""

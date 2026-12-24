@@ -4350,5 +4350,273 @@
   "每局可重抽 7 次": [
     "7 rerolls per run",
     "1回の冒険で再抽選 7 回"
+  ],
+  "進化成功": [
+    "Evolved!",
+    "進化成功"
+  ],
+  "之後的點數用在轉職天賦": [
+    "Later points go to class talents",
+    "以降のポイントは転職の才能へ"
+  ],
+  "裝備精煉與後綴合成": [
+    "Refining gear and fusing suffixes",
+    "装備の精錬と接尾の合成"
+  ],
+  "進化後親密度重新累積": [
+    "Bond restarts after evolving",
+    "進化後、親密度は最初から"
+  ],
+  "加成不會變低": [
+    "the bonus never drops",
+    "ボーナスは下がらない"
+  ],
+  "二轉天賦": [
+    "2nd Class talents",
+    "二次職の才能"
+  ],
+  "三轉天賦": [
+    "3rd Class talents",
+    "三次職の才能"
+  ],
+  "已完成": [
+    "Done",
+    "完了"
+  ],
+  "轉職條件": [
+    "Requirements",
+    "転職条件"
+  ],
+  "條件還沒達成": [
+    "Requirements not met",
+    "条件未達成"
+  ],
+  "轉職後才能投入": [
+    "Change class first",
+    "転職後に使えます"
+  ],
+  "轉職成功": [
+    "Class changed!",
+    "転職成功！"
+  ],
+  "天賦點已全部退回": [
+    "Points refunded",
+    "ポイントを戻しました"
+  ],
+  "所有轉職都完成了": [
+    "Every class change is done",
+    "すべての転職が完了"
+  ],
+  "尚未轉職": [
+    "Locked",
+    "未転職"
+  ],
+  "天賦點不足": [
+    "No points left",
+    "ポイント不足"
+  ],
+  "再投 1 點解鎖": [
+    "Invest 1 more to unlock",
+    "あと1ポイントで解放"
+  ],
+  "再投 2 點解鎖": [
+    "Invest 2 more to unlock",
+    "あと2ポイントで解放"
+  ],
+  "再投 3 點解鎖": [
+    "Invest 3 more to unlock",
+    "あと3ポイントで解放"
+  ],
+  "再投 4 點解鎖": [
+    "Invest 4 more to unlock",
+    "あと4ポイントで解放"
+  ],
+  "再投 5 點解鎖": [
+    "Invest 5 more to unlock",
+    "あと5ポイントで解放"
+  ],
+  "再投 6 點解鎖": [
+    "Invest 6 more to unlock",
+    "あと6ポイントで解放"
+  ],
+  "再投 7 點解鎖": [
+    "Invest 7 more to unlock",
+    "あと7ポイントで解放"
+  ],
+  "再投 8 點解鎖": [
+    "Invest 8 more to unlock",
+    "あと8ポイントで解放"
+  ],
+  "再投 9 點解鎖": [
+    "Invest 9 more to unlock",
+    "あと9ポイントで解放"
+  ],
+  "再投 10 點解鎖": [
+    "Invest 10 more to unlock",
+    "あと10ポイントで解放"
+  ],
+  "再投 11 點解鎖": [
+    "Invest 11 more to unlock",
+    "あと11ポイントで解放"
+  ],
+  "再投 12 點解鎖": [
+    "Invest 12 more to unlock",
+    "あと12ポイントで解放"
+  ],
+  "再投 13 點解鎖": [
+    "Invest 13 more to unlock",
+    "あと13ポイントで解放"
+  ],
+  "再投 14 點解鎖": [
+    "Invest 14 more to unlock",
+    "あと14ポイントで解放"
+  ],
+  "再投 15 點解鎖": [
+    "Invest 15 more to unlock",
+    "あと15ポイントで解放"
+  ],
+  "停在遠處朝你射彈幕，本體碰到不會痛。": [
+    "Stays at range and shoots at you; touching it does not hurt.",
+    "遠くから弾を撃ってくる。本体に触れても痛くない。"
+  ],
+  "停在遠處，一次射出三根呈小扇形的鱗刺。": [
+    "Stays at range and fires three scale spines in a narrow fan.",
+    "遠くから鱗の棘を小さな扇状に3本撃つ。"
+  ],
+  "停在遠處，一次射出兩根骨針。": [
+    "Stays at range and fires two bone needles at once.",
+    "遠くから骨の針を2本同時に撃つ。"
+  ],
+  "數量多，直線追著你跑。": [
+    "Comes in large numbers and runs straight at you.",
+    "数が多く、まっすぐ追いかけてくる。"
+  ],
+  "速度快、生命低，成群衝過來。": [
+    "Fast but frail; rushes you in packs.",
+    "速いがHPは低い。群れで突っ込んでくる。"
+  ],
+  "速度慢、生命高。": [
+    "Slow, with high HP.",
+    "遅いがHPが高い。"
+  ],
+  "死亡時分裂成兩隻蛻皮幼蟲（生命是本體的四成，不給經驗）。": [
+    "Splits into two larvae on death (40% of its HP, no EXP).",
+    "倒すと幼虫2匹に分裂する（HPは本体の4割、経験値なし）。"
+  ],
+  "死掉後原地冒出一叢骨刺 {0} 秒，別踩上去。": [
+    "Leaves a patch of bone spikes for {0}s on death; do not step on it.",
+    "倒すとその場に骨の棘が{0}秒残る。踏まないこと。"
+  ],
+  "每秒替附近受傷的敵人補 {0} 生命，優先打掉。": [
+    "Heals nearby wounded foes for {0} HP every second; kill it first.",
+    "近くの傷ついた敵を毎秒HP {0}回復する。優先して倒そう。"
+  ],
+  "讓附近的敵人移動變快三成半，優先打掉。": [
+    "Makes nearby foes move 35% faster; kill it first.",
+    "近くの敵の移動が35%速くなる。優先して倒そう。"
+  ],
+  "追一陣子就鑽進地下（這時打不到牠），再從你腳邊冒出來；看到腳下的小圈就走開。": [
+    "Chases for a while, then burrows (cannot be hit) and pops up at your feet; move when you see the small circle.",
+    "しばらく追ったあと地中に潜り（攻撃が当たらない）、足元から出てくる。小さな円が見えたら離れよう。"
+  ],
+  "長在原地不會動，你走遠了會縮回地下、在你附近重新冒出來；靠近牠會甩下來抽打（有預警圈）。": [
+    "Rooted in place; if you walk away it burrows and sprouts near you again. Lashes down when you get close (warning circle).",
+    "その場から動かない。離れると地中に戻り、近くにまた生えてくる。近づくと叩きつけてくる（予告円あり）。"
+  ],
+  "靠近後膨脹 {0} 秒再爆炸，爆炸後原地留下一灘酸液 {1} 秒，別站在上面。": [
+    "Swells for {0}s when close, then explodes and leaves acid for {1}s; do not stand in it.",
+    "近づくと{0}秒ふくらんで爆発し、酸が{1}秒残る。上に立たないこと。"
+  ],
+  "靠近後膨脹 {0} 秒再爆炸，爆炸時向四周射出 {1} 片骨片。": [
+    "Swells for {0}s when close, then explodes, firing {1} bone shards around it.",
+    "近づくと{0}秒ふくらんで爆発し、周囲に骨片を{1}個飛ばす。"
+  ],
+  "靠近後膨脹 {0} 秒再爆炸，爆炸時還會向四周噴出 {1} 片晶片。": [
+    "Swells for {0}s when close, then explodes, spraying {1} crystal shards around it.",
+    "近づくと{0}秒ふくらんで爆発し、周囲に結晶片を{1}個飛ばす。"
+  ],
+  "靠近後膨脹 {0} 秒再爆炸，爆炸的氣浪會把你推開一大段。": [
+    "Swells for {0}s when close, then explodes; the blast pushes you far back.",
+    "近づくと{0}秒ふくらんで爆発し、爆風で大きく押し飛ばされる。"
+  ],
+  "靠近後膨脹 {0} 秒再爆炸，膨脹時打死就不會爆。": [
+    "Swells for {0}s when close, then explodes; kill it while it swells to stop the blast.",
+    "近づくと{0}秒ふくらんで爆発する。ふくらんでいる間に倒せば爆発しない。"
+  ],
+  "靠近後膨脹 {0} 秒再爆炸；心臟搏動的那一下，離你夠近的也會直接開始膨脹。": [
+    "Swells for {0}s when close, then explodes; each heartbeat also makes nearby ones start swelling.",
+    "近づくと{0}秒ふくらんで爆発する。心臓の鼓動でも、近くにいるものがふくらみ始める。"
+  ],
+  "小頭目・{0}:{1} 出場": [
+    "Mini-boss · Appears at {0}:{1}",
+    "小ボス・{0}:{1} 出現"
+  ],
+  "首領・{0}:{1} 出場": [
+    "Boss · Appears at {0}:{1}",
+    "ボス・{0}:{1} 出現"
+  ],
+  "首領   必掉，至少精良": [
+    "Boss   Guaranteed, Fine or better",
+    "ボス   確定ドロップ、精良以上"
+  ],
+  "首領   必掉 {0} 顆": [
+    "Boss   Guaranteed ×{0}",
+    "ボス   確定で{0}個"
+  ],
+  "精英怪、小頭目   必掉 {0} 顆": [
+    "Elite, Mini-boss   Guaranteed ×{0}",
+    "エリート・小ボス   確定で{0}個"
+  ],
+  "分解稀有以上的裝備   {0} 顆": [
+    "Salvage Rare or better gear   ×{0}",
+    "レア以上の装備を分解   {0}個"
+  ],
+  "接觸": [
+    "Contact",
+    "接触"
+  ],
+  "機率": [
+    "chance",
+    "確率"
+  ],
+  "魔法": [
+    "magic",
+    "魔法"
+  ],
+  "僕從": [
+    "Minions",
+    "僕"
+  ],
+  "精英": [
+    "Elite",
+    "エリート"
+  ],
+  "2%/分": [
+    "2%/min",
+    "2%/分"
+  ],
+  "2.5%/分": [
+    "2.5%/min",
+    "2.5%/分"
+  ],
+  "3%/分": [
+    "3%/min",
+    "3%/分"
+  ],
+  "3.5%/分": [
+    "3.5%/min",
+    "3.5%/分"
+  ],
+  "4%/分": [
+    "4%/min",
+    "4%/分"
+  ],
+  "城鎮按 J 選職業，職業 Lv 20 後按 R 轉職": [
+    "In town: J to pick a class, R to change class from Class Lv 20",
+    "街でJ：職業選択、職業Lv 20からRで転職"
+  ],
+  "職業 Lv 20 後可以轉職": [
+    "Class change from Class Lv 20",
+    "職業Lv 20から転職できます"
   ]
 }

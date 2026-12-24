@@ -27,7 +27,7 @@ func _ready() -> void:
 	panel.add_theme_stylebox_override("panel",UiStyle.box(UiStyle.SLATE,22,3,UiStyle.STICKER))
 	put(panel,0,0,1120,560)
 	put(UiStyle.outlined("選擇職業",30),30,18,300,46)
-	put(UiStyle.outlined("每局 Lv 10 自動轉職",18,UiStyle.MOSS),420,25,290,38)
+	put(UiStyle.outlined("職業 Lv 20 後可以轉職",18,UiStyle.MOSS),420,25,290,38)
 	for i in Jobs.LIST.size():
 		var tile := UiStyle.button("",16)
 		put(tile,28+i%5*139,80+floori(i/5.0)*151,127,138)
@@ -61,6 +61,9 @@ func inspect(index: int) -> void:
 	selected = index
 	var data: Dictionary = Jobs.LIST[index]
 	heading.text = data.name + "  →  " + data.title
+	var points := 28
+	while points>16 and UiStyle.BOLD.get_string_size(tr(heading.text),HORIZONTAL_ALIGNMENT_LEFT,-1,points).x>340: points -= 1
+	heading.add_theme_font_size_override("font_size",points)
 	var names := PackedStringArray()
 	for branch in Jobs.BRANCHES[data.id]:
 		names.append(branch.main)

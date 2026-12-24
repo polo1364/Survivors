@@ -2065,7 +2065,7 @@
   "某一招升到": "a skill reaching",
   "校準": "Calibration",
   "條件": "Requirement",
-  "條件還沒達成": "Requirement not met",
+  "條件還沒達成": "Requirements not met",
   "條件：": "Requirement: ",
   "棘之助": "Thorn Aid",
   "棘之悟": "Thorn Insight",
@@ -4618,6 +4618,1063 @@
         ]
       ]
     ],
+    "死": [
+      [
+        "^死掉後原地冒出一叢骨刺 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒，別踩上去。$",
+        "Leaves a patch of bone spikes for {0}s on death; do not step on it.",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "每": [
+      [
+        "^每秒替附近受傷的敵人補 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 生命，優先打掉。$",
+        "Heals nearby wounded foes for {0} HP every second; kill it first.",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 下觸發一次$",
+        "Triggers every {0} hits",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒一次$",
+        "Once every {0}s",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒以自己為中心捲起元素風暴 3 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)），每 0\\.3 秒輪流造成火（燃燒）、冰（緩速）、雷（易傷）的 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 魔法傷害$",
+        "Every {0}s, whip up an Elemental Storm around you for 3s (radius {1}); every 0.3s it alternates {2} Magic Damage as fire (burn), ice (slow), and lightning (vulnerable)",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒劈下一道天雷，在 6 個敵人之間跳躍（跳躍距離 220），每一下 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
+        "Every {0}s, call down a Sky Thunder that jumps between 6 enemies (jump range 220), {1} damage per hit",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒召喚一排骸骨騎兵從身後衝過整個畫面，撞到的敵人受到 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害並被擊退$",
+        "Every {0}s, summon a line of skeleton cavalry that charges across the whole screen from behind you; enemies hit take {1} damage and are knocked back",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒召喚一隻亡靈僕從，存在 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒，同時最多 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 隻；僕從每次攻擊造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
+        "Every {0}s, summon an undead minion for {1}s, up to {2} at once; each minion attack deals {3} damage",
+        [
+          "0",
+          "1",
+          "2",
+          "3"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒向前斬出一道大扇形的光刃，先打一段 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 物理傷害，緊接著一段 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 魔法傷害$",
+        "Every {0}s, slash a wide fan of light blades forward: first {1} Physical Damage, then {2} Magic Damage",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒向四周射出一圈 12 把毒刃，每把造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害、可以穿透 2 個敵人，命中的敵人中毒且層數直接疊滿$",
+        "Every {0}s, fire a ring of 12 Venom Blades; each deals {1} damage, pierces 2 enemies, and poisons hit enemies at full stacks",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒向四周射出一圈箭，共 12 支，每支傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Every {0}s, shoot a ring of 12 arrows outward, {1} damage each",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒向四面八方甩出 16 道鉤刃，每道可以穿透 2 個敵人，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Every {0}s, fling 16 Hook Blades in all directions, each piercing 2 enemies, {1} damage",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒呼叫一排炸彈沿著直線依序落下，共 8 顆，每顆對半徑 80 造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
+        "Every {0}s, call in a line of 8 bombs dropping one after another; each deals {1} damage within 80",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒啟動一層 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點的能量護盾（臨時護盾，先扣這一層，不會疊加）$",
+        "Every {0}s, activate a {1}-point Energy Shield (temporary shield, absorbs damage first, does not stack)",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在一群敵人的位置放置持續 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒的區域，半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，區域內敵人緩速 50% 並每 0\\.5 秒受到 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
+        "Every {0}s, place a field on a group of enemies for {1}s, radius {2}: enemies inside are slowed 50% and take {3} damage every 0.5s",
+        [
+          "0",
+          "1",
+          "2",
+          "3"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在一群敵人的位置放置持續 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒的毒沼，半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，區域內每 0\\.5 秒 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
+        "Every {0}s, places a Venom Mire lasting {1}s at a group of enemies, radius {2}; deals {3} damage every 0.5s inside",
+        [
+          "0",
+          "1",
+          "2",
+          "3"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在原地架設一座持續 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒的機槍塔，每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒射擊最近的敵人，每發 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
+        "Every {0}s, set up a Gun Turret on the spot for {1}s; every {2}s it shoots the nearest enemy for {3} damage per shot",
+        [
+          "0",
+          "1",
+          "2",
+          "3"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在敵人最密集的地方丟出 3 個炸藥陷阱，1 秒後一起爆炸，每個對半徑 90 造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
+        "Every {0}s, throw 3 explosive traps where enemies are densest; they detonate together after 1s, each dealing {1} damage in radius 90",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在敵人最密集的地方展開星隕陣 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）：裡面的敵人緩速 30%，並多受 12% 傷害$",
+        "Every {0}s, open a Starfall Array where enemies are densest for {1}s (radius {2}): enemies inside are slowed 30% and take 12% more damage",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在敵人最密集的地方落下 8 支骨矛，每支對半徑 50 造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
+        "Every {0}s, 8 Bone Spears fall where enemies are densest, each dealing {1} damage in radius 50",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在腳下放一個陷阱，敵人踩到受到 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害並定身 1\\.5 秒（頭目不會被定身）；最多同時存在 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 個$",
+        "Every {0}s, place a trap at your feet; enemies stepping on it take {1} damage and are rooted for 1.5s (bosses are immune); up to {2} at once",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在腳下放一枚地雷，敵人踩到時對半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害；最多同時存在 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 枚$",
+        "Every {0}s, drop a Landmine at your feet; enemies stepping on it take {2} damage within {1}. Up to {3} at once",
+        [
+          "0",
+          "1",
+          "2",
+          "3"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在腳下放置一個持續 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒的區域，半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，區域內敵人每 0\\.5 秒受到 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
+        "Every {0}s, place a zone at your feet for {1}s, radius {2}; enemies inside take {3} damage every 0.5s",
+        [
+          "0",
+          "1",
+          "2",
+          "3"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在身上凝出一層 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點的刀氣（臨時護盾，先扣這一層，不會疊加）$",
+        "Every {0}s, form a {1}-point Blade Aura (temporary shield, absorbs damage first, does not stack)",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在身上凝出一層 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點的影幕（臨時護盾，先扣這一層，不會疊加）$",
+        "Every {0}s, form a {1}-point Shadow Veil (temporary shield, absorbs damage first, does not stack)",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在身上凝出一層 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點的時之障壁（臨時護盾，先扣這一層，不會疊加）$",
+        "Every {0}s, form a {1}-point Time Barrier (temporary shield, absorbs damage first, does not stack)",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在身上凝出一層 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點的真氣（臨時護盾，先扣這一層，不會疊加）$",
+        "Every {0}s, gain {1} points of true qi (temporary shield, absorbed first, doesn't stack)",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在身上凝出一層 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點的聖光（臨時護盾，先扣這一層，不會疊加）$",
+        "Every {0}s, gain {1} points of holy light (temporary shield, absorbed first, doesn't stack)",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在身上凝出一層 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點的臨時護盾（先扣這一層，不會疊加）$",
+        "Every {0}s, form a temporary {1}-point Shield (absorbs damage first; does not stack)",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在身上凝出一層 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點的骨甲（臨時護盾，先扣這一層，不會疊加）$",
+        "Every {0}s, gain {1} points of Bone Armor (temporary shield, absorbed first, doesn't stack)",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在身上凝出一層 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點的鬥氣（臨時護盾，先扣這一層，不會疊加）$",
+        "Every {0}s, form a {1}-point Fighting Spirit barrier (temporary shield, absorbs damage first, does not stack)",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在身上凝出一層 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點的魔力護盾（臨時護盾，先扣這一層，不會疊加）$",
+        "Every {0}s, form a {1}-point Mana Shield (temporary Shield; absorbs damage first; does not stack)",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在身前立起一層 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點的鋼鐵護壁（臨時護盾，先扣這一層，不會疊加）$",
+        "Every {0}s, raise a {1}-point Steel Bulwark in front of you (temporary Shield; absorbs damage first; does not stack)",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在身邊張開一層 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點的咒縛結界（臨時護盾，先扣這一層，不會疊加）$",
+        "Every {0}s, raises a {1}-point Hex Binding Barrier around you (a temporary shield that absorbs damage first and doesn't stack)",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在身邊捲起一層 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點的風障（臨時護盾，先扣這一層，不會疊加）$",
+        "Every {0}s, whip up {1} points of Wind Barrier around you (temporary shield, absorbed first, doesn't stack)",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在身邊開一道鬼門 4 秒，持續湧出追蹤敵人的小怨靈（每個 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害）$",
+        "Every {0}s, opens a Ghost Gate by your side for 4s, continuously releasing small wraiths that track enemies ({1} damage each)",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒展開跟著自己的光域 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）：裡面的敵人緩速 30%，自己每秒回復 1% 最大生命$",
+        "Every {0}s, open a light field that follows you for {1}s (radius {2}): enemies inside are slowed 30%, and you recover 1% Max HP per second",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒展開跟著自己的冰域 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）：裡面的敵人緩速 30%，並多受 12% 傷害$",
+        "Every {0}s, open an Ice Domain that follows you for {1}s (radius {2}): enemies inside are slowed 30% and take 12% more damage",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒展開跟著自己的刀陣 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）：裡面的敵人緩速 30%，並多受 12% 傷害$",
+        "Every {0}s, spread a blade field around you for {1}s (radius {2}): enemies inside are slowed 30% and take 12% more damage",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒展開跟著自己的劍域 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 200）：裡面的敵人緩速 30%，並多受 12% 傷害$",
+        "Every {0}s, open a Sword Domain that follows you for {1}s (radius 200): enemies inside are slowed 30% and take 12% more damage",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒展開跟著自己的力場 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）：裡面的敵人緩速 30%，自己的砲塔與浮游砲射速 \\+20%$",
+        "Every {0}s, spread a force field around you for {1}s (radius {2}): enemies inside are slowed 30%, and your turrets and Floating Cannons fire 20% faster",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒展開跟著自己的氣場 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）：裡面的敵人緩速 30%，自己的攻擊速度 \\+15%$",
+        "Every {0}s, open a Qi field that follows you for {1}s (radius {2}): enemies inside are slowed 30%, your Attack Speed +15%",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒展開跟著自己的煙幕 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）：裡面的敵人緩速 30%，在煙幕裡死掉的敵人多掉 30% 金幣$",
+        "Every {0}s, open a smokescreen that follows you for {1}s (radius {2}): enemies inside are slowed 30%, and enemies dying inside drop 30% more Gold",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒展開跟著自己的結界 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）：裡面的敵人緩速 30%，自己的交替增傷不會消失$",
+        "Every {0}s, open a barrier that follows you for {1}s (radius {2}): enemies inside are slowed 30%, and your Alternating Boost doesn't expire",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒展開跟著自己的陣 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）：裡面的敵人緩速 30%，自己受到的傷害減少 15%$",
+        "Every {0}s, deploy a formation that follows you for {1}s (radius {2}): enemies inside are slowed 30% and you take 15% less damage",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒展開跟著自己的領域 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）：裡面的敵人緩速 30%，並每秒被施加一層詛咒$",
+        "Every {0}s, deploys a domain that follows you for {1}s (radius {2}): enemies inside are slowed 30% and gain one Curse stack each second",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒展開跟著自己的領域 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）：裡面的敵人緩速 30%，在裡面死掉的敵人必定屍爆$",
+        "Every {0}s, open a domain that follows you for {1}s (radius {2}): enemies inside are slowed 30%, and enemies dying inside always Corpse Burst",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒展開跟著自己的領域 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）：裡面的敵人緩速 30%，自己在這段時間吸血 \\+3%$",
+        "Every {0}s, spread a war field around you for {1}s (radius {2}): enemies inside are slowed 30% and you gain +3% Lifesteal",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒展開跟著自己的領域 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）：裡面的敵人緩速 40%，並多受 12% 傷害$",
+        "Every {0}s, spread a field around you for {1}s (radius {2}): enemies inside are slowed 40% and take 12% more damage",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒展開跟著自己的黑幕 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）：裡面的敵人緩速 30%，自己的迴避率 \\+15%$",
+        "Every {0}s, spread a shadow veil around you for {1}s (radius {2}): enemies inside are slowed 30%, your Dodge +15%",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒得到最大生命 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 的護盾（不疊加）$",
+        "Every {0}s, gain a Shield equal to {1} of Max HP (does not stack)",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒從天上落下 3 把天劍，各自砸向附近隨機一個敵人，落地時對半徑 70 內的敵人造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
+        "Every {0}s, 3 sky swords fall, each striking a random nearby enemy and dealing {1} damage to enemies within radius 70",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒從腳下向四周刺出一圈鋼棘（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)），造成最大生命 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)% 的傷害並擊退敵人$",
+        "Every {0}s, steel spikes burst out around your feet (radius {1}), dealing {2}% of Max HP as damage and knocking enemies back",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒把半徑 200 內的敵人牽引到身邊$",
+        "Every {0}s, pull enemies within radius 200 to you",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒把半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 內的敵人牽引到身邊（頭目不會被牽引）$",
+        "Every {0}s, pull enemies within radius {1} to you (bosses aren't pulled)",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒把附近 6 個敵人關進時間牢籠，定身 1\\.5 秒，解除時受到 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害（頭目不會被定身，但一樣受傷）$",
+        "Every {0}s, lock 6 nearby enemies in a time prison, immobilizing them for 1.5s; they take {1} damage on release (bosses are not immobilized but still take damage)",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒投出一把巨大的光錘直線前進，貫穿所有敵人（([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害），到盡頭時爆炸（半徑 100，傷害 1\\.5 倍）$",
+        "Every {0}s, throw a giant light hammer in a line that pierces all enemies ({1} damage) and explodes at the end (radius 100, 1.5× damage)",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒放出 6 支會自己追蹤敵人的箭，每支 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
+        "Every {0}s, release 6 homing arrows, {1} damage each",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒放出一顆緩慢前進的巨大氣團（半徑 70），經過的敵人每 0\\.3 秒受到 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
+        "Every {0}s, release a huge slow-moving Qi mass (radius 70); enemies it passes take {1} damage every 0.3s",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒朝敵人最密集的方向射出一道貫穿全場的光矢，寬 70，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Every {0}s, fire a light arrow across the whole field toward where enemies are densest, width 70, {1} damage",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒朝敵人最密集的方向斬出一道貫穿整個畫面的斬線，0\\.4 秒後沿線爆發，造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
+        "Every {0}s, slash a line across the whole screen toward the densest group of enemies; it bursts along the line after 0.4s for {1} damage",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒朝最近的敵人射出一發骨片，造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害；另外，被擊殺的敵人有 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)% 機率爆炸，半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Every {0}s, fire a Bone Shard at the nearest enemy for {1} damage; also, killed enemies have a {2}% chance to explode, radius {3}, {4} damage",
+        [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒朝最近的敵人擲出旋轉的巨斧，飛 400 後飛回，沿途每 0\\.2 秒造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
+        "Every {0}s, hurl a spinning great axe at the nearest enemy; it flies 400 then returns, dealing {1} damage every 0.2s along the way",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒朝最近的敵人放出一道持續 2 秒的光束，光束會慢慢轉向跟著敵人，每 0\\.2 秒對線上的敵人造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
+        "Every {0}s, fire a 2s beam at the nearest enemy; it slowly turns to follow the target and deals {1} damage to enemies on the line every 0.2s",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒朝最近的敵人放出一道龍捲風，前進 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒；捲到的敵人每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒受 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害，一般敵人還會被往中心吸$",
+        "Every {0}s, release a tornado at the nearest enemy that travels for {1}s; enemies caught take {3} damage every {2}s, and regular enemies are pulled toward the center",
+        [
+          "0",
+          "1",
+          "2",
+          "3"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒架設一座巨型砲塔 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒，每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒射出一道貫穿整個畫面的光束，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Every {0}s, deploy a giant turret for {1}s; every {2}s it fires a beam across the whole screen for {3} damage",
+        [
+          "0",
+          "1",
+          "2",
+          "3"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒消耗自己 5% 生命，對身邊半徑 160 造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害；生命越低範圍越大（最多 2 倍）$",
+        "Every {0}s, spend 5% of your HP to deal {1} damage within 160; lower HP means a larger area (up to 2×)",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒用障眼法替自己擋下 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點傷害（臨時護盾，先扣這一層，不會疊加）$",
+        "Every {0}s, block {1} damage with Misdirection (temporary shield, absorbed first, doesn't stack)",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒用魔紋替自己擋下 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點傷害（臨時護盾，先扣這一層，不會疊加）$",
+        "Every {0}s, block {1} damage with a Rune Mark (temporary shield, absorbed first, doesn't stack)",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒瞬間依序斬過附近 5 個敵人，每一刀必定爆擊，造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
+        "Every {0}s, instantly slash 5 nearby enemies in turn; every hit is a guaranteed crit for {1} damage",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒瞬間對身邊半徑 150 內的敵人連斬 8 刀，每刀隨機挑一個敵人，造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
+        "Every {0}s, instantly slash 8 times at enemies within 150; each slash picks a random enemy for {1} damage",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒落下 3 顆天火，各自砸向附近隨機一個敵人，對半徑 80 內的敵人造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
+        "Every {0}s, 3 Sky Fires fall, each striking a random nearby enemy and dealing {1} damage to enemies within radius 80",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒衝向最近的敵人（衝刺中不會受傷），沿途打出一串拳影，路上的敵人每 0\\.1 秒受到 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
+        "Every {0}s, dash at the nearest enemy (invulnerable while dashing), leaving a trail of fist shadows; enemies on the path take {1} damage every 0.1s",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒詛咒最近的 2 個敵人：每秒 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害，持續 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Every {0}s, curses the 2 nearest enemies: {1} damage per second for {2}s",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒進入疾步狀態 3 秒：移動速度 \\+30%$",
+        "Every {0}s, enter Quick Step for 3s: Move Speed +30%",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒長出一層厚殼，下一次受到的傷害 -([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Every {0}s, grow a Thick Shell: the next damage taken -{1}",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒長出一層星殼，擋掉一次傷害$",
+        "Every {0}s, grow a Star Shell that blocks one hit",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒震懾半徑 160 內的敵人：定身 0\\.8 秒，並在 4 秒內多受 10% 傷害（頭目不會被定身）$",
+        "Every {0}s, Daze enemies within radius 160: root 0.8s and take 10% more damage for 4s (bosses can't be rooted)",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒高高躍起，砸向敵人最密集的地方（躍起時無敵），落地時對半徑 130 造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害並定身 1 秒$",
+        "Every {0}s, leap high and crash onto the densest cluster of enemies (invulnerable while airborne), dealing {1} damage in radius 130 and rooting for 1s",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒，一道光柱落在最近的敵人身上，對半徑 90 內造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害；身上有護盾時多落一道$",
+        "Every {0}s, a Light Pillar strikes the nearest enemy, dealing {1} damage in radius 90; one more strikes while you have Shield",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒，下一次受到的攻擊必定迴避$",
+        "Every {0}s, the next attack against you is always dodged",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒，下一次命中的傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)，並回復 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 最大生命$",
+        "Every {0}s, the next hit deals +{1} damage and restores {2} of Max HP",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒，下一發劍氣斬必定爆擊$",
+        "Every {0}s, your next Aura Slash is a guaranteed crit",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒，畫面上所有被詛咒的敵人立刻受到一次「剩餘詛咒傷害的總和」（詛咒不會因此消失）$",
+        "Every {0}s, all cursed enemies on screen instantly take the \"sum of their remaining curse damage\" once (the curse is not removed)",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每下傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) → ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Damage per hit {0} → {1}",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每命中 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 次，下一次命中的傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Every {0} hits, the next hit deals +{1} damage",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每場一次：生命歸零時不會倒下，回復 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 生命$",
+        "Once per run: when HP reaches 0, you don’t fall and restore {0} HP",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每場一次：生命歸零時不會倒下，回復 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 生命並無敵 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Once per run: when HP reaches 0, you don’t fall; restore {0} HP and become invincible for {1}s",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每局可以復活一次，回復 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 生命$",
+        "Revive once per run, recovering {0} HP",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每局可重抽 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 次$",
+        "Rerolls per run: {0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每局重抽 \\+2（每升一階再 \\+1）；抽卡時有 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 機率品階擲兩次取高的$",
+        "Rerolls per run +2 (+1 more per tier); {0} chance to roll rarity twice and keep the higher",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每擊殺 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 隻敵人掀起赤潮：回復 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 最大生命，並對半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 的敵人造成最大生命 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 的傷害$",
+        "Every {0} kills, raise a Red Tide: restore {1} of your Max HP and deal damage equal to {3} of your Max HP to enemies within radius {2}",
+        [
+          "0",
+          "1",
+          "2",
+          "3"
+        ]
+      ],
+      [
+        "^每擊殺 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 隻敵人，([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒內攻擊與吟唱速度 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Every {0} kills, Attack and Cast Speed +{2} for {1}s",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^每擊殺 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 隻敵人，移動速度 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)，持續 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Every {0} kills, Move Speed +{1} for {2}s",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^每次命中都剝掉敵人一片鱗甲：同一隻敵人每被你命中一次，之後受到你的傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)，最多 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Each hit strips a scale from the enemy: every time you hit the same enemy, it takes +{0} more damage from you afterward, up to +{1}",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每次回復 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) → ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 最大生命$",
+        "Heal per tick {0} → {1} Max HP",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每秒生命回復 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "HP Regen/sec +{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每移動 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 的距離留下一個殘影，1 秒後殘影突刺最近的敵人（距離 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 內），造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
+        "Every {0} of distance moved, leave an Afterimage; after 1s it thrusts at the nearest enemy (within {1}) for {2} damage",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^每第 7 次命中，那一下的傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Every 7th hit deals +{0} damage",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每級([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Per level {0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每級：([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Per level: {0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每累積受到相當於最大生命 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)% 的傷害，向四周爆發一次（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)），造成最大生命 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)% 的傷害$",
+        "Each time you have taken damage equal to {0}% of Max HP, burst outward (radius {1}) for {2}% of Max HP damage",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^每過 1 分鐘傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%（最多算 10 分鐘）$",
+        "Damage +{0}% per minute elapsed (counts up to 10 minutes)",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "靠": [
+      [
+        "^靠近後膨脹 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒再爆炸，爆炸後原地留下一灘酸液 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒，別站在上面。$",
+        "Swells for {0}s when close, then explodes and leaves acid for {1}s; do not stand in it.",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^靠近後膨脹 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒再爆炸，爆炸時向四周射出 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 片骨片。$",
+        "Swells for {0}s when close, then explodes, firing {1} bone shards around it.",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^靠近後膨脹 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒再爆炸，爆炸時還會向四周噴出 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 片晶片。$",
+        "Swells for {0}s when close, then explodes, spraying {1} crystal shards around it.",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^靠近後膨脹 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒再爆炸，爆炸的氣浪會把你推開一大段。$",
+        "Swells for {0}s when close, then explodes; the blast pushes you far back.",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^靠近後膨脹 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒再爆炸，膨脹時打死就不會爆。$",
+        "Swells for {0}s when close, then explodes; kill it while it swells to stop the blast.",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^靠近後膨脹 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒再爆炸；心臟搏動的那一下，離你夠近的也會直接開始膨脹。$",
+        "Swells for {0}s when close, then explodes; each heartbeat also makes nearby ones start swelling.",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "小": [
+      [
+        "^小頭目・([+-]?[0-9]+(?:\\.[0-9]+)?%?):([+-]?[0-9]+(?:\\.[0-9]+)?%?) 出場$",
+        "Mini-boss · Appears at {0}:{1}",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^小頭目　([+-]?[0-9]+(?:\\.[0-9]+)?%?)　出現！$",
+        "Mini-boss {0} appears!",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^小頭目・([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Mini-boss · {0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^小頭目還有 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Mini-boss in {0}",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "首": [
+      [
+        "^首領・([+-]?[0-9]+(?:\\.[0-9]+)?%?):([+-]?[0-9]+(?:\\.[0-9]+)?%?) 出場$",
+        "Boss · Appears at {0}:{1}",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^首領   必掉 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 顆$",
+        "Boss   Guaranteed ×{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^首領　([+-]?[0-9]+(?:\\.[0-9]+)?%?)　出現！$",
+        "Boss {0} appears!",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^首領・([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Boss · {0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^首領還有 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Boss in {0}",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "精": [
+      [
+        "^精英怪、小頭目   必掉 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 顆$",
+        "Elite, Mini-boss   Guaranteed ×{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^精煉 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Refine +{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^精煉 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "Refine +{0}%",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^精煉到 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Refine to +{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^精煉石 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Refining Stones {0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^精煉石 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 顆（每次消耗 1 顆）$",
+        "Refining Stones {0} (1 per refine)",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^精英 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) / ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Elites {0} / {1}",
+        [
+          "0",
+          "1"
+        ]
+      ]
+    ],
+    "分": [
+      [
+        "^分解稀有以上的裝備   ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 顆$",
+        "Salvage Rare or better gear   ×{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^分升到「([+-]?[0-9]+(?:\\.[0-9]+)?%?)」（掉落 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)、裝備 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)、傳說率 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)%、經驗 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）$",
+        "to reach \"{0}\" (drops {1}, gear {2}, Legendary rate {3}%, EXP {4})",
+        [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4"
+        ]
+      ],
+      [
+        "^分解 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?) 金幣$",
+        "Salvaged {0} +{1} Gold",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^分解（\\+([+-]?[0-9]+(?:\\.[0-9]+)?%?) 金幣([+-]?[0-9]+(?:\\.[0-9]+)?%?)）$",
+        "Dismantle (+{0} Gold{1})",
+        [
+          "0",
+          "1"
+        ]
+      ]
+    ],
     "R": [
       [
         "^RPG Survivors 網頁版([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
@@ -5375,35 +6432,6 @@
         ]
       ]
     ],
-    "分": [
-      [
-        "^分升到「([+-]?[0-9]+(?:\\.[0-9]+)?%?)」（掉落 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)、裝備 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)、傳說率 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)%、經驗 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）$",
-        "to reach \"{0}\" (drops {1}, gear {2}, Legendary rate {3}%, EXP {4})",
-        [
-          "0",
-          "1",
-          "2",
-          "3",
-          "4"
-        ]
-      ],
-      [
-        "^分解 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?) 金幣$",
-        "Salvaged {0} +{1} Gold",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^分解（\\+([+-]?[0-9]+(?:\\.[0-9]+)?%?) 金幣([+-]?[0-9]+(?:\\.[0-9]+)?%?)）$",
-        "Dismantle (+{0} Gold{1})",
-        [
-          "0",
-          "1"
-        ]
-      ]
-    ],
     "到": [
       [
         "^到 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)% 失敗不退級$",
@@ -6000,29 +7028,6 @@
           "1",
           "2",
           "3"
-        ]
-      ]
-    ],
-    "小": [
-      [
-        "^小頭目　([+-]?[0-9]+(?:\\.[0-9]+)?%?)　出現！$",
-        "Mini-boss {0} appears!",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^小頭目・([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Mini-boss · {0}",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^小頭目還有 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Mini-boss in {0}",
-        [
-          "0"
         ]
       ]
     ],
@@ -6892,843 +7897,6 @@
         ]
       ]
     ],
-    "每": [
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 下觸發一次$",
-        "Triggers every {0} hits",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒一次$",
-        "Once every {0}s",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒以自己為中心捲起元素風暴 3 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)），每 0\\.3 秒輪流造成火（燃燒）、冰（緩速）、雷（易傷）的 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 魔法傷害$",
-        "Every {0}s, whip up an Elemental Storm around you for 3s (radius {1}); every 0.3s it alternates {2} Magic Damage as fire (burn), ice (slow), and lightning (vulnerable)",
-        [
-          "0",
-          "1",
-          "2"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒劈下一道天雷，在 6 個敵人之間跳躍（跳躍距離 220），每一下 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
-        "Every {0}s, call down a Sky Thunder that jumps between 6 enemies (jump range 220), {1} damage per hit",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒召喚一排骸骨騎兵從身後衝過整個畫面，撞到的敵人受到 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害並被擊退$",
-        "Every {0}s, summon a line of skeleton cavalry that charges across the whole screen from behind you; enemies hit take {1} damage and are knocked back",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒召喚一隻亡靈僕從，存在 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒，同時最多 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 隻；僕從每次攻擊造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
-        "Every {0}s, summon an undead minion for {1}s, up to {2} at once; each minion attack deals {3} damage",
-        [
-          "0",
-          "1",
-          "2",
-          "3"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒向前斬出一道大扇形的光刃，先打一段 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 物理傷害，緊接著一段 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 魔法傷害$",
-        "Every {0}s, slash a wide fan of light blades forward: first {1} Physical Damage, then {2} Magic Damage",
-        [
-          "0",
-          "1",
-          "2"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒向四周射出一圈 12 把毒刃，每把造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害、可以穿透 2 個敵人，命中的敵人中毒且層數直接疊滿$",
-        "Every {0}s, fire a ring of 12 Venom Blades; each deals {1} damage, pierces 2 enemies, and poisons hit enemies at full stacks",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒向四周射出一圈箭，共 12 支，每支傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Every {0}s, shoot a ring of 12 arrows outward, {1} damage each",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒向四面八方甩出 16 道鉤刃，每道可以穿透 2 個敵人，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Every {0}s, fling 16 Hook Blades in all directions, each piercing 2 enemies, {1} damage",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒呼叫一排炸彈沿著直線依序落下，共 8 顆，每顆對半徑 80 造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
-        "Every {0}s, call in a line of 8 bombs dropping one after another; each deals {1} damage within 80",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒啟動一層 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點的能量護盾（臨時護盾，先扣這一層，不會疊加）$",
-        "Every {0}s, activate a {1}-point Energy Shield (temporary shield, absorbs damage first, does not stack)",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在一群敵人的位置放置持續 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒的區域，半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，區域內敵人緩速 50% 並每 0\\.5 秒受到 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
-        "Every {0}s, place a field on a group of enemies for {1}s, radius {2}: enemies inside are slowed 50% and take {3} damage every 0.5s",
-        [
-          "0",
-          "1",
-          "2",
-          "3"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在一群敵人的位置放置持續 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒的毒沼，半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，區域內每 0\\.5 秒 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
-        "Every {0}s, places a Venom Mire lasting {1}s at a group of enemies, radius {2}; deals {3} damage every 0.5s inside",
-        [
-          "0",
-          "1",
-          "2",
-          "3"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在原地架設一座持續 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒的機槍塔，每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒射擊最近的敵人，每發 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
-        "Every {0}s, set up a Gun Turret on the spot for {1}s; every {2}s it shoots the nearest enemy for {3} damage per shot",
-        [
-          "0",
-          "1",
-          "2",
-          "3"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在敵人最密集的地方丟出 3 個炸藥陷阱，1 秒後一起爆炸，每個對半徑 90 造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
-        "Every {0}s, throw 3 explosive traps where enemies are densest; they detonate together after 1s, each dealing {1} damage in radius 90",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在敵人最密集的地方展開星隕陣 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）：裡面的敵人緩速 30%，並多受 12% 傷害$",
-        "Every {0}s, open a Starfall Array where enemies are densest for {1}s (radius {2}): enemies inside are slowed 30% and take 12% more damage",
-        [
-          "0",
-          "1",
-          "2"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在敵人最密集的地方落下 8 支骨矛，每支對半徑 50 造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
-        "Every {0}s, 8 Bone Spears fall where enemies are densest, each dealing {1} damage in radius 50",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在腳下放一個陷阱，敵人踩到受到 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害並定身 1\\.5 秒（頭目不會被定身）；最多同時存在 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 個$",
-        "Every {0}s, place a trap at your feet; enemies stepping on it take {1} damage and are rooted for 1.5s (bosses are immune); up to {2} at once",
-        [
-          "0",
-          "1",
-          "2"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在腳下放一枚地雷，敵人踩到時對半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害；最多同時存在 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 枚$",
-        "Every {0}s, drop a Landmine at your feet; enemies stepping on it take {2} damage within {1}. Up to {3} at once",
-        [
-          "0",
-          "1",
-          "2",
-          "3"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在腳下放置一個持續 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒的區域，半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，區域內敵人每 0\\.5 秒受到 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
-        "Every {0}s, place a zone at your feet for {1}s, radius {2}; enemies inside take {3} damage every 0.5s",
-        [
-          "0",
-          "1",
-          "2",
-          "3"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在身上凝出一層 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點的刀氣（臨時護盾，先扣這一層，不會疊加）$",
-        "Every {0}s, form a {1}-point Blade Aura (temporary shield, absorbs damage first, does not stack)",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在身上凝出一層 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點的影幕（臨時護盾，先扣這一層，不會疊加）$",
-        "Every {0}s, form a {1}-point Shadow Veil (temporary shield, absorbs damage first, does not stack)",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在身上凝出一層 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點的時之障壁（臨時護盾，先扣這一層，不會疊加）$",
-        "Every {0}s, form a {1}-point Time Barrier (temporary shield, absorbs damage first, does not stack)",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在身上凝出一層 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點的真氣（臨時護盾，先扣這一層，不會疊加）$",
-        "Every {0}s, gain {1} points of true qi (temporary shield, absorbed first, doesn't stack)",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在身上凝出一層 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點的聖光（臨時護盾，先扣這一層，不會疊加）$",
-        "Every {0}s, gain {1} points of holy light (temporary shield, absorbed first, doesn't stack)",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在身上凝出一層 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點的臨時護盾（先扣這一層，不會疊加）$",
-        "Every {0}s, form a temporary {1}-point Shield (absorbs damage first; does not stack)",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在身上凝出一層 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點的骨甲（臨時護盾，先扣這一層，不會疊加）$",
-        "Every {0}s, gain {1} points of Bone Armor (temporary shield, absorbed first, doesn't stack)",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在身上凝出一層 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點的鬥氣（臨時護盾，先扣這一層，不會疊加）$",
-        "Every {0}s, form a {1}-point Fighting Spirit barrier (temporary shield, absorbs damage first, does not stack)",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在身上凝出一層 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點的魔力護盾（臨時護盾，先扣這一層，不會疊加）$",
-        "Every {0}s, form a {1}-point Mana Shield (temporary Shield; absorbs damage first; does not stack)",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在身前立起一層 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點的鋼鐵護壁（臨時護盾，先扣這一層，不會疊加）$",
-        "Every {0}s, raise a {1}-point Steel Bulwark in front of you (temporary Shield; absorbs damage first; does not stack)",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在身邊張開一層 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點的咒縛結界（臨時護盾，先扣這一層，不會疊加）$",
-        "Every {0}s, raises a {1}-point Hex Binding Barrier around you (a temporary shield that absorbs damage first and doesn't stack)",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在身邊捲起一層 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點的風障（臨時護盾，先扣這一層，不會疊加）$",
-        "Every {0}s, whip up {1} points of Wind Barrier around you (temporary shield, absorbed first, doesn't stack)",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在身邊開一道鬼門 4 秒，持續湧出追蹤敵人的小怨靈（每個 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害）$",
-        "Every {0}s, opens a Ghost Gate by your side for 4s, continuously releasing small wraiths that track enemies ({1} damage each)",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒展開跟著自己的光域 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）：裡面的敵人緩速 30%，自己每秒回復 1% 最大生命$",
-        "Every {0}s, open a light field that follows you for {1}s (radius {2}): enemies inside are slowed 30%, and you recover 1% Max HP per second",
-        [
-          "0",
-          "1",
-          "2"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒展開跟著自己的冰域 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）：裡面的敵人緩速 30%，並多受 12% 傷害$",
-        "Every {0}s, open an Ice Domain that follows you for {1}s (radius {2}): enemies inside are slowed 30% and take 12% more damage",
-        [
-          "0",
-          "1",
-          "2"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒展開跟著自己的刀陣 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）：裡面的敵人緩速 30%，並多受 12% 傷害$",
-        "Every {0}s, spread a blade field around you for {1}s (radius {2}): enemies inside are slowed 30% and take 12% more damage",
-        [
-          "0",
-          "1",
-          "2"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒展開跟著自己的劍域 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 200）：裡面的敵人緩速 30%，並多受 12% 傷害$",
-        "Every {0}s, open a Sword Domain that follows you for {1}s (radius 200): enemies inside are slowed 30% and take 12% more damage",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒展開跟著自己的力場 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）：裡面的敵人緩速 30%，自己的砲塔與浮游砲射速 \\+20%$",
-        "Every {0}s, spread a force field around you for {1}s (radius {2}): enemies inside are slowed 30%, and your turrets and Floating Cannons fire 20% faster",
-        [
-          "0",
-          "1",
-          "2"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒展開跟著自己的氣場 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）：裡面的敵人緩速 30%，自己的攻擊速度 \\+15%$",
-        "Every {0}s, open a Qi field that follows you for {1}s (radius {2}): enemies inside are slowed 30%, your Attack Speed +15%",
-        [
-          "0",
-          "1",
-          "2"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒展開跟著自己的煙幕 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）：裡面的敵人緩速 30%，在煙幕裡死掉的敵人多掉 30% 金幣$",
-        "Every {0}s, open a smokescreen that follows you for {1}s (radius {2}): enemies inside are slowed 30%, and enemies dying inside drop 30% more Gold",
-        [
-          "0",
-          "1",
-          "2"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒展開跟著自己的結界 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）：裡面的敵人緩速 30%，自己的交替增傷不會消失$",
-        "Every {0}s, open a barrier that follows you for {1}s (radius {2}): enemies inside are slowed 30%, and your Alternating Boost doesn't expire",
-        [
-          "0",
-          "1",
-          "2"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒展開跟著自己的陣 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）：裡面的敵人緩速 30%，自己受到的傷害減少 15%$",
-        "Every {0}s, deploy a formation that follows you for {1}s (radius {2}): enemies inside are slowed 30% and you take 15% less damage",
-        [
-          "0",
-          "1",
-          "2"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒展開跟著自己的領域 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）：裡面的敵人緩速 30%，並每秒被施加一層詛咒$",
-        "Every {0}s, deploys a domain that follows you for {1}s (radius {2}): enemies inside are slowed 30% and gain one Curse stack each second",
-        [
-          "0",
-          "1",
-          "2"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒展開跟著自己的領域 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）：裡面的敵人緩速 30%，在裡面死掉的敵人必定屍爆$",
-        "Every {0}s, open a domain that follows you for {1}s (radius {2}): enemies inside are slowed 30%, and enemies dying inside always Corpse Burst",
-        [
-          "0",
-          "1",
-          "2"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒展開跟著自己的領域 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）：裡面的敵人緩速 30%，自己在這段時間吸血 \\+3%$",
-        "Every {0}s, spread a war field around you for {1}s (radius {2}): enemies inside are slowed 30% and you gain +3% Lifesteal",
-        [
-          "0",
-          "1",
-          "2"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒展開跟著自己的領域 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）：裡面的敵人緩速 40%，並多受 12% 傷害$",
-        "Every {0}s, spread a field around you for {1}s (radius {2}): enemies inside are slowed 40% and take 12% more damage",
-        [
-          "0",
-          "1",
-          "2"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒展開跟著自己的黑幕 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）：裡面的敵人緩速 30%，自己的迴避率 \\+15%$",
-        "Every {0}s, spread a shadow veil around you for {1}s (radius {2}): enemies inside are slowed 30%, your Dodge +15%",
-        [
-          "0",
-          "1",
-          "2"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒得到最大生命 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 的護盾（不疊加）$",
-        "Every {0}s, gain a Shield equal to {1} of Max HP (does not stack)",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒從天上落下 3 把天劍，各自砸向附近隨機一個敵人，落地時對半徑 70 內的敵人造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
-        "Every {0}s, 3 sky swords fall, each striking a random nearby enemy and dealing {1} damage to enemies within radius 70",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒從腳下向四周刺出一圈鋼棘（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)），造成最大生命 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)% 的傷害並擊退敵人$",
-        "Every {0}s, steel spikes burst out around your feet (radius {1}), dealing {2}% of Max HP as damage and knocking enemies back",
-        [
-          "0",
-          "1",
-          "2"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒把半徑 200 內的敵人牽引到身邊$",
-        "Every {0}s, pull enemies within radius 200 to you",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒把半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 內的敵人牽引到身邊（頭目不會被牽引）$",
-        "Every {0}s, pull enemies within radius {1} to you (bosses aren't pulled)",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒把附近 6 個敵人關進時間牢籠，定身 1\\.5 秒，解除時受到 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害（頭目不會被定身，但一樣受傷）$",
-        "Every {0}s, lock 6 nearby enemies in a time prison, immobilizing them for 1.5s; they take {1} damage on release (bosses are not immobilized but still take damage)",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒投出一把巨大的光錘直線前進，貫穿所有敵人（([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害），到盡頭時爆炸（半徑 100，傷害 1\\.5 倍）$",
-        "Every {0}s, throw a giant light hammer in a line that pierces all enemies ({1} damage) and explodes at the end (radius 100, 1.5× damage)",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒放出 6 支會自己追蹤敵人的箭，每支 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
-        "Every {0}s, release 6 homing arrows, {1} damage each",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒放出一顆緩慢前進的巨大氣團（半徑 70），經過的敵人每 0\\.3 秒受到 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
-        "Every {0}s, release a huge slow-moving Qi mass (radius 70); enemies it passes take {1} damage every 0.3s",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒朝敵人最密集的方向射出一道貫穿全場的光矢，寬 70，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Every {0}s, fire a light arrow across the whole field toward where enemies are densest, width 70, {1} damage",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒朝敵人最密集的方向斬出一道貫穿整個畫面的斬線，0\\.4 秒後沿線爆發，造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
-        "Every {0}s, slash a line across the whole screen toward the densest group of enemies; it bursts along the line after 0.4s for {1} damage",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒朝最近的敵人射出一發骨片，造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害；另外，被擊殺的敵人有 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)% 機率爆炸，半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Every {0}s, fire a Bone Shard at the nearest enemy for {1} damage; also, killed enemies have a {2}% chance to explode, radius {3}, {4} damage",
-        [
-          "0",
-          "1",
-          "2",
-          "3",
-          "4"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒朝最近的敵人擲出旋轉的巨斧，飛 400 後飛回，沿途每 0\\.2 秒造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
-        "Every {0}s, hurl a spinning great axe at the nearest enemy; it flies 400 then returns, dealing {1} damage every 0.2s along the way",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒朝最近的敵人放出一道持續 2 秒的光束，光束會慢慢轉向跟著敵人，每 0\\.2 秒對線上的敵人造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
-        "Every {0}s, fire a 2s beam at the nearest enemy; it slowly turns to follow the target and deals {1} damage to enemies on the line every 0.2s",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒朝最近的敵人放出一道龍捲風，前進 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒；捲到的敵人每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒受 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害，一般敵人還會被往中心吸$",
-        "Every {0}s, release a tornado at the nearest enemy that travels for {1}s; enemies caught take {3} damage every {2}s, and regular enemies are pulled toward the center",
-        [
-          "0",
-          "1",
-          "2",
-          "3"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒架設一座巨型砲塔 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒，每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒射出一道貫穿整個畫面的光束，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Every {0}s, deploy a giant turret for {1}s; every {2}s it fires a beam across the whole screen for {3} damage",
-        [
-          "0",
-          "1",
-          "2",
-          "3"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒消耗自己 5% 生命，對身邊半徑 160 造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害；生命越低範圍越大（最多 2 倍）$",
-        "Every {0}s, spend 5% of your HP to deal {1} damage within 160; lower HP means a larger area (up to 2×)",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒用障眼法替自己擋下 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點傷害（臨時護盾，先扣這一層，不會疊加）$",
-        "Every {0}s, block {1} damage with Misdirection (temporary shield, absorbed first, doesn't stack)",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒用魔紋替自己擋下 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點傷害（臨時護盾，先扣這一層，不會疊加）$",
-        "Every {0}s, block {1} damage with a Rune Mark (temporary shield, absorbed first, doesn't stack)",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒瞬間依序斬過附近 5 個敵人，每一刀必定爆擊，造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
-        "Every {0}s, instantly slash 5 nearby enemies in turn; every hit is a guaranteed crit for {1} damage",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒瞬間對身邊半徑 150 內的敵人連斬 8 刀，每刀隨機挑一個敵人，造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
-        "Every {0}s, instantly slash 8 times at enemies within 150; each slash picks a random enemy for {1} damage",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒落下 3 顆天火，各自砸向附近隨機一個敵人，對半徑 80 內的敵人造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
-        "Every {0}s, 3 Sky Fires fall, each striking a random nearby enemy and dealing {1} damage to enemies within radius 80",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒衝向最近的敵人（衝刺中不會受傷），沿途打出一串拳影，路上的敵人每 0\\.1 秒受到 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
-        "Every {0}s, dash at the nearest enemy (invulnerable while dashing), leaving a trail of fist shadows; enemies on the path take {1} damage every 0.1s",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒詛咒最近的 2 個敵人：每秒 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害，持續 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
-        "Every {0}s, curses the 2 nearest enemies: {1} damage per second for {2}s",
-        [
-          "0",
-          "1",
-          "2"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒進入疾步狀態 3 秒：移動速度 \\+30%$",
-        "Every {0}s, enter Quick Step for 3s: Move Speed +30%",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒長出一層厚殼，下一次受到的傷害 -([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Every {0}s, grow a Thick Shell: the next damage taken -{1}",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒長出一層星殼，擋掉一次傷害$",
-        "Every {0}s, grow a Star Shell that blocks one hit",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒震懾半徑 160 內的敵人：定身 0\\.8 秒，並在 4 秒內多受 10% 傷害（頭目不會被定身）$",
-        "Every {0}s, Daze enemies within radius 160: root 0.8s and take 10% more damage for 4s (bosses can't be rooted)",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒高高躍起，砸向敵人最密集的地方（躍起時無敵），落地時對半徑 130 造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害並定身 1 秒$",
-        "Every {0}s, leap high and crash onto the densest cluster of enemies (invulnerable while airborne), dealing {1} damage in radius 130 and rooting for 1s",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒，一道光柱落在最近的敵人身上，對半徑 90 內造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害；身上有護盾時多落一道$",
-        "Every {0}s, a Light Pillar strikes the nearest enemy, dealing {1} damage in radius 90; one more strikes while you have Shield",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒，下一次受到的攻擊必定迴避$",
-        "Every {0}s, the next attack against you is always dodged",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒，下一次命中的傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)，並回復 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 最大生命$",
-        "Every {0}s, the next hit deals +{1} damage and restores {2} of Max HP",
-        [
-          "0",
-          "1",
-          "2"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒，下一發劍氣斬必定爆擊$",
-        "Every {0}s, your next Aura Slash is a guaranteed crit",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒，畫面上所有被詛咒的敵人立刻受到一次「剩餘詛咒傷害的總和」（詛咒不會因此消失）$",
-        "Every {0}s, all cursed enemies on screen instantly take the \"sum of their remaining curse damage\" once (the curse is not removed)",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^每下傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) → ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Damage per hit {0} → {1}",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每命中 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 次，下一次命中的傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Every {0} hits, the next hit deals +{1} damage",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每場一次：生命歸零時不會倒下，回復 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 生命$",
-        "Once per run: when HP reaches 0, you don’t fall and restore {0} HP",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^每場一次：生命歸零時不會倒下，回復 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 生命並無敵 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
-        "Once per run: when HP reaches 0, you don’t fall; restore {0} HP and become invincible for {1}s",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每局可以復活一次，回復 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 生命$",
-        "Revive once per run, recovering {0} HP",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^每局可重抽 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 次$",
-        "Rerolls per run: {0}",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^每局重抽 \\+2（每升一階再 \\+1）；抽卡時有 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 機率品階擲兩次取高的$",
-        "Rerolls per run +2 (+1 more per tier); {0} chance to roll rarity twice and keep the higher",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^每擊殺 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 隻敵人掀起赤潮：回復 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 最大生命，並對半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 的敵人造成最大生命 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 的傷害$",
-        "Every {0} kills, raise a Red Tide: restore {1} of your Max HP and deal damage equal to {3} of your Max HP to enemies within radius {2}",
-        [
-          "0",
-          "1",
-          "2",
-          "3"
-        ]
-      ],
-      [
-        "^每擊殺 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 隻敵人，([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒內攻擊與吟唱速度 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Every {0} kills, Attack and Cast Speed +{2} for {1}s",
-        [
-          "0",
-          "1",
-          "2"
-        ]
-      ],
-      [
-        "^每擊殺 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 隻敵人，移動速度 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)，持續 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
-        "Every {0} kills, Move Speed +{1} for {2}s",
-        [
-          "0",
-          "1",
-          "2"
-        ]
-      ],
-      [
-        "^每次命中都剝掉敵人一片鱗甲：同一隻敵人每被你命中一次，之後受到你的傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)，最多 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Each hit strips a scale from the enemy: every time you hit the same enemy, it takes +{0} more damage from you afterward, up to +{1}",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每次回復 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) → ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 最大生命$",
-        "Heal per tick {0} → {1} Max HP",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^每秒生命回復 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "HP Regen/sec +{0}",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^每移動 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 的距離留下一個殘影，1 秒後殘影突刺最近的敵人（距離 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 內），造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
-        "Every {0} of distance moved, leave an Afterimage; after 1s it thrusts at the nearest enemy (within {1}) for {2} damage",
-        [
-          "0",
-          "1",
-          "2"
-        ]
-      ],
-      [
-        "^每第 7 次命中，那一下的傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Every 7th hit deals +{0} damage",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^每級([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Per level {0}",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^每級：([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Per level: {0}",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^每累積受到相當於最大生命 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)% 的傷害，向四周爆發一次（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)），造成最大生命 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)% 的傷害$",
-        "Each time you have taken damage equal to {0}% of Max HP, burst outward (radius {1}) for {2}% of Max HP damage",
-        [
-          "0",
-          "1",
-          "2"
-        ]
-      ],
-      [
-        "^每過 1 分鐘傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%（最多算 10 分鐘）$",
-        "Damage +{0}% per minute elapsed (counts up to 10 minutes)",
-        [
-          "0"
-        ]
-      ]
-    ],
     "永": [
       [
         "^永久強化對每一局都有效。每敲一次固定 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 金幣，不管成功或失敗都會扣；\\+1～\\+3 必定成功，之後越來越難，敲 \\+8、\\+9、\\+10 失敗會退 1 階。$",
@@ -8160,51 +8328,6 @@
       [
         "^範圍累計 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?) → \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
         "Total area +{0} → +{1}",
-        [
-          "0",
-          "1"
-        ]
-      ]
-    ],
-    "精": [
-      [
-        "^精煉 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Refine +{0}",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^精煉 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
-        "Refine +{0}%",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^精煉到 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Refine to +{0}",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^精煉石 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Refining Stones {0}",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^精煉石 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 顆（每次消耗 1 顆）$",
-        "Refining Stones {0} (1 per refine)",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^精英 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) / ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Elites {0} / {1}",
         [
           "0",
           "1"
@@ -8821,29 +8944,6 @@
         ]
       ]
     ],
-    "首": [
-      [
-        "^首領　([+-]?[0-9]+(?:\\.[0-9]+)?%?)　出現！$",
-        "Boss {0} appears!",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^首領・([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Boss · {0}",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^首領還有 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Boss in {0}",
-        [
-          "0"
-        ]
-      ]
-    ],
     "魔": [
       [
         "^魔劍從隨機 3 個敵人的腳下刺出來，每把對半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 魔法傷害，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
@@ -8932,14 +9032,24 @@
   "無法合成": "Cannot fuse",
   "已合成": "Fused",
   "金幣或精煉石不足": "Not enough gold or stones",
+  "轉職成功": "Class changed!",
+  "天賦點已全部退回": "Points refunded",
+  "已完成": "Done",
+  "尚未轉職": "Locked",
   "三轉已完成": "Third class unlocked",
+  "所有轉職都完成了": "Every class change is done",
+  "轉職條件": "Requirements",
+  "第": "No.",
+  "尚未通關": "Not cleared",
+  "二轉天賦": "2nd Class talents",
+  "三轉天賦": "3rd Class talents",
+  "轉職後才能投入": "Change class first",
   "天賦點": "Talent points",
   "可以投入": "Available",
+  "天賦點不足": "No points left",
   "用滑鼠點": "Click",
   "與": "and",
   "配點": "Allocate",
-  "第": "No.",
-  "尚未通關": "Not cleared",
   "這個職業的主推薦": "Primary attribute",
   "這個職業的推薦": "Recommended attribute",
   "下一點": "Next",
@@ -9026,9 +9136,9 @@
   "技能特效": "Skill FX",
   "遠征圖鑑": "Field Guide",
   "返回": "Back",
+  "城鎮按 J 選職業，職業 Lv 20 後按 R 轉職": "In town: J to pick a class, R to change class from Class Lv 20",
   "城鎮按": "In town press",
   "選職業": "Class",
-  "自動二轉": "Auto promotion",
   "翻頁": "Page",
   "切換分類": "Category",
   "點選圖片查看詳情": "Tap for details",
@@ -9195,11 +9305,7 @@
   "貨幣": "Currency",
   "開啟寶箱": "Open chest",
   "永久強化與裝備精煉": "Upgrades and refining",
-  "用於第": "For tier",
-  "到": "to",
-  "階裝備": "gear",
-  "中階精煉石": "Mid stone",
-  "高階精煉石": "High stone",
+  "裝備精煉與後綴合成": "Refining gear and fusing suffixes",
   "拾取後取得戰鬥經驗": "Grants battle XP",
   "武器與防具": "Weapons & armor",
   "上": "Upper",
@@ -9271,11 +9377,6 @@
   "選擇有卡槽的裝備來插卡": "Choose gear with a socket",
   "撿到寵物蛋後會在結算時孵化": "Eggs hatch after the run",
   "重複的蛋自動換成": "Duplicates convert to",
-  "低": "Low",
-  "高": "High",
-  "低階": "Low",
-  "中階": "Mid",
-  "高階": "High",
   "分解後自動補入": "Auto-fill after salvage",
   "空": "Empty",
   "可以換的裝備": "Alternatives",
@@ -9288,7 +9389,6 @@
   "穿戴": "Equip",
   "穿戴至飾品": "Equip slot",
   "卡槽": "Sockets",
-  "石": "stone",
   "失敗退": "Failure loses",
   "級": "level",
   "最低保留": "Minimum",
@@ -9317,7 +9417,6 @@
   "沒有空卡槽": "No free socket",
   "或已插入同名卡": "or duplicate card",
   "卡片已退回背包": "Card returned",
-  "金幣或對應階級的精煉石不足": "Need more gold or stones",
   "已分解": "Salvaged",
   "卡片退回背包": "Cards returned",
   "成敗都消耗材料": "Materials are consumed even on failure",
@@ -9720,10 +9819,12 @@
   "被浮游砲打中的敵人易傷": "Drone hits weaken foes",
   "中毒": "Poison",
   "選擇職業": "Choose class",
-  "每局": "Per run",
-  "自動轉職": "Auto promotion",
+  "職業 Lv 20 後可以轉職": "Class change from Class Lv 20",
   "使用職業": "Use class",
   "二轉特性": "Advanced trait",
+  "低階": "Low",
+  "中階": "Mid",
+  "高階": "High",
   "之": " ",
   "轉職確認": "Promote",
   "回復生命": "Heal",
@@ -9770,6 +9871,9 @@
   "結算時就會孵化": "after a run",
   "已經有的寵物再拿到蛋，會換成 200 金幣": "Duplicate eggs become 200 Gold",
   "會換成": "give",
+  "進化後親密度重新累積": "Bond restarts after evolving",
+  "加成不會變低": "the bonus never drops",
+  "進化成功": "Evolved!",
   "還沒有角色。舊版的進度請按「讀取舊版」，有備份檔請按「匯入 JSON」。": "No characters yet. Use Read local for progress from the old version, or Import JSON for a backup file.",
   "讀取舊版": "Read local",
   "這裡找不到舊版存檔。如果有匯出備份，請按「匯入 JSON」。": "No saves from the old version were found here. If you exported a backup, use Import JSON.",
@@ -9852,6 +9956,7 @@
   "專長": "Specialty",
   "專長進階": "Advanced specialty",
   "每級": "Per level",
+  "之後的點數用在轉職天賦": "Later points go to class talents",
   "巨獸背上的冒險": "On the Giant’s Back",
   "上下鍵選擇": "Arrows: select",
   "也可以用滑鼠點": "Or tap",
@@ -9898,9 +10003,101 @@
   "繁體中文": "繁體中文",
   "點擊地面移動": "Tap the ground to move",
   "點擊": "Tap",
+  "精英": "Elite",
   "每局只能帶一隻寵物。寵物不攻擊，也不會受傷。": "Bring one pet per run. It neither attacks nor takes damage.",
   "第 5、6 關掉落 · 12%": "Drops in Stages 5 and 6 · 12%",
   "選這張": "Pick",
+  "輔助技「戰吼」「疾步」的冷卻 −5%": "Support skills \"War Cry\", \"Quick Step\": cooldown −5%",
+  "被動卡「疾步」「迅捷」「擴張」「見切」的效果 +6%": "Passive cards \"Quick Step\", \"Swiftness\", \"Expand\", \"Evade\": effect +6%",
+  "這一系的終極技觸發加快 6%": "This branch's Ultimates trigger 6% faster",
+  "輔助技「蓄力」「威嚇」的冷卻 −5%": "Support skills \"Charge Up\", \"Menace\": cooldown −5%",
+  "被動卡「鋒銳」「劍術修練」「破甲」「磁石」的效果 +6%": "Passive cards \"Sharpness\", \"Sword Training\", \"Armor Break\", \"Lodestone\": effect +6%",
+  "輔助技「劍氣護體」「調息」的冷卻 −5%": "Support skills \"Sword Aura Guard\", \"Steady Breath\": cooldown −5%",
+  "被動卡「堅韌」「鋼鐵體魄」「血刃」的效果 +6%": "Passive cards \"Toughness\", \"Iron Physique\", \"Blood Blade\": effect +6%",
+  "被動卡「疾步」「迅捷」「擴張」「見切」的效果 +8%": "Passive cards \"Quick Step\", \"Swiftness\", \"Expand\", \"Evade\": effect +8%",
+  "這一系的終極技觸發加快 8%": "This branch's Ultimates trigger 8% faster",
+  "被動卡「鋒銳」「劍術修練」「破甲」「磁石」的效果 +8%": "Passive cards \"Sharpness\", \"Sword Training\", \"Armor Break\", \"Lodestone\": effect +8%",
+  "被動卡「堅韌」「鋼鐵體魄」「血刃」的效果 +8%": "Passive cards \"Toughness\", \"Iron Physique\", \"Blood Blade\": effect +8%",
+  "輔助技「疾步」的冷卻 −5%": "Support skills \"Quick Step\": cooldown −5%",
+  "被動卡「疾步」「迅捷」「見切」的效果 +6%": "Passive cards \"Quick Step\", \"Swiftness\", \"Evade\": effect +6%",
+  "輔助技「威嚇」的冷卻 −5%": "Support skills \"Menace\": cooldown −5%",
+  "被動卡「鋒銳」「弓術修練」「破甲」「磁石」的效果 +6%": "Passive cards \"Sharpness\", \"Archery Training\", \"Armor Break\", \"Lodestone\": effect +6%",
+  "有這一系的終極技時，這一系的傷害 +2%": "With any of this branch's Ultimates, this branch's damage +2%",
+  "輔助技「風障」「調息」的冷卻 −5%": "Support skills \"Wind Barrier\", \"Steady Breath\": cooldown −5%",
+  "被動卡「擴張」「堅韌」「血刃」「鋼鐵體魄」的效果 +6%": "Passive cards \"Expand\", \"Toughness\", \"Blood Blade\", \"Iron Physique\": effect +6%",
+  "被動卡「疾步」「迅捷」「見切」的效果 +8%": "Passive cards \"Quick Step\", \"Swiftness\", \"Evade\": effect +8%",
+  "被動卡「鋒銳」「弓術修練」「破甲」「磁石」的效果 +8%": "Passive cards \"Sharpness\", \"Archery Training\", \"Armor Break\", \"Lodestone\": effect +8%",
+  "有這一系的終極技時，這一系的傷害 +3%": "With any of this branch's Ultimates, this branch's damage +3%",
+  "被動卡「擴張」「堅韌」「血刃」「鋼鐵體魄」的效果 +8%": "Passive cards \"Expand\", \"Toughness\", \"Blood Blade\", \"Iron Physique\": effect +8%",
+  "輔助技「魔力護盾」「調息」的冷卻 −5%": "Support skills \"Mana Shield\", \"Steady Breath\": cooldown −5%",
+  "被動卡「鋒銳」「擴張」「汲魔」的效果 +6%": "Passive cards \"Sharpness\", \"Expand\", \"Mana Siphon\": effect +6%",
+  "被動卡「堅韌」「鋼鐵體魄」「見切」「疾步」的效果 +6%": "Passive cards \"Toughness\", \"Iron Physique\", \"Evade\", \"Quick Step\": effect +6%",
+  "被動卡「迅捷」「魔導修練」「破甲」「磁石」的效果 +6%": "Passive cards \"Swiftness\", \"Sorcery Training\", \"Armor Break\", \"Lodestone\": effect +6%",
+  "被動卡「鋒銳」「擴張」「汲魔」的效果 +8%": "Passive cards \"Sharpness\", \"Expand\", \"Mana Siphon\": effect +8%",
+  "被動卡「堅韌」「鋼鐵體魄」「見切」「疾步」的效果 +8%": "Passive cards \"Toughness\", \"Iron Physique\", \"Evade\", \"Quick Step\": effect +8%",
+  "被動卡「迅捷」「魔導修練」「破甲」「磁石」的效果 +8%": "Passive cards \"Swiftness\", \"Sorcery Training\", \"Armor Break\", \"Lodestone\": effect +8%",
+  "被動卡「鋒銳」「暗殺修練」「破甲」「磁石」的效果 +6%": "Passive cards \"Sharpness\", \"Assassin Training\", \"Armor Break\", \"Lodestone\": effect +6%",
+  "輔助技「影幕」「調息」的冷卻 −5%": "Support skills \"Shadow Veil\", \"Steady Breath\": cooldown −5%",
+  "被動卡「鋒銳」「暗殺修練」「破甲」「磁石」的效果 +8%": "Passive cards \"Sharpness\", \"Assassin Training\", \"Armor Break\", \"Lodestone\": effect +8%",
+  "被動卡「鋒銳」「刀術修練」「破甲」「磁石」的效果 +6%": "Passive cards \"Sharpness\", \"Blade Training\", \"Armor Break\", \"Lodestone\": effect +6%",
+  "輔助技「刀氣護身」「調息」的冷卻 −5%": "Support skills \"Blade Aura Ward\", \"Steady Breath\": cooldown −5%",
+  "被動卡「鋒銳」「刀術修練」「破甲」「磁石」的效果 +8%": "Passive cards \"Sharpness\", \"Blade Training\", \"Armor Break\", \"Lodestone\": effect +8%",
+  "被動卡「迅捷」「時術修練」「破甲」「磁石」的效果 +6%": "Passive cards \"Swiftness\", \"Time Training\", \"Armor Break\", \"Lodestone\": effect +6%",
+  "輔助技「時之障壁」「調息」的冷卻 −5%": "Support skills \"Time Barrier\", \"Steady Breath\": cooldown −5%",
+  "被動卡「鋒銳」「擴張」「汲時」的效果 +6%": "Passive cards \"Sharpness\", \"Expand\", \"Time Siphon\": effect +6%",
+  "被動卡「迅捷」「時術修練」「破甲」「磁石」的效果 +8%": "Passive cards \"Swiftness\", \"Time Training\", \"Armor Break\", \"Lodestone\": effect +8%",
+  "輔助技「鬥氣護體」「調息」的冷卻 −5%": "Support skills \"Aura Guard\", \"Steady Breath\": cooldown −5%",
+  "被動卡「鋒銳」「斧術修練」「破甲」「磁石」的效果 +6%": "Passive cards \"Sharpness\", \"Axe Training\", \"Armor Break\", \"Lodestone\": effect +6%",
+  "被動卡「鋒銳」「斧術修練」「破甲」「磁石」的效果 +8%": "Passive cards \"Sharpness\", \"Axe Training\", \"Armor Break\", \"Lodestone\": effect +8%",
+  "輔助技「骨甲」「調息」的冷卻 −5%": "Support skills \"Bone Armor\", \"Steady Breath\": cooldown −5%",
+  "被動卡「迅捷」「死靈修練」「破甲」「磁石」的效果 +6%": "Passive cards \"Swiftness\", \"Necromancy Training\", \"Armor Break\", \"Lodestone\": effect +6%",
+  "被動卡「鋒銳」「擴張」「汲魂」的效果 +6%": "Passive cards \"Sharpness\", \"Expand\", \"Soul Siphon\": effect +6%",
+  "被動卡「迅捷」「死靈修練」「破甲」「磁石」的效果 +8%": "Passive cards \"Swiftness\", \"Necromancy Training\", \"Armor Break\", \"Lodestone\": effect +8%",
+  "被動卡「鋒銳」「擴張」「汲魂」的效果 +8%": "Passive cards \"Sharpness\", \"Expand\", \"Soul Siphon\": effect +8%",
+  "輔助技「聖光護體」「調息」的冷卻 −5%": "Support skills \"Holy Light Ward\", \"Steady Breath\": cooldown −5%",
+  "被動卡「堅韌」「鋼鐵體魄」「見切」的效果 +6%": "Passive cards \"Toughness\", \"Iron Physique\", \"Evade\": effect +6%",
+  "被動卡「鋒銳」「錘術修練」「破甲」「磁石」的效果 +6%": "Passive cards \"Sharpness\", \"Hammer Training\", \"Armor Break\", \"Lodestone\": effect +6%",
+  "被動卡「疾步」「迅捷」「擴張」「血刃」的效果 +6%": "Passive cards \"Quick Step\", \"Swiftness\", \"Expand\", \"Blood Blade\": effect +6%",
+  "被動卡「堅韌」「鋼鐵體魄」「見切」的效果 +8%": "Passive cards \"Toughness\", \"Iron Physique\", \"Evade\": effect +8%",
+  "被動卡「鋒銳」「錘術修練」「破甲」「磁石」的效果 +8%": "Passive cards \"Sharpness\", \"Hammer Training\", \"Armor Break\", \"Lodestone\": effect +8%",
+  "被動卡「疾步」「迅捷」「擴張」「血刃」的效果 +8%": "Passive cards \"Quick Step\", \"Swiftness\", \"Expand\", \"Blood Blade\": effect +8%",
+  "被動卡「迅捷」「疾步」「血刃」「見切」的效果 +6%": "Passive cards \"Swiftness\", \"Quick Step\", \"Blood Blade\", \"Evade\": effect +6%",
+  "被動卡「鋒銳」「拳術修練」「破甲」「磁石」的效果 +6%": "Passive cards \"Sharpness\", \"Fist Training\", \"Armor Break\", \"Lodestone\": effect +6%",
+  "輔助技「金鐘罩」「調息」的冷卻 −5%": "Support skills \"Golden Bell\", \"Steady Breath\": cooldown −5%",
+  "被動卡「堅韌」「鋼鐵體魄」「擴張」的效果 +6%": "Passive cards \"Toughness\", \"Iron Physique\", \"Expand\": effect +6%",
+  "被動卡「迅捷」「疾步」「血刃」「見切」的效果 +8%": "Passive cards \"Swiftness\", \"Quick Step\", \"Blood Blade\", \"Evade\": effect +8%",
+  "被動卡「鋒銳」「拳術修練」「破甲」「磁石」的效果 +8%": "Passive cards \"Sharpness\", \"Fist Training\", \"Armor Break\", \"Lodestone\": effect +8%",
+  "被動卡「堅韌」「鋼鐵體魄」「擴張」的效果 +8%": "Passive cards \"Toughness\", \"Iron Physique\", \"Expand\": effect +8%",
+  "輔助技「鋼鐵護壁」「調息」的冷卻 −5%": "Support skills \"Steel Bulwark\", \"Steady Breath\": cooldown −5%",
+  "被動卡「鋒銳」「槍術修練」「破甲」「磁石」的效果 +6%": "Passive cards \"Sharpness\", \"Spear Training\", \"Armor Break\", \"Lodestone\": effect +6%",
+  "被動卡「鋒銳」「槍術修練」「破甲」「磁石」的效果 +8%": "Passive cards \"Sharpness\", \"Spear Training\", \"Armor Break\", \"Lodestone\": effect +8%",
+  "被動卡「鋒銳」「咒術修練」「破甲」「磁石」的效果 +6%": "Passive cards \"Sharpness\", \"Hex Training\", \"Armor Break\", \"Lodestone\": effect +6%",
+  "輔助技「咒縛結界」「調息」的冷卻 −5%": "Support skills \"Hex Binding Barrier\", \"Steady Breath\": cooldown −5%",
+  "被動卡「鋒銳」「咒術修練」「破甲」「磁石」的效果 +8%": "Passive cards \"Sharpness\", \"Hex Training\", \"Armor Break\", \"Lodestone\": effect +8%",
+  "被動卡「鋒銳」「鉤術修練」「破甲」「磁石」的效果 +6%": "Passive cards \"Sharpness\", \"Hook Training\", \"Armor Break\", \"Lodestone\": effect +6%",
+  "輔助技「障眼法」「調息」的冷卻 −5%": "Support skills \"Misdirection\", \"Steady Breath\": cooldown −5%",
+  "被動卡「鋒銳」「鉤術修練」「破甲」「磁石」的效果 +8%": "Passive cards \"Sharpness\", \"Hook Training\", \"Armor Break\", \"Lodestone\": effect +8%",
+  "被動卡「鋒銳」「槍械修練」「破甲」「磁石」的效果 +6%": "Passive cards \"Sharpness\", \"Firearms Training\", \"Armor Break\", \"Lodestone\": effect +6%",
+  "輔助技「能量護盾」「調息」的冷卻 −5%": "Support skills \"Energy Shield\", \"Steady Breath\": cooldown −5%",
+  "被動卡「疾步」「迅捷」「血刃」「見切」的效果 +6%": "Passive cards \"Quick Step\", \"Swiftness\", \"Blood Blade\", \"Evade\": effect +6%",
+  "被動卡「鋒銳」「槍械修練」「破甲」「磁石」的效果 +8%": "Passive cards \"Sharpness\", \"Firearms Training\", \"Armor Break\", \"Lodestone\": effect +8%",
+  "被動卡「疾步」「迅捷」「血刃」「見切」的效果 +8%": "Passive cards \"Quick Step\", \"Swiftness\", \"Blood Blade\", \"Evade\": effect +8%",
+  "被動卡「鋒銳」「魔劍修練」「破甲」「磁石」的效果 +6%": "Passive cards \"Sharpness\", \"Spellblade Training\", \"Armor Break\", \"Lodestone\": effect +6%",
+  "輔助技「魔紋護體」「調息」的冷卻 −5%": "Support skills \"Rune Ward\", \"Steady Breath\": cooldown −5%",
+  "被動卡「鋒銳」「魔劍修練」「破甲」「磁石」的效果 +8%": "Passive cards \"Sharpness\", \"Spellblade Training\", \"Armor Break\", \"Lodestone\": effect +8%",
+  "被動卡「鋒銳」「擴張」「汲時」的效果 +8%": "Passive cards \"Sharpness\", \"Expand\", \"Time Siphon\": effect +8%",
+  "自動二轉": "Auto promotion",
+  "用於第": "For tier",
+  "到": "to",
+  "階裝備": "gear",
+  "中階精煉石": "Mid stone",
+  "高階精煉石": "High stone",
+  "低": "Low",
+  "高": "High",
+  "石": "stone",
+  "金幣或對應階級的精煉石不足": "Need more gold or stones",
+  "每局": "Per run",
+  "自動轉職": "Auto promotion",
   "舊版續戰": "Classic",
   "舊版角色另存一份": "Imported heroes are separate",
   "未完戰局請在舊版繼續": "Resume unfinished runs in Classic",
@@ -9961,5 +10158,40 @@
   "每局可重抽 4 次": "4 rerolls per run",
   "每局可重抽 5 次": "5 rerolls per run",
   "每局可重抽 6 次": "6 rerolls per run",
-  "每局可重抽 7 次": "7 rerolls per run"
+  "每局可重抽 7 次": "7 rerolls per run",
+  "再投 1 點解鎖": "Invest 1 more to unlock",
+  "再投 2 點解鎖": "Invest 2 more to unlock",
+  "再投 3 點解鎖": "Invest 3 more to unlock",
+  "再投 4 點解鎖": "Invest 4 more to unlock",
+  "再投 5 點解鎖": "Invest 5 more to unlock",
+  "再投 6 點解鎖": "Invest 6 more to unlock",
+  "再投 7 點解鎖": "Invest 7 more to unlock",
+  "再投 8 點解鎖": "Invest 8 more to unlock",
+  "再投 9 點解鎖": "Invest 9 more to unlock",
+  "再投 10 點解鎖": "Invest 10 more to unlock",
+  "再投 11 點解鎖": "Invest 11 more to unlock",
+  "再投 12 點解鎖": "Invest 12 more to unlock",
+  "再投 13 點解鎖": "Invest 13 more to unlock",
+  "再投 14 點解鎖": "Invest 14 more to unlock",
+  "再投 15 點解鎖": "Invest 15 more to unlock",
+  "停在遠處朝你射彈幕，本體碰到不會痛。": "Stays at range and shoots at you; touching it does not hurt.",
+  "停在遠處，一次射出三根呈小扇形的鱗刺。": "Stays at range and fires three scale spines in a narrow fan.",
+  "停在遠處，一次射出兩根骨針。": "Stays at range and fires two bone needles at once.",
+  "數量多，直線追著你跑。": "Comes in large numbers and runs straight at you.",
+  "速度快、生命低，成群衝過來。": "Fast but frail; rushes you in packs.",
+  "速度慢、生命高。": "Slow, with high HP.",
+  "死亡時分裂成兩隻蛻皮幼蟲（生命是本體的四成，不給經驗）。": "Splits into two larvae on death (40% of its HP, no EXP).",
+  "讓附近的敵人移動變快三成半，優先打掉。": "Makes nearby foes move 35% faster; kill it first.",
+  "追一陣子就鑽進地下（這時打不到牠），再從你腳邊冒出來；看到腳下的小圈就走開。": "Chases for a while, then burrows (cannot be hit) and pops up at your feet; move when you see the small circle.",
+  "長在原地不會動，你走遠了會縮回地下、在你附近重新冒出來；靠近牠會甩下來抽打（有預警圈）。": "Rooted in place; if you walk away it burrows and sprouts near you again. Lashes down when you get close (warning circle).",
+  "首領   必掉，至少精良": "Boss   Guaranteed, Fine or better",
+  "接觸": "Contact",
+  "機率": "chance",
+  "魔法": "magic",
+  "僕從": "Minions",
+  "2%/分": "2%/min",
+  "2.5%/分": "2.5%/min",
+  "3%/分": "3%/min",
+  "3.5%/分": "3.5%/min",
+  "4%/分": "4%/min"
 }

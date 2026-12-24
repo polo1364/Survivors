@@ -11,7 +11,9 @@ const dicts=[{},{}], missing=new Set();
 // Numeric placeholders in the original skill descriptions are filled by the battle engine.
 [en,ja].forEach((source,i)=>{
   const tips={};
-  for(const [k,v] of Object.entries(source)){
+  // Lines written for this version come first, so they win over looser originals.
+  const own=Object.entries(extra).filter(([k])=>k.includes('{0}')).map(([k,pair])=>[k,pair[i]]);
+  for(const [k,v] of [...own,...Object.entries(source)]){
     if(typeof v!=='string'||!k.includes('{0}')||/[<>]/.test(k+v)) continue;
     const pattern=k.split(/(\{\d+\})/).map(part=>/^\{\d+\}$/.test(part)
       ? '([+-]?[0-9]+(?:\\.[0-9]+)?%?)' : part.replace(/[.*+?^$()|[\]\\]/g,'\\$&')).join('');
@@ -30,7 +32,19 @@ for (const file of fs.readdirSync(path.join(root,'scripts')).filter(f=>f.endsWit
     }
   }
 }
-for(const [k,pair] of Object.entries(extra))pair.forEach((v,i)=>dicts[i][k]=v);
+// Rank-two and rank-three talents name several cards in one sentence. Compose them from the card names.
+const talents=JSON.parse(fs.readFileSync(path.join(out,'advancement.json'),'utf8')).trees;
+for(const {per} of Object.values(talents).flatMap(t=>t.nodes)){
+  const names=d=>[...per.matchAll(/「([^」]+)」/g)].map(m=>d[m[1]]||m[1]);
+  const number=per.match(/([+−]?[\d.]+%)$/)?.[1];
+  let pair;
+  if(/^輔助技「.*」的冷卻/.test(per)) pair=[`Support skills ${names(en).map(n=>`"${n}"`).join(', ')}: cooldown ${number}`,`補助スキル${names(ja).map(n=>`「${n}」`).join('')}のクールダウン ${number}`];
+  else if(/^被動卡「.*」的效果/.test(per)) pair=[`Passive cards ${names(en).map(n=>`"${n}"`).join(', ')}: effect ${number}`,`パッシブカード${names(ja).map(n=>`「${n}」`).join('')}の効果 ${number}`];
+  else if(per.startsWith('這一系的終極技觸發加快')) pair=[`This branch's Ultimates trigger ${number} faster`,`この系統の究極技の発動が${number}速くなる`];
+  else if(per.startsWith('有這一系的終極技時')) pair=[`With any of this branch's Ultimates, this branch's damage ${number}`,`この系統の究極技があると、この系統のダメージ ${number}`];
+  if(pair) pair.forEach((v,i)=>dicts[i][per]=v);
+}
+for(const [k,pair] of Object.entries(extra))if(!k.includes('{0}'))pair.forEach((v,i)=>dicts[i][k]=v);
 ['en','ja'].forEach((lang,i)=>fs.writeFileSync(path.join(out,lang+'.json'),JSON.stringify(dicts[i],null,2)+'\n'));
 console.log('UI phrases',Object.keys(dicts[0]).length,'missing',missing.size);
 if(missing.size) console.log([...missing].join(' '));

@@ -234,6 +234,7 @@ func refresh() -> void:
 	var levels := save.talent_levels(job)
 	var left := save.talent_points_left(job)
 	_points.text = "天賦點　剩 %d　／　共 %d" % [left, save.talent_points(job)]
+	if save.job_level(job)>SaveStore.BASE_TALENT_POINTS: _points.text += "　　之後的點數用在轉職天賦（R）"
 	for branch: Dictionary in TalentData.branches(job):
 		var branch_id: String = branch["id"]
 		(_branch_labels[branch_id] as Label).text = "%d / %d" % [TalentData.branch_points(levels, branch_id), TalentData.branch_capacity()]

@@ -170,7 +170,7 @@ func preview(card: Button, path: String) -> void:
 	var title := tr(Advancement.title(job,info))
 	var nickname := line(card,"",Rect2(174,43,144,29),19)
 	nickname.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	nickname.text = str(info.get("name",title))
+	nickname.text = LocaleText.hero_name(info.get("name",title))
 	nickname.add_theme_font_override("font",UiStyle.BOLD)
 	line(card,title+" · "+tr("女" if gender=="f" else "男"),Rect2(174,74,146,24),14)
 	line(card,tr("基礎 Lv %d · 職業 Lv %d")%[hero.base_level,hero.job_level(job)],Rect2(174,102,148,23),13,MUTED)

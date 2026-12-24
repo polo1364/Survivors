@@ -40,7 +40,7 @@ func _run() -> void:
 	_check(guide._scene_view, "場景預覽")
 	await _key(KEY_TAB)
 	_check(guide.category == 1 and not guide._scene_view, "切換分類應離開場景預覽")
-	var counts := [54, 34, 24, 26, 24, 42]
+	var counts := [54, 34, 24, 24, 24, 42]
 	for tab in Data.TABS.size():
 		var names := {}
 		for page in Data.PAGES[tab].size():

@@ -14,6 +14,16 @@ func check(ok: bool, label: String) -> void:
 	print("通過 " if ok else "失敗 ",label)
 
 
+func scan(value: Variant, left: Dictionary) -> void:
+	if value is Dictionary:
+		for key in value: scan(value[key],left)
+	elif value is Array:
+		for item in value: scan(item,left)
+	elif value is String:
+		for line: String in value.split("\n"):
+			if RegEx.create_from_string("[一-龥]").search(tr(line.replace("@","5"))): left[line] = true
+
+
 func run() -> void:
 	create_timer(50,true,false,true).timeout.connect(func(): quit(99))
 	root.size = Vector2i(1280,720)
@@ -72,6 +82,13 @@ func run() -> void:
 		for key in ["gear","pet","advance"]:
 			clear = clear and not bounds.intersects(current_scene._buttons[key].get_global_rect())
 		check(clear,row[0]+" 鐵匠名牌沒被擋住 "+str(bounds))
+	# 規則資料裡的每一行說明，英文版都不能剩中文。
+	LocaleText.set_language("en")
+	var left := {}
+	scan(Advancement.data,left)
+	check(left.is_empty(),"en 規則說明沒有殘留中文 "+str(left.keys().slice(0,5)))
+	LocaleText.release()
+	check(LocaleText.current==null,"離開前收走翻譯")
 	LocaleText.set_language("zh")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(save.path))
 	print("失敗 %d 項"%failures)

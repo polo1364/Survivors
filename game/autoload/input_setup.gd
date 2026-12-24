@@ -20,3 +20,7 @@ func _enter_tree() -> void:
 			var event := InputEventKey.new()
 			event.physical_keycode = key
 			InputMap.action_add_event(action, event)
+
+
+func _exit_tree() -> void:
+	LocaleText.release()

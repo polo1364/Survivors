@@ -92,7 +92,7 @@ func _ready() -> void:
 	face = Jobs.portrait(battle.job,rank>0,Jobs.saved_gender(self),rank==2)
 	# 小地圖本身就是按鈕，點一下切換全圖與附近。
 	var map := add_button("map",MAP_AT-Vector2(80,80),160,func(): nearby = not nearby)
-	map.size = Vector2(160,192)
+	map.size = Vector2(160,180)
 	for look in ["normal","hover","pressed"]: map.add_theme_stylebox_override(look,StyleBoxEmpty.new())
 	for link in map.draw.get_connections(): map.draw.disconnect(link.callable)
 	add_button("pause",Vector2(-176,208),92,battle.toggle)

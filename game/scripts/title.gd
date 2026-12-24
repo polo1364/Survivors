@@ -248,11 +248,12 @@ func _build_settings() -> Control:
 func _refresh_load_state() -> void:
 	var save := _save_store()
 	var available := has_save()
+	_save_note.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_INHERIT
 	if available:
 		_save_note.text = "目前的進度：基礎 Lv %d　%s Lv %d　出戰 %d 次" % [save.base_level, Advancement.title(save.selected_job,save.legacy), save.job_level(save.selected_job), save.total_runs]
 		if not save.legacy.is_empty():
 			_save_note.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-			_save_note.text = str(save.legacy.get("name",""))+"\n"+tr(_save_note.text)
+			_save_note.text = LocaleText.hero_name(save.legacy.get("name",""))+"\n"+tr(_save_note.text)
 			if save.legacy.has("run"): _save_note.text += "   ▶ %02d:%02d"%[int(save.legacy.run.get("t",0))/60,int(save.legacy.run.get("t",0))%60]
 	else:
 		_save_note.text = "還沒有存檔。舊版的進度可以從「讀取進度」搬過來。"

@@ -384,6 +384,15 @@ static func button(text: String, font_size: int = 18, background: Color = PAPER,
 	return node
 
 
+## 字太長時縮小字級，讓按鈕維持指定寬度，不撐到隔壁。
+static func fit(node: Button, width: float, largest: int) -> void:
+	var points := largest
+	var words := node.tr(node.text)
+	while points>10 and BOLD.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,points).x+22>width: points -= 1
+	node.add_theme_font_size_override("font_size",points)
+	node.size.x = width
+
+
 ## 換掉按鈕的底色（四種狀態一起換）。
 static func tint_button(node: Button, background: Color) -> void:
 	node.add_theme_stylebox_override("normal", _button_box(background))

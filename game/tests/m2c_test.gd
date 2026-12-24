@@ -87,7 +87,7 @@ func _test_save() -> void:
 	_check("用測試腳本執行時改用測試用的存檔，從全新的進度開始", live.path == SaveStore.TEST_SAVE_PATH and live.base_level == 1 and live.total_runs == 0, live.path)
 
 	_check("結算經驗 = 擊殺 × 0.2 + 存活分鐘 × 20", _near(SaveStore.run_exp(100, 300.0), 120.0) and _near(SaveStore.run_exp(0, 0.0), 0.0))
-	_check("基礎等級升級要 100 × 等級，職業等級要 80 × 等級", _near(SaveStore.base_exp_needed(3), 300.0) and _near(SaveStore.job_exp_needed(3), 240.0))
+	_check("基礎等級升級要 100 × 等級，職業等級要 40 × 等級", _near(SaveStore.base_exp_needed(3), 300.0) and _near(SaveStore.job_exp_needed(3), 120.0))
 
 	var save := SaveStore.new()
 	save.path = "user://m2c_unit_test.json"
@@ -95,14 +95,14 @@ func _test_save() -> void:
 	var result := save.settle_run("swordsman", 500, 600.0, 1, true)
 	_check("擊殺 500、存活 10 分鐘：獲得 300 經驗", _near(result["exp"], 300.0), str(result["exp"]))
 	_check("基礎等級 1 → 3（100 + 200 剛好用完）", save.base_level == 3 and _near(save.base_exp, 0.0) and result["base_before"] == 1 and result["base_after"] == 3, "Lv %d，剩 %.0f" % [save.base_level, save.base_exp])
-	_check("職業等級 1 → 3（80 + 160，剩 60）", save.job_level("swordsman") == 3 and _near(save.job_exp("swordsman"), 60.0), "Lv %d，剩 %.0f" % [save.job_level("swordsman"), save.job_exp("swordsman")])
-	_check("基礎等級升 2 級得到 4 點屬性點，職業等級升 2 級得到 2 點天賦點", result["attr_points_gained"] == 4 and result["talent_points_gained"] == 2 and save.attr_points() == 14 and save.talent_points("swordsman") == 3)
+	_check("職業等級 1 → 4（40 + 80 + 120，剩 60）", save.job_level("swordsman") == 4 and _near(save.job_exp("swordsman"), 60.0), "Lv %d，剩 %.0f" % [save.job_level("swordsman"), save.job_exp("swordsman")])
+	_check("基礎等級升 2 級得到 4 點屬性點，職業等級升 3 級得到 3 點天賦點", result["attr_points_gained"] == 4 and result["talent_points_gained"] == 3 and save.attr_points() == 14 and save.talent_points("swordsman") == 4)
 	_check("記下通關的關卡與統計", save.cleared_stages == [1] and save.total_runs == 1 and save.total_kills == 500 and _near(save.best_time, 600.0))
 	_check("別的職業的職業等級不受影響", save.job_level("ranger") == 1)
 
 	var reloaded := SaveStore.new()
 	reloaded.path = save.path
-	_check("結算後自動存檔，重新讀檔進度都還在", reloaded.load_file() and reloaded.base_level == 3 and reloaded.job_level("swordsman") == 3 and _near(reloaded.job_exp("swordsman"), 60.0) and reloaded.cleared_stages == [1] and reloaded.total_kills == 500)
+	_check("結算後自動存檔，重新讀檔進度都還在", reloaded.load_file() and reloaded.base_level == 3 and reloaded.job_level("swordsman") == 4 and _near(reloaded.job_exp("swordsman"), 60.0) and reloaded.cleared_stages == [1] and reloaded.total_kills == 500)
 	var file := FileAccess.open(save.path, FileAccess.WRITE)
 	file.store_string("這不是存檔")
 	file.close()
@@ -111,7 +111,7 @@ func _test_save() -> void:
 
 	save.reset()
 	save.settle_run("swordsman", 0, 60.0 * 100000.0, 1, false)
-	_check("等級上限 50，滿級後經驗不再累積", save.base_level == 50 and save.job_level("swordsman") == 50 and _near(save.base_exp, 0.0), "Lv %d" % save.base_level)
+	_check("等級上限 75，滿級後經驗不再累積", save.base_level == 75 and save.job_level("swordsman") == 75 and _near(save.base_exp, 0.0), "Lv %d" % save.base_level)
 	_check("沒過關就不會記成通關", save.cleared_stages.is_empty())
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(save.path))
 	save.free()
@@ -320,7 +320,7 @@ func _test_bosses() -> void:
 	enemies.damage_enemy(horn, 99999.0, false)
 	_check("打倒首領就過關", main.cleared and main.game_over)
 	var live_save: SaveStore = root.get_node("SaveData")
-	_check("過關的當下就結算地圖外的等級", not main.settlement.is_empty() and _near(main.settlement["exp"], SaveStore.run_exp(main.kills, main.elapsed), 0.01) and live_save.total_runs == 1 and live_save.cleared_stages == [1], str(main.settlement))
+	_check("過關的當下就結算地圖外的等級", not main.settlement.is_empty() and _near(main.settlement["exp"], roundf(SaveStore.run_exp(main.kills, main.elapsed)), 0.01) and live_save.total_runs == 1 and live_save.cleared_stages == [1], str(main.settlement))
 	main._settle()
 	_check("同一局只結算一次", live_save.total_runs == 1)
 	_check("過關後玩家不會再受傷", player.try_hit(50.0, "physical") == "invulnerable")

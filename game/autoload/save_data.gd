@@ -8,7 +8,9 @@ const SAVE_PATH := "user://save.json"
 ## 用測試腳本（-s）執行時改用這個檔，而且每次從全新的進度開始，不會動到真正的存檔。
 const TEST_SAVE_PATH := "user://save_test.json"
 
-const MAX_LEVEL := 50
+const MAX_LEVEL := 75
+## 一轉天賦最多用幾點；再往上的職業等級換成二轉、三轉的天賦點。
+const BASE_TALENT_POINTS := 20
 ## 一開始就有的屬性點，以及基礎等級每升一級再給幾點。
 const START_ATTR_POINTS := 10
 const ATTR_POINTS_PER_LEVEL := 2
@@ -124,7 +126,7 @@ static func base_exp_needed(level: int) -> float:
 
 ## 職業等級從 level 升到下一級需要多少經驗。
 static func job_exp_needed(level: int) -> float:
-	return 80.0 * level
+	return 40.0 * level
 
 
 ## 一局結束時依表現給多少經驗（基礎經驗與職業經驗數量相同）。
@@ -145,9 +147,17 @@ func attr_points() -> int:
 	return START_ATTR_POINTS + ATTR_POINTS_PER_LEVEL * (base_level - 1)
 
 
-## 某個職業總共有多少天賦點：職業等級的每一級 1 點。
+## 某個職業總共有多少一轉天賦點：職業等級的前 20 級每級 1 點。
 func talent_points(job: String) -> int:
-	return mini(20,job_level(job)) if legacy.get('ranks',{}).get(job,0)>0 else job_level(job)
+	return mini(BASE_TALENT_POINTS,job_level(job))
+
+
+## 目前這一轉為止能用的天賦點總數（含二轉、三轉的天賦）。
+func all_talent_points(job: String) -> int:
+	var total := talent_points(job)
+	var tier := int(legacy.get("ranks",{}).get(job,0))
+	for t in range(1,tier+1): total += Advancement.tier_points(job_level(job),t)
+	return total
 
 
 # ---------------------------------------------------------------- 屬性配點
@@ -232,6 +242,27 @@ func learn_talent(job: String, branch_id: String, node_id: String) -> bool:
 	return true
 
 
+## 以前轉職前可以把超過 20 點投進一轉天賦。多的從投得最少的分支開始收回；
+## 主修的分支留下輔助、強化與奧義，先收回附加的數值節點。
+const TRIM_ORDER := ["spec_b2","head_start","affinity","spec_a2","mastery","speed","spec_b","ultimate","boost","reach","support","spec_a","main"]
+
+
+func trim_talents(job: String) -> void:
+	var levels := talent_levels(job)
+	var extra := TalentData.spent(levels)-talent_points(job)
+	if extra<=0: return
+	var order := TalentData.branches(job).duplicate()
+	order.sort_custom(func(a,b): return TalentData.branch_points(levels,a.id)<TalentData.branch_points(levels,b.id))
+	for branch: Dictionary in order:
+		for node_id: String in TRIM_ORDER:
+			var node_key := TalentData.key(branch.id,node_id)
+			var taken := mini(extra,int(levels.get(node_key,0)))
+			if taken<=0: continue
+			levels[node_key] -= taken
+			extra -= taken
+			if levels[node_key]==0: levels.erase(node_key)
+
+
 ## 重置這個職業的天賦，天賦點全部退回。免費。
 func reset_talents(job: String) -> void:
 	talents[job] = {}
@@ -253,7 +284,7 @@ static func _gain(level: int, current: float, amount: float, per_level: float, c
 ## 回傳這次結算的內容，給結算畫面顯示。
 func settle_run(job: String, kills: int, seconds: float, stage: int, cleared: bool, unspent: int = 0, drops: Array = [], exp_rate := 1.0) -> Dictionary:
 	var gained := run_exp(kills, seconds)*exp_rate
-	if legacy.has("id") or Advancement.rank(self)>0: gained = roundf(gained)
+	gained = roundf(gained)
 	var gold_gained := maxi(0, unspent) + maxi(0, floori(seconds / 60.0)) * 20 + (300 if cleared else 0)
 	var loot := inventory.receive(drops,seconds)
 	gold_gained += int(loot.gold)
@@ -266,11 +297,11 @@ func settle_run(job: String, kills: int, seconds: float, stage: int, cleared: bo
 		"job_before": job_level(job),
 		"attr_points_before": attr_points(),
 	}
-	var cap := 75 if Advancement.rank(self)==2 or legacy.has("id") else MAX_LEVEL
-	var base_after := _gain(base_level, base_exp, gained, 100.0,maxi(cap,base_level))
+	var talents_before := all_talent_points(job)
+	var base_after := _gain(base_level, base_exp, gained, base_exp_needed(1))
 	base_level = base_after[0]
 	base_exp = base_after[1]
-	var job_after := _gain(job_level(job), job_exp(job), gained, 40.0 if legacy.has("id") or Advancement.rank(self)>0 else 80.0,maxi(cap,job_level(job)))
+	var job_after := _gain(job_level(job), job_exp(job), gained, job_exp_needed(1))
 	jobs[job] = {"level": job_after[0], "exp": job_after[1]}
 
 	if cleared and not cleared_stages.has(stage):
@@ -282,7 +313,7 @@ func settle_run(job: String, kills: int, seconds: float, stage: int, cleared: bo
 	result["base_after"] = base_level
 	result["job_after"] = job_level(job)
 	result["attr_points_gained"] = attr_points() - int(result["attr_points_before"])
-	result["talent_points_gained"] = job_level(job) - int(result["job_before"])
+	result["talent_points_gained"] = all_talent_points(job) - talents_before
 	result.saved = save_file()
 	return result
 
@@ -323,7 +354,9 @@ func from_dict(data: Dictionary) -> void:
 	var saved_jobs: Dictionary = data.get("jobs", {})
 	for job: String in saved_jobs:
 		var entry: Dictionary = saved_jobs[job]
-		jobs[job] = {"level": clampi(int(entry.get("level", 1)), 1, 75), "exp": float(entry.get("exp", 0.0))}
+		# 以前每級要的職業經驗比較多，已經存夠的在這裡直接升級。
+		var grown := _gain(clampi(int(entry.get("level", 1)), 1, MAX_LEVEL), float(entry.get("exp", 0.0)), 0.0, job_exp_needed(1))
+		jobs[job] = {"level": grown[0], "exp": grown[1]}
 	# JSON 讀回來的數字都是小數，這裡轉回整數。
 	var saved_allocations: Dictionary = data.get("allocations", {})
 	for job: String in saved_allocations:
@@ -335,6 +368,7 @@ func from_dict(data: Dictionary) -> void:
 		talents[job] = {}
 		for node_key: String in saved_talents[job]:
 			talents[job][node_key] = int(saved_talents[job][node_key])
+		trim_talents(job)
 	for stage in data.get("cleared_stages", []):
 		cleared_stages.append(int(stage))
 	total_runs = int(data.get("total_runs", 0))

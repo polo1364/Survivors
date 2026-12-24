@@ -27,9 +27,7 @@ func check_branches(store: SaveStore) -> void:
 		store.jobs[job] = {"level":50,"exp":0.0}
 		for branch in Jobs.BRANCHES[job]:
 			store.talents[job] = {}
-			for node in TalentData.NODES:
-				while store.learn_talent(job,branch.id,node.id):
-					pass
+			for node in TalentData.NODES: store.talents[job][TalentData.key(branch.id,node.id)] = node.max
 			var deck := Loadout.new()
 			deck.job = job
 			deck.lock_cards = true

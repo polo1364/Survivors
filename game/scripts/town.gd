@@ -515,6 +515,7 @@ func close_panel() -> void:
 		return
 	(_panels[panel_open] as Control).visible = false
 	panel_open = ""
+	refresh_marks()
 	player.refresh_art()
 	player.set_physics_process(true)
 	player.set_process_unhandled_input(true)
@@ -728,6 +729,10 @@ func _build_hud() -> void:
 	top.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	top.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	top.offset_top = 14
+	# 英文、日文的按鈕比較寬，地名往左讓開。
+	if LocaleText.current:
+		top.offset_left = -130
+		top.offset_right = -130
 	top.add_theme_constant_override("separation", 6)
 	root.add_child(top)
 	var name_row := CenterContainer.new()
@@ -956,6 +961,7 @@ func _build_hud() -> void:
 	_buttons["character"] = _add_button(button_row, "角色", "C")
 	_buttons["talent"] = _add_button(button_row, "天賦", "T")
 	_buttons["menu"] = _add_button(button_row, "選單", "Esc")
+	refresh_marks()
 
 
 	var menu := preload("res://scripts/town_menu.gd").new()
@@ -1029,6 +1035,23 @@ func select_job(index: int) -> void:
 
 
 ## 右上角的一顆按鈕：紙張底的小牌子，右邊是按鍵的鍵帽。
+## 按鈕上的橘色數字：還沒用掉的點數；可以轉職時顯示「！」。
+func refresh_marks() -> void:
+	var save: SaveStore = get_node("/root/SaveData")
+	var attrs := 0
+	for attr in GameData.ATTRS:
+		var cost := SaveStore.attr_cost(save.allocated(save.selected_job,attr))
+		if cost>0 and cost<=save.attr_points_left(save.selected_job): attrs = save.attr_points_left(save.selected_job)
+	var advanced := Advancement.unspent(save)
+	var marks := {"character":str(attrs) if attrs>0 else "","talent":str(save.talent_points_left(save.selected_job)) if save.talent_points_left(save.selected_job)>0 else "",
+		"advance":"！" if Advancement.can_promote(save) else str(advanced) if advanced>0 else ""}
+	for id: String in marks:
+		if not _buttons.has(id): continue
+		var mark: Control = _buttons[id].find_child("Mark",true,false)
+		mark.visible = marks[id]!=""
+		(mark.find_child("Count",true,false) as Label).text = marks[id]
+
+
 func _add_button(parent: Control, text: String, key: String) -> Control:
 	var board := UiStyle.panel(UiStyle.PAPER, 10, 4, 3)
 	parent.add_child(board)
@@ -1036,6 +1059,13 @@ func _add_button(parent: Control, text: String, key: String) -> Control:
 	row.add_theme_constant_override("separation", 8)
 	board.add_child(_pad(row, 9, 6))
 	row.add_child(UiStyle.label(text, 18))
+	var mark := UiStyle.panel(UiStyle.AMBER, 8, 0, 2)
+	mark.name = "Mark"
+	mark.hide()
+	var count := UiStyle.label("", 14)
+	count.name = "Count"
+	mark.add_child(_pad(count, 6, 0))
+	row.add_child(mark)
 	var key_cap := UiStyle.panel(UiStyle.PAPER_DARK, 6, 0, 2)
 	row.add_child(key_cap)
 	key_cap.add_child(_pad(UiStyle.label(key, 14), 6, 0))

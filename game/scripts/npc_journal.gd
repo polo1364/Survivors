@@ -59,9 +59,7 @@ func refresh() -> void:
 	var titles := {"merchant":"商人的貨單","stargazer":"觀星人的星圖","smith":"鐵匠的帳本","keeper":"寵物照護紀錄","elder":"長老的口述"}
 	var notes := {"merchant":"每 6 小時換一批","stargazer":"黃道十二宮 · 星野八座","smith":"鍛爐已經熱好了。","keeper":"撿到的蛋在遠征結算時就會孵化。","elder":"嶽已經馱著我們走了好幾代。"}
 	paper(titles[kind],notes[kind],portrait(kind))
-	var total := 0
-	for n in store.inventory.stones.values(): total += int(n)
-	badge("金幣 %d   精煉石 %d"%[store.gold,total] if kind in ["merchant","smith"] else "基礎 Lv %d"%store.base_level)
+	badge("金幣 %d   精煉石 %d"%[store.gold,store.inventory.stone_count()] if kind in ["merchant","smith"] else "基礎 Lv %d"%store.base_level)
 	match kind:
 		"merchant": merchant()
 		"stargazer": stars()
@@ -83,8 +81,8 @@ func detail(x: int) -> Panel:
 
 
 # 主要按鈕。不能按的時候把原因直接寫在按鈕上。
-func main_button(text: String, x: int, action: Callable, reason := "") -> Button:
-	var b := button(text if reason=="" else reason,Rect2(x+16,524,1062-x,54),action,true)
+func main_button(text: String, x: int, action: Callable, reason := "", width := 0) -> Button:
+	var b := button(text if reason=="" else reason,Rect2(x+16,524,width if width else 1062-x,54),action,true)
 	b.add_theme_font_size_override("font_size",22 if reason=="" else 18)
 	b.disabled = reason!=""
 	if b.disabled: b.add_theme_stylebox_override("disabled",UiStyle.box(UiStyle.PAPER_DARK,10,3,UiStyle.INK))
@@ -137,7 +135,7 @@ func merchant() -> void:
 		if bought: b.modulate.a = 0.5
 	# 精煉石隨時買得到，不用先切換頁面。
 	panel(Rect2(26,542,616,50),Color("#fff8e4"))
-	label(tr("精煉石")+"   "+tr("持有 %d")%bag.stones.get("通用",0),40,553,220,17)
+	label(tr("精煉石")+"   "+tr("持有 %d")%bag.stone_count(),40,553,220,17)
 	for i in 2:
 		var count: int = [1,10][i]
 		var stone := button("×%d   %d G"%[count,stock.stone*count],Rect2(270+i*184,546,176,40),buy.bind(-1,count))
@@ -378,12 +376,18 @@ func pets() -> void:
 				if id!=selected: UiStyle.tint_button(b,UiStyle.STICKER)
 				panel(Rect2(156+i*79+4,y+52,65,18),UiStyle.MOSS_DARK,5).mouse_filter = Control.MOUSE_FILTER_IGNORE
 				caption("出戰",Rect2(156+i*79+4,y+52,65,18),12,Color.WHITE)
+			var stars: int = bag.evolution.get(id,0) if owned else 0
+			if stars: caption("★".repeat(stars),Rect2(156+i*79+4,y+2,65,18),12,UiStyle.MOSS_DARK)
+			if owned and bag.pet_level(id)==5 and bag.evolve_cost(id)>0:
+				panel(Rect2(156+i*79+4,y+2,65,18),UiStyle.AMBER,5).mouse_filter = Control.MOUSE_FILTER_IGNORE
+				caption("進化",Rect2(156+i*79+4,y+2,65,18),12)
 	var owned := bag.pets.has(selected)
 	var level := bag.pet_level(selected)
 	detail(488)
 	panel(Rect2(504,114,132,132),UiStyle.PAPER)
 	picture(LootData.icon({"type":"pet" if owned else "egg","id":selected}),Vector2(510,120),120)
-	label(LootData.PETS[selected].name if owned else "還沒孵出來",654,116,424,26)
+	var evo: int = bag.evolution.get(selected,0)
+	label(tr(LootData.PETS[selected].name)+("   "+tr(["","成長體","完全體"][evo])+" "+"★".repeat(evo) if evo else "") if owned else "還沒孵出來",654,116,424,26)
 	label(tr("蛋的來源")+"   "+tr(StageData.TITLES[stage]),654,158,424,16,UiStyle.TEXT_SOFT)
 	if owned:
 		var goal: int = LootData.BOND[mini(level,4)]
@@ -398,8 +402,33 @@ func pets() -> void:
 		panel(row,UiStyle.STICKER if now else UiStyle.PAPER,7)
 		label("Lv %d"%(i+1),516,int(row.position.y)+5,60,16)
 		label(UiStyle.pet_bonus(store,selected,i+1),584,int(row.position.y)+5,486,16)
-	label("出戰每存活一分鐘，結算時親密度 +1" if owned else "已經有的寵物再拿到蛋，會換成 200 金幣",504,488,574,16,UiStyle.TEXT_SOFT)
-	main_button("休息" if selected==bag.active else "帶牠出戰",488,deploy,"" if owned else "尚未取得")
+	var note := "已經有的寵物再拿到蛋，會換成 200 金幣"
+	if owned: note = "進化後親密度重新累積，加成不會變低" if level==5 and bag.evolve_cost(selected)>0 else "出戰每存活一分鐘，結算時親密度 +1"
+	label(note,504,488,574,16,UiStyle.TEXT_SOFT)
+	if not owned:
+		main_button("",488,deploy,"尚未取得")
+		return
+	main_button("休息" if selected==bag.active else "帶牠出戰",488,deploy,"",281)
+	var cost := bag.evolve_cost(selected)
+	var reason := bag.evolve_blocked(selected,store.gold)
+	if reason=="金幣不夠": reason = tr("還差 %d G")%(cost-store.gold)
+	main_button(tr("進化   %d G")%cost,781,evolve,reason,281)
+
+
+func evolve() -> void:
+	var bag := store.inventory
+	var bond: int = bag.pets.get(selected,0)
+	var cost := bag.evolve(selected,store.gold)
+	if cost==0: return
+	store.gold -= cost
+	message = "進化成功"
+	if not store.save_file():
+		store.gold += cost
+		bag.evolution[selected] -= 1
+		bag.pets[selected] = bond
+		message = "存檔失敗"
+	wallet_changed.emit(store.gold)
+	refresh()
 
 
 func deploy() -> void:

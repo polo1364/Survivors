@@ -13,7 +13,9 @@ func open(save: SaveStore, tab := 0) -> void:
 	avatar.configure(Jobs.IDS.find(job),Advancement.rank(save),Jobs.saved_gender(self),98,save.inventory)
 	avatar.position = Vector2(109,296)
 	board.add_child(avatar)
-	label(str(save.legacy.get("name",""))+"  ·  "+tr(Advancement.title(job,save.legacy)),188,202,845,26)
+	label(LocaleText.hero_name(save.legacy.get("name",""))+"  ·  "+tr(Advancement.title(job,save.legacy)),188,202,845,26)
+	# 名字是玩家自己取的，不能拿去翻譯。
+	board.get_child(-1).auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	label("基礎 Lv %d     職業 Lv %d     裝備分數 %d     金幣 %d"%[save.base_level,save.job_level(job),save.inventory.score(job),save.gold],188,260,880)
 	match tab:
 		0:

@@ -89,9 +89,13 @@ func _init() -> void:
 		var title := UiStyle.label(GameData.ATTR_NAMES[attr], 20)
 		title.custom_minimum_size = Vector2(52, 0)
 		row.add_child(title)
-		var value := UiStyle.label("", 20)
-		value.custom_minimum_size = Vector2(96, 0)
-		row.add_child(value)
+		# 三個數字各佔固定寬度，後面的按鈕才會每一列對齊。
+		var numbers := []
+		for width in [28, 44, 88]:
+			var number := UiStyle.label("", 20)
+			number.custom_minimum_size = Vector2(width, 0)
+			row.add_child(number)
+			numbers.append(number)
 		var minus := UiStyle.button("−", 20, UiStyle.PAPER_DARK, Vector2(38, 30))
 		minus.pressed.connect(remove.bind(attr))
 		row.add_child(minus)
@@ -106,7 +110,7 @@ func _init() -> void:
 		row.add_child(cost)
 		var hint := UiStyle.label(GameData.ATTR_HINTS[attr], 15, UiStyle.TEXT_SOFT)
 		row.add_child(hint)
-		_rows[attr] = {"value": value, "cost": cost, "minus": minus, "plus": plus}
+		_rows[attr] = {"base": numbers[0], "invested": numbers[1], "gear": numbers[2], "cost": cost, "minus": minus, "plus": plus, "batch": batch}
 
 	var hint_label := UiStyle.label("用滑鼠點 + 與 − 配點　　C 或 Esc 關閉", 15, UiStyle.TEXT_SOFT)
 	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -117,7 +121,12 @@ func _init() -> void:
 func open(save_store: SaveStore, job_id: String, class_def: Dictionary) -> void:
 	save = save_store
 	job = job_id
-	base_attrs = class_def["attrs"]
+	# 轉職加的屬性也算在職業基礎裡。
+	base_attrs = class_def["attrs"].duplicate()
+	var info: Dictionary = Advancement.data.jobs[Advancement.cls(job)]
+	for tier in int(save.legacy.get("ranks",{}).get(job,0)):
+		var gained: Dictionary = info["job"+str(tier+2)].attrs
+		for attr: String in gained: base_attrs[attr] = int(base_attrs.get(attr,0))+int(gained[attr])
 	refresh()
 	visible = true
 
@@ -213,6 +222,10 @@ func refresh() -> void:
 	for attr in GameData.ATTRS: stats.add_attr(attr,save.allocated(job,attr))
 	stats.add_bonus(TalentData.stat_bonus(job,save.talent_levels(job)))
 	save.inventory.apply(job,stats)
+	# 鐵匠的永久強化。
+	var perm: Dictionary = save.legacy.get("perm",{})
+	var power := 0.03*int(perm.get("attack",0))
+	stats.add_bonus({"phys_damage":power,"magic_damage":power,"max_hp_percent":0.04*int(perm.get("hp",0)),"move_speed":0.015*int(perm.get("speed",0))})
 	var readout := PackedStringArray()
 	readout.append(tr("裝備分數")+"   "+str(save.inventory.score(job)))
 	for pair in [["物理傷害",stats.phys_damage()],["魔法傷害",stats.magic_damage()],["爆擊率",stats.crit_rate()],["爆擊傷害",stats.crit_damage()],["攻擊速度",stats.attack_speed()],["吟唱速度",stats.cast_speed()],["閃避率",stats.dodge_rate()],["吸血",stats.lifesteal()]]:
@@ -228,8 +241,10 @@ func refresh() -> void:
 		var row: Dictionary = _rows[attr]
 		var invested := save.allocated(job, attr)
 		var cost := SaveStore.attr_cost(invested)
-		(row["value"] as Label).text = "%d　+%d" % [base_attrs.get(attr, 0), invested]
-		if bonuses.has(attr): (row["value"] as Label).text += "　裝備 +%d"%bonuses[attr]
+		(row["base"] as Label).text = str(int(base_attrs.get(attr, 0)))
+		(row["invested"] as Label).text = "+%d" % invested
+		(row["gear"] as Label).text = "裝備 +%d"%bonuses[attr] if bonuses.has(attr) else ""
 		(row["cost"] as Label).text = "已滿" if cost < 0 else "下一點 %d" % cost
 		(row["plus"] as Button).disabled = cost < 0 or cost > left
+		(row["batch"] as Button).disabled = row["plus"].disabled
 		(row["minus"] as Button).disabled = invested <= 0

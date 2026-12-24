@@ -52,6 +52,7 @@ func _ready() -> void:
 		var tab := UiStyle.button(Data.TABS[i], 19)
 		tab.pressed.connect(browse.bind(i, 0))
 		_put(tab, 202 + i * 126, 3, 114, 46)
+		UiStyle.fit(tab, 114, 19)
 		_tabs.append(tab)
 	var back := UiStyle.button("返回　Esc", 17, UiStyle.MOSS)
 	back.pressed.connect(close)
@@ -93,7 +94,7 @@ func _ready() -> void:
 	_put(_fx, 506, 609, 176, 42)
 	_toggle.pressed.connect(_toggle_view)
 	_put(_toggle, 506, 609, 176, 42)
-	_put(UiStyle.outlined("城鎮按 J 選職業　·　戰鬥 Lv 10 自動二轉", 16, UiStyle.PAPER), 0, 620, 516, 28)
+	_put(UiStyle.outlined("城鎮按 J 選職業，職業 Lv 20 後按 R 轉職", 16, UiStyle.PAPER), 0, 620, 516, 28)
 	_put(UiStyle.outlined("← → 翻頁　　Tab 切換分類　　點選圖片查看詳情", 16), 794, 620, 390, 28)
 	browse(0, 0)
 

@@ -121,6 +121,7 @@ const SELL := [10,20,40,80,160,400]
 const SUCCESS := [100,100,100,100,80,65,50,40,30,20]
 const STONES := ["低階","中階","高階"]
 const BOND := [0,30,90,180,300]
+const EVOLVE_COST := [1500,6000]
 const MULT := [1.0,1.2,1.4,1.7,2.0,2.5]
 
 
@@ -184,7 +185,7 @@ static func score(g: Dictionary) -> int:
 
 static func title(d: Dictionary) -> String:
 	match d.type:
-		"stone": return d.id+"精煉石 ×%d"%d.count
+		"stone": return ("" if d.id=="通用" else d.id)+"精煉石 ×%d"%d.count
 		"card": return CARDS[d.id].name
 		"egg": return PETS[d.id].name+"蛋"
 		"pet": return PETS[d.id].name

@@ -93,7 +93,9 @@ func refresh() -> void:
 	var links := ["equip","gear","card","character","talent","pet"]
 	for i in links.size():
 		var id: String = links[i]
-		button(["裝備 E","背包 B","卡片 K","數值 C","天賦 T","寵物 P"][i],14+i*103,16,96,43,open_tab.bind(id),UiStyle.AMBER if tab==id else UiStyle.PAPER)
+		var link := button(["裝備 E","背包 B","卡片 K","數值 C","天賦 T","寵物 P"][i],14+i*103,16,96,43,open_tab.bind(id),UiStyle.AMBER if tab==id else UiStyle.PAPER)
+		if LocaleText.lang=="ja": link.add_theme_font_size_override("font_size",13)
+		link.size = Vector2(96,43)
 	label("%s  Lv %d    %d G"%[tr(Advancement.title(job,store.legacy)),store.base_level,store.gold],650,24,18,UiStyle.PAPER)
 	button("關閉  Esc",975,17,125,41,closed.emit,UiStyle.MOSS)
 	if tab=="equip":
@@ -110,6 +112,10 @@ func refresh() -> void:
 			title = slot_name(slot)+"　"+LootData.base_name(bag.gear[uid])
 			icon = LootData.icon(bag.gear[uid])
 		var equipped_button := button(title,21,127+i*43,228,38,choose_slot.bind(slot,uid),UiStyle.MOSS if filter==slot or (uid!="" and uid==target and tab=="card") else UiStyle.PAPER_DARK,icon)
+		# 英文、日文名稱比較長，不要撐到隔壁那一欄。
+		equipped_button.clip_text = true
+		equipped_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		equipped_button.size = Vector2(228,38)
 		if uid!="": UiStyle.gear_hint(equipped_button,bag.gear[uid],slot=="盾牌")
 	var ids := []
 	if tab=="gear":
@@ -145,6 +151,9 @@ func refresh() -> void:
 		elif tab=="card": text += "　× %d"%bag.cards[id]
 		else: text += "　Lv %d%s"%[bag.pet_level(id),"　出戰中" if id==bag.active else ""]
 		var entry := button(text,276,127+63*i,362,57,select.bind(id),UiStyle.AMBER if id==selected else tint,LootData.icon(d))
+		entry.clip_text = true
+		entry.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		entry.size = Vector2(362,57)
 		if tab=="gear": UiStyle.gear_button(entry,d,60)
 		elif tab=="card": entry.set_meta("hint_sheet",card_hint(id,entry.icon))
 		else: entry.set_meta("hint_sheet",UiStyle.pet_hint(store,id,entry.icon))
@@ -156,8 +165,7 @@ func refresh() -> void:
 	elif tab=="gear": gear_detail(equipped)
 	elif tab=="card": card_detail()
 	else: pet_detail()
-	var counts := "精煉石　低 %d　中 %d　高 %d"%[bag.stones.get("低階",0),bag.stones.get("中階",0),bag.stones.get("高階",0)]
-	if bag.stones.get("通用",0)>0: counts += "　通用 %d"%bag.stones["通用"]
+	var counts := "精煉石　%d"%bag.stone_count()
 	if not bag.reserve.is_empty(): counts += "　暫存 %d 件，分解後自動補入"%bag.reserve.size()
 	label(counts,24,568,16,UiStyle.TEXT_SOFT)
 	label(message,660,565,17,UiStyle.MOSS_DARK)
@@ -324,11 +332,10 @@ func gear_detail(equipped: Dictionary) -> void:
 			var id: String = g.cards[i]
 			var remove := button("拆下 %d"%(i+1),x,344,sw,40,remove_card.bind(id),UiStyle.PAPER_DARK,LootData.icon({"type":"card","id":id}))
 			remove.set_meta("hint_sheet",card_hint(id,remove.icon))
-		else: button("＋ 插卡",x,344,sw,40,pick_card,UiStyle.AMBER)
+		else: button("＋ 插卡" if sw>120 or LocaleText.current==null else "＋",x,344,sw,40,pick_card,UiStyle.AMBER)
 	if g.plus<10:
 		var cost: int = 50*(g.plus+1)
-		var stone := LootData.stone_id(g.stage)
-		var hammer := button("精煉 +%d　%d%%　%d 金幣 ＋ %s石 ×1"%[g.plus+1,LootData.SUCCESS[g.plus],cost,stone],670,399,416,40,refine,UiStyle.STICKER)
+		var hammer := button("精煉 +%d　%d%%　%d 金幣 ＋ 精煉石 ×1"%[g.plus+1,LootData.SUCCESS[g.plus],cost],670,399,416,40,refine,UiStyle.STICKER)
 		hammer.set_meta("hint_sheet",refine_hint(g))
 		if g.plus>=4: label("失敗退 1 級，最低保留 +4",670,443,15,UiStyle.TEXT_SOFT)
 	else:
@@ -394,7 +401,7 @@ func card_detail() -> void:
 func pet_detail() -> void:
 	var level := bag.pet_level(selected)
 	var pet: Dictionary = LootData.PETS[selected]
-	label(pet.name+"　Lv %d"%level,669,90,24)
+	label(tr(pet.name)+"　Lv %d"%level+"　"+"★".repeat(bag.evolution.get(selected,0)),669,90,24)
 	var icon := TextureRect.new()
 	icon.texture = LootData.icon({"type":"pet","id":selected})
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -403,7 +410,7 @@ func pet_detail() -> void:
 	board.add_child(icon)
 	label("出戰加成　"+UiStyle.pet_bonus(store,selected,level),669,296,18,UiStyle.MOSS_DARK,417)
 	label("親密度　%d%s"%[bag.pets[selected]," / %d"%LootData.BOND[level] if level<5 else "　滿級"],669,370,19)
-	label("出戰每存活一分鐘，結算時親密度 +1",669,410,16,UiStyle.TEXT_SOFT)
+	label("親密度滿了，可以找寵物管理員進化！" if level==5 and bag.evolve_cost(selected)>0 else "出戰每存活一分鐘，結算時親密度 +1",669,410,16,UiStyle.TEXT_SOFT)
 	button("休息" if selected==bag.active else "帶牠出戰",670,470,400,47,deploy,UiStyle.MOSS)
 
 
@@ -461,7 +468,7 @@ func refine() -> void:
 	var before: int = bag.gear[selected].plus
 	var cost := bag.refine(selected,store.gold,randf())
 	if cost==0:
-		message = "金幣或對應階級的精煉石不足"
+		message = "金幣或精煉石不足"
 		refresh()
 		return
 	store.gold -= cost

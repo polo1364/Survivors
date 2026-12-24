@@ -98,6 +98,7 @@ func choose(index: int) -> void:
 	for i in _buttons.size():
 		var base := UiStyle.MOSS if i >= 10 else UiStyle.PAPER
 		UiStyle.tint_button(_buttons[i], UiStyle.AMBER if i == index else base)
+		UiStyle.fit(_buttons[i], 134 if i else 426, 17)
 	elapsed = 0
 	paused = false
 	_play.text = "暫停"
