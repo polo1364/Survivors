@@ -88,7 +88,7 @@ if (target === 'start') {
 			return (${require('./web_pack')})(${JSON.stringify(parts)}, ${data.length}, loadPackState, tracker[file]);
 		}
 		${request}`;
-    fs.writeFileSync(loader,require('./web_gl_ids')(source).replace(request,() => join).replace('const loadingFiles = {};','const loadingFiles = {};\n\tconst loadPackState = {};').replace(write,
+    fs.writeFileSync(loader,require('./web_save_sync')(require('./web_gl_ids')(source)).replace(request,() => join).replace('const loadingFiles = {};','const loadingFiles = {};\n\tconst loadPackState = {};').replace(write,
       'FS.writeFile(path,new Uint8Array(buffer),{canOwn:path==="index.pck"&&buffer instanceof ArrayBuffer})')
       .replace(audio,'getAudioBuffer(){const b=this._audioBuffer;return b!=null&&b.numberOfChannels===this.numberOfChannels?b:this._duplicateAudioBuffer()}')
       .replace(scissor,scissor.replace('getParameter(3089)','isEnabled(3089)')));
