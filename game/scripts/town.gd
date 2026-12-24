@@ -708,6 +708,8 @@ func _build_hud() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(root)
+	var edge := SafeArea.new()
+	root.add_child(edge)
 
 	var save: SaveStore = get_node_or_null("/root/SaveData")
 	if save != null:
@@ -718,11 +720,11 @@ func _build_hud() -> void:
 		var shortcuts := HBoxContainer.new()
 		shortcuts.position = Vector2(18,68)
 		shortcuts.add_theme_constant_override("separation",10)
-		root.add_child(shortcuts)
+		edge.add_child(shortcuts)
 		_buttons["gear"] = _add_button(shortcuts,"背包","I")
 		_buttons["pet"] = _add_button(shortcuts,"寵物","P")
 		_buttons["advance"] = _add_button(shortcuts,"轉職","R")
-		root.add_child(wallet)
+		edge.add_child(wallet)
 
 	# 上方：城鎮與地點的名稱。
 	var top := VBoxContainer.new()
@@ -734,7 +736,7 @@ func _build_hud() -> void:
 		top.offset_left = -130
 		top.offset_right = -130
 	top.add_theme_constant_override("separation", 6)
-	root.add_child(top)
+	edge.add_child(top)
 	var name_row := CenterContainer.new()
 	top.add_child(name_row)
 	var name_board := UiStyle.panel(UiStyle.SLATE, 10, 5, 4)
@@ -753,7 +755,7 @@ func _build_hud() -> void:
 	help.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	help.offset_left = 18
 	help.offset_bottom = -14
-	root.add_child(help)
+	edge.add_child(help)
 
 	# 下方：走到 NPC 旁邊時出現的提示。
 	var prompt_center := CenterContainer.new()
@@ -762,7 +764,7 @@ func _build_hud() -> void:
 	prompt_center.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	prompt_center.offset_bottom = -56
 	prompt_center.visible = false
-	root.add_child(prompt_center)
+	edge.add_child(prompt_center)
 	_prompt_panel = prompt_center
 	var prompt_board := UiStyle.panel(UiStyle.AMBER, 12, 5, 4)
 	prompt_center.add_child(prompt_board)
@@ -917,7 +919,7 @@ func _build_hud() -> void:
 	speech_center.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	speech_center.offset_bottom = -48
 	speech_center.visible = false
-	root.add_child(speech_center)
+	edge.add_child(speech_center)
 	_speech = speech_center
 	var speech_board := UiStyle.panel(UiStyle.PAPER, 12, 6, 4)
 	speech_board.custom_minimum_size = Vector2(620, 0)
@@ -956,7 +958,7 @@ func _build_hud() -> void:
 	button_row.offset_top = 16
 	button_row.offset_right = -18
 	button_row.add_theme_constant_override("separation", 7)
-	root.add_child(button_row)
+	edge.add_child(button_row)
 	_buttons["jobs"] = _add_button(button_row, "職業", "J")
 	_buttons["character"] = _add_button(button_row, "角色", "C")
 	_buttons["talent"] = _add_button(button_row, "天賦", "T")
@@ -1013,7 +1015,9 @@ func _build_hud() -> void:
 		back.offset_top = -82
 		back.offset_bottom = -28
 		back.pressed.connect(close_panel)
-		_panels[id].add_child(back)
+		var corner := SafeArea.new()
+		_panels[id].add_child(corner)
+		corner.add_child(back)
 
 
 func select_job(index: int) -> void:

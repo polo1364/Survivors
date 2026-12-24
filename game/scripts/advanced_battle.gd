@@ -132,7 +132,9 @@ func _ready() -> void:
 	menu.hide()
 	layer.add_child(menu)
 	prepare_cards()
-	journal.sound_button.reparent(layer,false)
+	var edge := SafeArea.new()
+	layer.add_child(edge)
+	journal.sound_button.reparent(edge,false)
 	step(Advancement.request(save))
 	save.pending_trial = ""
 

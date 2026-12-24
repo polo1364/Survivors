@@ -79,13 +79,15 @@ func _build() -> void:
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
 
+	var edge := SafeArea.new()
+	add_child(edge)
 	var column := VBoxContainer.new()
 	column.set_anchors_preset(Control.PRESET_LEFT_WIDE)
 	column.offset_left = 84
 	column.offset_right = 84 + 420
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_theme_constant_override("separation", 12)
-	add_child(column)
+	edge.add_child(column)
 
 	var lettering := SystemFont.new()
 	lettering.font_names = PackedStringArray(["Georgia", "Cambria", "serif"])
@@ -123,7 +125,7 @@ func _build() -> void:
 	hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	hint.offset_left = 84
 	hint.offset_bottom = -22
-	add_child(hint)
+	edge.add_child(hint)
 
 	var guide := UiStyle.button("遠征圖鑑　G", 18, UiStyle.STICKER)
 	guide.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -132,7 +134,7 @@ func _build() -> void:
 	guide.offset_right = -34
 	guide.offset_bottom = -24
 	guide.pressed.connect(_open_guide)
-	add_child(guide)
+	edge.add_child(guide)
 
 	var controls := HBoxContainer.new()
 	controls.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -140,7 +142,7 @@ func _build() -> void:
 	controls.offset_right = -24
 	controls.offset_top = 18
 	controls.add_theme_constant_override("separation",8)
-	add_child(controls)
+	edge.add_child(controls)
 	for lang in ["zh","en","ja"]:
 		var btn := UiStyle.button({"zh":"繁中","en":"English","ja":"日本語"}[lang],17,UiStyle.STICKER if LocaleText.lang==lang else UiStyle.PAPER,Vector2(92,46))
 		btn.pressed.connect(func():

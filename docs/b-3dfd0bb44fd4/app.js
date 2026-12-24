@@ -15,3 +15,15 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register(new URL('../sw.js', document.baseURI)).catch(e => console.warn('service worker 註冊失敗', e));
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { /* 瀏覽器不給就算了 */ });
 }
+// 瀏海、圓角、底部橫條佔掉的寬度：左、上、右、下，除以畫面寬度。遊戲用它把貼邊的按鈕往內收。
+window.safeInsets = () => {
+  let probe = document.getElementById('safe-probe');
+  if (!probe) {
+    probe = document.createElement('div');
+    probe.id = 'safe-probe';
+    probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding:' + ['top', 'right', 'bottom', 'left'].map(s => `env(safe-area-inset-${s},0px)`).join(' ');
+    document.body.append(probe);
+  }
+  const c = getComputedStyle(probe);
+  return ['Left', 'Top', 'Right', 'Bottom'].map(s => (parseFloat(c['padding' + s]) || 0) / innerWidth).join();
+};

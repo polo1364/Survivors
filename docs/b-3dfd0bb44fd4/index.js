@@ -209,7 +209,7 @@ const Preloader = /** @constructor */ function () { // eslint-disable-line no-un
     status.done = true;
     return pack.buffer;
   });
-})([{"name":"index.part0.pck","at":0,"size":33554432},{"name":"index.part1.pck","at":33554432,"size":33554432},{"name":"index.part2.pck","at":67108864,"size":33554432},{"name":"index.part3.pck","at":100663296,"size":33554432},{"name":"index.part4.pck","at":134217728,"size":33554432},{"name":"index.part5.pck","at":167772160,"size":33554432},{"name":"index.part6.pck","at":201326592,"size":33554432},{"name":"index.part7.pck","at":234881024,"size":19130656}], 254011680, loadPackState, tracker[file]);
+})([{"name":"index.part0.pck","at":0,"size":33554432},{"name":"index.part1.pck","at":33554432,"size":33554432},{"name":"index.part2.pck","at":67108864,"size":33554432},{"name":"index.part3.pck","at":100663296,"size":33554432},{"name":"index.part4.pck","at":134217728,"size":33554432},{"name":"index.part5.pck","at":167772160,"size":33554432},{"name":"index.part6.pck","at":201326592,"size":33554432},{"name":"index.part7.pck","at":234881024,"size":19132804}], 254013828, loadPackState, tracker[file]);
 		}
 		return fetch(file).then(function (response) {
 			if (!response.ok) {

@@ -51,6 +51,7 @@ var views := {}
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	SafeArea.hold(self)
 	var premultiplied := CanvasItemMaterial.new()
 	premultiplied.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
 	for key in ["status","route","boss","map","report","slots"]:
@@ -225,18 +226,18 @@ func place_cache(key: String) -> void:
 	var scale := screen.get_scale()
 	var bounds := cache_bounds(key)
 	# Snap to whole screen pixels so the texture maps 1:1 onto the screen.
-	var origin := (screen*bounds.position).floor()
-	var end := (screen*bounds.end).ceil()
+	var origin := (screen*(position+bounds.position)).floor()
+	var end := (screen*(position+bounds.end)).ceil()
 	var viewport: SubViewport = caches[key]
 	# A Control culls its drawing to its own rect, so it must span the HUD.
 	parts[key].size = size
 	# Only touch what changed: a new size or oversampling rebuilds the target or glyphs.
 	if viewport.size!=Vector2i(end-origin): viewport.size = Vector2i(end-origin)
 	if viewport.oversampling_override!=get_viewport().get_oversampling(): viewport.oversampling_override = get_viewport().get_oversampling()
-	viewport.canvas_transform = Transform2D(0,scale,0,screen.origin-origin)
+	viewport.canvas_transform = Transform2D(0,scale,0,screen*position-origin)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	var view: Sprite2D = views[key]
-	view.position = screen.affine_inverse()*origin
+	view.position = screen.affine_inverse()*origin-position
 	view.scale = Vector2.ONE/scale
 
 
@@ -276,9 +277,10 @@ func timer(t: float) -> String:
 func draw_status() -> void:
 	var s := state
 	# 經驗條橫跨整個畫面最上方，眼角就看得到還差多少升級。
-	canvas.draw_rect(Rect2(0,0,size.x,13),INK)
-	canvas.draw_rect(Rect2(0,2,size.x,8),TRACK)
-	canvas.draw_rect(Rect2(0,2,size.x*clampf(s.exp/maxf(1,s.need),0,1),8),CYAN)
+	var wide := size.x+offset_left-offset_right
+	canvas.draw_rect(Rect2(-offset_left,-offset_top,wide,13),INK)
+	canvas.draw_rect(Rect2(-offset_left,2-offset_top,wide,8),TRACK)
+	canvas.draw_rect(Rect2(-offset_left,2-offset_top,wide*clampf(s.exp/maxf(1,s.need),0,1),8),CYAN)
 	box(Rect2(12,20,344,74),DARK,12)
 	box(Rect2(18,26,62,62),PAPER,9,2)
 	canvas.draw_texture_rect(face,Rect2(20,27,58,58),false)
