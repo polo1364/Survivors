@@ -18,7 +18,7 @@ func open(save: SaveStore, id: String) -> void:
 	elif kind=="elder": selected = "0"
 	elif kind=="merchant":
 		load_stock()
-		selected = "stone"
+		selected = first_offer()
 	else:
 		selected = store.legacy.get("star","")
 		if not Advancement.data.stars.has(selected): selected = "aries"
@@ -40,6 +40,14 @@ func load_stock() -> void:
 	stock.bought = history.bought.duplicate()
 
 
+# 第一件還沒買走的裝備。
+func first_offer() -> String:
+	if stock.has("items"):
+		for i in stock.items.size():
+			if not stock.bought.has(i): return str(i)
+	return "0"
+
+
 func select(id: String) -> void:
 	selected = id
 	confirm = false
@@ -55,52 +63,139 @@ func refresh() -> void:
 	for n in store.inventory.stones.values(): total += int(n)
 	badge("金幣 %d   精煉石 %d"%[store.gold,total] if kind in ["merchant","smith"] else "基礎 Lv %d"%store.base_level)
 	match kind:
-		"merchant":
-			panel(Rect2(562,112,526,424))
-			merchant()
+		"merchant": merchant()
 		"stargazer": stars()
 		"smith": smith()
 		"keeper": pets()
 		"elder": elder()
 	button("闔上手札（Esc）",Rect2(26,611,225,52),closed.emit)
-	label(message,270,624,460,17)
+	caption(message,Rect2(480,611,614,52),20,Color("#a01921") if message in ["金幣不夠","強化失敗","存檔失敗"] else UiStyle.MOSS_DARK)
+
+
+# 帶數字的說明句要用句型查翻譯。
+func told(text: String) -> String:
+	return LocaleText.current.tip_text(text) if LocaleText.current else text
+
+
+# 右邊的內容框。每位 NPC 都是左邊挑、右邊看，主要按鈕固定在框的最下面。
+func detail(x: int) -> Panel:
+	return panel(Rect2(x,98,1094-x,494),Color("#fff8e4"),12)
+
+
+# 主要按鈕。不能按的時候把原因直接寫在按鈕上。
+func main_button(text: String, x: int, action: Callable, reason := "") -> Button:
+	var b := button(text if reason=="" else reason,Rect2(x+16,524,1062-x,54),action,true)
+	b.add_theme_font_size_override("font_size",22 if reason=="" else 18)
+	b.disabled = reason!=""
+	if b.disabled: b.add_theme_stylebox_override("disabled",UiStyle.box(UiStyle.PAPER_DARK,10,3,UiStyle.INK))
+	return b
+
+
+func pips(rect: Rect2, count: int, filled: int) -> void:
+	var step := rect.size.x/count
+	for i in count:
+		var pip := ColorRect.new()
+		pip.color = UiStyle.MOSS_DARK if i<filled else Color(UiStyle.INK,0.2)
+		pip.position = rect.position+Vector2(i*step,0)
+		pip.size = Vector2(step-3,rect.size.y)
+		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		board.add_child(pip)
 
 
 func merchant() -> void:
 	if not stock.has("items"):
-		label("無法載入",590,170,450)
+		label("無法載入",30,110,450)
 		return
 	var bag := store.inventory
-	button("精煉石 ×1   %d G"%stock.stone,Rect2(30,112,243,60),buy.bind(-1,1))
-	button("精煉石 ×10   %d G"%(stock.stone*10),Rect2(283,112,243,60),buy.bind(-1,10))
+	var now := Time.get_time_dict_from_system()
+	var side := detail(658)
+	var left: int = 360-(int(now.hour)%6*60+int(now.minute))
+	label(tr("再 %d 小時 %d 分換一批貨")%[left/60,left%60],28,94,600,16,UiStyle.TEXT_SOFT)
 	for i in stock.items.size():
 		var row: Dictionary = stock.items[i]
 		if not LegacyIds.GEAR.has(row.item.base): continue
 		var g := LegacySave.equipment(row.item)
-		var b := button(LootData.title(g),Rect2(30+(i%2)*253,184+int(i/2.0)*89,243,80),select.bind(str(i)),selected==str(i),LootData.icon(g))
-		b.disabled = stock.bought.has(i)
-		UiStyle.gear_button(b,g,82)
-	if selected=="stone":
-		label("精煉石 ×%d"%bag.stones.get("通用",0),600,155,440,25)
-		label("精煉武器、防具用的",600,210,440)
-	else:
-		var index := int(selected)
-		var entry: Dictionary = stock.items[index]
-		var g := LegacySave.equipment(entry.item)
-		picture(LootData.icon(g),Vector2(595,136),115)
-		UiStyle.gear_text(board,g,LootData.title(g),Rect2(720,137,348,80),22)
-		var stats := LootData.gear_stats(g)
-		var row := 0
-		var height := mini(42,184/ceili(stats.size()/2.0)) if not stats.is_empty() else 42
-		for key in stats:
-			var part := LootData.describe({key:stats[key]})
-			if part.is_empty(): continue
-			UiStyle.gear_text(board,g,part,Rect2(595+row%2*235,246+int(row/2.0)*height,232,height),17,true)
-			row += 1
-		var price := int(entry.price)
-		var buy_button := button("購買裝備   %d G"%price,Rect2(776,611,310,58),buy.bind(index,1),true)
-		buy_button.disabled = store.gold<price or stock.bought.has(index) or bag.gear.size()>=Inventory.CAP
-	button("整理裝備",Rect2(600,440,300,62),open_bag)
+		var bought: bool = stock.bought.has(i)
+		var b := button("",Rect2(26+(i%2)*312,122+(i/2)*104,304,97),select.bind(str(i)),selected==str(i))
+		UiStyle.gear_hint(b,g)
+		b.set_meta("hint_over",side)
+		var frame := UiStyle.icon_slot(76,10,UiStyle.PAPER.lerp(UiStyle.tier_color(g.q),0.35),3)
+		frame.position = Vector2(10,10)
+		b.add_child(frame)
+		UiStyle.set_icon(frame,"","",LootData.icon(g))
+		UiStyle.gear_text(b,g,LootData.title(g),Rect2(96,8,200,46),17)
+		var price := UiStyle.label("已購買" if bought else "%d G"%row.price,18,UiStyle.TEXT_SOFT if bought else UiStyle.INK if store.gold>=row.price else Color("#a01921"))
+		price.position = Vector2(96,60)
+		b.add_child(price)
+		if not bought:
+			var verdict := compare(g)
+			var note := UiStyle.label(verdict[0],15,verdict[1])
+			note.position = Vector2(176,62)
+			note.size.x = 118
+			note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			b.add_child(note)
+		if bought: b.modulate.a = 0.5
+	# 精煉石隨時買得到，不用先切換頁面。
+	panel(Rect2(26,542,616,50),Color("#fff8e4"))
+	label(tr("精煉石")+"   "+tr("持有 %d")%bag.stones.get("通用",0),40,553,220,17)
+	for i in 2:
+		var count: int = [1,10][i]
+		var stone := button("×%d   %d G"%[count,stock.stone*count],Rect2(270+i*184,546,176,40),buy.bind(-1,count))
+		stone.disabled = store.gold<stock.stone*count
+
+	var index := int(selected)
+	var entry: Dictionary = stock.items[index]
+	if not LegacyIds.GEAR.has(entry.item.base): return
+	var gear := LegacySave.equipment(entry.item)
+	var slot := UiStyle.icon_slot(100,12,UiStyle.PAPER.lerp(UiStyle.tier_color(gear.q),0.35),3)
+	slot.position = Vector2(674,112)
+	board.add_child(slot)
+	UiStyle.set_icon(slot,"","",LootData.icon(gear))
+	UiStyle.gear_text(board,gear,LootData.title(gear),Rect2(788,108,294,62),22)
+	label(tr(GameData.TIER_NAMES[gear.q])+" · "+tr(LootData.BASE[gear.id].slot),788,170,294,16,UiStyle.TEXT_SOFT)
+	label(tr("裝備分數")+" %d"%LootData.score(gear),788,192,294,16)
+	var verdict := compare(gear)
+	var fits: bool = verdict[2]
+	panel(Rect2(674,224,404,38),verdict[1],8)
+	var worn: Dictionary = worn_like(gear)
+	caption("這個職業不能用" if not fits else "這個部位還沒有裝備" if worn.is_empty() else tr("比身上的裝備 %+d 分")%(LootData.score(gear)-LootData.score(worn)),Rect2(674,224,404,38),17,Color.WHITE)
+	var stats := LootData.gear_stats(gear)
+	var lines := []
+	for key in stats:
+		var part := LootData.describe({key:stats[key]})
+		if not part.is_empty(): lines.append(part)
+	for a in gear.get("afx",[]):
+		lines.append("✦ "+tr(Advancement.data.affixes[a.id].name)+" · "+told(Advancement.affix_text(a,gear.q)))
+	var height := mini(34,240/maxi(1,lines.size()))
+	for i in lines.size():
+		UiStyle.gear_text(board,gear,lines[i],Rect2(684,274+i*height,386,height),18,true)
+	var price := int(entry.price)
+	main_button(tr("購買裝備   %d G")%price,658,buy.bind(index,1),"已購買" if stock.bought.has(index) else "背包滿" if bag.gear.size()>=Inventory.CAP else tr("還差 %d G")%(price-store.gold) if store.gold<price else "")
+	button("整理裝備",Rect2(266,611,200,52),open_bag)
+
+
+# 現在角色身上同部位的裝備。
+func worn_like(g: Dictionary) -> Dictionary:
+	var bag := store.inventory
+	var uid: String = bag.worn.get(store.selected_job,{}).get(LootData.BASE[g.id].slot,"")
+	return bag.gear.get(uid,{})
+
+
+# 和身上同部位的裝備比：[貨架上的短評, 顏色, 這個職業能不能用]。
+func compare(g: Dictionary) -> Array:
+	var rules := Advancement.data
+	var cls := Advancement.cls(store.selected_job)
+	var base: Dictionary = rules.bases.get(g.get("legacy_base",""),{})
+	var slot: String = LootData.BASE[g.id].slot
+	var fits: bool = not (base.get("saint",false) and base.cls!=cls)
+	if fits and not base.get("saint",false):
+		if slot=="武器": fits = Inventory.weapon_type(g) in rules.classGear[cls].weapons
+		elif slot=="盾牌": fits = rules.classGear[cls].shield
+	if not fits: return ["不能用",Color("#7b6f66"),false]
+	var worn := worn_like(g)
+	var gap := LootData.score(g)-(0 if worn.is_empty() else LootData.score(worn))
+	if gap>0: return ["▲ %d"%gap,Color("#1d6b45"),true]
+	return ["▼ %d"%-gap if gap<0 else "＝",Color("#9a3a2a") if gap<0 else Color("#5b5147"),true]
 
 
 func open_bag() -> void:
@@ -113,7 +208,7 @@ func buy(index: int, count: int) -> void:
 	var tier: int = stock.tier
 	load_stock()
 	if not stock.has("items") or previous!=stock.period or tier!=stock.tier:
-		select("stone")
+		select(first_offer())
 		return
 	var bag := store.inventory
 	var cost := int(stock.stone)*count if index<0 else int(stock.items[index].price)
@@ -133,7 +228,7 @@ func buy(index: int, count: int) -> void:
 		stock.bought.append(index)
 		store.legacy.shop = {"id":stock.period,"tier":stock.tier,"bought":stock.bought.duplicate()}
 	store.gold -= cost
-	message = "−%d G"%cost
+	message = tr("買好了")+"   −%d G"%cost
 	if not store.save_file():
 		store.gold += cost
 		bag.restore(before)
@@ -142,43 +237,48 @@ func buy(index: int, count: int) -> void:
 		load_stock()
 		message = "存檔失敗"
 	wallet_changed.emit(store.gold)
-	if index>=0: selected = "stone"
 	refresh()
 
 
 func stars() -> void:
 	var data: Dictionary = Advancement.data.stars
 	var mine: String = store.legacy.get("star","")
-	label("黃道十二宮",28,99,320,17)
-	label("星野八座",28,385,320,17)
+	label("黃道十二宮",28,94,370,16,UiStyle.TEXT_SOFT)
+	label("星野八座",28,388,370,16,UiStyle.TEXT_SOFT)
 	var i := 0
 	for id: String in data:
 		var icon := SpriteLibrary.texture("battle/star_"+id+".webp")
-		var b := button(("★ " if mine==id else "")+tr(data[id].name),Rect2(26+(i%4)*86,127+int(i/4.0)*84+(36 if i>=12 else 0),79,76),select.bind(id),id==selected,icon)
+		var b := button(("★ " if mine==id else "")+tr(data[id].name),Rect2(26+(i%4)*94,118+(i/4)*90+(24 if i>=12 else 0),88,84),select.bind(id),id==selected,icon)
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.set_meta("hint_sheet",[data[id].name,data[id].desc+"\n◆ "+tr("試煉副本")+"\n"+str(data[id].trial),icon])
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.add_theme_constant_override("icon_max_width",40)
-		b.add_theme_font_size_override("font_size",13)
+		b.add_theme_constant_override("icon_max_width",40 if LocaleText.current==null else 34)
+		b.add_theme_font_size_override("font_size",13 if LocaleText.current==null else 11)
+		if mine==id and id!=selected: UiStyle.tint_button(b,UiStyle.STICKER)
 		i += 1
 	var star: Dictionary = data[selected]
-	panel(Rect2(392,108,696,116))
-	picture(SpriteLibrary.texture("battle/star_"+selected+".webp"),Vector2(406,119),90)
-	label(star.name,520,134,490,27)
-	label("星座效果",520,174,490,17)
-	label(star.desc,400,242,680)
+	detail(420)
+	picture(SpriteLibrary.texture("battle/star_"+selected+".webp"),Vector2(436,110),92)
+	label(star.name,544,112,530,28)
+	label(told(star.desc),544,154,536,18)
+	label("升階效果",436,220,640,16,UiStyle.TEXT_SOFT)
 	for j in star.tiers.size():
-		panel(Rect2(400+j*137,312,126,62),UiStyle.AMBER if j==0 else UiStyle.PAPER_DARK)
-		caption("Lv %d\n%s"%[j+1,star.tiers[j]],Rect2(400+j*137,312,126,62),16)
-	label("試煉副本    Lv %d"%Advancement.data.starLevel,400,402,670,21)
-	label(star.trial,400,447,662,18)
-	label("綁定後每一局從第 1 階開始，開寶箱有機會出現星座升階。",400,510,670,16)
+		panel(Rect2(436+j*129,244,122,62),UiStyle.AMBER if j==0 else UiStyle.PAPER)
+		caption("Lv %d"%(j+1),Rect2(436+j*129,247,122,24),14,UiStyle.TEXT_SOFT)
+		caption(star.tiers[j],Rect2(438+j*129,270,118,32),18)
+	label("綁定後每一局從第 1 階開始，開寶箱有機會出現星座升階。",436,316,640,15,UiStyle.TEXT_SOFT)
+	panel(Rect2(436,372,642,136),UiStyle.PAPER)
+	label("過了這個試煉就能綁定",452,382,610,16,UiStyle.TEXT_SOFT)
+	label(told(star.trial),452,410,610,20)
 	if mine==selected:
-		button("確定放棄？再按一次" if confirm else "放棄這個星座",Rect2(770,611,318,58),release_star,true)
+		main_button("確定放棄？再按一次" if confirm else "放棄這個星座",420,release_star)
 	else:
-		var start := button("開始試煉" if store.base_level>=Advancement.data.starLevel else "基礎等級 %d 開放"%Advancement.data.starLevel,Rect2(770,611,318,58),start_trial,true)
-		start.disabled = mine!="" or store.base_level<Advancement.data.starLevel or star.trial=="" or store.legacy.has("run")
+		var reason := ""
+		if mine!="": reason = tr("已經綁定%s，要先放棄才能換")%tr(data[mine].name)
+		elif store.base_level<Advancement.data.starLevel: reason = "基礎等級 %d 開放"%Advancement.data.starLevel
+		elif star.trial=="": reason = "未解鎖"
+		elif store.legacy.has("run"): reason = "先打完進行中的戰局"
+		main_button("開始試煉",420,start_trial,reason)
 
 
 func release_star() -> void:
@@ -207,27 +307,39 @@ func smith() -> void:
 	for id: String in rules.permanent:
 		var item: Dictionary = rules.permanent[id]
 		var icon: String = ["sword","armor","boots","ring","coin","tome"][i]
-		var option := button("%s   +%d\n%s"%[tr(item.name),levels.get(id,0),tr(item.per)],Rect2(26,104+i*68,318,61),select.bind(id),selected==id,SpriteLibrary.texture("battle/item_"+icon+".webp"))
-		option.set_meta("hint_sheet",[item.name,item.totals[int(levels.get(id,0))]+"\n"+item.per,option.icon])
+		var owned := int(levels.get(id,0))
+		var at := Vector2(26,98+i*83)
+		button("",Rect2(at,Vector2(364,76)),select.bind(id),selected==id)
+		picture(SpriteLibrary.texture("battle/item_"+icon+".webp"),at+Vector2(10,10),56)
+		label("%s   +%d"%[tr(item.name),owned],int(at.x)+80,int(at.y)+5,270,20)
+		label(told(item.totals[owned]),int(at.x)+80,int(at.y)+32,276,15,UiStyle.TEXT_SOFT)
+		pips(Rect2(at+Vector2(80,60),Vector2(270,7)),10,owned)
 		i += 1
-	button("精煉裝備",Rect2(26,516,318,60),open_bag)
+	for node in board.get_children():
+		if node is TextureRect: node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var level := int(levels.get(selected,0))
 	var info: Dictionary = rules.permanent[selected]
-	panel(Rect2(370,108,713,106))
-	label("%s    +%d"%[tr(info.name),level],400,124,650,26)
-	label(info.totals[level],400,166,650)
+	detail(406)
+	label("%s   +%d"%[tr(info.name),level],424,110,420,28)
+	label("永久強化，對每一局都有效",424,154,650,16,UiStyle.TEXT_SOFT)
+	panel(Rect2(424,190,292,100),UiStyle.PAPER)
+	caption("目前",Rect2(424,196,292,26),16,UiStyle.TEXT_SOFT)
+	caption(told(info.totals[level]),Rect2(432,226,276,50),20)
+	caption("→",Rect2(716,190,68,100),32,UiStyle.MOSS_DARK)
+	panel(Rect2(784,190,292,100),UiStyle.STICKER)
+	caption("下一階" if level<10 else "已經最高",Rect2(784,196,292,26),16,UiStyle.TEXT_SOFT)
+	caption(told(info.totals[mini(level+1,10)]),Rect2(792,226,276,50),20)
+	label("每一階的成功率",424,306,650,16,UiStyle.TEXT_SOFT)
 	for j in 10:
-		panel(Rect2(370+j*72,245,65,68),UiStyle.MOSS if j<level else UiStyle.AMBER if j==level else UiStyle.PAPER_DARK)
-		caption("+%d\n%d%%"%[j+1,rules.rates[j]*100],Rect2(370+j*72,245,65,68),16)
-	panel(Rect2(370,336,326,102),Color("#fffaf0"))
-	panel(Rect2(755,336,326,102),Color("#fffaf0"))
-	caption("→",Rect2(696,355,59,59),28,UiStyle.MOSS_DARK)
-	label("目前",390,350,295)
-	label(info.totals[level],390,390,295,18)
-	label("下一階",775,350,305)
-	label(info.totals[mini(level+1,10)],775,390,310,18)
-	label("永久強化對每一局都有效。每次扣除 500 金幣。+8、+9、+10 失敗會退 1 階。",390,476,680,17)
-	button("敲一次　500 金幣",Rect2(788,611,290,52),hammer,true).disabled = level>=10 or store.gold<rules.cost
+		var step := Rect2(424+j*65.4,332,60,62)
+		panel(step,UiStyle.MOSS if j<level else UiStyle.AMBER if j==level else UiStyle.PAPER)
+		caption("+%d"%(j+1),Rect2(step.position+Vector2(0,4),Vector2(60,26)),17)
+		caption("✓" if j<level else "%d%%"%roundi(rules.rates[j]*100),Rect2(step.position+Vector2(0,30),Vector2(60,26)),15)
+	if level<10:
+		label(tr("這一次成功率 %d%%")%roundi(rules.rates[level]*100),424,414,650,24,UiStyle.MOSS_DARK)
+		label("失敗會退 1 階" if level>=rules.dropFrom else "失敗不會退階",424,452,650,17,Color("#a01921") if level>=rules.dropFrom else UiStyle.TEXT_SOFT)
+	main_button("敲一次　500 金幣",406,hammer,"已經最高" if level>=10 else tr("還差 %d G")%(rules.cost-store.gold) if store.gold<rules.cost else "")
+	button("精煉裝備",Rect2(266,611,200,52),open_bag)
 
 
 func hammer() -> void:
@@ -249,26 +361,45 @@ func hammer() -> void:
 
 func pets() -> void:
 	var bag := store.inventory
-	label("已孵化　%d / 24"%bag.pets.size(),28,101,350,18)
+	label(tr("已孵化　%d / 24")%bag.pets.size(),28,94,430,16,UiStyle.TEXT_SOFT)
 	var stage := 0
 	for j in 6:
-		label(str(j+1),30,154+j*74,32)
+		var y := 120+j*79
+		label(StageData.TITLES[j],28,y+(22 if LocaleText.current==null else 12),120,16 if LocaleText.current==null else 15)
 		for i in 4:
 			var id: String = LegacyIds.PETS[Advancement.data.stages[j].pets[i]]
+			var owned := bag.pets.has(id)
 			if id==selected: stage = j
-			var icon := LootData.icon({"type":"pet" if bag.pets.has(id) else "egg","id":id})
-			var b := button("",Rect2(62+i*77,132+j*74,69,66),select.bind(id),id==selected,icon)
+			var icon := LootData.icon({"type":"pet" if owned else "egg","id":id})
+			var b := button("",Rect2(156+i*79,y,73,72),select.bind(id),id==selected,icon)
 			b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			b.set_meta("hint_sheet",UiStyle.pet_hint(store,id,icon))
+			if not owned: b.add_theme_color_override("icon_normal_color",Color(1,1,1,0.45))
+			if id==bag.active:
+				if id!=selected: UiStyle.tint_button(b,UiStyle.STICKER)
+				panel(Rect2(156+i*79+4,y+52,65,18),UiStyle.MOSS_DARK,5).mouse_filter = Control.MOUSE_FILTER_IGNORE
+				caption("出戰",Rect2(156+i*79+4,y+52,65,18),12,Color.WHITE)
 	var owned := bag.pets.has(selected)
-	panel(Rect2(402,114,682,146))
-	picture(LootData.icon({"type":"pet" if owned else "egg","id":selected}),Vector2(425,130),110)
-	label(LootData.PETS[selected].name if owned else "還沒孵出來",560,154,492,25)
-	label(StageData.TITLES[stage],560,202,490,18)
-	label(UiStyle.pet_bonus(store,selected,maxi(1,bag.pet_level(selected))),416,298,635)
-	label("出戰每存活一分鐘，結算時親密度 +1" if owned else "拿到蛋之後，結算時就會孵化。已經有的寵物再拿到，會換成 200 金幣。",416,371,635)
-	if owned: label("Lv %d   %s"%[bag.pet_level(selected),"出戰" if selected==bag.active else ""],416,480,620)
-	button(("休息" if selected==bag.active else "帶牠出戰") if owned else "尚未取得",Rect2(795,611,285,52),deploy,true).disabled = not owned
+	var level := bag.pet_level(selected)
+	detail(488)
+	panel(Rect2(504,114,132,132),UiStyle.PAPER)
+	picture(LootData.icon({"type":"pet" if owned else "egg","id":selected}),Vector2(510,120),120)
+	label(LootData.PETS[selected].name if owned else "還沒孵出來",654,116,424,26)
+	label(tr("蛋的來源")+"   "+tr(StageData.TITLES[stage]),654,158,424,16,UiStyle.TEXT_SOFT)
+	if owned:
+		var goal: int = LootData.BOND[mini(level,4)]
+		label("Lv %d"%level,654,186,80,20,UiStyle.MOSS_DARK)
+		label(tr("親密度")+"   %d / %d"%[bag.pets[selected],goal] if level<5 else tr("親密度")+"   "+tr("已經最高"),734,189,344,16)
+		pips(Rect2(654,224,424,12),5,level)
+	else: label("拿到蛋之後，結算時就會孵化。",654,190,424,16)
+	label("各等級的加成",504,262,570,16,UiStyle.TEXT_SOFT)
+	for i in 5:
+		var row := Rect2(504,288+i*38,574,33)
+		var now := owned and i+1==level
+		panel(row,UiStyle.STICKER if now else UiStyle.PAPER,7)
+		label("Lv %d"%(i+1),516,int(row.position.y)+5,60,16)
+		label(UiStyle.pet_bonus(store,selected,i+1),584,int(row.position.y)+5,486,16)
+	label("出戰每存活一分鐘，結算時親密度 +1" if owned else "已經有的寵物再拿到蛋，會換成 200 金幣",504,488,574,16,UiStyle.TEXT_SOFT)
+	main_button("休息" if selected==bag.active else "帶牠出戰",488,deploy,"" if owned else "尚未取得")
 
 
 func deploy() -> void:
@@ -284,13 +415,19 @@ func deploy() -> void:
 
 func elder() -> void:
 	for i in 6:
-		button(StageData.TITLES[i],Rect2(30,113+i*74,300,62),select.bind(str(i)),int(selected)==i)
+		var b := button("  %d   %s"%[i+1,tr(StageData.TITLES[i])],Rect2(26,98+i*83,300,76),select.bind(str(i)),int(selected)==i)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.add_theme_font_size_override("font_size",20)
+	detail(342)
+	var stage: Dictionary = Advancement.data.stages[int(selected)]
 	var preview := TextureRect.new()
 	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	preview.texture = SpriteLibrary.texture("battle/stage_%d.jpg"%(int(selected)+1))
-	preview.position = Vector2(360,115)
-	preview.size = Vector2(715,265)
+	preview.position = Vector2(358,114)
+	preview.size = Vector2(720,230)
 	preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	board.add_child(preview)
-	label(Advancement.data.stages[int(selected)].note,365,411,698)
-	button("轉職",Rect2(793,611,287,52),func(): closed.emit(); get_tree().current_scene.open_panel("advance"),true)
+	label(StageData.TITLES[int(selected)],358,354,720,26)
+	label(stage.note,358,396,720,19)
+	label(tr("頭目")+"   "+tr(stage.boss[0]),358,488,720,16,UiStyle.TEXT_SOFT)
+	main_button("轉職",342,func(): closed.emit(); get_tree().current_scene.open_panel("advance"))

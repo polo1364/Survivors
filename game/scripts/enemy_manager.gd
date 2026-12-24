@@ -249,10 +249,10 @@ func _stomp(enemy: Enemy) -> void:
 	queue_redraw()
 
 
-## 讓一個小頭目或首領出場。孢子母樹不會動，出現在玩家前方；其餘的從畫面外走進來。
+## 讓一個小頭目或首領出場。孢子母樹出現在玩家前方；其餘的從畫面外走進來。
 func spawn_boss(kind: String) -> Enemy:
 	var pos := _ring_position()
-	if stage.definition(kind)["speed"] <= 0.0:
+	if kind == "spore_tree":
 		pos = (player.global_position + player.last_move_direction * GameData.TREE_SPAWN_DISTANCE).clamp(bounds.position, bounds.end)
 	var boss := spawn_at(pos, kind)
 	if boss.rank == "boss":

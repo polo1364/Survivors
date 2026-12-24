@@ -124,6 +124,9 @@ function asShadeStab(sh, ratio) {
     asHit(e, BASE_DMG.shade * ratio, 'shade', false, extra);
     if (!e.dead && tl('shade', 'specB2')) { e.vuln = Math.max(e.vulnT > 0 && e.vuln ? e.vuln : 0, 0.03 * tl('shade', 'specB2')); e.vulnT = Math.max(e.vulnT || 0, 3); }   // 影蝕
   }
+  // 「攻擊目標」卡：同時刺向旁邊最近的幾隻。
+  const more = hitMore('shade'), by = o => Math.hypot(o.x - sh.x, o.y - sh.y);
+  if (more) for (const o of G.enemies.filter(o => o !== e && !o.dead && !o.under && by(o) <= range + o.r).sort((a, b) => by(a) - by(b)).slice(0, more)) { asSlashFx(sh.x, sh.y - 18, o.x, o.y - o.h * 0.5); asHit(o, BASE_DMG.shade * ratio, 'shade', false, extra); }
   if (hasUlt('shadeM')) {   // 影爆
     const r = 50 * ultA('shadeM');
     for (const o of G.enemies) if (o !== e && !o.dead && !o.under && Math.hypot(o.x - e.x, o.y - e.y) <= r + o.r) hitEnemy(o, BASE_DMG.shade * ratio * 0.6, 'shade', false, extra);
@@ -246,7 +249,7 @@ CLS_HOOK.assassin = {
     }
     // ---- 幽夜行者專屬 ----
     if ((s = S.shadowbury) && s.cd <= 0 && (e = nearest(300))) {
-      const seen = new Set(), n = 5 + s.b.count, extra = asExtra('shadowbury'); let cur = e, fx = P.x, fy = P.y;
+      const seen = new Set(), n = hitShown('shadowbury'), extra = asExtra('shadowbury'); let cur = e, fx = P.x, fy = P.y;
       for (let i = 0; i < n && cur; i++) {
         seen.add(cur); asSlashFx(fx, fy - 18, cur.x, cur.y - cur.h * 0.5);
         addFx('fx_slash.webp', cur.x, cur.y - 18, 110, Math.atan2(cur.y - fy, cur.x - fx), 0.22);

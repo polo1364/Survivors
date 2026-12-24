@@ -200,8 +200,15 @@ var _face := TextureRect.new()
 var _preview := TextureRect.new()
 var _loot_labels: Array[Label] = []
 var _encounters: Array[Panel] = []
-var _details := UiStyle.label("",16)
-var _reward := UiStyle.label("",16,UiStyle.MOSS_DARK)
+var _stage_name := UiStyle.outlined("",30,Color.WHITE,8)
+var _details := UiStyle.outlined("",17,Color.WHITE,5)
+var _advice := UiStyle.label("",17,Color.WHITE)
+var _tier_name := UiStyle.label("",22,UiStyle.MOSS_DARK)
+var _tier_buttons: Array[Button] = []
+## 下一級獎勵還差多少。存檔失敗時也寫在這裡。
+var _next_tier := UiStyle.label("",16,UiStyle.TEXT_SOFT)
+## 掉落、裝備、經驗三個倍率。
+var _rates := {}
 var _difficulty := {}
 var _route: Control
 var _speech_text: Label
@@ -394,7 +401,10 @@ func _input(event: InputEvent) -> void:
 			if data.stage_open(key-KEY_1+1):
 				destination_index = key-KEY_1
 				select_destination(0)
-				depart(destination_index)
+		elif key in [KEY_LEFT,KEY_A]:
+			set_tier(tier_index()-1)
+		elif key in [KEY_RIGHT,KEY_D]:
+			set_tier(tier_index()+1)
 		elif confirm:
 			depart(destination_index)
 		elif key == KEY_ESCAPE:
@@ -437,7 +447,7 @@ func _handle_click(screen_position: Vector2) -> bool:
 		close_dialog()
 		return true
 	if dialog_open:
-		# 對話框開著時，點關卡那一列就出發；點別的地方沒有反應。
+		# 對話框開著時，點關卡那一列就改選那一關；點別的地方沒有反應。
 		for index in _destination_rows.size():
 			if _destination_rows[index].get_global_rect().has_point(screen_position):
 				var data: SaveStore = get_node("/root/SaveData")
@@ -568,11 +578,14 @@ func select_destination(step: int) -> void:
 	for i in _destination_rows.size():
 		var row := _destination_rows[i] as PanelContainer
 		var unlocked := store.stage_open(i+1)
-		var color := UiStyle.MOSS if unlocked else Color("#425166")
-		row.add_theme_stylebox_override("panel",UiStyle.box(color,10,3,UiStyle.AMBER if i==destination_index else UiStyle.INK,3))
-		var status := "已通關" if store.cleared_stages.has(i+1) else "可出發" if unlocked else "未解鎖"
-		var text := row.find_child("StageLabel",true,false) as Label
-		text.text = "%s%d    %s\nLv %s    %s" % ["▶ " if i==destination_index else "",i+1,tr(StageData.TITLES[i]),StageData.LEVELS[i],tr(status)]
+		var chosen := i==destination_index
+		var color := UiStyle.STICKER if chosen else Color("#fffaf0") if unlocked else Color("#c9c3b4")
+		row.add_theme_stylebox_override("panel",UiStyle.box(color,12,5 if chosen else 3,UiStyle.INK,5 if chosen else 2))
+		var status := "已通關" if store.cleared_stages.has(i+1) else "可出發" if unlocked else "通關前一關解鎖"
+		(row.find_child("Number",true,false) as Label).text = str(i+1)
+		(row.find_child("StageName",true,false) as Label).text = tr(StageData.TITLES[i])
+		(row.find_child("StageNote",true,false) as Label).text = "Lv %s   %s"%[StageData.LEVELS[i],tr(status)] if unlocked else tr(status)
+		row.modulate.a = 1.0 if unlocked else 0.72
 	var stage: Dictionary = Advancement.data.stages[destination_index]
 	for i in _encounters.size():
 		var tile := _encounters[i]
@@ -600,7 +613,16 @@ func select_destination(step: int) -> void:
 	notes.append(" · ".join(pets))
 	_details.mouse_filter = Control.MOUSE_FILTER_STOP
 	_details.set_meta("hint_sheet",[stage.name,"\n".join(notes)])
-	_details.text = tr(stage.note)+"\n"+tr("裝備分數")+" %d    "%stage.score+tr("頭目")+"  "+tr(stage.boss[0])+"    "+stage.bossTime
+	_stage_name.text = "%d  %s"%[destination_index+1,tr(StageData.TITLES[destination_index])]
+	_details.text = tr("頭目")+"  "+tr(stage.boss[0])+"    "+stage.bossTime
+	var mine: int = store.inventory.score(store.selected_job)
+	var ready: bool = mine>=int(stage.score)
+	_advice.text = tr("建議裝備分數 %d，你有 %d")%[stage.score,mine]
+	var tag := UiStyle.box(UiStyle.MOSS_DARK if ready else Color("#b0352f"),9,2,UiStyle.INK,2)
+	tag.content_margin_left = 10
+	tag.content_margin_right = 10
+	_advice.add_theme_stylebox_override("normal",tag)
+	_advice.reset_size()
 	var diff: Dictionary = store.legacy.get("diffs",{}).get(str(destination_index),store.legacy.get("diff",{}) if destination_index==0 else {})
 	for key in _difficulty:
 		var v: Variant = diff.get(key,1)
@@ -608,21 +630,54 @@ func select_destination(step: int) -> void:
 	show_reward()
 
 
-func show_reward() -> void:
+## 目前難度換算成的點數：每個項目超過 1 倍的部分乘上它的權重。
+func difficulty_points() -> float:
 	var points := 0.0
+	for id in _difficulty:
+		points += (_difficulty[id][0].value-1)*float(Advancement.data.difficulty[id].w)
+	return snappedf(points,0.01)
+
+
+## 目前拿得到第幾級的獎勵。
+func tier_index() -> int:
+	var points := difficulty_points()
+	var found := 0
+	for i in Advancement.data.rewards.size():
+		if Advancement.data.rewards[i].need<=points: found = i
+	return found
+
+
+## 一鍵調到剛好拿得到第 index 級獎勵的難度。
+func set_tier(index: int) -> void:
+	index = clampi(index,0,Advancement.data.rewards.size()-1)
+	var left := float(Advancement.data.rewards[index].need)
+	# 數量、生命、傷害一起調（權重合計 1），都到頂了才動其他項目。
+	var even := minf(left,19)
+	for id in _difficulty: _difficulty[id][0].set_value_no_signal(1+even if id in ["count","hp","dmg"] else 1.0)
+	left -= even
+	for id in ["lv","elite","speed"]:
+		if left<=0.001: break
+		var def: Dictionary = Advancement.data.difficulty[id]
+		var add := minf(ceilf(left/def.w/def.step-0.001)*def.step,def.max-1)
+		_difficulty[id][0].set_value_no_signal(1+add)
+		left -= add*def.w
+	show_reward()
+
+
+func show_reward() -> void:
 	for id in _difficulty:
 		var amount: float = _difficulty[id][0].value
 		_difficulty[id][1].text = "Lv %d"%amount if id=="lv" else "%d%%"%(amount*100)
-		points += (amount-1)*float(Advancement.data.difficulty[id].w)
-	var reward: Dictionary = Advancement.data.rewards[0]
-	for tier in Advancement.data.rewards:
-		if tier.need<=snappedf(points,0.01): reward = tier
-	_reward.text = "%s   %.2f     %s ×%.2f    %s ×%.2f    EXP ×%.2f"%[tr(reward.name),points,tr("掉落"),reward.drop,tr("裝備"),reward.equip,reward.exp]
-
-
-func reset_difficulty() -> void:
-	for option in _difficulty.values(): option[0].value = 1
-	show_reward()
+	var points := difficulty_points()
+	var now := tier_index()
+	var rewards: Array = Advancement.data.rewards
+	_tier_name.text = tr("難度")+"  "+tr(rewards[now].name)
+	for i in _tier_buttons.size(): UiStyle.tint_button(_tier_buttons[i],UiStyle.AMBER if i==now else Color("#fffaf0"))
+	if now+1<rewards.size():
+		var next: Dictionary = rewards[now+1]
+		_next_tier.text = tr("再加 %.2f 點到「%s」，經驗變成 ×%.2f")%[next.need-points,tr(next.name),next.exp]
+	else: _next_tier.text = tr("已經是最高的獎勵")
+	for key in _rates: _rates[key].text = "×%.2f"%rewards[now][key]
 
 
 ## 出發前往第 index 個關卡。
@@ -637,7 +692,7 @@ func depart(index: int) -> void:
 	for key in _difficulty: values[key] = _difficulty[key][0].value
 	store.legacy.get_or_add("diffs",{})[str(index)] = values
 	if not store.save_file():
-		_reward.text = "存檔失敗"
+		_next_tier.text = "存檔失敗"
 		return
 	get_tree().change_scene_to_file(BATTLE_SCENE)
 
@@ -734,77 +789,121 @@ func _build_hud() -> void:
 	_score.position = Vector2(783,31)
 	_route.add_child(_score)
 	for i in StageData.TITLES.size():
-		var row := UiStyle.panel(UiStyle.MOSS,10,4,3)
-		row.position = Vector2(26,108+i*80)
-		row.size = Vector2(288,69)
+		var row := UiStyle.panel(UiStyle.PAPER,12,3,3)
+		row.position = Vector2(22,99+i*82)
+		row.size = Vector2(284,74)
 		_route.add_child(row)
-		var text := UiStyle.outlined("",17,Color.WHITE,4)
-		text.name = "StageLabel"
-		text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		row.add_child(text)
+		var line := Control.new()
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(line)
+		for spec in [["Number",Rect2(0,0,54,68),28],["StageName",Rect2(56,7,222,30),20],["StageNote",Rect2(56,38,222,24),15]]:
+			var text := UiStyle.label("",spec[2],UiStyle.TEXT_SOFT if spec[0]=="StageNote" else UiStyle.INK)
+			text.name = spec[0]
+			text.position = spec[1].position
+			text.size = spec[1].size
+			text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			if spec[0]=="Number": text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			line.add_child(text)
 		_destination_rows.append(row)
-	page.panel(Rect2(340,99,758,176),Color.WHITE,6)
-	_preview.position = Vector2(346,105)
-	_preview.size = Vector2(746,164)
+
+	# 右上：這一關的風景、頭目與建議的裝備分數。
+	page.panel(Rect2(322,99,776,124),Color.WHITE,6)
+	_preview.position = Vector2(326,103)
+	_preview.size = Vector2(768,116)
 	_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_route.add_child(_preview)
+	var shade := ColorRect.new()
+	shade.color = Color(UiStyle.INK,0.55)
+	shade.position = _preview.position
+	shade.size = Vector2(436,116)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_route.add_child(shade)
+	_stage_name.position = Vector2(342,106)
+	_details.position = Vector2(342,149)
+	_advice.position = Vector2(342,181)
+	for l: Label in [_stage_name,_details,_advice]: _route.add_child(l)
 	for i in 4:
-		var chip := UiStyle.label(["永久裝備","怪物卡片","精煉石","寵物蛋"][i],16,Color.WHITE)
+		var chip := UiStyle.label(["永久裝備","怪物卡片","精煉石","寵物蛋"][i],15,Color.WHITE)
 		chip.add_theme_stylebox_override("normal",UiStyle.box(UiStyle.MOSS_DARK,9,2,UiStyle.INK,2))
-		chip.position = Vector2(364+i*181,147)
-		chip.size = Vector2(169,38)
+		chip.position = Vector2(772+(i%2)*161,113+(i/2)*50)
+		chip.size = Vector2(153,40)
 		chip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		chip.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		chip.mouse_filter = Control.MOUSE_FILTER_STOP
 		_route.add_child(chip)
 		_loot_labels.append(chip)
+
+	# 會遇到誰：六種怪物、兩個小頭目加頭目、四隻寵物蛋。
+	for group in [["會遇到的怪物",326],["小頭目與頭目",654],["可能掉的寵物蛋",844]]:
+		page.label(group[0],group[1],230,240,16,UiStyle.TEXT_SOFT)
 	for i in 13:
 		var tint := Color("#e9f7dc") if i>=9 else Color("#ffd2aa") if i==8 else UiStyle.STICKER if i>=6 else UiStyle.PAPER
-		var tile := UiStyle.icon_slot(46,9,tint,2,2)
-		tile.position = Vector2(366+i*52+(14 if i>=6 else 0)+(18 if i>=9 else 0),215)
+		var tile := UiStyle.icon_slot(48,9,tint,2,2)
+		tile.position = Vector2(326+i*52+(16 if i>=6 else 0)+(34 if i>=9 else 0),254)
 		tile.mouse_filter = Control.MOUSE_FILTER_STOP
 		_route.add_child(tile)
 		_encounters.append(tile)
-	for side in [0,1]:
-		var tape := page.panel(Rect2(370+side*626,94,84,19),UiStyle.STICKER,1)
-		tape.pivot_offset = tape.size/2
-		tape.rotation = -0.09 if side==0 else 0.09
-		tape.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_details.position = Vector2(346,277)
-	_details.size.x = 745
-	_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_route.add_child(_details)
+
+	# 難度：先給一鍵的級別，要細調再動下面的滑桿。
+	page.panel(Rect2(322,314,776,276),Color("#fff8e4"),12)
+	_tier_name.position = Vector2(338,321)
+	_route.add_child(_tier_name)
+	_next_tier.position = Vector2(620,325)
+	_next_tier.size.x = 464
+	_next_tier.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_route.add_child(_next_tier)
+	for i in Advancement.data.rewards.size():
+		var tier := page.button(Advancement.data.rewards[i].name,Rect2(336+(i%5)*151,356+(i/5)*41,144,36),set_tier.bind(i))
+		_tier_buttons.append(tier)
 	var n := 0
 	for key in Advancement.data.difficulty:
 		var def: Dictionary = Advancement.data.difficulty[key]
-		var y := 355+n*37
+		var corner := Vector2(338+(n%2)*380,448+(n/2)*46)
 		var caption := UiStyle.label(def.label,16)
-		caption.position = Vector2(346,y)
-		caption.size = Vector2(180,30)
+		caption.position = corner
+		caption.size = Vector2(122,36)
+		caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_route.add_child(caption)
 		var slider := HSlider.new()
 		slider.min_value = 1
 		slider.max_value = def.max
 		slider.step = def.step
-		slider.position = Vector2(528,y-3)
-		slider.size = Vector2(450,32)
+		slider.position = corner+Vector2(162,2)
+		slider.size = Vector2(102,32)
 		slider.value_changed.connect(func(_v): show_reward())
 		_route.add_child(slider)
-		var readout := UiStyle.label("",16)
-		readout.position = Vector2(1000,y)
+		for nudge in [["-",122,-slider.step],["+",270,slider.step]]:
+			var knob := page.button(nudge[0],Rect2(corner+Vector2(nudge[1],1),Vector2(34,34)),func(): slider.value += nudge[2])
+			knob.autowrap_mode = TextServer.AUTOWRAP_OFF
+			knob.add_theme_font_size_override("font_size",22)
+		var readout := UiStyle.label("",17)
+		readout.position = corner+Vector2(306,0)
+		readout.size = Vector2(66,36)
+		readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		readout.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_route.add_child(readout)
 		for region in [caption,slider,readout]:
 			region.mouse_filter = Control.MOUSE_FILTER_STOP
 			region.set_meta("hint_sheet",[def.label,def.note])
 		_difficulty[key] = [slider,readout]
 		n += 1
-	page.button("闔上手札（Esc）",Rect2(23,610,203,54),close_dialog)
-	page.button("重置",Rect2(243,610,102,54),reset_difficulty)
-	_reward.position = Vector2(362,626)
-	_route.add_child(_reward)
-	page.button("出發",Rect2(939,610,158,54),func(): depart(destination_index),true)
+
+	# 頁尾：獎勵倍率寫大一點，旁邊就是出發。
+	page.button("闔上手札（Esc）",Rect2(22,610,200,54),close_dialog)
+	n = 0
+	for rate in [["drop","掉落"],["equip","裝備"],["exp","經驗"]]:
+		page.caption(rate[1],Rect2(322+n*158,603,150,22),15,UiStyle.TEXT_SOFT)
+		var figure := UiStyle.label("",28,UiStyle.MOSS_DARK)
+		figure.position = Vector2(322+n*158,624)
+		figure.size = Vector2(150,42)
+		figure.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_route.add_child(figure)
+		_rates[rate[0]] = figure
+		n += 1
+	var go := page.button("出發（空白鍵）",Rect2(824,608,274,58),func(): depart(destination_index),true)
+	go.add_theme_font_size_override("font_size",24)
 
 	# 下方：閒聊的對話框。上面的小牌子是說話的人，下面是他說的話。
 	var speech_center := CenterContainer.new()

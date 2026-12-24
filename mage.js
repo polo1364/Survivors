@@ -211,7 +211,7 @@ CLS_HOOK.mage = {
     // 連鎖閃電
     if ((s = S.chain) && s.cd <= 0 && (e = nearest(MG_CHAIN_RANGE))) {
       const M = S.boltM, hl = tl('bolt', 'haste');
-      const hops = 3 + s.b.count + (M ? 2 + M.b.count : 0) + (hl && ++s.m % 4 === 0 ? 2 * hl : 0), hopR = MG_CHAIN_HOP * st.area * (1 + 0.10 * tl('bolt', 'expand'));
+      const hops = 3 + hitMore('chain') + s.b.count + (M ? 2 + M.b.count : 0) + (hl && ++s.m % 4 === 0 ? 2 * hl : 0), hopR = MG_CHAIN_HOP * st.area * (1 + 0.10 * tl('bolt', 'expand'));
       const last = mgChain(P.x, P.y, e, hops, hopR, BASE_DMG.chain, 'chain', mgExtra('chain'));
       const ts = S.thunderstorm;
       if (ts && last) { const r = 80 * st.area * (1 + ts.b.area); G.hitFree = true; for (const o of G.enemies) if (!o.dead && Math.hypot(o.x - last.x, o.y - last.y) <= r + o.r) hitEnemy(o, BASE_DMG.chain * 2 * (1 + ts.b.dmg) * (1 + talentEff('thunderstorm')), 'chain', false, mgExtra('chain')); G.hitFree = false; mgZap(last.x, last.y - 320, last.x, last.y - 10, true); addRing(last.x, last.y - 8, 12, r, 0.3, '#cfe6ff', 7); shake(4); }
@@ -229,7 +229,7 @@ CLS_HOOK.mage = {
     }
     if ((s = S.skybolt) && s.cd <= 0 && (e = rgDensest(480, 160))) {
       mgZap(e.x, e.y - 340, e.x, e.y - 10, true);
-      mgChain(e.x, e.y - 40, e, 5 + s.b.count, 220 * st.area, BASE_DMG.skybolt, 'skybolt', mgExtra('skybolt'));
+      mgChain(e.x, e.y - 40, e, hitShown('skybolt') - 1, 220 * st.area, BASE_DMG.skybolt, 'skybolt', mgExtra('skybolt'));
       SFX.play('thunder'); shake(5); s.cd = cooldown('skybolt');
     }
     if ((s = S.frostfield) && s.cd <= 0 && nearest(MG_FIELD_R)) {

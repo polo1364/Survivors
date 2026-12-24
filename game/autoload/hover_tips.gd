@@ -107,6 +107,14 @@ func position_sheet() -> void:
 	if target.has_meta("selection_slot"):
 		x = 12 if r.get_center().x<view.x/2 else view.x-extent.x-14
 		y = (view.y-extent.y)/2
+	elif target.has_meta("hint_left"):
+		# 直排的選項：放左邊，不蓋住上下的選項。
+		x = r.position.x-extent.x-15
+		y = r.end.y-extent.y
+	elif target.has_meta("hint_over") and is_instance_valid(target.get_meta("hint_over")):
+		var area: Rect2 = target.get_meta("hint_over").get_global_rect()
+		x = area.get_center().x-extent.x/2
+		y = area.position.y
 	elif target.has_meta("hud_slot"):
 		if extent.y<view.y-160:
 			x = r.end.x+15 if r.get_center().x>=view.x/2 else r.position.x-extent.x-15

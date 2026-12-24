@@ -164,6 +164,38 @@ static func draw_icon(canvas: CanvasItem, file: String, size: float, tint: Color
 	return true
 
 
+static var _stickers := {}
+const STICKER_SIDE := 128
+
+
+## 掉落物用的圖：縮成 128 見方，外圍加一圈細的深色描邊，和其他圖的畫風一致。
+## 每張圖只做一次。
+static func sticker(file: String) -> Texture2D:
+	return _stickers[file] if _stickers.has(file) else outline(file,texture(file))
+
+
+## 替一張現成的圖做描邊，用 key 記住；已經做過就直接拿。
+static func outline(key: String, source: Texture2D) -> Texture2D:
+	if _stickers.has(key): return _stickers[key]
+	var image := source.get_image()
+	if image.is_compressed(): image.decompress()
+	image.clear_mipmaps()
+	image.convert(Image.FORMAT_RGBA8)
+	image = image.get_region(image.get_used_rect())
+	var fit := (STICKER_SIDE-16.0)/maxi(image.get_width(),image.get_height())
+	image.resize(roundi(image.get_width()*fit),roundi(image.get_height()*fit),Image.INTERPOLATE_LANCZOS)
+	var area := Rect2i(Vector2i.ZERO,image.get_size())
+	var corner := (Vector2i.ONE*STICKER_SIDE-image.get_size())/2
+	var ink := Image.create(area.size.x,area.size.y,false,Image.FORMAT_RGBA8)
+	ink.fill(UiStyle.INK)
+	var result := Image.create(STICKER_SIDE,STICKER_SIDE,false,Image.FORMAT_RGBA8)
+	for i in 16: result.blit_rect_mask(ink,image,area,corner+Vector2i((Vector2.from_angle(i*TAU/16)*4).round()))
+	result.blend_rect(image,area,corner)
+	result.generate_mipmaps()
+	_stickers[key] = ImageTexture.create_from_image(result)
+	return _stickers[key]
+
+
 ## 畫一張技能特效圖：中心在 center、邊長 size、轉 rotation 弧度。
 ## 特效圖都是朝右畫的，所以 rotation 直接給方向的角度。圖不存在時回傳 false，呼叫端改用原本的畫法。
 static func draw_effect(canvas: CanvasItem, file: String, center: Vector2, size: float, rotation: float = 0.0, tint: Color = Color.WHITE) -> bool:

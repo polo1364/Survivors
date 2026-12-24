@@ -112,7 +112,9 @@ function thTrapGo(t, first) {
   t.done = true;
   const ex = thExtra('beartrap'), r = TH_TRAP_R * G.st.area * (1 + s.b.area) * (1 + 0.06 * tl('trap', 'expand'));
   const list = S.trapM || !first ? thNear(t.x, t.y, r) : [];
-  if (first && !list.includes(first)) list.push(first);
+  if (first && !list.includes(first)) list.unshift(first);
+  // 「攻擊目標」卡：沒有精通時，也多傷到旁邊最近的幾隻。
+  if (first && !S.trapM) list.push(...thNear(t.x, t.y, r).filter(o => o !== first).sort((a, b) => Math.hypot(a.x - t.x, a.y - t.y) - Math.hypot(b.x - t.x, b.y - t.y)).slice(0, hitMore('beartrap')));
   const k = first ? 1 : 1 + (S.chaintrap ? S.chaintrap.b.dmg : 0) * (1 + talentEff('chaintrap'));
   for (const o of list) {
     const main = o === first;

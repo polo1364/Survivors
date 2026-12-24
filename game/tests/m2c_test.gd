@@ -74,7 +74,7 @@ func _test_data() -> void:
 	_check("小頭目生命 3,000、首領生命 12,000", _near(tick["hp"], 3000.0) and _near(tree["hp"], 3000.0) and _near(horn["hp"], 12000.0))
 	_check("頭目的接觸傷害都是 20", _near(tick["damage"], 20.0) and _near(tree["damage"], 20.0) and _near(horn["damage"], 20.0))
 	_check("巨蜱王：移速 70，每 6 秒衝撞，預警 1 秒、速度 450、衝 1 秒、傷害 25", _near(tick["speed"], 70.0) and tick["moves"]["dash"] == {"interval": 6.0, "windup": 1.0, "speed": 450.0, "time": 1.0, "damage": 25.0})
-	_check("孢子母樹：不移動，每 4 秒 12 發孢子彈（彈速 160、傷害 10），每 8 秒長 3 隻孢子蕈", _near(tree["speed"], 0.0) and tree["moves"]["ring"] == {"interval": 4.0, "count": 12, "speed": 160.0, "damage": 10.0} and tree["moves"]["sprout"] == {"interval": 8.0, "count": 3})
+	_check("孢子母樹：移速 45，每 4 秒 12 發孢子彈（彈速 160、傷害 10），每 8 秒長 3 隻孢子蕈", _near(tree["speed"], 45.0) and tree["moves"]["ring"] == {"interval": 4.0, "count": 12, "speed": 160.0, "damage": 10.0} and tree["moves"]["sprout"] == {"interval": 8.0, "count": 3})
 	_check("蝕角獸王：移速 90，衝撞（6 秒、預警 1 秒、速度 500、0.8 秒、傷害 30）與踏地（9 秒、預警 1.2 秒、半徑 220、傷害 35）", _near(horn["speed"], 90.0) and horn["moves"]["dash"] == {"interval": 6.0, "windup": 1.0, "speed": 500.0, "time": 0.8, "damage": 30.0} and horn["moves"]["stomp"] == {"interval": 9.0, "windup": 1.2, "radius": 220.0, "damage": 35.0})
 	var schedule := GameData.STAGE_1_SCHEDULE
 	_check("出場順序：3:00 巨蜱王、6:00 孢子母樹、10:00 蝕角獸王", schedule.size() == 3 and _near(schedule[0]["time"], 180.0) and schedule[0]["kind"] == "tick_king" and _near(schedule[1]["time"], 360.0) and schedule[1]["kind"] == "spore_tree" and _near(schedule[2]["time"], 600.0) and schedule[2]["kind"] == "horn_king")
@@ -234,7 +234,7 @@ func _test_bosses() -> void:
 	_check("孢子母樹出現在玩家前方 400 像素處", tree.position.is_equal_approx(player.position + Vector2(400, 0)), str(tree.position - player.position))
 	var tree_position := tree.position
 	await _frames(60)
-	_check("孢子母樹不會移動", tree.position.is_equal_approx(tree_position))
+	_check("孢子母樹 1 秒內朝玩家走約 45 像素", _near(tree_position.x - tree.position.x, 45.0, 2.0), str(tree_position - tree.position))
 	tree.move_timers["ring"] = 0.01
 	await _frames(2)
 	_check("孢子環：一次向四周噴出 12 發孢子彈", projectiles.enemy_shots.size() == 12, str(projectiles.enemy_shots.size()))
@@ -261,7 +261,7 @@ func _test_bosses() -> void:
 	_check("每 8 秒在身邊長出 3 隻孢子蕈", sprouts == 3 and close and _near(tree.move_timers["sprout"], 8.0, 0.05), "%d 隻" % sprouts)
 	player.position += Vector2(-1500, 0)
 	await _frames(3)
-	_check("玩家走遠了，不會移動的孢子母樹留在原地", tree.position.is_equal_approx(tree_position))
+	_check("玩家走遠了，孢子母樹會回到玩家附近", tree.position.distance_to(player.position) < 1200.0, str(tree.position.distance_to(player.position)))
 	_clear_field(main)
 
 	# --- 蝕角獸王 ---
@@ -555,7 +555,7 @@ func _test_town() -> void:
 	_check("倒下也會結算，而且不會留下進行中的戰局", live.total_runs == 2 and not live.legacy.has("run"), "出戰 %d 次" % live.total_runs)
 	var back: Button
 	for child in fight.menu.find_children("*", "Button", true, false):
-		if child.text == "回城鎮" and child.is_visible_in_tree():
+		if child.text.begins_with("回城鎮") and child.is_visible_in_tree():
 			back = child
 	_check("結算畫面有「回城鎮」按鈕", back != null)
 	if back == null:

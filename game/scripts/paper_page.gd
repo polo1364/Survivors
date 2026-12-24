@@ -20,9 +20,10 @@ static func portrait(id: String) -> AtlasTexture:
 
 func button(text: String, bounds: Rect2, action: Callable, active := false, icon: Texture2D = null) -> Button:
 	var b := UiStyle.button(text,17,UiStyle.AMBER if active else Color("#fffaf0"))
+	# 先開自動換行再設大小，翻譯後的長字才不會把按鈕撐寬。
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.position = bounds.position
 	b.size = bounds.size
-	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if icon:
 		b.icon = icon
 		b.add_theme_constant_override("icon_max_width",int(bounds.size.y-10))
@@ -35,9 +36,10 @@ func button(text: String, bounds: Rect2, action: Callable, active := false, icon
 func label(text: String, x: int, y: int, width: int, font := 20, tint := UiStyle.INK) -> void:
 	var l := UiStyle.label(text,font,tint)
 	l.position = Vector2(x,y)
-	l.size.x = width
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = width
 	board.add_child(l)
+	l.size.x = width
 
 
 func caption(text: String, bounds: Rect2, point_size: int, ink := UiStyle.INK) -> void:

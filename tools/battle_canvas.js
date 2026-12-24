@@ -111,8 +111,24 @@ class BattleCanvas {
       marks.set(key,op);this.output.push(op);
     }else this.output.push(['curse',x,y,n,.9]);
   }
+  // Critical numbers have their own gradient lettering in Godot.
+  critLabel(text,x,y,t,k){this.output.push(['crit',x,y,text,t,k])}
   damageLabels(rows){
-    if(rows.length<14)return rows;
+    // Place each new number once: beside the hero, then above any it would cover.
+    if(rows.length<60)for(const n of rows){
+      if(n.placed)continue;
+      const side=n.x-G.P.x;
+      if(Math.abs(side)<48&&Math.abs(n.y-G.P.y+35)<49)n.x+=(side<0?-1:1)*(n.crit?80:58);
+      const damage=o=>!o.own&&!o.heal&&!o.loot&&!o.text&&Number.isFinite(o.v);
+      const covers=o=>o.placed&&!o.merged&&Math.abs(o.x-n.x)<(o.crit||n.crit?72:54)&&Math.abs(o.y-Math.max(0,o.t)*33-n.y)<(o.crit||n.crit?29:23);
+      for(let i=0;i<3&&rows.some(covers);i++)n.y-=n.crit?30:24;
+      // No free line left: add the hit to the number already there.
+      const full=damage(n)&&rows.find(o=>damage(o)&&covers(o));
+      if(full){full.v+=n.v;full.crit||=n.crit;n.merged=true}
+      n.placed=true;
+    }
+    rows=rows.filter(n=>!n.merged);
+    if(rows.length<10)return rows;
     const sums=new Map(),out=[];
     for(const n of rows){
       if(n.own||n.heal||n.loot||n.text||!Number.isFinite(n.v)){out.push(n);continue}
@@ -120,7 +136,7 @@ class BattleCanvas {
       const old=sums.get(key);
       if(old){
         old.v+=n.v;old.crit||=n.crit;old.t=Math.min(old.t,n.t);
-        old.text='Σ'+old.v+(old.crit?'!':'');
+        old.text=old.v+(old.crit?'!':'');
       }else{
         const label={...n};sums.set(key,label);out.push(label);
       }

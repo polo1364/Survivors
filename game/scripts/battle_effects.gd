@@ -2,6 +2,9 @@ class_name BattleEffects
 extends Node2D
 ## World-space draw commands from the shared skill, status and boss logic.
 var commands: Array = []
+const CRIT_SIZE := 30
+var crits := []
+var crit_layer := Node2D.new()
 var image_cache := {}
 var curse_marks := {}
 var dense := false
@@ -56,7 +59,24 @@ func tint(style: String, opacity: float) -> Color:
 	return result
 
 
+func _ready() -> void:
+	var shader := Shader.new()
+	shader.code = """shader_type canvas_item;
+varying float height;
+varying float face;
+void vertex(){ height = clamp(-VERTEX.y/22.0,0.0,1.0); face = step(0.99,min(COLOR.r,COLOR.b)); }
+void fragment(){
+	COLOR.rgb = mix(COLOR.rgb,mix(vec3(1.0,0.77,0.13),vec3(1.0,0.95,0.55),smoothstep(0.1,0.9,height)),face);
+}"""
+	crit_layer.material = ShaderMaterial.new()
+	crit_layer.material.shader = shader
+	crit_layer.draw.connect(draw_crits)
+	add_child(crit_layer)
+
+
 func _draw() -> void:
+	crits.clear()
+	crit_layer.queue_redraw()
 	for op in commands:
 		match op[0]:
 			"image","path":
@@ -80,12 +100,14 @@ func _draw() -> void:
 			"text":
 				var size := int(op[7])
 				var text := tr(str(op[3]))
-				var pos := Vector2(op[1]-font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x/2,op[2])
+				var half := font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x/2
+				var pos := Vector2(op[1]-half,op[2])
 				if hero and absf(op[1]-hero.position.x)<48 and absf(op[2]-hero.position.y+35)<49:
-					pos.x += 58 if op[1]>=hero.position.x else -58
+					pos.x += maxf(58,half+30) if op[1]>=hero.position.x else -maxf(58,half+30)
 				var color := tint(op[4],op[6])
 				if op[5]>0: draw_string_outline(font,pos,text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,int(op[5]),color)
 				else: draw_string(font,pos,text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,color)
+			"crit": crits.append(op)
 			"ghost":
 				var shade := Color(0.35,0.35,0.35,op[5]) if op[8] else Color(1,1,1,op[5])
 				draw_set_transform(Vector2(op[1],op[2]),0,Vector2(-1 if op[4] else 1,1))
@@ -97,6 +119,22 @@ func _draw() -> void:
 					draw_texture_rect_region(hero.job_art.atlas,Rect2(-width/2,-width,width,width),Rect2(pose*256,0,256,256),shade)
 				else: SpriteLibrary.draw_frame(self,"swordsman",op[6],int(op[7]*10)%3,0,op[3],false,shade)
 				draw_set_transform(Vector2.ZERO)
+
+
+# Critical numbers: bright gold with a slim dark rim and a light bounce. The
+# shader shades only the pure white fill, by height above the baseline.
+func draw_crits() -> void:
+	for op in crits:
+		var text := str(op[3]).trim_suffix("!")
+		var t: float = op[4]
+		var alpha := clampf(2.4*(1.0-float(op[5])),0,1)
+		# Snap in small, overshoot, then settle.
+		var grow := lerpf(0.85,1.22,smoothstep(0,0.06,t)) if t<0.06 else lerpf(1.22,1.0,smoothstep(0.06,0.18,t))
+		var width := font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,CRIT_SIZE).x
+		crit_layer.draw_set_transform(Vector2(op[1],op[2]),0,Vector2.ONE*grow)
+		var at := Vector2(-width/2,0)
+		crit_layer.draw_string_outline(font,at,text,HORIZONTAL_ALIGNMENT_LEFT,-1,CRIT_SIZE,6,Color("#2b1a10",alpha))
+		crit_layer.draw_string(font,at,text,HORIZONTAL_ALIGNMENT_LEFT,-1,CRIT_SIZE,Color(1,1,1,alpha))
 
 
 func image_command(op: Array) -> void:

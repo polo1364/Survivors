@@ -132,7 +132,7 @@ function mkShoot(ang, kind) {
     return;
   }
   const big = kind === 'big';
-  G.mkballs.push({ x: P.x, y: P.y - 20, ang, left: range, pierce: big ? 999 : 2, hit: new Set(), big, r: big ? 30 : 16, dmg: BASE_DMG.qiball * (big ? 2 * (1 + S.gather.b.dmg) : 1) });
+  G.mkballs.push({ x: P.x, y: P.y - 20, ang, left: range, pierce: big ? 999 : 2 + hitMore('qiball'), hit: new Set(), big, r: big ? 30 : 16, dmg: BASE_DMG.qiball * (big ? 2 * (1 + S.gather.b.dmg) : 1) });
 }
 
 CLS_HOOK.monk = {

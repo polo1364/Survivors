@@ -205,7 +205,7 @@ CLS_HOOK.ranger = {
     if ((s = S.windarrow) && s.cd <= 0) {
       const near = G.enemies.filter(o => !o.dead && !o.under && Math.hypot(o.x - P.x, o.y - P.y) <= 520);
       if (near.length) {
-        const n = 6 + s.b.count, extra = rgExtra('windarrow');
+        const n = hitShown('windarrow'), extra = rgExtra('windarrow');
         for (let i = 0; i < n; i++) rgShoot(-Math.PI / 2 + (i - (n - 1) / 2) * 0.5, { id: 'windarrow', base: BASE_DMG.windarrow, range: 900, pierce: rgPierce(), v: 520, home: near[Math.floor(Math.random() * near.length)], extra, glow: '#9ff0c8' });
         SFX.play('gust'); s.cd = cooldown('windarrow');
       }

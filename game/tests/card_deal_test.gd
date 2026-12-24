@@ -60,11 +60,11 @@ func run() -> void:
 	var hud := battle.journal
 	var tip: Control
 	for child in hud.get_children():
-		if child is Control and child.has_meta("hint_sheet") and child.position.y==62: tip = child
+		if child is Control and child.has_meta("hint_sheet") and child.size==hud.DIFFICULTY.size: tip = child
 	for size in [Vector2i(1800,720),Vector2i(1280,720)]:
 		root.size = size
 		for i in 3: await process_frame
-		check(is_equal_approx(tip.position.x,hud.size.x/2-117) and tip.position.y==62 and tip.size==Vector2(106,34),"視窗 %s 的難度提示對齊"%size)
+		check(tip.position.is_equal_approx(Vector2(hud.size.x/2,0)+hud.DIFFICULTY.position),"視窗 %s 的難度提示對齊"%size)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(save.path))
 	print("選卡測試失敗 ",failures)
 	quit(failures)

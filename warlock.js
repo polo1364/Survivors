@@ -193,7 +193,7 @@ CLS_HOOK.warlock = {
       const range = WL_CURSE_RANGE * (1 + 0.06 * tl('hex', 'expand'));
       const cand = wlNear(P.x, P.y, range);
       if (cand.length) {
-        const n = 2 + (S.contagion ? (hasUlt('contagion') ? 3 : 1) + S.contagion.b.count : 0);
+        const n = hitShown('curse');
         cand.sort((a, b) => ((a.wlC && a.wlC.t > 0 ? a.wlC.n : 0) - (b.wlC && b.wlC.t > 0 ? b.wlC.n : 0)) * 1000 + Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y));
         const pick = cand.slice(0, n);
         for (const o of pick) { wlCurse(o, 'curse'); wlVuln(o, 0.03 * tl('hex', 'specB2')); G.wlpops.push({ x1: P.x, y1: P.y - 30, x2: o.x, y2: o.y, t: 0 }); }
@@ -340,7 +340,7 @@ CLS_HOOK.warlock = {
       g.t += dt; g.tick -= dt;
       if (g.tick <= 0 && sg) {
         g.tick += 0.3;
-        G.wlbolts.push({ x: g.x, y: g.y - 30, ang: rand(0, Math.PI * 2), kind: 'mini', target: null, hits: 1, t: 0, life: 2.5, hit: new Set(), v: 380, base: BASE_DMG.ghostgate, id: 'ghostgate' });
+        G.wlbolts.push({ x: g.x, y: g.y - 30, ang: rand(0, Math.PI * 2), kind: 'mini', target: null, hits: 1 + hitMore('ghostgate'), t: 0, life: 2.5, hit: new Set(), v: 380, base: BASE_DMG.ghostgate, id: 'ghostgate' });
       }
     }
     G.wlgates = G.wlgates.filter(g => g.t < g.dur);

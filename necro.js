@@ -202,7 +202,7 @@ CLS_HOOK.necro = {
     // 屍爆：骨片
     if ((s = S.corpse) && s.cd <= 0 && (e = nearest(400))) {
       const ang = Math.atan2(e.y - P.y, e.x - P.x);
-      G.ncshots.push({ x: P.x + Math.cos(ang) * 14, y: P.y + Math.sin(ang) * 14, ang, v: 640, w: 9, left: 420, id: 'corpse', base: BASE_DMG.corpse, hit: new Set(), pierce: 0, kind: 'shard' });
+      G.ncshots.push({ x: P.x + Math.cos(ang) * 14, y: P.y + Math.sin(ang) * 14, ang, v: 640, w: 9, left: 420, id: 'corpse', base: BASE_DMG.corpse, hit: new Set(), pierce: hitMore('corpse'), kind: 'shard' });
       SFX.play('bonepop'); s.cd = cooldown('corpse'); P.atkT = 0; P.facing = e.x < P.x ? -1 : 1;
     }
     // ---- 冥府祭司專屬 ----
@@ -262,7 +262,12 @@ CLS_HOOK.necro = {
           m.atk = NC_MIN_ATK / aspd; m.face = best.x < m.x ? -1 : 1; m.hitT = 0.15;
           const id = m.id === 'basic' || !G.skills.raise ? 'basic' : 'raise';
           if (m.big) { for (const o of G.enemies) if (!o.dead && !o.under && Math.hypot(o.x - best.x, o.y - best.y) <= 50 + o.r) hitEnemy(o, ncMinDmg(m), id, false, id === 'raise' ? ncExtra('raise') : 0); }
-          else hitEnemy(best, ncMinDmg(m), id, false, id === 'raise' ? ncExtra('raise') : 0);
+          else {
+            // 「攻擊目標」卡：連旁邊的敵人一起打。
+            const more = id === 'raise' ? hitMore('raise') : 0, by = o => Math.hypot(o.x - best.x, o.y - best.y);
+            const side = more ? G.enemies.filter(o => o !== best && !o.dead && !o.under && by(o) <= 60 + o.r).sort((a, b) => by(a) - by(b)).slice(0, more) : [];
+            for (const o of [best, ...side]) hitEnemy(o, ncMinDmg(m), id, false, id === 'raise' ? ncExtra('raise') : 0);
+          }
           if (!best.dead) ncVuln(best, 0.03 * tl('undead', 'specB2'));
           // 奪魂（普攻的終極技）也會讓僕從打死的敵人有機會變成新的僕從，交給 kill 鉤子處理
         }

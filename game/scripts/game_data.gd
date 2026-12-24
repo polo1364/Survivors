@@ -100,7 +100,7 @@ const BOSSES := {
 		"sprite": "tick_king", "color": Color(0.30, 0.32, 0.48),
 		"moves": {"dash": {"interval": 6.0, "windup": 1.0, "speed": 450.0, "time": 1.0, "damage": 25.0}}},
 	"spore_tree": {"name": "孢子母樹", "rank": "miniboss", "behavior": "boss",
-		"hp": 3000.0, "speed": 0.0, "damage": 20.0, "exp": 50, "radius": 38.0,
+		"hp": 3000.0, "speed": 45.0, "damage": 20.0, "exp": 50, "radius": 38.0,
 		"sprite": "spore_tree", "color": Color(0.58, 0.36, 0.66),
 		"moves": {"ring": {"interval": 4.0, "count": 12, "speed": 160.0, "damage": 10.0},
 			"sprout": {"interval": 8.0, "count": 3}}},

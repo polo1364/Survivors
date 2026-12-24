@@ -198,7 +198,7 @@ function journalItem(id){
   return [itemIcon(id)||d.icon||'',d.name,tier.name+'\n'+clean(d.text(itemValue(id))),tier.color];
 }
 // Sample the heavier map and damage breakdown at 5 Hz, independently of simulation speed.
-let hudTime = -1;
+let hudTime = -1, barIds = [];
 function journal(){
   const sd=stageData(), total=sd.bossTime||600;
   const route=(sd.schedule||[]).filter(e=>ENEMIES[e.kind]?.rank==='miniboss').map(e=>e.time);
@@ -207,8 +207,8 @@ function journal(){
   const skills=Object.keys(G.skills).filter(id=>G.skills[id].dealt>0)
     .sort((a,b)=>G.skills[b].dealt-G.skills[a].dealt).slice(0,7)
     .map(id=>[SKILLS[id]?.name||id,G.skills[id].dealt/Math.max(1,G.dmgTotal)]);
-  const bar=['basic',...activeOrder(),...supportOrder(),...enhOrder()].filter(id=>G.skills[id])
-    .map(id=>[cardSlot({id}),SKILLS[id]?.icon||'',G.skills[id].level,...skillTip(id)]);
+  barIds=['basic',...activeOrder(),...supportOrder(),...enhOrder()].filter(id=>G.skills[id]);
+  const bar=barIds.map(id=>[cardSlot({id}),SKILLS[id]?.icon||'',G.skills[id].level,...skillTip(id)]);
   for(const [id,p] of Object.entries(G.passives)) bar.push([-1,PASSIVES[id]?.icon||'',p.level,...passiveTip(id)]);
   return {route,total,difficulty:[...Object.keys(DIFF).map(k=>DIFF[k].label+'   '+diffVal(k,G.diff[k])),diffRewardText(G.diff)],limit:G.bossOut?Math.max(0,BOSS_LIMIT-G.bossT):null,
     damage:[recent/5,G.dmgTotal/Math.max(1,G.t-G.t0),G.dmgTotal],skills,bar,
@@ -216,6 +216,14 @@ function journal(){
     salvage:G.got.salvaged||0,loot:[G.got.equips.slice(-8).map(equipName),G.got.cards.length,G.got.eggs.length,G.got.stones],cost:chestCost({free:false}),
     bag:G.got.equips.length,extent:MAP,markers:G.enemies.filter(e=>!e.dead).map(e=>[Math.round(e.x),Math.round(e.y),e.rank?2:e.elite?1:0]),
     boxes:G.chests.map(c=>[c.x,c.y])};
+}
+// Seconds left and full length for each skill on the bar, in journal order.
+function barCooldown(id){
+  const s=G.skills[id];
+  if(!s||!BASE_CD[id]||(id==='charge'&&G.P.charged))return [0,0];
+  if(s.castT!==undefined)return [Math.max(0,s.castDur-s.castT),s.castDur];
+  const left=Math.max(0,s.cd);
+  return [left,Math.max(left,cooldown(id))];
 }
 function attachAudio(frame){
   frame.sounds=[...sounds];
@@ -287,7 +295,7 @@ function advance(r){
     heroSkills:Object.keys(G.skills).filter(k=>k!=='talent').map(k=>[SKILLS[k]?.name||'普攻',G.skills[k].level]).concat(Object.keys(G.passives).map(k=>[PASSIVES[k]?.name||k,G.passives[k].level])),
     mobs:G.enemies.filter(e=>(!e.dead||e.deadT<.45)&&e.state!=='split'&&(e.rank||near(e))).map(mobFrame),
     blink:!p.dead && p.invuln>0 && Math.floor(p.invuln*20)%2===0,
-    gems:points(G.gems),loot:points(G.loot),goldDrops:points(G.golds),drops:points(G.drops),chests:points(G.chests),
+    gems:points(G.gems),loot:G.loot.filter(near).map(o=>[o.x,o.y,o.kind,(o.kind==='equip'?o.data.base:o.data)||'']),goldDrops:points(G.golds),drops:points(G.drops),chests:points(G.chests),
     boss:G.boss&&!G.boss.dead?[G.boss.def.name,G.boss.hp,G.boss.maxHp]:null,
     fx:impacts,
     banner:bannerT>0?bannerText:'',pet:G.pet?G.petPos:null
@@ -308,11 +316,24 @@ function advance(r){
   if(ticks>1)state.ticks=ticks;
   if(priorAudio)state.priorAudio=priorAudio;
   if(G.t-hudTime>=0.2||!r.dt||mode!=='play'){state.journal=journal();hudTime=G.t;}
+  state.cooldowns=barIds.map(barCooldown);
+  // 卡片上的「一次最多打幾隻」：[哪一招（這張卡自己就空白）, 拿之前, 拿之後]。輔助、強化卡看它幫的那一招。
+  const cardHits=c=>{
+    if(c.type!=='new'&&c.type!=='up') return [];
+    const count=id=>id==='basic'?basicTargets():hitShown(id), hurts=id=>id==='basic'||BASE_DMG[id]!=null||SKILLS[id].role==='主攻';
+    const own=G.skills[c.id], needs=SKILLS[c.id].needs, helped=needs&&G.skills[needs]?needs:'';
+    const before=own?count(c.id):0, was=helped?count(helped):0;
+    if(own) c.gains.forEach(g=>{own.b[g.key]=(own.b[g.key]||0)+g.amount;}); else G.skills[c.id]=mkSkill();
+    const after=count(c.id), now=helped?count(helped):0;
+    if(own) c.gains.forEach(g=>{own.b[g.key]-=g.amount;}); else delete G.skills[c.id];
+    if(now!==was) return [SKILLS[helped].name,was,now];
+    return hurts(c.id)?['',before,after]:[];
+  };
   if(mode==='cards') state.choices=cards.map(c=>{
     const v=cardView(c);
     const slot=cardSlot(c);
     const icon=(c.type==='ult'||c.type==='ultup')?SKILLS[c.id]?.icon:v.icon;
-    return [clean(v.name),clean(v.sub),clean(v.desc),clean(v.more),!['up','pup','heal','star'].includes(c.type),clean(v.band),v.color||'',slot>=0?'':icon||'',!!v.isNew,clean(v.school),clean(v.role),slot];
+    return [clean(v.name),clean(v.sub),clean(v.desc),clean(v.more),!['up','pup','heal','star'].includes(c.type),clean(v.band),v.color||'',slot>=0?'':icon||'',!!v.isNew,clean(v.school),clean(v.role),slot,cardHits(c)];
   });
   if(G.trial){
     state.trial=G.trial;

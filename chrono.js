@@ -180,7 +180,7 @@ CLS_HOOK.chrono = {
     }
     // ---- 刻時者專屬 ----
     if ((s = S.timeprison) && s.cd <= 0) {
-      const near = G.enemies.filter(o => !o.dead && !o.under && Math.hypot(o.x - P.x, o.y - P.y) <= 260).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y)).slice(0, 6 + s.b.count);
+      const near = G.enemies.filter(o => !o.dead && !o.under && Math.hypot(o.x - P.x, o.y - P.y) <= 260).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y)).slice(0, hitShown('timeprison'));
       if (near.length) { for (const o of near) { stunEnemy(o, 1.5); G.chprisons.push({ e: o, t: 0 }); } SFX.play('timestop'); s.cd = cooldown('timeprison'); }
     }
     if ((s = S.timebeam) && s.cd <= 0 && (e = nearest(380))) {

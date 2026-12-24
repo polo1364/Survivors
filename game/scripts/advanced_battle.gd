@@ -8,8 +8,10 @@ var link := BattleLink.new()
 var aura := BattleEffects.new()
 var objects := Node2D.new()
 var gems := Node2D.new()
-var gem_circle := PackedVector2Array()
+var gem_shape := PackedVector2Array()
+var gem_colors := PackedColorArray()
 var gem_indices := PackedInt32Array()
+var loot_art := {}
 var hits := Node2D.new()
 var pet := Sprite2D.new()
 var under := BattleEffects.new()
@@ -40,11 +42,13 @@ var sheets := {}
 var skill_icons := {}
 var hues := {}
 var settled := false
+var result_card: ResultCard
 var banishing := false
-var choices: Array[ChoiceCard] = []
+var choices: Array[UpgradeCard] = []
 var card_center := CenterContainer.new()
 var card_level := UiStyle.outlined("",41,Color.WHITE,5)
 var card_heading := UiStyle.outlined("",21,UiStyle.PAPER,4)
+var card_hint := UiStyle.outlined("",16,UiStyle.PAPER,4)
 var card_strip := HBoxContainer.new()
 var card_row := HBoxContainer.new()
 var card_buttons := HBoxContainer.new()
@@ -86,12 +90,12 @@ func _ready() -> void:
 	crowd.draw.connect(draw_crowd_shadows)
 	add_child(crowd)
 	objects.z_index = -2
+	objects.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	objects.draw.connect(draw_objects)
 	add_child(objects)
-	if OS.has_feature("web"):
-		gems.show_behind_parent = true
-		gems.draw.connect(draw_gems)
-		objects.add_child(gems)
+	gems.show_behind_parent = true
+	gems.draw.connect(draw_gems)
+	objects.add_child(gems)
 	# Put combat art above enemies but below the equipped character.
 	player.z_index = 6
 	aura.z_as_relative = false
@@ -118,7 +122,7 @@ func _ready() -> void:
 	journal.battle = self
 	layer.add_child(journal)
 	banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	banner.offset_top = 95
+	banner.offset_top = 142
 	banner.offset_left = -270
 	banner.custom_minimum_size.x = 540
 	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -193,6 +197,9 @@ func toggle() -> void:
 func _input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo: return
 	if event.keycode==KEY_M: journal.toggle_sound()
+	if result_card!=null:
+		if event.keycode in [KEY_SPACE,KEY_ENTER]: result_card.leave.emit()
+		return
 	if event.keycode==KEY_ESCAPE: toggle()
 	if dealing or state.get("mode")!="cards": return
 	match event.keycode:
@@ -235,11 +242,12 @@ func prepare_cards() -> void:
 	column.add_child(spacing)
 	column.add_child(card_row)
 	card_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	card_row.add_theme_constant_override("separation",32)
+	card_row.add_theme_constant_override("separation",22)
 	for i in 3: add_card()
-	var gap := Control.new()
-	gap.custom_minimum_size.y = 16
-	column.add_child(gap)
+	card_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	card_hint.custom_minimum_size.y = 40
+	card_hint.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	column.add_child(card_hint)
 	card_buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	card_buttons.add_theme_constant_override("separation",16)
 	column.add_child(card_buttons)
@@ -247,16 +255,15 @@ func prepare_cards() -> void:
 
 func add_card() -> void:
 	var index := card_row.get_child_count()
-	var card := ChoiceCard.new()
-	card.dimensions = Vector2(272,375)
-	card.custom_minimum_size = card.dimensions
+	var card := UpgradeCard.new()
 	card.chosen.connect(pick_card.bind(index))
 	card.hovered.connect(highlight.bind(index))
 	card_row.add_child(card)
 
 
 func deal(title: String) -> void:
-	card_heading.text = tr("選一張卡片" if title=="選擇卡片" else title)
+	card_heading.text = tr("選一張卡片" if title=="選擇卡片" else "點一張卡，這一局不再出現" if title=="排除" else title)
+	card_hint.text = "" if DisplayServer.is_touchscreen_available() else tr("按 %s 直接選，或用 ← → 移動、空白鍵確認")%" ".join(range(1,state.choices.size()+1).map(func(n: int): return str(n)))
 	card_level.visible = state.levelPick
 	card_strip.visible = state.levelPick
 	if state.levelPick:
@@ -284,20 +291,26 @@ func deal(title: String) -> void:
 	for i in card_row.get_child_count(): card_row.get_child(i).visible = i<state.choices.size()
 	for i in state.choices.size():
 		var data: Array = state.choices[i]
-		var card := card_row.get_child(i) as ChoiceCard
+		var card := card_row.get_child(i) as UpgradeCard
 		var tags := PackedStringArray()
 		for k in [9,10]:
 			if data[k]!="": tags.append(tr(data[k]))
-		var desc := LocaleText.current.tip_text(data[2]) if LocaleText.current else str(data[2])
-		if data[3]!="": desc += "\n"+(LocaleText.current.tip_text(data[3]) if LocaleText.current else str(data[3]))
+		var desc := card_text(data[2])
+		var more := card_text(data[3])
+		var hits := ""
+		if data[12].size()==3:
+			var was := int(data[12][1])
+			var now := int(data[12][2])
+			hits = tr("一次最多打 %d 隻")%now if was in [0,now] else tr("一次最多打 %d → %d 隻")%[was,now]
+			if data[12][0]!="": hits = tr(data[12][0])+"  "+hits
 		var file := str(data[7])
 		var icon := "battle/"+file if not file.is_empty() and file==file.get_file() else ""
 		if data.size()>11 and int(data[11]) in range(17):
 			icon = "fx:%d:%d"%[job,int(data[11])]
 		var color := Color.from_string(data[6],UiStyle.MOSS) if str(data[6]).begins_with("#") else UiStyle.MOSS
-		card.setup(i,{"category":tr(data[5]),"tags":" · ".join(tags),"title":tr(data[0]),"subtitle":tr(data[1]),"desc":desc,
+		card.setup(i,{"category":tr(data[5]),"tags":" · ".join(tags),"title":tr(data[0]),"subtitle":tr(data[1]),"desc":desc,"more":more,"hits":hits,
 			"icon":icon,"texture":skill_icons.get(int(data[11])) if data.size()>11 else null,
-			"color":Color("#65a23e") if data[8] else color,"is_new":data[8],"ultimate":str(data[6]).begins_with("linear-gradient")})
+			"color":Color("#4f8a2c") if data[8] else color,"ultimate":str(data[6]).begins_with("linear-gradient")})
 		if banishing and not data[4]: card.modulate.a = 0.45
 		choices.append(card)
 		card.modulate.a = 0
@@ -305,6 +318,12 @@ func deal(title: String) -> void:
 		card_fades.append(fade)
 		fade.tween_property(card,"modulate:a",0.45 if banishing and not data[4] else 1.0,0.18).set_delay(i*0.07)
 	highlight(0)
+
+
+# 一張卡可以有好幾行強化，翻譯要一行一行查。
+func card_text(text: String) -> String:
+	if LocaleText.current==null: return text
+	return "\n".join(Array(text.split("\n")).map(LocaleText.current.tip_text))
 
 
 func pick_card(index: int) -> void:
@@ -351,6 +370,7 @@ func step(request: Dictionary) -> void:
 				for anim in SpriteLibrary.ANIMS[def.sprite].values():
 					SpriteLibrary.texture(anim.file)
 		prepare_walk_sheet()
+		for file in ["pickup_potion.png"]+["chest","gold","magnet","rage","haste","guard"].map(RunItems.icon): SpriteLibrary.sticker(file)
 		var prefix: String = "starfx_" if state.has("trial") else ["","canyon_","lung_","canal_","bone_","heart_"][stage.number-1]
 		if prefix!="":
 			for file in ResourceLoader.list_directory("res://assets/sprites/battle/"):
@@ -427,7 +447,7 @@ func display(title: String, options: Array, actions: Array) -> void:
 		heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		controls.add_child(heading)
 	for i in options.size():
-		var b := UiStyle.button(options[i],19,UiStyle.PAPER if state.mode=="cards" else UiStyle.MOSS if i==0 else UiStyle.PAPER_DARK,Vector2(208 if state.mode=="cards" else 420,48))
+		var b := UiStyle.button(options[i],19,UiStyle.PAPER if state.mode=="cards" else UiStyle.MOSS if i==0 else UiStyle.PAPER_DARK,Vector2(232 if state.mode=="cards" else 420,48))
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.pressed.connect(actions[i])
 		controls.add_child(b)
@@ -442,7 +462,7 @@ func finish() -> void:
 			if not save.save_file():
 				display("存檔失敗",["重試"],[finish])
 				return
-		display("通關" if state.won else "戰鬥結束",["回城鎮"],[get_parent().return_to_town])
+		show_result({},[])
 		return
 	var drops := []
 	for item in state.got.equips:
@@ -458,8 +478,27 @@ func finish() -> void:
 	if not summary.saved:
 		display("存檔失敗",["重試"],[retry_save])
 		return
-	var title := tr("通關" if state.won else "戰鬥結束")+"    +%d G    +%d EXP"%[summary.gold,summary.exp]
-	display(title,["回城鎮"],[get_parent().return_to_town])
+	show_result(summary,drops)
+
+
+func show_result(summary: Dictionary, drops: Array) -> void:
+	player.pad.cancel()
+	player.clear_move_target()
+	for child in menu.get_children():
+		if child==card_center: continue
+		menu.remove_child(child)
+		child.queue_free()
+	card_center.hide()
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	menu.add_child(center)
+	result_card = ResultCard.new()
+	result_card.setup(self,"通關" if state.won else "你倒下了" if player.is_dead else "撤退",summary,drops)
+	result_card.leave.connect(get_parent().return_to_town,CONNECT_ONE_SHOT)
+	center.add_child(result_card)
+	menu.show()
+	result_card.modulate.a = 0
+	create_tween().tween_property(result_card,"modulate:a",1.0,0.2)
 
 
 func retry_save() -> void:
@@ -506,7 +545,7 @@ func draw_state(dt: float) -> void:
 	if pose=="attack": player.anim.time = elapsed
 	player.queue_redraw()
 	journal.update_state(state)
-	banner.text = "%s   %d / %d"%[tr(str(state.boss[0])),state.boss[1],state.boss[2]] if state.boss!=null else tr(str(state.banner))
+	banner.text = tr(str(state.banner))
 	if state.has("trial"):
 		banner.text = tr(state.objective)
 	walk_rows = []
@@ -565,7 +604,7 @@ func draw_state(dt: float) -> void:
 		enemy.anim.play(action,true)
 		enemy.anim.advance(row[7])
 		enemy.queue_redraw()
-	if OS.has_feature("web"): gems.queue_redraw()
+	gems.queue_redraw()
 	objects.queue_redraw()
 	hits.queue_redraw()
 
@@ -657,36 +696,61 @@ func point(o: Array) -> Vector2:
 	return Vector2(o[0],o[1])
 
 
-# One draw_circle per gem costs a WebGL buffer and a draw call each in the
-# compatibility renderer. Submit every gem as the same 64-segment fan in a
-# single triangle list instead, rebuilt once per frame.
+# One draw call per gem is slow in the compatibility renderer. Submit every gem
+# as a dark diamond with four lit facets in a single triangle list per frame.
 func draw_gems() -> void:
 	var count: int = state.gems.size()
 	if count==0: return
-	if gem_circle.is_empty():
-		for i in 64: gem_circle.append(Vector2(cos(i*TAU/64),sin(i*TAU/64))*5)
-		gem_circle.append(Vector2.ZERO)
-	while gem_indices.size()<count*192:
-		var base := gem_indices.size()/192*65
-		for i in 64: gem_indices.append_array([base+64,base+i,base+(i+1)%64])
+	if gem_shape.is_empty():
+		var rim := [Vector2(0,-10),Vector2(8,0),Vector2(0,10),Vector2(-8,0)]
+		var facets := [Color("#4fc3ff"),Color("#1b7fd6"),Color("#2f9ff0"),Color("#c4f1ff")]
+		for i in 8:
+			var scale := 1.0 if i<4 else 0.74
+			gem_shape.append_array([Vector2.ZERO,rim[i%4]*scale,rim[(i+1)%4]*scale])
+			for k in 3: gem_colors.append(UiStyle.INK if i<4 else facets[i-4])
 	var points := PackedVector2Array()
-	for o in state.gems: points.append_array(Transform2D(0,point(o))*gem_circle)
-	RenderingServer.canvas_item_add_triangle_array(gems.get_canvas_item(),gem_indices.slice(0,count*192),points,PackedColorArray([UiStyle.EXP_FILL]))
+	var colors := PackedColorArray()
+	for o in state.gems:
+		points.append_array(Transform2D(0,point(o))*gem_shape)
+		colors.append_array(gem_colors)
+	while gem_indices.size()<points.size(): gem_indices.append(gem_indices.size())
+	RenderingServer.canvas_item_add_triangle_array(gems.get_canvas_item(),gem_indices.slice(0,points.size()),points,colors)
 
 
 func draw_objects() -> void:
 	if not state.has("mobs"): return
-	if not OS.has_feature("web"):
-		for o in state.gems: objects.draw_circle(point(o),5,UiStyle.EXP_FILL)
-	for key in ["chests","goldDrops","drops","loot"]:
+	for key in ["goldDrops","drops","chests","loot"]:
 		for o in state[key]:
-			if key=="chests":
-				objects.draw_set_transform(point(o)+Vector2(0,14),0,Vector2(1,0.45))
-				objects.draw_circle(Vector2.ZERO,22,Color(15/255.0,25/255.0,10/255.0,0.35))
-			objects.draw_set_transform(point(o))
-			var icon := "chest" if key=="chests" else "gold" if key=="goldDrops" else str(o[2])
-			if not SpriteLibrary.draw_icon(objects,RunItems.icon(icon),44 if key=="chests" else 22): objects.draw_circle(Vector2.ZERO,7,UiStyle.STICKER)
-			objects.draw_set_transform(Vector2.ZERO)
+			match key:
+				"chests": draw_ground_icon(point(o),RunItems.icon("chest"),46)
+				"goldDrops": draw_ground_icon(point(o),RunItems.icon("gold"),22)
+				"drops": draw_ground_icon(point(o),"pickup_potion.png" if o[2]=="heal" else RunItems.icon("haste" if o[2]=="gale" else str(o[2])),30)
+				"loot": draw_loot(o)
+
+
+# A soft contact shadow and a thin dark outline lift pickups off the grass.
+func draw_ground_icon(pos: Vector2, file: String, size: float) -> void:
+	draw_ground_texture(pos,SpriteLibrary.sticker(file),size)
+
+
+func draw_ground_texture(pos: Vector2, art: Texture2D, size: float) -> void:
+	objects.draw_texture_rect(Enemy.shadow_texture(),Rect2(pos+Vector2(-size*0.45,size*0.3),Vector2(size*0.9,size*0.34)),false,Color(15/255.0,25/255.0,10/255.0,0.45))
+	objects.draw_texture_rect(art,Rect2(pos-Vector2.ONE*size*0.5,Vector2.ONE*size),false)
+
+
+# Permanent loot shows its own picture. Outline each one once, on its first drop.
+func draw_loot(o: Array) -> void:
+	var id := str(o[3])
+	var key := "loot:%s:%s"%[o[2],id]
+	if not loot_art.has(key):
+		var item := {}
+		match str(o[2]):
+			"equip": item = {"type":"gear","id":id,"legacy_base":id,"rank":1}
+			"card": item = {"type":"card","id":LegacyIds.CARDS.get(id,id)}
+			"egg": item = {"type":"egg","id":LegacyIds.PETS.get(id,id)}
+			_: item = {"type":"stone","id":LootData.STONES[1]}
+		loot_art[key] = SpriteLibrary.outline(key,LootData.icon(item))
+	draw_ground_texture(point(o),loot_art[key],36)
 
 
 func draw_hits() -> void:

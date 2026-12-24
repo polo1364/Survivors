@@ -387,7 +387,7 @@ const ENEMIES = {
   tick_king: { name: '巨蜱王', rank: 'miniboss', behavior: 'boss', hp: 2200, speed: 70, damage: 20, exp: 50, radius: 34, sprite: 'tick_king',
     // 三種招式：衝撞、朝玩家噴一排針刺、叫出一群跳蚤。
     moves: { dash: { interval: 6, windup: 1, speed: 450, time: 1, damage: 25 }, fan: { interval: 5, count: 5, spread: 0.7, speed: 230, damage: 9 }, summon: { interval: 11, count: 4, kind: 'flea' } } },
-  spore_tree: { name: '孢子母樹', rank: 'miniboss', behavior: 'boss', hp: 2200, speed: 0, damage: 20, exp: 50, radius: 38, sprite: 'spore_tree',
+  spore_tree: { name: '孢子母樹', rank: 'miniboss', behavior: 'boss', hp: 2200, speed: 45, damage: 20, exp: 50, radius: 38, sprite: 'spore_tree',
     // 三種招式：孢子環、長出孢子蕈、在玩家腳邊降下孢子雨。
     moves: { ring: { interval: 4, count: 12, speed: 160, damage: 10 }, sprout: { interval: 8, count: 3 }, rain: { interval: 7, count: 4, radius: 70, delay: 1.2, damage: 14, scatter: 130, fx: 'fx_sporefall.webp', sfx: 'sporefall' } } },
   horn_king: { name: '蝕角獸王', rank: 'boss', behavior: 'boss', hp: 22000, speed: 90, damage: 20, exp: 200, radius: 44, sprite: 'horn_king',
@@ -809,7 +809,28 @@ const HIT_BURST = 0.25;
 function hitSingle(id) { const u = SKILLS[id] && SKILLS[id].ups; return !!u && u.pierce !== undefined; }
 const HIT_PIERCE1 = { volley: 1, sbwave: 1, coinshot: 1 };   // 說明寫「可穿透 1 個敵人」的招：一開始就能打到 2 隻
 function hitBase(id) { return hitSingle(id) ? 1 + (HIT_PIERCE1[id] || 0) : 3; }
-function hitCap(id) { const s = G.skills[id]; return hitBase(id) + (s ? (hitSingle(id) ? s.b.pierce || 0 : s.b.targets || 0) : 0) + starCap(id); }
+// 「攻擊目標」（單體招是「穿透」）卡與星座多給的隻數。
+function hitMore(id) { const s = G.skills[id]; return (s ? (hitSingle(id) ? s.b.pierce || 0 : s.b.targets || 0) : 0) + starCap(id); }
+// 每一發（每一下）本來就只打得到固定隻數的招，寫真正的數字，不能跟範圍招一樣寫 3。
+const HIT_NAMED = { shadowbury: 5, skybolt: 6, timeprison: 6, windarrow: 6 };   // 說明裡寫明「幾個敵人／幾支」的招
+function hitStart(id) {
+  const S = G.skills, n = (k, base) => S[k] ? base + (S[k].b.count || 0) : 0;
+  if (id === 'wave') return S.waveM ? 3 : 1;
+  if (id === 'beartrap') return S.trapM ? 3 : 1;
+  if (id === 'drone') return 1 + (S.droneM ? 1 + S.droneM.b.pierce : 0);
+  if (id === 'chain') return 4 + n('chain', 0) + n('boltM', 2);
+  if (id === 'curse') return 2 + n('contagion', hasUlt('contagion') ? 3 : 1);
+  if (HIT_NAMED[id]) return HIT_NAMED[id] + n(id, 0);
+  if (['mgturret', 'raise', 'corpse', 'shade', 'ghostgate'].includes(id)) return 1;
+  return hitBase(id);
+}
+// 說明、卡片上寫的「一次最多打到幾隻」。
+function hitShown(id) { return hitStart(id) + hitMore(id); }
+// 真正的上限：多發的招，每多一發就多一個名額，不然多出來的那發會打不到人。
+function hitCap(id) {
+  const s = G.skills[id], shots = s && id !== 'chain' && !HIT_NAMED[id] ? (s.b.count || 0) + (id === 'wave' && G.skills.cross ? 3 : 0) : 0;
+  return Math.max(hitBase(id), hitStart(id)) + hitMore(id) + shots;
+}
 function hitAllowed(e, id) {
   if (id === 'basic' || !SKILLS[id] || e.rank || G.hitFree) return true;   // hitFree：持續傷害的結算、附帶的落雷，不算在這一招的名額裡
   const all = G.hitN || (G.hitN = {}), h = all[id] || (all[id] = { t: -9, set: new Set() });
@@ -2371,7 +2392,7 @@ function updateWaves(dt) {
           addRing(e.x, e.y - 10, 10, 70, 0.25, '#fff3c4', 5); addParts(e.x, e.y - 10, 6, '#ffe58a', 220, 0.3, 4);
         }
         if (w.boom) { w.boom = false; ultCharge(e.x, e.y); }
-        if (!w.pierce) { w.left = 0; break; }
+        if (!w.pierce && w.hit.size > hitMore('wave')) { w.left = 0; break; }
       }
     }
   }
@@ -2578,7 +2599,7 @@ function upPreview(id, g) {
   }
   if (k === 'count') return `數量 +${v} → +${v + g.amount}`;
   if (k === 'pierce') return `穿透 ${1 + v} → ${1 + v + g.amount} 個敵人`;
-  if (k === 'targets') { const b0 = id === 'basic' ? 1 : hitBase(id); return `一次攻擊 ${b0 + (v || 0)} → ${b0 + (v || 0) + g.amount} 個目標`; }
+  if (k === 'targets') { const b0 = id === 'basic' ? 1 : hitStart(id); return `一次攻擊 ${b0 + (v || 0)} → ${b0 + (v || 0) + g.amount} 個目標`; }
   if (k === 'shield') { const b0 = id === 'aegis' ? AEGIS_BASE : 20; return `護盾 ${Math.round(b0 + v)} → ${Math.round(b0 + v + g.amount)}`; }
   if (k === 'dur') return `持續 ${(3 + v).toFixed(1)} → ${(3 + v + g.amount).toFixed(1)} 秒`;
   if (k === 'heal') return `每次回復 ${pct(BREATH_BASE + v)} → ${pct(BREATH_BASE + v + g.amount)} 最大生命`;
@@ -2898,7 +2919,7 @@ function updateFloaters(dt) {
   for (const f of G.fx) f.t += dt;
   G.fx = G.fx.filter(f => f.t < f.dur);
   for (const n of G.nums) n.t += dt;
-  G.nums = G.nums.filter(n => n.t < 0.7);
+  G.nums = G.nums.filter(n => n.t < 0.85);
   for (const k of ['rings', 'bolts', 'fissures', 'blades', 'ghosts', 'spikes']) { for (const o of G[k]) o.t += dt; G[k] = G[k].filter(o => o.t < (o.dur || 0.35)); }
   for (const p of G.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy *= 0.92; }
   G.parts = G.parts.filter(p => p.t < p.dur);
@@ -3648,12 +3669,14 @@ function render() {
   }
   ctx.textAlign = 'center'; ctx.lineJoin = 'round';
   for (const n of ctx.damageLabels ? ctx.damageLabels(G.nums) : G.nums) {
-    const k = Math.max(0, n.t) / 0.7, size = n.crit ? 24 : n.own || n.heal || n.loot ? 20 : 16;
+    // 每一下剛跳出來時都放大一下，爆擊更大；前半段維持不透明，後半段才淡出。
+    const k = Math.max(0, n.t) / 0.85, pop = n.t < 0.09, size = n.crit ? (pop ? 36 : 28) : n.own || n.heal || n.loot ? 20 : pop ? 27 : 21;
     ctx.font = `900 ${size}px "Microsoft JhengHei",sans-serif`;
-    ctx.globalAlpha = 1 - k * k;
-    ctx.lineWidth = 4; ctx.strokeStyle = '#211a17';
+    ctx.globalAlpha = Math.min(1, 2 * (1 - k));
+    ctx.lineWidth = n.crit ? 8 : 7; ctx.strokeStyle = '#211a17';
     ctx.fillStyle = n.color || (n.heal ? '#7be07b' : n.own ? '#ff6b68' : n.crit ? '#ffdb38' : '#fff');
     const text = n.text || String(n.v) + (n.crit ? '!' : '');
+    if (n.crit && ctx.critLabel) { ctx.critLabel(text, n.x, n.y - k * 28, n.t, k); continue; }
     ctx.strokeText(text, n.x, n.y - k * 28); ctx.fillText(text, n.x, n.y - k * 28);
   }
   ctx.globalAlpha = 1;
@@ -3693,7 +3716,7 @@ function skillTip(id) {
   if (BASE_CD[id]) rows.push(skTipRow('目前冷卻', `${cooldown(id).toFixed(2)} 秒`));
   if (castable(id)) rows.push(skTipRow('吟唱時間', `${castTime(id).toFixed(2)} 秒`, s.castT !== undefined ? '吟唱中' : ''));
   let foot = '';
-  if (id !== 'basic' && (BASE_DMG[id] != null || d.role === '主攻')) { rows.push(skTipRow('一次最多打到', `${hitCap(id)} 隻`)); foot = hitSingle(id) ? '抽到「穿透」可以增加目標數；頭目不算在內' : '抽到「攻擊目標」可以增加目標數；頭目不算在內'; }
+  if (id !== 'basic' && (BASE_DMG[id] != null || d.role === '主攻')) { rows.push(skTipRow('一次最多打到', `${hitShown(id)} 個敵人`, id === 'corpse' ? `爆炸 ${hitCap(id)} 個敵人` : '')); foot = hitSingle(id) ? '抽到「穿透」可以增加目標數；頭目不算在內' : '抽到「攻擊目標」可以增加目標數；頭目不算在內'; }
   if (s.dealt > 0) rows.push(skTipRow('本局傷害', Math.round(s.dealt)));
   let ult = '';
   if (ULTS[id]) {

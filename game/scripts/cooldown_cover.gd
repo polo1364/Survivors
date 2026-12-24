@@ -60,11 +60,12 @@ func _draw() -> void:
 	# 深色的部分從 12 點鐘方向順時針縮小：已經過去的時間先亮出來。
 	var start := -PI / 2.0 + TAU * (1.0 - ratio)
 	var finish := -PI / 2.0 + TAU
-	# 一片一片三角形畫。整個扇形當成一個多邊形畫的話，滿圈時頭尾重合，引擎會拒畫。
+	# 整個扇形用一份三角形清單一次送出，網頁版才不會每片各算一次繪製。
 	var steps := maxi(int(ceil(48.0 * ratio)), 1)
-	var colors := PackedColorArray([SHADE, SHADE, SHADE])
-	var previous := center + Vector2.from_angle(start) * reach
-	for step in range(1, steps + 1):
-		var current := center + Vector2.from_angle(lerpf(start, finish, float(step) / steps)) * reach
-		draw_primitive(PackedVector2Array([center, previous, current]), colors, PackedVector2Array())
-		previous = current
+	var points := PackedVector2Array([center])
+	var indices := PackedInt32Array()
+	for step in steps + 1:
+		points.append(center + Vector2.from_angle(lerpf(start, finish, float(step) / steps)) * reach)
+		if step > 0:
+			indices.append_array([0, step, step + 1])
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), indices, points, PackedColorArray([SHADE]))

@@ -327,9 +327,9 @@
     "Straight line",
     "直進"
   ],
-  "原地不動": [
-    "Stationary",
-    "移動しない"
+  "緩慢走向玩家": [
+    "Walks slowly toward you",
+    "ゆっくり近づいてくる"
   ],
   "向四周噴出一圈孢子彈": [
     "Fires a ring of spores",
@@ -4094,5 +4094,257 @@
   "同名卡每件限一張，每個角色最多三張生效。卡片可以免費拆下來換。": [
     "One copy per item. Up to three per character. Removal is free.",
     "同名カードは装備ごとに1枚、キャラごとに3枚まで有効。取り外し無料。"
+  ],
+  "獲得獎勵": [
+    "Rewards",
+    "獲得報酬"
+  ],
+  "技能傷害佔比": [
+    "Skill Damage Share",
+    "スキル別ダメージ"
+  ],
+  "這一場沒有造成傷害": [
+    "No damage dealt this run",
+    "ダメージなし"
+  ],
+  "帶回的戰利品": [
+    "Loot Brought Back",
+    "持ち帰った戦利品"
+  ],
+  "這一場沒有撿到戰利品": [
+    "No loot this run",
+    "戦利品なし"
+  ],
+  "經驗": [
+    "EXP",
+    "経験値"
+  ],
+  "含重複蛋折算 %d 金幣": [
+    "Includes %d Gold from duplicate eggs",
+    "重複した卵の換金 %d ゴールドを含む"
+  ],
+  "背包滿，暫存 %d 件": [
+    "Bag full, %d stored",
+    "バッグ満杯、%d 個を一時保管"
+  ],
+  "通關前一關解鎖": [
+    "Clear the previous stage",
+    "前のステージをクリアで解放"
+  ],
+  "建議裝備分數 %d，你有 %d": [
+    "Suggested Gear Score %d, yours %d",
+    "推奨装備スコア %d、現在 %d"
+  ],
+  "再加 %.2f 點到「%s」，經驗變成 ×%.2f": [
+    "%.2f more to reach %s: EXP ×%.2f",
+    "あと %.2f で「%s」、経験値 ×%.2f"
+  ],
+  "已經是最高的獎勵": [
+    "Highest reward reached",
+    "最高報酬に到達"
+  ],
+  "會遇到的怪物": [
+    "Enemies",
+    "出現する敵"
+  ],
+  "小頭目與頭目": [
+    "Bosses",
+    "中ボスとボス"
+  ],
+  "可能掉的寵物蛋": [
+    "Pet Eggs that can drop",
+    "落とすペットの卵"
+  ],
+  "出發（空白鍵）": [
+    "Depart (Space)",
+    "出発（スペース）"
+  ],
+  "一次最多打 %d 隻": [
+    "Hits up to %d enemies",
+    "最大 %d 体に命中"
+  ],
+  "一次最多打 %d → %d 隻": [
+    "Hits up to %d → %d enemies",
+    "最大 %d → %d 体に命中"
+  ],
+  "選這張": [
+    "Pick",
+    "選ぶ"
+  ],
+  "按 %s 直接選，或用 ← → 移動、空白鍵確認": [
+    "Press %s to pick, or ← → and Space",
+    "%s で選択、または ← → とスペース"
+  ],
+  "點一張卡，這一局不再出現": [
+    "Pick a card to remove for this run",
+    "この冒険から除外するカードを選択"
+  ],
+  "一次最多打到": [
+    "Hits up to",
+    "最大命中数"
+  ],
+  "爆炸": [
+    "Explosion",
+    "爆発"
+  ],
+  "戰況、拾取、精簡掉落": [
+    "Battle stats, pickup filter and merged drops",
+    "戦況・拾得・ドロップ集約"
+  ],
+  "再 %d 小時 %d 分換一批貨": [
+    "New stock in %dh %dm",
+    "入れ替えまで %d時間 %d分"
+  ],
+  "已購買": [
+    "Sold",
+    "購入済み"
+  ],
+  "持有 %d": [
+    "Owned %d",
+    "所持 %d"
+  ],
+  "這個職業不能用": [
+    "Your class cannot use this",
+    "この職業では使えません"
+  ],
+  "不能用": [
+    "Can't use",
+    "使用不可"
+  ],
+  "這個部位還沒有裝備": [
+    "Nothing equipped in this slot",
+    "この部位は未装備"
+  ],
+  "比身上的裝備 %+d 分": [
+    "%+d score vs equipped",
+    "装備中と比べて %+d"
+  ],
+  "購買裝備   %d G": [
+    "Buy   %d G",
+    "購入   %d G"
+  ],
+  "還差 %d G": [
+    "Need %d G more",
+    "あと %d G 必要"
+  ],
+  "買好了": [
+    "Purchased",
+    "購入しました"
+  ],
+  "升階效果": [
+    "Effect by tier",
+    "段階ごとの効果"
+  ],
+  "過了這個試煉就能綁定": [
+    "Clear this trial to bind it",
+    "この試練をクリアすると契約できます"
+  ],
+  "已經綁定%s，要先放棄才能換": [
+    "Bound to %s. Release it first",
+    "%sと契約中。先に解除してください"
+  ],
+  "先打完進行中的戰局": [
+    "Finish your current run first",
+    "進行中の戦闘を先に終えてください"
+  ],
+  "永久強化，對每一局都有效": [
+    "Permanent upgrade that applies to every run",
+    "永続強化。すべての冒険で有効"
+  ],
+  "已經最高": [
+    "Maxed",
+    "最大"
+  ],
+  "每一階的成功率": [
+    "Success rate per level",
+    "段階ごとの成功率"
+  ],
+  "這一次成功率 %d%%": [
+    "This attempt: %d%% success",
+    "今回の成功率 %d%%"
+  ],
+  "失敗會退 1 階": [
+    "Failure drops 1 level",
+    "失敗すると1段階下がります"
+  ],
+  "失敗不會退階": [
+    "Failure costs no levels",
+    "失敗しても下がりません"
+  ],
+  "已孵化　%d / 24": [
+    "Hatched   %d / 24",
+    "孵化済み　%d / 24"
+  ],
+  "蛋的來源": [
+    "Egg from",
+    "卵の入手先"
+  ],
+  "各等級的加成": [
+    "Bonus by level",
+    "レベルごとの効果"
+  ],
+  "已經有的寵物再拿到蛋，會換成 200 金幣": [
+    "Duplicate eggs become 200 Gold",
+    "重複した卵は200ゴールドになります"
+  ],
+  "準備好就出發。病灶不會等人。": [
+    "Depart when ready. The blight won't wait.",
+    "準備ができたら出発。病は待たない。"
+  ],
+  "鍛爐已經熱好了。": [
+    "The forge is hot.",
+    "炉はもう温まっている。"
+  ],
+  "撿到的蛋在遠征結算時就會孵化。": [
+    "Eggs hatch at the end of a run.",
+    "拾った卵は遠征の精算時に孵化します。"
+  ],
+  "嶽已經馱著我們走了好幾代。": [
+    "The beast has carried us for generations.",
+    "嶽は何世代も私たちを背負って歩いてきた。"
+  ],
+  "綁定後每一局從第 1 階開始，開寶箱有機會出現星座升階。": [
+    "Bound stars start each run at tier 1. Chests may upgrade them.",
+    "契約した星座は毎回1段階目から。宝箱で昇段することがあります。"
+  ],
+  "出戰每存活一分鐘，結算時親密度 +1": [
+    "+1 Bond for each minute survived together",
+    "出撃中、生存1分ごとに精算時の親密度 +1"
+  ],
+  "拿到蛋之後，結算時就會孵化。": [
+    "Once you get the egg, it hatches after the run.",
+    "卵を入手すると、精算時に孵化します。"
+  ],
+  "每局可重抽 0 次": [
+    "0 rerolls per run",
+    "1回の冒険で再抽選 0 回"
+  ],
+  "每局可重抽 1 次": [
+    "1 rerolls per run",
+    "1回の冒険で再抽選 1 回"
+  ],
+  "每局可重抽 2 次": [
+    "2 rerolls per run",
+    "1回の冒険で再抽選 2 回"
+  ],
+  "每局可重抽 3 次": [
+    "3 rerolls per run",
+    "1回の冒険で再抽選 3 回"
+  ],
+  "每局可重抽 4 次": [
+    "4 rerolls per run",
+    "1回の冒険で再抽選 4 回"
+  ],
+  "每局可重抽 5 次": [
+    "5 rerolls per run",
+    "1回の冒険で再抽選 5 回"
+  ],
+  "每局可重抽 6 次": [
+    "6 rerolls per run",
+    "1回の冒険で再抽選 6 回"
+  ],
+  "每局可重抽 7 次": [
+    "7 rerolls per run",
+    "1回の冒険で再抽選 7 回"
   ]
 }

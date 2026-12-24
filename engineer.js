@@ -285,7 +285,7 @@ CLS_HOOK.engineer = {
       for (const o of list) {
         const ang = Math.atan2(o.y - 14 - (t.y - 22), o.x - t.x);
         t.ang = ang;
-        enBullet(t.x + Math.cos(ang) * 18, t.y - 22 + Math.sin(ang) * 18, ang, { id: t.id, dmg: t.dmg, left: range + 60, heavy: t.heavy, turret: t.kind });
+        enBullet(t.x + Math.cos(ang) * 18, t.y - 22 + Math.sin(ang) * 18, ang, { id: t.id, dmg: t.dmg, left: range + 60, heavy: t.heavy, turret: t.kind, hits: 1 + (t.id === 'mgturret' ? hitMore('mgturret') : 0) });
       }
       SFX.play('turret');
     }
@@ -310,7 +310,7 @@ CLS_HOOK.engineer = {
         d.ang = ang;
         if (hasUlt('droneM') && ++d.n >= Math.max(1, Math.round(5 / ultHaste('droneM')))) { d.n = 0; enBeam(d.x, d.y, ang, BASE_DMG.drone * 3 * k, 'drone', 12); SFX.play('laser'); }
         else {
-          enBullet(d.x, d.y, ang, { id: 'drone', dmg: BASE_DMG.drone * k, left: range + 80, hits: 1 + (S.droneM ? 1 + S.droneM.b.pierce : 0), drone: true, v: 760 });
+          enBullet(d.x, d.y, ang, { id: 'drone', dmg: BASE_DMG.drone * k, left: range + 80, hits: hitShown('drone'), drone: true, v: 760 });
           if (Math.random() < 0.08 * tl('wing', 'specA2')) enBullet(d.x, d.y, ang + rand(-0.2, 0.2), { id: 'drone', dmg: BASE_DMG.drone * k, left: range + 80, hits: 1, drone: true, v: 760 });
           SFX.play('pew');
         }
