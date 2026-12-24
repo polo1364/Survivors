@@ -164,7 +164,7 @@ CLS_HOOK.bladesaint = {
         for (const o of list) bsVuln(o, 0.03 * tl('rapid', 'specB2'));
         if (list.length) bsGain();
         s.n++;
-        if (S.flurryM && s.n % 4 === 0) G.bsdelay.push({ t: 0.1, kind: hasUlt('flurryM') ? 'ring' : 'flurry', r, ang, ratio: 1 + S.flurryM.b.dmg });
+        if (S.flurryM && s.n % 4 === 0) G.bsdelay.push({ t: 0.1, kind: hasUlt('flurryM') ? 'ring' : 'flurry', r, ang, ratio: (1 + S.flurryM.b.dmg) * (1 + talentEff('flurryM')) });
         if (S.afterimage) G.bsdelay.push({ t: 0.3, kind: 'flurry', r, ang, ratio: 0.5 * (1 + S.afterimage.b.dmg) * (1 + talentEff('afterimage')) });
         if (s.ult) bsLine(P.x, P.y - 4, ang, 180 * ultA('flurry'), 28, BASE_DMG.flurry * 0.5, 'flurry', extra);
         addFx('fx_slash.webp', P.x + Math.cos(ang) * r * 0.5, P.y - 18 + Math.sin(ang) * r * 0.5, r * 1.6, ang, 0.18);
@@ -251,7 +251,7 @@ CLS_HOOK.bladesaint = {
       d.t -= dt; if (d.t > 0 || d.done) continue; d.done = true;
       if (d.kind === 'basic') { const e = nearest(d.r); if (e) { const a = Math.atan2(e.y - P.y, e.x - P.x); bsFan(a, d.r, Math.PI / 4, BS_BASIC, 'basic', 0, basicTargets()); addFx('fx_slash.webp', P.x + Math.cos(a) * d.r * 0.5, P.y - 18 + Math.sin(a) * d.r * 0.5, d.r * 1.3, a, 0.14); } }
       else if (d.kind === 'flurry' && S.flurry) { const e = nearest(d.r), a = e ? Math.atan2(e.y - P.y, e.x - P.x) : d.ang; bsFan(a, d.r, Math.PI / 4, BASE_DMG.flurry * d.ratio, 'flurry', bsExtra('flurry')); addFx('fx_slash.webp', P.x + Math.cos(a) * d.r * 0.5, P.y - 18 + Math.sin(a) * d.r * 0.5, d.r * 1.5, a, 0.16); }
-      else if (d.kind === 'ring' && S.flurry) { bsFan(0, d.r * ultA('flurryM'), Math.PI, BASE_DMG.flurry * d.ratio, 'flurry', bsExtra('flurry')); addRing(P.x, P.y, d.r * 0.3, d.r, 0.25, '#bff5e8', 7, true); }
+      else if (d.kind === 'ring' && S.flurry) { G.hitFree = true; bsFan(0, d.r * ultA('flurryM'), Math.PI, BASE_DMG.flurry * d.ratio, 'flurry', bsExtra('flurry')); G.hitFree = false; addRing(P.x, P.y, d.r * 0.3, d.r, 0.25, '#bff5e8', 7, true); }
       else if (d.kind === 'iaiback' && S.iai) bsLine(d.x, d.y, d.ang, d.len, BS_IAI_W * st.area, BASE_DMG.iai * d.ratio, 'iai', bsExtra('iai'));
       else if (d.kind === 'danku' && S.danku) { bsLine(d.x, d.y, d.ang, d.len, d.w, BASE_DMG.danku, 'danku', bsExtra('danku')); shake(5); SFX.play('impact'); }
     }
@@ -274,10 +274,10 @@ CLS_HOOK.bladesaint = {
       for (const sw of list) for (const o of G.enemies) {
         if (o.dead || o.under || Math.hypot(o.x - sw.x, o.y - 14 - sw.y + 14) > 18 + o.r) continue;
         const key = o; const last = G.bsSwordHit.get(key) || -9;
-        if (G.t - last < 0.5) continue;
+        if (G.t - last < 0.5 * (1 - advOf('flysword', 'tempo'))) continue;
         G.bsSwordHit.set(key, G.t);
         o.bsCut = G.bsLastCut === o ? (o.bsCut || 0) + 1 : 0; G.bsLastCut = o;
-        hitEnemy(o, BASE_DMG.flysword, 'flysword', false, extra);
+        hitEnemy(o, BASE_DMG.flysword * (list.indexOf(sw) >= inner ? 1 + talentEff('swordarray') : 1), 'flysword', false, extra);
         if (Math.random() < 0.08 * tl('sworddance', 'specA2')) hitEnemy(o, BASE_DMG.flysword, 'flysword', false, extra);
         bsVuln(o, 0.03 * tl('sworddance', 'specB2')); bsGain();
       }

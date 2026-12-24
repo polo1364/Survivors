@@ -143,7 +143,7 @@
   ]
  },
  {
-  "k": "場上同時有 3 個殘影時，三個殘影一齊突刺，傷害 +50%",
+  "k": "殘影最多等 {0} 秒，湊滿 3 個就一齊突刺，傷害 +50%",
   "ctx": [
    "assassin.js desc: shade: assign()"
   ]
@@ -1768,6 +1768,18 @@
   "k": "刻時者被動",
   "ctx": [
    "chrono.js tag:"
+  ]
+ },
+ {
+  "k": "時停",
+  "ctx": [
+   "chrono.js text: push()"
+  ]
+ },
+ {
+  "k": "時緩",
+  "ctx": [
+   "chrono.js text: push()"
   ]
  },
  {
@@ -4652,7 +4664,32 @@
   ]
  },
  {
-  "k": "範圍 +{0}",
+  "k": "抽到「穿透」可以增加目標數；頭目不算在內",
+  "ctx": [
+   "game.js"
+  ]
+ },
+ {
+  "k": "抽到「攻擊目標」可以增加目標數；頭目不算在內",
+  "ctx": [
+   "game.js"
+  ]
+ },
+ {
+  "k": "範圍 +{0}{1}",
+  "ctx": [
+   "game.js"
+  ]
+ },
+ {
+  "k": "未取得",
+  "ctx": [
+   "game.js",
+   "town.js tag:"
+  ]
+ },
+ {
+  "k": "Lv {0} 之後有很低的機率抽到終極技卡，抽到才會生效",
   "ctx": [
    "game.js"
   ]
@@ -4933,7 +4970,8 @@
  {
   "k": "通用被動",
   "ctx": [
-   "game.js add()"
+   "game.js add()",
+   "game.js sub: skTipCard()"
   ]
  },
  {
@@ -5050,6 +5088,12 @@
   "k": "{0}的試煉：{1}",
   "ctx": [
    "game.js banner()"
+  ]
+ },
+ {
+  "k": "主動・普攻",
+  "ctx": [
+   "game.js cat="
   ]
  },
  {
@@ -5171,7 +5215,7 @@
   ]
  },
  {
-  "k": "劍氣斬每次以瞄準的方向為前，同時朝前後左右四個方向各放一道",
+  "k": "劍氣斬每次以瞄準的方向為前，同時朝左右後三個方向各放一道",
   "ctx": [
    "game.js desc: cross: SKILLS="
   ]
@@ -5532,12 +5576,6 @@
   "k": "擊退距離",
   "ctx": [
    "game.js knock: UP_LABEL="
-  ]
- },
- {
-  "k": "主動・普攻",
-  "ctx": [
-   "game.js lines="
   ]
  },
  {
@@ -6515,54 +6553,6 @@
   ]
  },
  {
-  "k": "目前冷卻 {0} 秒",
-  "ctx": [
-   "game.js push()"
-  ]
- },
- {
-  "k": "抽到「穿透」",
-  "ctx": [
-   "game.js push()"
-  ]
- },
- {
-  "k": "抽到「攻擊目標」",
-  "ctx": [
-   "game.js push()"
-  ]
- },
- {
-  "k": "一次最多打到 {0} 隻（{1}可以增加；頭目不算在內）",
-  "ctx": [
-   "game.js push()"
-  ]
- },
- {
-  "k": "終極技　{0}　Lv {1}",
-  "ctx": [
-   "game.js push()"
-  ]
- },
- {
-  "k": "終極技「{0}」：Lv {1} 之後有很低的機率出現",
-  "ctx": [
-   "game.js push()"
-  ]
- },
- {
-  "k": "已選的強化：",
-  "ctx": [
-   "game.js push()"
-  ]
- },
- {
-  "k": "本局傷害 {0}",
-  "ctx": [
-   "game.js push()"
-  ]
- },
- {
   "k": "蓄力完成",
   "ctx": [
    "game.js push()"
@@ -6611,14 +6601,14 @@
   "ctx": [
    "game.js role:",
    "game.js band:",
-   "town.js rows:"
+   "game.js secs: skTipCard()"
   ]
  },
  {
   "k": "主動・奧義",
   "ctx": [
    "game.js role:",
-   "game.js lines="
+   "game.js cat="
   ]
  },
  {
@@ -6802,6 +6792,12 @@
   ]
  },
  {
+  "k": "已選的強化",
+  "ctx": [
+   "game.js secs: skTipCard()"
+  ]
+ },
+ {
   "k": "護盾",
   "ctx": [
    "game.js shield: UP_LABEL=",
@@ -6833,6 +6829,54 @@
   "k": "側面與後方劍氣傷害",
   "ctx": [
    "game.js side: UP_LABEL="
+  ]
+ },
+ {
+  "k": "目前冷卻",
+  "ctx": [
+   "game.js skTipRow()"
+  ]
+ },
+ {
+  "k": "{0} 秒",
+  "ctx": [
+   "game.js skTipRow()"
+  ]
+ },
+ {
+  "k": "吟唱時間",
+  "ctx": [
+   "game.js skTipRow()"
+  ]
+ },
+ {
+  "k": "吟唱中",
+  "ctx": [
+   "game.js skTipRow()"
+  ]
+ },
+ {
+  "k": "一次最多打到",
+  "ctx": [
+   "game.js skTipRow()"
+  ]
+ },
+ {
+  "k": "{0} 個敵人",
+  "ctx": [
+   "game.js skTipRow()"
+  ]
+ },
+ {
+  "k": "爆炸 {0} 個敵人",
+  "ctx": [
+   "game.js skTipRow()"
+  ]
+ },
+ {
+  "k": "本局傷害",
+  "ctx": [
+   "game.js skTipRow()"
   ]
  },
  {
@@ -19724,6 +19768,12 @@
   ]
  },
  {
+  "k": "有這一系的終極技時，這一系的傷害 +{0}",
+  "ctx": [
+   "meta.js per: list="
+  ]
+ },
+ {
   "k": "拾取範圍 +8%",
   "ctx": [
    "meta.js per: pickup: PERM="
@@ -30854,12 +30904,6 @@
   ]
  },
  {
-  "k": "未取得",
-  "ctx": [
-   "town.js tag:"
-  ]
- },
- {
   "k": "{0} 件",
   "ctx": [
    "town.js tag: items=",
@@ -31353,7 +31397,7 @@
   ]
  },
  {
-  "k": "被詛咒的敵人死亡時爆炸，半徑 60，傷害 12",
+  "k": "被詛咒的敵人死亡時爆炸，半徑 60，傷害 12；被爆炸炸死的敵人不會再爆炸",
   "ctx": [
    "warlock.js desc: hexM: assign()"
   ]

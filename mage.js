@@ -104,9 +104,9 @@ function mgChain(sx, sy, e, hops, hopR, base, id, extra) {
   for (let i = 0; i <= hops && cur; i++) {
     hit.add(cur); mgZap(px, py - 16, cur.x, cur.y - cur.h * 0.5, id === 'skybolt', id === 'chain' ? i : 0);
     const was = cur.vulnT > 0 && cur.shocked;
-    const res = hitEnemy(cur, base, id, false, extra);
+    const res = hitEnemy(cur, base * (id === 'chain' && S.boltM && i > hops - 2 - S.boltM.b.count ? 1 + talentEff('boltM') : 1), id, false, extra);
     if (id === 'chain') {
-      if (cur.dead && S.chain && Math.random() < 0.12 * tl('bolt', 'specA2')) S.chain.cd = Math.min(S.chain.cd, 0.05);   // 獵雷
+      if (cur.dead && S.chain && Math.random() < 0.12 * tl('bolt', 'specA2')) { if (S.chain.cd > 0) S.chain.cd = Math.min(S.chain.cd, 0.05); else S.chain.hunt = true; }   // 獵雷（正在放的這一次，等冷卻設好再歸零）
       if (res && res.crit && tl('bolt', 'specB2')) { for (const o of G.enemies) if (o !== cur && !o.dead && Math.hypot(o.x - cur.x, o.y - cur.y) <= 70 + o.r) hitEnemy(o, res.v * 0.2 * tl('bolt', 'specB2') / (1 + G.st.phys), 'talent'); addRing(cur.x, cur.y - 10, 10, 70, 0.25, '#cfe6ff', 5); }   // 落雷殘響
       if (was && hasUlt('shock') && !cur.dead) hitEnemy(cur, base * 0.6 * ultA('shock'), 'chain', false, extra);   // 超載
       if (hasUlt('chain') && Math.random() < 0.3) { const side = mgNear(cur.x, cur.y, hopR * ultA('chain'), hit); if (side) { mgZap(cur.x, cur.y - 16, side.x, side.y - side.h * 0.5); hitEnemy(side, base, 'chain', false, extra); if (S.shock && !side.dead) { side.vuln = Math.max(side.vulnT > 0 && side.vuln ? side.vuln : 0, (0.15 + S.shock.b.vuln) * (1 + talentEff('shock'))); side.vulnT = 4; side.shocked = true; } } }   // 分岔
@@ -204,7 +204,7 @@ CLS_HOOK.mage = {
           }
         }
       }
-      s.cd = MG_AURA_TICK * (1 - 0.05 * tl('frost', 'haste'));
+      s.cd = MG_AURA_TICK * (1 - 0.05 * tl('frost', 'haste')) * (1 - advOf('aura', 'tempo'));
       // 冰刺環（終極技）：每隔幾秒向四周射一圈冰刺。
       if (s.ult) { G.mgSpike -= MG_AURA_TICK; if (G.mgSpike <= 0 && nearest(r + 120)) { G.mgSpike = ultTime('aura'); const a0 = rand(0, 6.28); for (let i = 0; i < 10; i++) G.orbs.push({ x: P.x, y: P.y, ang: a0 + i / 10 * Math.PI * 2, v: 520, w: 9, left: (r + 160) * ultA('aura'), id: 'aura', base: BASE_DMG.aura * 4, kind: 'ice', hit: new Set(), pierce: 2, extra }); SFX.play('frost'); } }
     }
@@ -216,7 +216,7 @@ CLS_HOOK.mage = {
       const ts = S.thunderstorm;
       if (ts && last) { const r = 80 * st.area * (1 + ts.b.area); G.hitFree = true; for (const o of G.enemies) if (!o.dead && Math.hypot(o.x - last.x, o.y - last.y) <= r + o.r) hitEnemy(o, BASE_DMG.chain * 2 * (1 + ts.b.dmg) * (1 + talentEff('thunderstorm')), 'chain', false, mgExtra('chain')); G.hitFree = false; mgZap(last.x, last.y - 320, last.x, last.y - 10, true); addRing(last.x, last.y - 8, 12, r, 0.3, '#cfe6ff', 7); shake(4); }
       if (hasUlt('boltM') && ultTick('boltM') && last) G.mballs.push({ x: last.x, y: last.y, t: 0, dur: 3, tick: 0.5, r: 130 * ultA('boltM') });   // 雷球
-      SFX.play('chainzap'); s.cd = cooldown('chain'); P.atkT = 0; P.facing = e.x < P.x ? -1 : 1;
+      SFX.play('chainzap'); s.cd = s.hunt ? 0.05 : cooldown('chain'); s.hunt = false; P.atkT = 0; P.facing = e.x < P.x ? -1 : 1;
     }
     // ---- 賢者專屬 ----
     if ((s = S.skyfire) && s.cd <= 0) {

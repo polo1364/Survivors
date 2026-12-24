@@ -114,7 +114,7 @@ function job3Checks() {
 // 用的是同一池天賦點（職業等級每級 1 點）；二轉的分支要二轉後才能點，三轉的要三轉後。
 // row 是第幾排（門檻 = 排 × 5 點，只算投在這個分支裡的）。節點的 key 在各分支通用：
 //   power 主攻傷害、stat 這一系的基本數值、tempo 主攻冷卻、aid 輔助技冷卻、psv 被動卡效果、ult 終極技觸發、sig 與 extra 是分支的招牌。
-const ADV_V = [null, { power: 0.04, tempo: 0.03, aid: 0.05, psv: 0.06, ult: 0.06 }, { power: 0.05, tempo: 0.04, aid: 0.05, psv: 0.08, ult: 0.08 }];   // 二轉、三轉每級的量
+const ADV_V = [null, { power: 0.04, tempo: 0.03, aid: 0.05, psv: 0.06, ult: 0.06, ultDmg: 0.02 }, { power: 0.05, tempo: 0.04, aid: 0.05, psv: 0.08, ult: 0.08, ultDmg: 0.03 }];   // 二轉、三轉每級的量
 const ADV_STAT = { whirl: [0, 0.015, 0.02], wave: [0, 0.01, 0.015], wall: [0, 0.02, 0.03] };   // 旋風：攻擊速度；劍氣：爆擊率；鐵壁：最大生命
 const ADV_STAT_TEXT = { whirl: '攻擊速度', wave: '爆擊率', wall: '最大生命' };
 const ADV_AID_TEXT = { whirl: '「戰吼」「疾步」', wave: '「蓄力」「威嚇」', wall: '「劍氣護體」「調息」' };
@@ -233,6 +233,7 @@ Object.assign(ADV_STAT_TEXT, { mblade: '爆擊率', enchant: '所有傷害', gsw
 Object.assign(ADV_AID_TEXT, { mblade: '「威嚇」', enchant: '「魔紋護體」「調息」', gsword: '「疾步」' });
 Object.assign(ADV_PSV_TEXT, { mblade: '「鋒銳」「魔劍修練」「破甲」「磁石」', enchant: '「堅韌」「鋼鐵體魄」「擴張」', gsword: '「疾步」「迅捷」「血刃」「見切」' });
 Object.assign(ADV_MAIN_TEXT, { mblade: '魔刃波', enchant: '附魔斬', gsword: '地劍' });
+const ULT_FAST = new Set(['whirl', 'wave', 'wall', 'volley', 'frost', 'bolt', 'accel', 'rift', 'earth', 'bone', 'wraith', 'hook', 'wing', 'mblade', 'gsword']);   // 終極技有「每幾下／每幾秒」間隔的流派；其他流派的這個節點改加傷害
 function advNodes(base, tier, names, sig, extra) {
   const v = ADV_V[tier], pc = x => Math.round(x * 1000) / 10 + '%', m = ADV_MAIN_TEXT[base];
   const list = [
@@ -241,7 +242,7 @@ function advNodes(base, tier, names, sig, extra) {
     { key: 'tempo', row: 1, col: 0, max: 3, name: names[2], per: `${m}冷卻 −${pc(v.tempo)}`, icon: 'talent_speed.webp' },
     { key: 'aid', row: 1, col: 1, max: 3, name: names[3], per: `輔助技${ADV_AID_TEXT[base]}的冷卻 −${pc(v.aid)}`, icon: 'talent_affinity.webp' },
     { key: 'psv', row: 1, col: 2, max: 3, name: names[4], per: `被動卡${ADV_PSV_TEXT[base]}的效果 +${pc(v.psv)}`, icon: 'talent_head_start.webp' },
-    { key: 'ult', row: 2, col: 0, max: 3, name: names[5], per: `這一系的終極技觸發加快 ${pc(v.ult)}`, icon: 'talent_reach.webp' },
+    { key: 'ult', row: 2, col: 0, max: 3, name: names[5], per: ULT_FAST.has(base) ? `這一系的終極技觸發加快 ${pc(v.ult)}` : `有這一系的終極技時，這一系的傷害 +${pc(v.ultDmg)}`, icon: 'talent_reach.webp' },
     Object.assign({ key: 'sig', row: 2, col: 2 }, sig),
   ];
   if (extra) list.push(Object.assign({ key: 'extra', row: 3, col: 1 }, extra));

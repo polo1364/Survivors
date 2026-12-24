@@ -64,6 +64,7 @@ Object.assign(ULTS, {
   riseM: { name: '追魂劍', desc: '多出來的那把劍一定從生命最多的敵人腳下刺出，傷害 2 倍', icon: 'ult_spellblade_9.webp' },
 });
 sbSwap(ULTS.basic, 'name', '雙極'); sbSwap(ULTS.basic, 'desc', '普攻改成物理、魔法輪流，每一下都吃得到交替增傷'); sbSwap(ULTS.basic, 'icon', 'ult_spellblade_0.webp');
+sbSwap(ULT_EVERY, 'basic', 0);   // 雙極每一下都有效，沒有間隔可以縮
 ULT_EVERY.sbwave = 4; ULT_EVERY.risesword = 3;
 
 // ---------- 小工具 ----------
@@ -196,7 +197,7 @@ CLS_HOOK.spellblade = {
       if (S.sbwaveM && ++G.sbWaveN >= 3) { G.sbWaveN = 0; all = true; }
       const cross = s.ult && ultTick('sbwave'), range = SB_WAVE_RANGE * (1 + 0.06 * tl('mblade', 'expand'));
       for (const a of cross ? [ang - 0.22, ang + 0.22] : [ang])
-        G.sbwaves.push({ x: P.x + Math.cos(a) * 14, y: P.y - 18 + Math.sin(a) * 14, ang: a, kind, k, left: range, hits: all ? Infinity : 2 + s.b.pierce, all, n: 0, hit: new Set(), dmg: BASE_DMG.sbwave * (1 + (S.sbwaveM ? S.sbwaveM.b.dmg : 0)) });
+        G.sbwaves.push({ x: P.x + Math.cos(a) * 14, y: P.y - 18 + Math.sin(a) * 14, ang: a, kind, k, left: range, hits: all ? Infinity : 2 + s.b.pierce, all, n: 0, hit: new Set(), dmg: BASE_DMG.sbwave * (1 + (S.sbwaveM ? S.sbwaveM.b.dmg : 0)) * (all ? 1 + talentEff('sbwaveM') : 1) });
       SFX.play('bladewave'); P.atkT = 0; P.facing = e.x < P.x ? -1 : 1;
       s.cd = cooldown('sbwave');
       if (!s.echoed && Math.random() < 0.08 * tl('mblade', 'specA2')) { s.cd = 0.15; s.echoed = true; } else s.echoed = false;
@@ -227,13 +228,13 @@ CLS_HOOK.spellblade = {
         let n = 3 + (Math.random() < 0.08 * tl('gsword', 'specA2') ? 1 : 0);
         const rest = pool.slice();
         if (S.riseM) {
-          if (hasUlt('riseM')) { const top = rest.reduce((a, b) => (b.hp > a.hp ? b : a)); rest.splice(rest.indexOf(top), 1); sbSword(top.x, top.y, k, 0, 2 * ultA('riseM')); }
+          if (hasUlt('riseM')) { const top = rest.reduce((a, b) => (b.hp > a.hp ? b : a)); rest.splice(rest.indexOf(top), 1); sbSword(top.x, top.y, k, 0, 2 * ultA('riseM') * (1 + talentEff('riseM'))); }
           else n++;
         }
         for (let i = 0; i < n; i++) {
           const o = rest.length ? rest.splice(Math.floor(Math.random() * rest.length), 1)[0] : pool[Math.floor(Math.random() * pool.length)];
           const far = !rest.length && i > 0;   // 敵人不夠多：多的劍落在旁邊
-          sbSword(o.x + (far ? rand(-40, 40) : 0), o.y + (far ? rand(-30, 30) : 0), k, 0.06 * i);
+          sbSword(o.x + (far ? rand(-40, 40) : 0), o.y + (far ? rand(-30, 30) : 0), k, 0.06 * i, S.riseM && !hasUlt('riseM') && i === n - 1 ? 1 + talentEff('riseM') : 1);
         }
       }
       SFX.play('risesword'); s.cd = cooldown('risesword'); P.atkT = 0;

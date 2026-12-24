@@ -7,7 +7,8 @@
 Object.assign(BASE_CD, cdAdj({ combo: 0.35, qiball: 1.4, stomp: 2.8, starfist: 6, qisea: 8, qiaura: 16 }, 0.6));   // 0.6 = 武僧普攻冷卻 MK_BASIC_CD（技能冷卻不能比普攻快）
 // 2026-12-02 機器人第一輪：34/48（劍士 35/48），第 6 關只有 2/8、三轉技能幾乎沒傷害 → 流星拳 6→9、氣海 7→9。
 // 第二輪：36/48（第 6 關 4/8），和劍士（35/48）相當，定案。
-Object.assign(BASE_DMG, { combo: 5, qiball: 14, stomp: 18, starfist: 9, qisea: 9 });
+// 2026-12-24 各流派模擬：連拳流三轉輸出墊底 → 連環拳 5→10、流星拳 9→18。
+Object.assign(BASE_DMG, { combo: 10, qiball: 14, stomp: 18, starfist: 18, qisea: 9 });
 const MK_BASIC = 7, MK_RANGE = 75, MK_BASIC_CD = 0.6, MK_COMBO_R = 80, MK_QI_RANGE = 400, MK_STOMP_R = 120, MK_STOMP_ZONE = 4;
 const MK_AREA = [0.85, 0.81, 0.85], MK_ASPD = 0.25, MK_HEAL = 0.004, MK_QI_FULL = 30, MK_WAVE = 20, MK_WAVE_R = 170;
 const MK_AURA_TIME = 5, MK_AURA_R = 200;
@@ -132,7 +133,7 @@ function mkShoot(ang, kind) {
     return;
   }
   const big = kind === 'big';
-  G.mkballs.push({ x: P.x, y: P.y - 20, ang, left: range, pierce: big ? 999 : 2 + hitMore('qiball'), hit: new Set(), big, r: big ? 30 : 16, dmg: BASE_DMG.qiball * (big ? 2 * (1 + S.gather.b.dmg) : 1) });
+  G.mkballs.push({ x: P.x, y: P.y - 20, ang, left: range, pierce: big ? 999 : 2 + hitMore('qiball'), hit: new Set(), big, r: big ? 30 : 16, dmg: BASE_DMG.qiball * (big ? 2 * (1 + S.gather.b.dmg) * (1 + talentEff('gather')) : 1) });
 }
 
 CLS_HOOK.monk = {
@@ -213,7 +214,7 @@ CLS_HOOK.monk = {
         const list = mkFan(ang, r, 0.6, base, 'combo', ex);
         if (inch) {
           for (const o of list) mkKnock(o, P.x, P.y, 40 * (1 + S.inch.b.knock));
-          if (hasUlt('inch')) mkLine(P.x, P.y, ang, r + 220 * ultA('inch'), 40, base, 'combo', ex);
+          if (hasUlt('inch')) { G.hitFree = true; mkLine(P.x, P.y, ang, r + 220 * ultA('inch'), 40, base, 'combo', ex); G.hitFree = false; }
           addFx('fx_monk_2.webp', P.x + Math.cos(ang) * r * 0.8, P.y - 20 + Math.sin(ang) * r * 0.8, 70, ang, 0.2);
         }
         for (const o of list) {

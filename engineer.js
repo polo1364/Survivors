@@ -305,10 +305,10 @@ CLS_HOOK.engineer = {
         if (d.cd > 0) return;
         const e = focus && !focus.dead ? focus : enClosest(d.x, d.y + 40, range, 1)[0];
         if (!e) { d.cd = 0.1; return; }
-        d.cd = BASE_CD.drone;
-        const ang = Math.atan2(e.y - 14 - d.y, e.x - d.x), k = (focus ? 1 + 0.25 * ultA('drone') : 1) * (1 + (S.formation ? S.formation.b.dmg : 0));
+        d.cd = BASE_CD.drone * (1 - advOf('drone', 'tempo'));
+        const ang = Math.atan2(e.y - 14 - d.y, e.x - d.x), k = (focus ? 1 + 0.25 * ultA('drone') : 1) * (1 + (S.formation ? S.formation.b.dmg : 0)) * (S.formation && i === want - 1 ? 1 + talentEff('formation') : 1);
         d.ang = ang;
-        if (hasUlt('droneM') && ++d.n >= Math.max(1, Math.round(5 / ultHaste('droneM')))) { d.n = 0; enBeam(d.x, d.y, ang, BASE_DMG.drone * 3 * k, 'drone', 12); SFX.play('laser'); }
+        if (hasUlt('droneM') && ++d.n >= 5 / ultHaste('droneM') - 1e-6) { d.n -= 5 / ultHaste('droneM'); enBeam(d.x, d.y, ang, BASE_DMG.drone * 3 * k * (1 + talentEff('droneM')), 'drone', 12); SFX.play('laser'); }
         else {
           enBullet(d.x, d.y, ang, { id: 'drone', dmg: BASE_DMG.drone * k, left: range + 80, hits: hitShown('drone'), drone: true, v: 760 });
           if (Math.random() < 0.08 * tl('wing', 'specA2')) enBullet(d.x, d.y, ang + rand(-0.2, 0.2), { id: 'drone', dmg: BASE_DMG.drone * k, left: range + 80, hits: 1, drone: true, v: 760 });
@@ -324,7 +324,7 @@ CLS_HOOK.engineer = {
         if (o.dead || o.under || b.hit.has(o) || Math.hypot(o.x - b.x, o.y - 14 - b.y) > 9 + o.r) continue;
         b.hit.add(o);
         if (G.skills[b.id]) {
-          hitEnemy(o, b.dmg, b.id, false, enExtra(b.id));
+          hitEnemy(o, b.dmg * (b.drone && b.hit.size > 1 ? 1 + talentEff('droneM') : 1), b.id, false, enExtra(b.id));
           if (b.heavy && S.mgturret) { const r = 45 * st.area, k = 0.6 * (1 + (S.heavygun ? S.heavygun.b.dmg : 0)) * (1 + talentEff('heavygun')); for (const q of enNear(o.x, o.y, r)) if (q !== o) hitEnemy(q, b.dmg * k, b.id, false, enExtra(b.id)); addRing(o.x, o.y - 10, 4, r, 0.2, '#f0a040', 5); }
           if (!o.dead) {
             if (b.turret === 'mg') enVuln(o, 0.03 * tl('turret', 'specB2'));
@@ -361,7 +361,7 @@ CLS_HOOK.engineer = {
       if (m.t < 0.4 || !sm) continue;
       for (const o of G.enemies) {
         if (o.dead || o.under || Math.hypot(o.x - m.x, o.y - m.y) > 18 + o.r) continue;
-        m.done = true; enBoom(m.x, m.y, EN_MINE_R * st.area, BASE_DMG.mine, 'mine', false); break;
+        m.done = true; enBoom(m.x, m.y, EN_MINE_R * st.area, BASE_DMG.mine * (1 + talentEff('mine')), 'mine', false); break;
       }
     }
     G.enmines = G.enmines.filter(m => !m.done);

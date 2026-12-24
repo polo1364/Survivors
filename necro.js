@@ -67,6 +67,7 @@ Object.assign(ULTS, {
 });
 ncSwap(ULTS.basic, 'name', '奪魂'); ncSwap(ULTS.basic, 'desc', '普攻擊殺的敵人必定變成亡靈僕從（每 4 秒最多一次）'); ncSwap(ULTS.basic, 'icon', 'ult_necro_0.webp');
 ULT_EVERY.boneM = 3;
+ncSwap(ULT_EVERY, 'basic', 0); ncSwap(ULT_TIME, 'basic', 4); ncSwap(ULT_TIME_MIN, 'basic', 1);   // 奪魂是每幾秒一次，不是每幾下
 
 // ---------- 小工具 ----------
 function ncExtra(id) {
@@ -95,6 +96,7 @@ function ncMinDmg(m) {
   const S = G.skills;
   let v = m.id === 'basic' ? NC_TRAIT_DMG : BASE_DMG.raise;
   if (S.undeadM) v *= 1 + (0.25 + S.undeadM.b.far) * (1 + talentEff('undeadM'));
+  if (S.legion) v *= 1 + talentEff('legion') * (1 + S.legion.b.count) / ncCap();   // 多出來的那幾隻的份
   if (m.big) v *= 3 * (S.giant ? 1 + S.giant.b.dmg : 1);
   return v * (1 + NC_MIN_JOB[Math.min(2, G.P.job)]);
 }
@@ -102,7 +104,7 @@ function ncMinDmg(m) {
 function ncQueueBoom(x, y, delay) { G.ncbooms.push({ x, y, t: -(delay || 0.12), done: false }); }
 function ncBoom(b) {
   const S = G.skills, st = G.st;
-  const r = NC_BOOM_R * st.area * (S.corpse ? 1 + S.corpse.b.area : 1) * (S.corpseM ? 1.25 + S.corpseM.b.area : 1) * (1 + 0.06 * tl('plague', 'expand')) * (1 + 0.05 * tl('plague2', 'sig'));
+  const r = NC_BOOM_R * st.area * (S.corpse ? 1 + S.corpse.b.area : 1) * (S.corpseM ? 1 + (0.25 + S.corpseM.b.area) * (1 + talentEff('corpseM')) : 1) * (1 + 0.06 * tl('plague', 'expand')) * (1 + 0.05 * tl('plague2', 'sig'));
   const id = S.corpse ? 'corpse' : S.deathfield ? 'deathfield' : 'basic', extra = id === 'corpse' ? ncExtra('corpse') : 0;   // 只有死域、沒有屍爆卡時，算在死域的輸出
   G.ncBlast = true;
   let n = 0;
@@ -121,9 +123,9 @@ function ncBoom(b) {
   SFX.play('corpseboom');
 }
 // 一支骨矛
-function ncSpear(x, y, ang, child) {
+function ncSpear(x, y, ang, child, mult) {
   const s = G.skills.bonespear, range = NC_SPEAR_RANGE * (1 + s.b.range) * (1 + 0.06 * tl('bone', 'expand'));
-  G.ncshots.push({ x, y, ang, v: 760, w: 12, left: range, id: 'bonespear', base: BASE_DMG.bonespear, hit: new Set(), pierce: 999, kind: 'spear', first: !child, child, list: [] });
+  G.ncshots.push({ x, y, ang, v: 760, w: 12, left: range, id: 'bonespear', base: BASE_DMG.bonespear * (mult || 1), hit: new Set(), pierce: 999, kind: 'spear', first: !child, child, list: [] });
 }
 
 CLS_HOOK.necro = {
@@ -195,7 +197,7 @@ CLS_HOOK.necro = {
         const a0 = Math.atan2(e.y - P.y, e.x - P.x), fan = S.boneM && ultTick('boneM');
         const angs = fan ? (hasUlt('boneM') ? [-0.4, -0.2, 0, 0.2, 0.4] : [-0.2, 0, 0.2]).map(d => a0 + d) : [a0];
         if (Math.random() < 0.08 * tl('bone', 'specA2')) angs.push(a0 + 0.1);
-        for (const a of angs) ncSpear(P.x + Math.cos(a) * 14, P.y + Math.sin(a) * 14, a, false);
+        for (const a of angs) ncSpear(P.x + Math.cos(a) * 14, P.y + Math.sin(a) * 14, a, false, fan ? 1 + talentEff('boneM') : 1);
         SFX.play('bonespike'); s.cd = cooldown('bonespear'); P.atkT = 0; P.facing = e.x < P.x ? -1 : 1;
       }
     }
@@ -294,7 +296,7 @@ CLS_HOOK.necro = {
         a.hit.add(e);
         const extra = a.id === 'basic' ? 0 : ncExtra(a.id);
         hitEnemy(e, a.base, a.id, false, extra);
-        if (a.id === 'basic' && e.dead && hasUlt('basic') && G.t >= G.ncSoulT) { G.ncSoulT = G.t + 4 / ((1 + ultU('basic').cd) * ultHaste('basic')); ncSummon(e.x, e.y, 'trait'); }
+        if (a.id === 'basic' && e.dead && hasUlt('basic') && G.t >= G.ncSoulT) { G.ncSoulT = G.t + ultTime('basic'); ncSummon(e.x, e.y, 'trait'); }
         if (a.kind === 'spear') {
           a.list.push(e);
           ncVuln(e, 0.03 * tl('bone', 'specB2'));

@@ -112,9 +112,9 @@ function plPillar(x, y, r, base, id, extra) {
   addRing(x, y, 8, r, 0.3, '#ffe9a0', 6);
   return hit;
 }
-function plThrow(ang, main) {
+function plThrow(ang, main, mult) {
   const P = G.P, s = G.skills.judgehammer, out = PL_HAMMER_OUT * (1 + s.b.range) * (1 + 0.06 * tl('verdict', 'expand'));
-  G.plhammers.push({ x: P.x, y: P.y - 20, ang, out, back: false, t: 0, hit: new Set(), first: !!main, orbit: 0, oa: 0, tick: 0, n: 0 });
+  G.plhammers.push({ x: P.x, y: P.y - 20, ang, out, back: false, t: 0, hit: new Set(), first: !!main, mult: mult || 1, orbit: 0, oa: 0, tick: 0, n: 0 });
 }
 
 CLS_HOOK.paladin = {
@@ -186,8 +186,8 @@ CLS_HOOK.paladin = {
         const ang = Math.atan2(e.y - P.y, e.x - P.x);
         plThrow(ang, true);
         if (S.twinhammer && ++G.plThrows >= 3) {
-          G.plThrows = 0;
-          if (hasUlt('twinhammer')) { plThrow(ang - 0.4); plThrow(ang + 0.4); } else plThrow(ang + 0.3);
+          G.plThrows = 0; const tw = 1 + talentEff('twinhammer');
+          if (hasUlt('twinhammer')) { plThrow(ang - 0.4, false, tw); plThrow(ang + 0.4, false, tw); } else plThrow(ang + 0.3, false, tw);
         }
         if (Math.random() < 0.08 * tl('verdict', 'specA2')) G.pldelay.push({ t: 0.15, ang, kind: 'throw' });
         SFX.play('hammer'); P.atkT = 0; P.facing = e.x < P.x ? -1 : 1;
@@ -314,7 +314,7 @@ CLS_HOOK.paladin = {
         h.x += dx / d * sp * 1.2; h.y += dy / d * sp * 1.2;
       }
       if (!hs) continue;
-      const base = BASE_DMG.judgehammer * (h.back && S.hammerM ? 1.5 + S.hammerM.b.dmg + talentEff('hammerM') * 0.5 : 1);
+      const base = BASE_DMG.judgehammer * h.mult * (h.back && S.hammerM ? 1.5 + S.hammerM.b.dmg + talentEff('hammerM') * 0.5 : 1);
       for (const o of G.enemies) {
         if (o.dead || o.under || h.hit.has(o) || Math.hypot(o.x - h.x, o.y - h.y) > 32 + o.r) continue;
         h.hit.add(o); h.n++;
@@ -332,7 +332,7 @@ CLS_HOOK.paladin = {
       z.t += dt; z.tick -= dt; z.pil -= dt;
       if (z.follow) { z.x = P.x; z.y = P.y; }
       const inside = G.enemies.filter(o => !o.dead && !o.under && Math.hypot(o.x - z.x, o.y - z.y) <= z.r + o.r);
-      if (S.sanctM) for (const o of inside) plSlow(o, 0.8, 0.3);
+      if (S.sanctM) for (const o of inside) plSlow(o, 1 - 0.2 * (1 + talentEff('sanctM')), 0.3);
       if (z.tick <= 0 && sz) {
         z.tick += 0.5;
         const base = BASE_DMG.sanctum * (S.sanctM ? 1 + S.sanctM.b.dmg : 1) * (S.holyland ? 1 + S.holyland.b.dmg : 1);

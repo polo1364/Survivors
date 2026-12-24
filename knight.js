@@ -105,8 +105,8 @@ function knHeal(v) { const P = G.P; if (v <= 0 || P.hp >= G.st.maxHp) return; P.
 function knRaw(e, v, id, extra) {
   if (e.dead || e.under) return;
   if (!hitAllowed(e, id)) return;   // 命中隻數上限（和 hitEnemy 同一套）
-  const s = G.skills[id];
-  v *= (1 + (s ? s.b.dmg : 0) + (extra || 0) + talentDmg(id)) * talentHitMult(e, id);
+  const s = G.skills[id], md = G.skills[MOD_DMG[id]];
+  v *= (1 + (s ? s.b.dmg : 0) + (md ? md.b.dmg : 0) + (extra || 0) + talentDmg(id)) * talentHitMult(e, id);
   SFX.play('hit');
   e.hp -= v; e.hurtT = 0;
   if (s) s.dealt += v;
@@ -133,14 +133,14 @@ function knSpiteBurst() {
   G.knspikes.push({ x: P.x, y: P.y, r, t: 0, dur: 0.4 });
   addRing(P.x, P.y, 20, r, 0.4, '#5a8a4a', 10); SFX.play('thorn'); shake(3);
 }
-function knThornR() { const S = G.skills, s = S.thornmail; return (KN_THORN_R + (S.thornM ? 30 : 0)) * G.st.area * (1 + s.b.area) * (1 + 0.06 * tl('thorns', 'expand')); }
-function knQuakeR() { const S = G.skills, s = S.earthquake; return KN_QUAKE_R * G.st.area * (1 + s.b.area) * (S.seismM ? 1.25 + S.seismM.b.area : 1) * (1 + 0.06 * tl('seism', 'expand')); }
+function knThornR() { const S = G.skills, s = S.thornmail; return (KN_THORN_R + (S.thornM ? 30 * (1 + talentEff('thornM')) : 0)) * G.st.area * (1 + s.b.area) * (1 + 0.06 * tl('thorns', 'expand')); }
+function knQuakeR() { const S = G.skills, s = S.earthquake; return KN_QUAKE_R * G.st.area * (1 + s.b.area) * (S.seismM ? 1 + (0.25 + S.seismM.b.area) * (1 + talentEff('seismM')) : 1) * (1 + 0.06 * tl('seism', 'expand')); }
 // 大地震擊（ratio：餘震 0.6、震波 0.5）
 function knQuake(x, y, ratio) {
   const S = G.skills, r = knQuakeR(), ex = knExtra('earthquake'), hit = [];
   for (const o of G.enemies) {
     if (o.dead || o.under || Math.hypot(o.x - x, o.y - y) > r + o.r) continue;
-    hitEnemy(o, BASE_DMG.earthquake * ratio, 'earthquake', false, ex + (o.stun > 0 && hasUlt('heavystep') ? 0.5 * ultA('heavystep') : 0));
+    hitEnemy(o, BASE_DMG.earthquake * ratio, 'earthquake', false, ex + ((o.stun > 0 || !o.rank) && hasUlt('heavystep') ? 0.5 * ultA('heavystep') : 0));
     hit.push(o);
     if (!o.dead) {
       knVuln(o, 0.03 * tl('seism', 'specB2'));
@@ -241,7 +241,7 @@ CLS_HOOK.knight = {
     }
     // 挑釁
     if ((s = S.taunt) && s.cd <= 0) {
-      const r = KN_TAUNT_R * st.area * (1 + s.b.area); let any = false;
+      const r = KN_TAUNT_R * st.area * (1 + s.b.area) * (1 + talentEff('taunt')); let any = false;
       for (const o of G.enemies) {
         if (o.dead || o.rank) continue;
         const d = Math.hypot(o.x - P.x, o.y - P.y);

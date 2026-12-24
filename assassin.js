@@ -9,7 +9,7 @@ Object.assign(BASE_CD, cdAdj({ ambush: 3.2, pblade: 1.5, shadowbury: 8, fangdanc
 // 影襲 44→20（之後調回 28）、旁邊被波及的敵人只受一半；毒刃 10→8、殘影 20→14、普攻 10→9；爆擊傷害的特性 10/15/25% → 5/10/15%。
 // 第二輪：32/48，偏弱，後期輸出只有劍士的一半 → 影襲 20→28、毒刃 8→9、中毒 2→2.5、殘影 14→17、影葬 30→46、毒牙亂舞 18→28；爆擊傷害特性 8/12/20%。
 Object.assign(BASE_DMG, { ambush: 28, pblade: 9, poison: 2.5, miasma: 3, shade: 17, shadowbury: 46, fangdance: 28 });
-const AS_BASIC = 9, AS_RANGE = 64, AS_AMBUSH_RANGE = 260, AS_AMBUSH_R = 60, AS_PBLADE_R = 84, AS_PSN_TIME = 4, AS_SHADE_DIST = 150, AS_SHADE_RANGE = 220;
+const AS_BASIC = 9, AS_RANGE = 64, AS_AMBUSH_RANGE = 260, AS_AMBUSH_R = 60, AS_PBLADE_R = 84, AS_PSN_TIME = 4, AS_SHADE_DIST = 150, AS_SHADE_RANGE = 220, AS_SHADE_WAIT = 2.5;   // AS_SHADE_WAIT：有影陣時，殘影最多等這麼久湊滿 3 個
 const AS_CRITDMG = [0.08, 0.12, 0.20], AS_ASPD = 0.10, AS_DODGE = [0.06, 0.08, 0.10];   // 第三輪：輸出夠了但 48 場死 14 場（生命最少）→ 天生多一點迴避
 //   // 職業特性：爆擊傷害（刺客、影刃、幽夜行者）、固定的攻擊速度
 const AS_VEIL_TIME = 5, AS_VEIL_R = 200, AS_VEIL_SLOW = 0.7, AS_VEIL_DODGE = 0.15;
@@ -59,7 +59,7 @@ Object.assign(ULTS, {
   pblade: { name: '潰毒', desc: '毒刃打中已經中毒的敵人時，直接結算剩餘毒傷的 30%', icon: 'ult_pblade.webp' },
   miasma: { name: '瘴氣', desc: '毒霧裡的敵人緩速 25%', icon: 'ult_miasma.webp' },
   venomM: { name: '三重毒', desc: '中毒可以疊到 3 層', icon: 'ult_venomM.webp' },
-  shade: { name: '影陣', desc: '場上同時有 3 個殘影時，三個殘影一齊突刺，傷害 +50%', icon: 'ult_shade.webp' },
+  shade: { name: '影陣', desc: `殘影最多等 ${AS_SHADE_WAIT} 秒，湊滿 3 個就一齊突刺，傷害 +50%`, icon: 'ult_shade.webp' },
   dashstep: { name: '無蹤', desc: '持續移動 2 秒後，迴避率 +10%；停下來就消失', icon: 'ult_dashstep.webp' },
   shadeM: { name: '影爆', desc: '殘影突刺後爆炸，對半徑 50 內的敵人造成 60% 傷害', icon: 'ult_shadeM.webp' },
 });
@@ -89,7 +89,7 @@ function asPoison(e, full) {
   const S = G.skills, max = asMaxStack(), id = S.pblade ? 'pblade' : 'fangdance', up = S.pblade ? S.pblade.b.burn : 0;
   e.psn = full ? max : Math.min(max, (e.psnT > 0 ? e.psn || 0 : 0) + 1);
   e.psnT = AS_PSN_TIME; e.psnAge = 0; e.psnId = id;
-  e.psnDps = BASE_DMG.poison * (1 + up + (S.venomM ? S.venomM.b.burn : 0)) * (1 + 0.05 * tl('venom2', 'sig'));
+  e.psnDps = BASE_DMG.poison * (1 + up + (S.venomM ? S.venomM.b.burn : 0)) * (1 + 0.05 * tl('venom2', 'sig')) * (S.venomM ? 1 + talentEff('venomM') : 1);
   if (!(e.psnTick > 0)) e.psnTick = 0.5;
   if (tl('venom', 'specB2')) { e.slowK = Math.min(e.slowK && e.slowT > 0 ? e.slowK : 1, 1 - 0.05 * tl('venom', 'specB2')); e.slowT = Math.max(e.slowT || 0, AS_PSN_TIME); }   // 麻痺毒
 }
@@ -141,7 +141,7 @@ function asAddShade(x, y) {
   G.shades.push({ x, y, t: 0, face: P.facing });
   if (hasUlt('shade')) {   // 影陣：同時有 3 個還沒出手的殘影，就一齊突刺
     const wait = G.shades.filter(sh => !sh.done);
-    if (wait.length >= 3) for (const sh of wait) { sh.done = asShadeStab(sh, 1.5) || sh.done; if (sh.done) { sh.t = Math.max(sh.t, 1); sh.next = sh.t + 1; } }
+    if (wait.length >= 3) for (const sh of wait) { sh.done = asShadeStab(sh, 1.5) || sh.done; if (sh.done) { sh.t = 1; sh.next = 2; } }
   }
 }
 
@@ -315,10 +315,10 @@ CLS_HOOK.assassin = {
       const cl = S.clone, stay = cl ? 3 + cl.b.dur : 0;
       for (const sh of G.shades) {
         sh.t += dt; if (sh.stabT !== undefined) sh.stabT += dt;
-        if (!sh.done && sh.t >= 1) { sh.done = true; asShadeStab(sh, 1); sh.next = 2; }
+        if (!sh.done && sh.t >= (hasUlt('shade') ? AS_SHADE_WAIT : 1)) { sh.done = true; sh.t = 1; asShadeStab(sh, 1); sh.next = 2; }
         else if (sh.done && cl && sh.t >= sh.next && sh.t < 1.25 + stay) { sh.next += 1; asShadeStab(sh, (1 + cl.b.dmg) * (1 + talentEff('clone'))); }   // 影分身
       }
-      G.shades = G.shades.filter(sh => sh.t < 1.25 + stay);
+      G.shades = G.shades.filter(sh => !sh.done || sh.t < 1.25 + stay);
     }
     // 連影：延遲的那一刀
     for (const d of G.asechoes) { d.t -= dt; if (d.t <= 0 && !d.done) { d.done = true; const e = asNear(d.x, d.y, 90); if (e) asAmbushHit(e, 0.5 * ultA('ambush'), d.fx, d.fy); } }

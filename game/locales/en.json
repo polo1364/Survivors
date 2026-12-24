@@ -480,6 +480,7 @@
   "出戰時跟在身邊，不攻擊也不會受傷。每局只能帶一隻。": "Follows you on sorties, doesn't attack and can't be hurt. Only one per run.",
   "出戰，越常帶親密度越高。親密度滿了，找": " out on each run; the more you take it, the higher its affinity. When affinity is full, see the ",
   "出戰：": "Sortie: ",
+  "出現在你前方，緩慢走向你": "Appears in front of you and walks slowly toward you",
   "出發": "Depart",
   "出發前可以把這一關調難，換更好的報酬。": "Before departing, you can raise this stage's difficulty for better rewards.",
   "刀之助": "Katana Aid",
@@ -564,6 +565,7 @@
   "劍氣斬對精英怪、小頭目與首領的傷害 +6%": "Aura Slash damage to Elites, Mini-bosses and Bosses +6%",
   "劍氣斬擊殺敵人時，12% 機率立刻冷卻完畢": "When Aura Slash kills an enemy, 12% chance to instantly reset its cooldown",
   "劍氣斬每次以瞄準的方向為前，同時朝前後左右四個方向各放一道": "Aura Slash fires in all four directions at once (front, back, left, right), with your aim as front",
+  "劍氣斬每次以瞄準的方向為前，同時朝左右後三個方向各放一道": "Aura Slash fires forward as usual, plus one extra slash each to the left, right and back",
   "劍氣斬爆擊時在命中處炸開光痕，對半徑 70 內的敵人造成這一擊 20% 的傷害": "When Aura Slash crits, it bursts into a Light Mark at the hit point, dealing 20% of that hit’s damage to enemies within radius 70",
   "劍氣流": "Aura Style",
   "劍氣的寬度 +15%": "Aura Slash width +15%",
@@ -644,7 +646,7 @@
   "厚盾": "Thick Shield",
   "厚積": "Stockpile",
   "厚賜": "Generous Gift",
-  "出現在你前方，緩慢走向你": "Appears in front of you and walks slowly toward you",
+  "原地不動，出現在你前方": "Stays put, appears in front of you",
   "厲鬼": "Vengeful Ghost",
   "又快又多的箭": "Fast, plentiful arrows",
   "又快又密的時光彈": "Fast, dense Time Bolts",
@@ -3392,6 +3394,7 @@
   "被詛咒敵人的易傷": "Cursed enemies' Vulnerability",
   "被詛咒的敵人同時易傷 20%": "Cursed enemies are also Vulnerable (+20% damage taken)",
   "被詛咒的敵人死亡時爆炸，半徑 60，傷害 12": "Cursed enemies explode on death, radius 60, 12 damage",
+  "被詛咒的敵人死亡時爆炸，半徑 60，傷害 12；被爆炸炸死的敵人不會再爆炸": "Cursed enemies explode on death, radius 60, 12 damage; enemies killed by the explosion do not explode",
   "被詛咒選中的敵人易傷 3 秒，受到的所有傷害 +3%": "Enemies hit by Curse are Vulnerable for 3s: +3% damage taken from all sources",
   "被貫穿箭射中的敵人易傷 4 秒，受到的所有傷害 +12%": "Enemies hit by Piercing Arrow are vulnerable for 4s, taking +12% All Damage",
   "被跳電打到的敵人也會緩速；跳電打緩速中的敵人傷害加倍": "Enemies hit by Arc are also slowed; Arc deals double damage to slowed enemies",
@@ -6627,6 +6630,13 @@
           "0",
           "1"
         ]
+      ],
+      [
+        "^有這一系的終極技時，這一系的傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "With any of this branch’s Ultimates, this branch’s damage +{0}",
+        [
+          "0"
+        ]
       ]
     ],
     "朝": [
@@ -6868,6 +6878,15 @@
       [
         "^正在背景下載，還剩 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 張；可以繼續玩$",
         "Downloading in the background, {0} left; you can keep playing",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "殘": [
+      [
+        "^殘影最多等 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒，湊滿 3 個就一齊突刺，傷害 \\+50%$",
+        "Afterimages wait up to {0}s; once 3 are out they all thrust together for +50% damage",
         [
           "0"
         ]

@@ -419,7 +419,7 @@ const CDR_CAP = 0.5, CD_FLOOR = 0.35;
 const DMG_GROWTH = 0.05;
 // 2026-12-04 全職業測試：劍士三輪合計每 48 局只過 7 關，和法師、重騎士一起墊底 → 普攻 12→13、迴旋斬 23→26、劍氣斬 25→28、盾擊 35→39。
 // 2026-12-03 第二輪確認：上次調強後 384 局每 48 局仍只過 8.9 關（平均 11.5）→ 普攻 13→14、迴旋斬 26→28、劍氣斬 28→30、盾擊 39→42、反擊 30→32。
-const BASE_DMG = { basic: 14, whirl: 28, wave: 30, bash: 42, counter: 32, skyblade: 22, tempest: 11 };   // 普攻 9→12（2026-11-29）：改成單體後太弱，12 才能在開場一刀打死苔蘚球
+const BASE_DMG = { basic: 14, whirl: 28, wave: 24, bash: 42, counter: 32, skyblade: 22, tempest: 11 };   // 普攻 9→12（2026-11-29）：改成單體後太弱，12 才能在開場一刀打死苔蘚球
 const NOVA_CD = 8, THORN_CD = 3;   // 聖盾爆發的間隔、荊棘反噬的最短間隔
 // 技能卡。ups 是升級時會抽到的強化項目與普通品階的量。
 const SHIELD_BASH_DMG = 0.2, SHIELD_BASH_KNOCK = 0.3;   // 有裝備盾牌時，重擊變成盾擊的加成
@@ -436,7 +436,7 @@ const SKILLS = {
   counter: { name: '反擊精通', school: '鐵壁流', role: '強化', needs: 'bash', icon: 'icon_counter_mastery.webp', desc: '護盾被打破時，對周圍半徑 120 的敵人造成 32 傷害', ups: { dmg: 0.2, area: 0.1 } },
   // 奧義卡：每個流派的第四張卡。要二轉、天賦點了奧義節點、而且局內持有同流派的主攻卡才會出現。
   hurricane: { name: '颶風斬', school: '旋風流', role: '奧義', needs: 'whirl', icon: 'icon_hurricane.webp', desc: '迴旋斬改為持續 1 秒的旋風，期間每 0.25 秒造成一次傷害，每次為原傷害的 50%', ups: { power: 0.2 } },
-  cross: { name: '十字劍氣', school: '劍氣流', role: '奧義', needs: 'wave', icon: 'icon_cross_wave.webp', desc: '劍氣斬每次以瞄準的方向為前，同時朝前後左右四個方向各放一道', ups: { side: 0.2 } },
+  cross: { name: '十字劍氣', school: '劍氣流', role: '奧義', needs: 'wave', icon: 'icon_cross_wave.webp', desc: '劍氣斬每次以瞄準的方向為前，同時朝左右後三個方向各放一道', ups: { side: 0.2 } },
   will: { name: '鋼鐵意志', school: '鐵壁流', role: '奧義', needs: 'bash', icon: 'icon_steel_will.webp', desc: '身上有護盾時防禦 +20；護盾被打破 3 秒後，直接回復一半的護盾', ups: { def: 4, heal: 0.1 } },
 };
 // 鐵壁流的主攻：沒拿盾牌是「重擊」，有裝備盾牌是「盾擊」（名字和圖示跟著身上的裝備變）。
@@ -687,7 +687,7 @@ function newGame() {
     const w = G.skills.whirl = mkSkill(); G.branchGot.whirl = true;
     if (tl('whirl', 'headstart') >= 2) { w.level = 2; w.b.dmg = 0.2; w.picks.dmg = 0.2; }
   }
-  P.extraShield = 25 * tl('wall', 'headstart');
+  P.extraShield = Math.max(P.extraShield || 0, 25 * tl('wall', 'headstart'));   // 職業的 start 可能已經給過（法師的開場冰甲）
   G.st = computeStats();
   P.hp = G.st.maxHp;
   const lv = Number(params.get('lv')) || (G.trial ? TR().cards || TRIAL_CARDS : 0);   // 試煉：開場先選幾張卡
@@ -714,6 +714,7 @@ function talentDmg(id) {
   if (id === 'basic') return TAL_BASIC * talSum('mastery');
   const b = SKILL_BRANCH[id]; if (!b) return 0;
   let v = BRANCHES[b].main === id ? 0.04 * tl(b, 'mastery') + advOf(id, 'power') : id === 'counter' ? talentEff(id) : 0;
+  if (!ULT_FAST.has(b) && ['main', 'support', 'enhance', 'ult'].some(k => hasUlt(BRANCHES[b][k]))) v += advSum(b, 'ult', ADV_V[1].ultDmg, ADV_V[2].ultDmg);   // 終極技沒有間隔可以縮的流派：改加這一系的傷害
   // 風暴之心：每持有一張旋風流的卡，旋風流的傷害提高。
   if (b === 'whirl' && tl('whirl', 'bmastery')) v += 0.015 * tl('whirl', 'bmastery') * Math.min(4, ['whirl', 'cry', 'whirlM', 'hurricane'].filter(k => G.skills[k]).length);
   return v;
@@ -790,10 +791,12 @@ function cooldown(id) {
   const s = G.skills[id];
   const sup = aidCd(id) * (SKILL_BRANCH[id] && BRANCHES[SKILL_BRANCH[id]].main === id ? 1 - advOf(id, 'tempo') : 1);
   const v = Math.max(BASE_CD[id] * CD_FLOOR, BASE_CD[id] * sup * (1 - afx('charge')) * fzCdMult() * (1 - Math.min(CDR_CAP, s.b.cdr)) / (1 + G.st.atkSpeed));   // 後綴「蓄能」
-  return id === 'basic' ? v : Math.max(v, cooldown('basic'));   // 技能冷卻不能比普攻快
+  return id === 'basic' ? v : Math.max(v, cdFloor(id));
 }
+// 同一招兩次放出去的間隔（冷卻＋吟唱）不能比普攻快。冷卻縮減、天賦可以把冷卻縮到這條線為止。
+function cdFloor(id) { return Math.max(0.05, cooldown('basic') - (castable(id) ? castTime(id) : 0)); }
 // 這一招的冷卻已經到底了（再拿冷卻卡也不會更快）。
-function cdMaxed(id) { return G.skills[id].b.cdr >= CDR_CAP || cooldown(id) <= BASE_CD[id] * CD_FLOOR + 1e-6 || (id !== 'basic' && cooldown(id) <= cooldown('basic') + 1e-6); }
+function cdMaxed(id) { return G.skills[id].b.cdr >= CDR_CAP || cooldown(id) <= BASE_CD[id] * CD_FLOOR + 1e-6 || (id !== 'basic' && cooldown(id) <= cdFloor(id) + 1e-6); }
 const MOD_DMG = { bonespear: 'boneM', judgehammer: 'twinhammer', iai: 'issen', thornmail: 'thornM', wraithbolt: 'wraithM' };   // 這幾張強化卡升級加的傷害，算在它強化的那一招上
 function rollDamage(base, id, forceCrit, extra) {
   const s = G.skills[id], st = G.st, md = G.skills[MOD_DMG[id]];
@@ -828,6 +831,7 @@ function hitStart(id) {
 function hitShown(id) { return hitStart(id) + hitMore(id); }
 // 真正的上限：多發的招，每多一發就多一個名額，不然多出來的那發會打不到人。
 function hitCap(id) {
+  if (id === 'curse') return hitBase(id) + hitMore(id);   // 詛咒只有「爆炸」會佔名額：蔓延多選的目標數不能連爆炸能炸到的隻數一起加
   const s = G.skills[id], shots = s && id !== 'chain' && !HIT_NAMED[id] ? (s.b.count || 0) + (id === 'wave' && G.skills.cross ? 3 : 0) : 0;
   return Math.max(hitBase(id), hitStart(id)) + hitMore(id) + shots;
 }
@@ -1777,7 +1781,7 @@ function updateCasts(dt) {
     if (!castable(id)) continue;
     if (s.castT === undefined) {
       if (s.pcd !== undefined && s.pcd <= 0 && s.cd > 0) { s.firedAt = G.t; s.castRdy = s.cd < cooldown(id) * 0.5; }   // 剛放出去
-      if (s.firedAt !== undefined) { const gap = s.firedAt + cooldown('basic') - G.t; if (gap > 0 && s.cd < gap) s.cd = gap; }
+      if (s.firedAt !== undefined) { const gap = s.firedAt + (s.castRdy ? cooldown('basic') : cdFloor(id)) - G.t; if (gap > 0 && s.cd < gap) s.cd = gap; }
       if (s.castRdy || s.cd > dt + 1e-9) { s.pcd = s.cd; continue; }   // 有些技能自己還會再扣一次 dt，所以差一幀就先開始吟唱
       s.castT = 0; s.castDur = castTime(id);
     }
@@ -1958,8 +1962,8 @@ function updateSkills(dt) {
       const dirs = S.cross ? 4 : 1, sideExtra = S.cross ? S.cross.b.side + talentEff('cross') : 0;
       for (let k = 0; k < dirs; k++) {
         const a = ang + k * Math.PI / 2;
-        for (let i = 0; i < n; i++) {
-          const off = (i - (n - 1) / 2) * w * 0.75;
+        for (let i = 0; i < (k ? 1 : n); i++) {   // 劍氣數量只加在正前方
+          const off = k ? 0 : (i - (n - 1) / 2) * w * 0.75;
           G.waves.push({ x: P.x - Math.sin(a) * off, y: P.y + Math.cos(a) * off, ang: a, left: gr, range: gr, w: gw, pierce: giant || !!S.waveM, base: BASE_DMG.wave, giant, boom: crit && hasUlt('charge'), crit, extra: extra + (k ? sideExtra : 0), hit: new Set() });
         }
       }
@@ -2004,7 +2008,7 @@ function hasUlt(id) { return !!(G.skills[id] && G.skills[id].ult); }
 // 冷卻分兩種：ULT_EVERY 是「每第幾下觸發」的招，升級後更常觸發，最快每一下都觸發；
 // ULT_TIME 是有自己秒數的招，升級後秒數變短，不會短過 ULT_TIME_MIN。其餘的終極技每次都跟著技能發動，沒有冷卻可以縮，只會抽到範圍。
 const ULT_EVERY = { basic: 4, whirlM: 3, wave: 5 };
-const ULT_TIME = { wall: NOVA_CD, counter: THORN_CD }, ULT_TIME_MIN = { wall: 1, counter: 0.5 };
+const ULT_TIME = { basic: 0, wall: NOVA_CD, counter: THORN_CD }, ULT_TIME_MIN = { basic: 0, wall: 1, counter: 0.5 };   // basic：只有死靈法師的普攻終極技用秒數（necro.js）
 const ULT_UP = { area: 0.12, cd: 0.15 }, ULT_UP_WEIGHT = 0.5;
 function ultU(id) { const sk = G.skills[id]; if (!sk.u) sk.u = { area: 0, cd: 0, lv: 1 }; return sk.u; }
 function ultA(id) { const sk = G.skills[id]; return 1 + (sk && sk.u ? sk.u.area : 0); }                 // 範圍倍率
@@ -2014,8 +2018,9 @@ function ultEvery(id) { return Math.max(1, ULT_EVERY[id] / ((1 + ultU(id).cd) * 
 function ultTick(id) { const sk = G.skills[id], n = ultEvery(id); sk.acc = (sk.acc || 0) + 1; if (sk.acc < n - 1e-6) return false; sk.acc = Math.min(sk.acc - n, n - 1); return true; }
 function ultCdMaxed(id) { return ULT_EVERY[id] ? ultEvery(id) <= 1 : ULT_TIME[id] ? ultTime(id) <= ULT_TIME_MIN[id] : true; }
 // 這些終極技的效果沒有範圍可以放大（例如機率、層數、緩速幅度），抽到「範圍」等於白抽。
-const ULT_NOAREA = new Set('multi frostM killM miasma venomM shade dashstep calm iaiM stopfield stasisM accelM gravity riftM raise corpse corpseM holyshock twinhammer refuge combo qiball stomp thornmail thornM ironhoof contagion hexM wraithbolt wraithM fester mireM backhook hookM coinshot plunder coinM mgturret grenade mine droneM enchslash enchM quicken riftgate quakeslash boneM hooksweep sbwave risesword'.split(' '));
-function ultUpKeys(id) { const k = []; if (!ULT_NOAREA.has(id)) k.push('area'); if (!ultCdMaxed(id)) k.push('cd'); return k; }
+const ULT_NOAREA = new Set('multi frostM killM miasma venomM shade dashstep calm iaiM stopfield stasisM accelM gravity riftM raise corpse corpseM holyshock twinhammer refuge combo qiball stomp thornmail thornM ironhoof contagion hexM wraithbolt wraithM fester mireM backhook hookM coinshot plunder coinM mgturret grenade mine droneM enchslash enchM quicken riftgate quakeslash boneM hooksweep sbwave risesword resonance'.split(' '));
+const ULT_BASIC_NOAREA = new Set(['assassin', 'bladesaint', 'chrono', 'engineer', 'necro', 'spellblade', 'thief', 'warlock']);   // 這些職業的普攻終極技沒有範圍，或放大了也打不到更多人
+function ultUpKeys(id) { const k = []; if (!(id === 'basic' ? ULT_BASIC_NOAREA.has(heroClass()) : ULT_NOAREA.has(id))) k.push('area'); if (!ultCdMaxed(id)) k.push('cd'); return k; }
 function rollUltUp(id) {
   const tier = rollTier(), mult = tier === 5 ? 2.5 : TIERS[tier].mult;
   const keys = ultUpKeys(id).length ? ultUpKeys(id) : ['area'], key = keys[Math.floor(Math.random() * keys.length)];
@@ -4085,7 +4090,7 @@ function snapshotRun() {
   for (const k of RUN_FIELDS) s[k] = G[k];
   s.banished = [...G.banished];
   if (G.afxT) s.fzRe = [G.afxT.re2 ? 1 : 0, G.afxT.re3 ? 1 : 0];   // 輪迴、贖命用過沒
-  s.enemies = G.enemies.filter(e => !e.dead).map(e => ({ k: e.kind, x: Math.round(e.x), y: Math.round(e.y), hp: r1(e.hp), m: r1(e.maxHp), e: e.elite ? 1 : 0, x2: e.exp }));
+  s.enemies = G.enemies.filter(e => !e.dead).map(e => ({ k: e.kind, x: Math.round(e.x), y: Math.round(e.y), hp: Math.max(0.1, r1(e.hp)), m: r1(e.maxHp), e: e.elite ? 1 : 0, x2: e.exp }));
   // 寶箱已經付錢打開、正在三選一的時候離開：回來要再讓玩家選一次。
   s.chestPick = cardCtx === 'chest' && (mode === 'cards' || (mode === 'modal' && panelReturn === 'cards'));
   return s;
@@ -4108,7 +4113,7 @@ function restoreRun(s) {
   for (const e of s.enemies) {
     if (!ENEMIES[e.k]) continue;
     const n = spawnEnemy(e.k, e.x, e.y, !!e.e);
-    n.hp = e.hp; n.maxHp = e.m; n.exp = e.x2;
+    n.hp = Math.max(0.1, e.hp); n.maxHp = e.m; n.exp = e.x2;
     if (n.rank) G.boss = n;
   }
   Object.assign(P, s.P);   // 等級會影響數值，要先放回去再算

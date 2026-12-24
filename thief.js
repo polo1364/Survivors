@@ -109,21 +109,24 @@ function thCoinHit(c, e) {
 function thTrapGo(t, first) {
   const S = G.skills, s = S.beartrap;
   if (!s || t.done) return;
-  t.done = true;
   const ex = thExtra('beartrap'), r = TH_TRAP_R * G.st.area * (1 + s.b.area) * (1 + 0.06 * tl('trap', 'expand'));
   const list = S.trapM || !first ? thNear(t.x, t.y, r) : [];
+  if (!first && !list.length) return;   // 連環引爆時旁邊沒有敵人的陷阱留著，不要白白炸掉
+  t.done = true;
   if (first && !list.includes(first)) list.unshift(first);
   // 「攻擊目標」卡：沒有精通時，也多傷到旁邊最近的幾隻。
   if (first && !S.trapM) list.push(...thNear(t.x, t.y, r).filter(o => o !== first).sort((a, b) => Math.hypot(a.x - t.x, a.y - t.y) - Math.hypot(b.x - t.x, b.y - t.y)).slice(0, hitMore('beartrap')));
+  if (!first) { list.sort((a, b) => Math.hypot(a.x - t.x, a.y - t.y) - Math.hypot(b.x - t.x, b.y - t.y)); list.length = Math.min(list.length, hitCap('beartrap')); G.hitFree = true; }   // 連環引爆的每個陷阱各算各的名額
   const k = first ? 1 : 1 + (S.chaintrap ? S.chaintrap.b.dmg : 0) * (1 + talentEff('chaintrap'));
   for (const o of list) {
     const main = o === first;
-    hitEnemy(o, BASE_DMG.beartrap * (main ? 1 : (1 + (S.trapM ? S.trapM.b.dmg : 0))) * k, 'beartrap', false, ex);
+    hitEnemy(o, BASE_DMG.beartrap * (main ? 1 : (1 + (S.trapM ? S.trapM.b.dmg : 0)) * (1 + (S.trapM ? talentEff('trapM') : 0))) * k, 'beartrap', false, ex);
     if (o.dead) continue;
     thVuln(o, 0.03 * tl('trap', 'specB2'));
     if (main) stunEnemy(o, 1.5); else if (hasUlt('trapM')) stunEnemy(o, 0.8 * ultA('trapM'));
     if (main && hasUlt('beartrap')) o.thBleed = { t: 4, tick: 1, dps: BASE_DMG.beartrap * 0.2 * ultA('beartrap') };
   }
+  G.hitFree = false;
   if (s.cd > 0 && tl('trap', 'haste')) s.cd = Math.max(0, s.cd - cooldown('beartrap') * 0.01 * tl('trap', 'haste') * Math.min(10, list.length));
   addRing(t.x, t.y, 6, S.trapM || !first ? r : 26, 0.3, '#b08a5a', 6); addParts(t.x, t.y - 6, 8, '#c8ccd0', 200, 0.35, 4);
   if (typeof BattleCanvas !== 'undefined') addFx('fx_thief_0.webp', t.x, t.y, 86, 0, 0.25, false, 0, 'beartrap');
@@ -221,7 +224,7 @@ CLS_HOOK.thief = {
       const moon = s.ult && ultTick('hooksweep');
       const back = S.backhook ? (hasUlt('backhook') ? 1 : 0.5 + S.backhook.b.far) * (1 + talentEff('backhook')) : 0;
       const chain = S.chainhook ? 2 + S.chainhook.b.count : 0;
-      const o = { id: 'hooksweep', dmg: BASE_DMG.hooksweep * (1 + (S.hookM ? S.hookM.b.dmg : 0)), range, pierce: Infinity, back, chain, v: 640 };
+      const o = { id: 'hooksweep', dmg: BASE_DMG.hooksweep * (1 + (S.hookM ? S.hookM.b.dmg : 0)) * (n > 3 ? 1 + talentEff('hookM') : 1), range, pierce: Infinity, back, chain, v: 640 };
       if (moon) { const m = Math.max(10, n * 3); for (let i = 0; i < m; i++) thHook(G.thDir + i / m * Math.PI * 2, o); }
       else for (let i = 0; i < n; i++) thHook(G.thDir + (i - (n - 1) / 2) * TH_HOOK_FAN, o);
       SFX.play('hook'); P.atkT = 0;
@@ -333,7 +336,7 @@ CLS_HOOK.thief = {
         }
       }
       if (t.t < 0.35 || !st2) continue;
-      for (const o of G.enemies) { if (o.dead || o.under || Math.hypot(o.x - t.x, o.y - t.y) > 20 + o.r) continue; thTrapGo(t, o); break; }
+      for (const o of G.enemies) { if (o.dead || o.under || Math.hypot(o.x - t.x, o.y - t.y) > 20 * (1 + st2.b.area) + o.r) continue; thTrapGo(t, o); break; }
     }
     for (const d of G.thdelay) { d.t -= dt; if (d.t <= 0 && !d.fired) { d.fired = true; thTrapGo(d.trap, null); } }
     G.thdelay = G.thdelay.filter(d => !d.fired);

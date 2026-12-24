@@ -8,7 +8,8 @@
 Object.assign(BASE_CD, cdAdj({ curse: 1.5, wraithbolt: 1.8, mire: 6, allcurse: 8, ghostgate: 10, cursefield: 16 }));
 // 2026-12-02 機器人第一輪：35/48（第 1 關 4/8、第 6 關 4/8），和劍士（35）同一個範圍，定案。
 // 2026-12-04 帶後綴的全職業測試：咒術師第 2～6 關 80 局只過 21 關（平均 34），沒後綴時也墊底 → 普攻 11→12、詛咒 8→9、怨靈彈 18→20、泥沼 7→8、鬼門 8→9。
-Object.assign(BASE_DMG, { curse: 9, wraithbolt: 20, mire: 8, ghostgate: 9 });
+// 2026-12-24 各流派模擬：瘟疫流三轉輸出是中位數的十幾倍以上 → 詛咒 9→6，詛咒爆炸炸死的敵人不再接著爆炸。
+Object.assign(BASE_DMG, { curse: 6, wraithbolt: 20, mire: 8, ghostgate: 9 });
 const WL_BASIC = 12, WL_RANGE = 330, WL_CURSE_RANGE = 380, WL_CURSE_T = 5, WL_CURSE = BASE_DMG.curse;
 const WL_STACK = [1, 3, 3], WL_SPREAD_R = [140, 200, 220], WL_CURSE_JOB = [0, 0, 0.20], WL_AREA = [0, 0.05, 0.10], WL_CAST = [0, 0, 0.10];
 const WL_BOLT_R = 50, WL_MIRE_R = 100, WL_MIRE_T = 5, WL_FIELD_TIME = 5, WL_FIELD_R = 200;
@@ -17,7 +18,7 @@ Object.assign(SKILLS, {
   // ---- 瘟疫流 ----
   curse: { name: '詛咒', school: '瘟疫流', role: '主攻', icon: 'icon_warlock_s00.webp', desc: `每 ${BASE_CD.curse} 秒詛咒最近的 2 個敵人：每秒 ${WL_CURSE} 傷害，持續 ${WL_CURSE_T} 秒`, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5, crit: 0.05 } },
   contagion: { name: '蔓延', school: '瘟疫流', role: '輔助', needs: 'curse', icon: 'icon_warlock_s01.webp', desc: '每次詛咒額外多選 1 個敵人', ups: { count: 1 } },
-  hexM: { name: '瘟疫精通', school: '瘟疫流', role: '強化', needs: 'curse', icon: 'icon_warlock_s02.webp', desc: '被詛咒的敵人死亡時爆炸，半徑 60，傷害 12', ups: { dmg: 0.1 } },
+  hexM: { name: '瘟疫精通', school: '瘟疫流', role: '強化', needs: 'curse', icon: 'icon_warlock_s02.webp', desc: '被詛咒的敵人死亡時爆炸，半徑 60，傷害 12；被爆炸炸死的敵人不會再爆炸', ups: { dmg: 0.1 } },
   doom: { name: '災厄', school: '瘟疫流', role: '奧義', needs: 'curse', icon: 'icon_warlock_s03.webp', desc: '被詛咒的敵人同時易傷 20%', farLabel: '被詛咒敵人的易傷', ups: { far: 0.03 } },
   // ---- 怨靈流 ----
   wraithbolt: { name: '怨靈彈', school: '怨靈流', role: '主攻', icon: 'icon_warlock_s10.webp', desc: `放出自動追蹤敵人的慢速彈，命中時對半徑 ${WL_BOLT_R} 內的敵人造成 ${BASE_DMG.wraithbolt} 傷害，冷卻 ${BASE_CD.wraithbolt} 秒`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, crit: 0.05 } },
@@ -90,7 +91,9 @@ function wlCurse(e, src, n) {
 // 詛咒爆炸（瘟疫精通）
 function wlHexBoom(x, y) {
   const S = G.skills, r = 60 * G.st.area * (1 + 0.06 * tl('hex', 'expand'));
+  G.wlInBoom = true;
   for (const o of wlNear(x, y, r)) { hitEnemy(o, 12 * (1 + S.hexM.b.dmg) * (1 + talentEff('hexM')), 'curse', false, wlExtra('curse')); if (hasUlt('hexM') && !o.dead) wlCurse(o, 'curse'); }
+  G.wlInBoom = false;
   addRing(x, y - 8, r * 0.2, r, 0.3, '#a060d8', 7); addParts(x, y - 10, 10, '#c890f0', 220, 0.4, 4);
   SFX.play('hexburst');
 }
@@ -111,7 +114,7 @@ function wlBoltHit(b, e) {
   const s = S.wraithbolt, big = b.kind === 'big';
   const r = WL_BOLT_R * st.area * (1 + s.b.area) * (1 + 0.06 * tl('wraith', 'expand')) * (big ? 2 : 1);
   const hit = wlNear(e.x, e.y, r);
-  for (const o of hit) { hitEnemy(o, BASE_DMG.wraithbolt * (big ? 2 : 1), 'wraithbolt', false, wlExtra('wraithbolt')); if (!o.dead) wlVuln(o, 0.03 * tl('wraith', 'specB2')); }
+  for (const o of hit) { hitEnemy(o, BASE_DMG.wraithbolt * (big ? 2 : 1) * (b.hit.size > 1 ? 1 + talentEff('wraithM') : 1), 'wraithbolt', false, wlExtra('wraithbolt')); if (!o.dead) wlVuln(o, 0.03 * tl('wraith', 'specB2')); }
   if (s.cd > 0 && tl('wraith', 'haste')) s.cd = Math.max(0, s.cd - cooldown('wraithbolt') * 0.01 * tl('wraith', 'haste') * Math.min(10, hit.length));
   if (S.grudge) {
     const k = (0.30 + S.grudge.b.far) * (1 + talentEff('grudge'));
@@ -120,7 +123,7 @@ function wlBoltHit(b, e) {
   addRing(e.x, e.y - 10, 6, r, 0.3, '#8ae0e8', 6); addParts(e.x, e.y - 14, 8, '#c8f4f8', 200, 0.35, 4);
   SFX.play('wraith');
 }
-function wlMireR(s) { const S = G.skills; return WL_MIRE_R * G.st.area * (1 + s.b.area) * (S.mireM ? 1.25 + S.mireM.b.area : 1) * (1 + 0.06 * tl('bog', 'expand')) * (1 + 0.05 * tl('bog2', 'sig')); }
+function wlMireR(s) { const S = G.skills; return WL_MIRE_R * G.st.area * (1 + s.b.area) * (S.mireM ? 1 + (0.25 + S.mireM.b.area) * (1 + talentEff('mireM')) : 1) * (1 + 0.06 * tl('bog', 'expand')) * (1 + 0.05 * tl('bog2', 'sig')); }
 function wlPlaceMire(x, y) {
   const S = G.skills, s = S.mire, cap = S.rotmire ? 3 : 2;
   const dur = (WL_MIRE_T + s.b.dur) * (S.rotmire ? 2 : 1);
@@ -172,7 +175,7 @@ CLS_HOOK.warlock = {
     for (const o of G.enemies) { if (o === e || o.dead || o.under) continue; const d = Math.hypot(o.x - e.x, o.y - e.y) + (wlCursed(o) ? 60 : 0); if (d < bd) { bd = d; best = o; } }
     if (best) { wlCurse(best, e.wlC.id, P.job >= 1 ? e.wlC.n : 1); G.wlpops.push({ spread: true, x1: e.x, y1: e.y, x2: best.x, y2: best.y, t: 0 }); }
     e.wlC = null;
-    if (S.hexM) G.wlbooms.push({ x: e.x, y: e.y, t: -0.1 });   // 排進佇列，下一格才炸（連鎖時不會一口氣遞迴到底）
+    if (S.hexM && !G.wlInBoom) G.wlbooms.push({ x: e.x, y: e.y, t: -0.1 });   // 排進佇列，下一格才炸；被爆炸炸死的不再爆
   },
   skills(dt) {
     const P = G.P, S = G.skills, st = G.st;
@@ -205,8 +208,8 @@ CLS_HOOK.warlock = {
     // 怨靈彈；厲鬼每第 4 發變大
     if ((s = S.wraithbolt) && s.cd <= 0 && (e = nearest(460))) {
       const ang = Math.atan2(e.y - P.y, e.x - P.x);
-      const big = hasUlt('wraithbolt') && ++G.wlBoltN >= Math.max(1, 4 / ultHaste('wraithbolt'));
-      if (big) G.wlBoltN = 0;
+      const big = hasUlt('wraithbolt') && ++G.wlBoltN >= 4 / ultHaste('wraithbolt') - 1e-6;
+      if (big) G.wlBoltN -= 4 / ultHaste('wraithbolt');   // 留下零頭，加快一點點也算數
       wlBolt(P.x, P.y - 24, ang, big ? 'big' : 'bolt', e);
       if (Math.random() < 0.08 * tl('wraith', 'specA2')) wlBolt(P.x, P.y - 24, ang + 0.5, 'bolt', null);
       SFX.play('wraith'); s.cd = cooldown('wraithbolt'); P.atkT = 0; P.facing = e.x < P.x ? -1 : 1;
@@ -273,7 +276,7 @@ CLS_HOOK.warlock = {
   tick(dt) {
     const P = G.P, S = G.skills, st = G.st;
     // 詛咒結算
-    const base = wlTickBase();
+    const base = wlTickBase() * (S.contagion ? 1 + talentEff('contagion') / 3 : 1);   // 蔓延多選的那一個，占 3 個裡的 1 個
     for (const o of G.enemies) {
       const c = o.wlC;
       if (!c || o.dead) continue;

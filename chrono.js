@@ -82,7 +82,7 @@ function chCast() {
 }
 function chField(e, s) {
   const st = G.st, r = CH_FIELD_R * st.area * (1 + s.b.area) * (1 + 0.06 * tl('stasis', 'expand'));
-  const dur = CH_FIELD_TIME + (G.skills.stasisM ? 1 + G.skills.stasisM.b.dur : 0) + s.b.dur;
+  const dur = CH_FIELD_TIME + (G.skills.stasisM ? (1 + G.skills.stasisM.b.dur) * (1 + talentEff('stasisM')) : 0) + s.b.dur;
   const f = { x: e.x, y: e.y, r, t: 0, dur, tick: 0.5, stilled: false, hits: 0 };
   G.chfields.push(f);
   if (G.skills.freezeT) for (const o of G.enemies) if (!o.dead && Math.hypot(o.x - f.x, o.y - f.y) <= r + o.r) stunEnemy(o, (2 + G.skills.freezeT.b.dur) * (1 + talentEff('freezeT')));
@@ -90,7 +90,7 @@ function chField(e, s) {
 }
 function chRift(e) {
   const S = G.skills, s = S.riftgate, st = G.st, bh = S.blackhole ? 1 + (0.5 + S.blackhole.b.area) * (1 + talentEff('blackhole')) : 1;
-  G.chrifts.push({ x: e.x, y: e.y, t: 0, delay: 1.5, r: CH_RIFT_R * st.area * (1 + s.b.area) * (1 + 0.06 * tl('rift', 'expand')) * (1 + 0.05 * tl('rift2', 'sig')) * bh, pull: (CH_PULL_R + (S.gravity ? S.gravity.b.area * CH_PULL_R : 0)) * st.area * bh });
+  G.chrifts.push({ x: e.x, y: e.y, t: 0, delay: 1.5, r: CH_RIFT_R * st.area * (1 + s.b.area) * (1 + 0.06 * tl('rift', 'expand')) * (1 + 0.05 * tl('rift2', 'sig')) * bh, pull: CH_PULL_R * (1 + (S.gravity ? S.gravity.b.area : 0)) * (1 + (S.gravity ? talentEff('gravity') : 0)) * st.area * bh });
 }
 function chBurst(x, y, r, base) {
   let n = 0;
@@ -167,7 +167,7 @@ CLS_HOOK.chrono = {
         const burst = S.accelM && s.n % 10 === 0, ang0 = Math.atan2(e.y - P.y, e.x - P.x);
         const angs = burst ? (hasUlt('accelM') ? Array.from({ length: 8 + S.accelM.b.count }, (_, i) => ang0 + i / (8 + S.accelM.b.count) * Math.PI * 2) : Array.from({ length: 4 + S.accelM.b.count }, (_, i) => ang0 + (i - (3 + S.accelM.b.count) / 2) * 0.16)) : [ang0];
         if (Math.random() < 0.08 * tl('accel', 'specA2')) angs.push(ang0 + 0.12);
-        for (const a of angs) G.chorbs.push({ x: P.x + Math.cos(a) * 14, y: P.y + Math.sin(a) * 14, ang: a, v: 720, w: 10, left: range * 1.1, id: 'timebolt', base: BASE_DMG.timebolt, hit: new Set(), pierce: s.b.pierce, big: true });
+        for (const a of angs) G.chorbs.push({ x: P.x + Math.cos(a) * 14, y: P.y + Math.sin(a) * 14, ang: a, v: 720, w: 10, left: range * 1.1, id: 'timebolt', base: BASE_DMG.timebolt * (burst ? 1 + talentEff('accelM') : 1), hit: new Set(), pierce: s.b.pierce, big: true });
         SFX.play('timebolt'); s.cd = chCast() ? 0.05 : cooldown('timebolt'); P.atkT = 0; P.facing = e.x < P.x ? -1 : 1;
       }
     }
@@ -284,7 +284,7 @@ CLS_HOOK.chrono = {
         if (o.dead || o.under || o.rank) continue;
         const dx = r.x - o.x, dy = r.y - o.y, d = Math.hypot(dx, dy);
         if (d > r.pull + o.r || d < 6) continue;
-        const k = Math.min(d, 150 * (1 + gv.b.area) * dt); o.x += dx / d * k; o.y += dy / d * k;
+        const k = Math.min(d, 150 * (1 + gv.b.area) * (1 + talentEff('gravity')) * dt); o.x += dx / d * k; o.y += dy / d * k;
         if (hasUlt('gravity')) chSlow(o, 0.6, 0.3);
         if (S.blackhole) chVuln(o, 0.20, 1);
       }
