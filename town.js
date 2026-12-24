@@ -874,7 +874,7 @@ function smithFuse(it) {
   const afs = itemAffixes(it);
   if (!afs.length) return '<div class="refine"><b>後綴合成</b><br><small>這件裝備沒有後綴。稀有以上的裝備才有。</small></div>';
   const done = afs.find(a => a.fz);
-  if (done) return `<div class="refine"><b>後綴合成</b><br>已經合成出「<b>✦ ${done.fz}</b>」，這件不能再合成。</div>`;
+  if (done) return `<div class="refine"><b>後綴合成</b><br>已經合成出「<b>★ ${done.fz}</b>」，這件不能再合成。</div>`;
   const ai = afs[bag.fz.ai] ? bag.fz.ai : 0, A = afs[ai];
   const mat = findItem(bag.fz.mat), mafs = mat && feedOk(it, mat) ? itemAffixes(mat) : [], mi = mafs[bag.fz.mi] ? bag.fz.mi : 0, B = mafs[mi];
   const chip = (a, act, i, on) => `<button class="fz-c ${on ? 'on' : ''}" data-act="${act}" data-arg="${i}" style="--c:${AFFIX[a.id].color}">${AFFIX[a.id].name}</button>`;
@@ -884,7 +884,7 @@ function smithFuse(it) {
       : `<button class="rs-s ${bag.pick === 'fuse' ? 'pick' : ''}" data-act="bag-fzpick">＋</button><small>${bag.pick === 'fuse' ? '在左邊點一件有後綴的裝備。' : '放一件有後綴的裝備，任何部位都行。'}</small>`}</div>`;
   if (B) {
     const r = fuseOf(A.id, B.id), rate = fuseRate(it, A.id, mat, B.id), cost = fuseCost(it), ok = SAVE.gold >= cost && SAVE.stones >= FUSE_STONES;
-    h += `<div class="fz-out"><b>${AFFIX[A.id].name} ＋ ${AFFIX[B.id].name} ➜ ✦ ${r.name}</b><br>${r.text}</div>
+    h += `<div class="fz-out"><b>${AFFIX[A.id].name} ＋ ${AFFIX[B.id].name} ➜ ★ ${r.name}</b><br>${r.text}</div>
       成功率 ${Math.round(rate * 100)}%${it.fzFail ? `（失敗過 ${it.fzFail} 次）` : ''}　費用 ${cost} 金幣＋精煉石 ${FUSE_STONES} 顆<br><small>失敗時這一件不變、下次 +${FUSE_FAIL * 100}%；材料不論成敗都會消失。</small><br>
       <button class="btn small sel" data-act="bag-fuse" ${ok ? '' : 'disabled'}>${ok ? '合成' : SAVE.stones < FUSE_STONES ? '精煉石不夠' : '金幣不夠'}</button>`;
   }
@@ -926,7 +926,7 @@ function bagAct(act, arg) {
     const mat = findItem(bag.fz.mat), afs = itemAffixes(it), ai = afs[bag.fz.ai] ? bag.fz.ai : 0, mi = mat && itemAffixes(mat)[bag.fz.mi] ? bag.fz.mi : 0;
     const r = fuseItem(it, ai, mat, mi), done = r === 'ok' || r === 'fail';
     SFX.play(r === 'ok' ? 'refineok' : r === 'fail' ? 'refinefail' : 'click');
-    bag.msg = r === 'ok' ? `<b class="yes">合成成功！得到「✦ ${afs[ai].fz}」</b>` : r === 'fail' ? '<b class="no">合成失敗…材料消失了，這一件沒變</b>' : r;
+    bag.msg = r === 'ok' ? `<b class="yes">合成成功！得到「★ ${afs[ai].fz}」</b>` : r === 'fail' ? '<b class="no">合成失敗…材料消失了，這一件沒變</b>' : r;
     if (done) { bag.fz.mat = 0; bag.pick = ''; }
     writeSave(); openBag();
     if (done) refineFx(r, it, { text: r === 'ok' ? '合成成功' : '合成失敗', em: r === 'ok' ? afs[ai].fz : '' });
@@ -1378,7 +1378,7 @@ function diffText(k, d) {
 function richTip(o) {
   const bar = p => `<span class="tx-mini"><i style="width:${Math.max(4, Math.min(100, p))}%"></i></span>`;
   // 詞條拆成「名稱」和「數值」兩段：數值做成小牌子靠右對齊，一眼掃得到；負的數值是紅牌。
-  const cut = t => { const fine = t.startsWith('✦ '), m = splitStat(fine ? t.slice(2) : t); return m[1] && !/[<（]/.test(m[0]) ? `<span class="tx-t">${fine ? '<s>✦</s>' : ''}${m[0]}</span><b class="tx-v ${/^[−-]/.test(m[1]) ? 'neg' : ''}">${m[1]}</b>` : `<span class="tx-t">${t}</span>`; };
+  const cut = t => { const fine = t.startsWith('★ '), m = splitStat(fine ? t.slice(2) : t); return m[1] && !/[<（]/.test(m[0]) ? `<span class="tx-t">${fine ? '<s>★</s>' : ''}${m[0]}</span><b class="tx-v ${/^[−-]/.test(m[1]) ? 'neg' : ''}">${m[1]}</b>` : `<span class="tx-t">${t}</span>`; };
   const rows = (o.rows || []).map(r => `<div class="tx-row ${r.cls || ''}"><i></i><span class="tx-c">${r.cls === 'none' ? r.text : cut(r.text)}</span>${r.pct !== undefined ? bar(r.pct) : '<span></span>'}<em>${r.note || (r.pct !== undefined ? Math.round(r.pct) + '%' : '')}</em></div>`).join('');
   return `<div class="tx" style="--q:${o.color || '#998c7a'}"><div class="tx-head"><div class="tx-ico">${o.icon || ''}${o.stars ? `<span class="tx-stars">${'★'.repeat(o.stars)}</span>` : ''}</div>
     <div class="tx-name"><b>${o.title}</b><small>${o.sub || ''}</small></div>${o.badge ? `<div class="tx-badge"><b>${o.badge[0]}</b><small>${o.badge[1]}</small></div>` : ''}</div>`
@@ -1407,7 +1407,7 @@ function itemTip(it) {
   if (base.trait) rows.push({ text: statText(base.trait, equipTrait(it)), note: '特性' + (rfN('trait') ? '・' + rfN('trait') : '') });
   if (base.extra) { const s = statText(base.extra, equipExtra(it)); rows.push({ text: s, note: '專屬' + (rfN('extra') ? '・' + rfN('extra') : ''), cls: 'gold' }); }
   if (it.prefix) rows.push({ text: `${ATTR_NAMES[it.prefix]} +${it.prefixV}`, note: '前綴' });
-  itemLines(it).forEach((l, i) => rows.push({ text: (l.p >= FINE_ROLL ? '✦ ' : '') + lineText(l), pct: l.p * 100, cls: l.p >= FINE_ROLL ? 'fine' : '', note: rfN(i) ? `${Math.round(l.p * 100)}%・${rfN(i)}` : undefined }));
+  itemLines(it).forEach((l, i) => rows.push({ text: (l.p >= FINE_ROLL ? '★ ' : '') + lineText(l), pct: l.p * 100, cls: l.p >= FINE_ROLL ? 'fine' : '', note: rfN(i) ? `${Math.round(l.p * 100)}%・${rfN(i)}` : undefined }));
   if (!rows.length) rows.push({ text: '沒有附加詞條（品階越高、詞條越多；起始裝備一條都沒有）', cls: 'none' });
   const secs = [];
   if (base.job3) {

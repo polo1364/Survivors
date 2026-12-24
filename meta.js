@@ -1847,7 +1847,7 @@ function lineText(l) { return l.k.startsWith('attr:') ? `${ATTR_NAMES[l.k.slice(
 function equipScore(it) {
   return Math.round(10 * it.tier * Q[it.q].mult * it.roll * (BASE_BY_ID[it.base].power || 1) * RANK_POWER[itemRank(it) - 1] + it.lines.reduce((a, l) => a + 1 + 3 * l.p, 0) + itemAffixes(it).reduce((a, x) => a + 4 + 6 * x.p + (x.fz ? 12 : 0), 0) + it.refine * 2 + it.cards.length * 5);
 }
-// 一件裝備的說明：第一行是基礎數值，接著是前綴，然後是隨機詞條（極品加上 ✦）。
+// 一件裝備的說明：第一行是基礎數值，接著是前綴，然後是隨機詞條（極品加上 ★）。
 function equipLines(it) {
   const rollPct = Math.round((it.roll - ROLL_MIN) / (ROLL_MAX - ROLL_MIN) * 100);
   const lines = [`<b>${statText(BASE_BY_ID[it.base].stat, equipBaseValue(it))}</b><small class="rollp">基礎・擲到 ${rollPct}%</small>`];
@@ -1855,8 +1855,8 @@ function equipLines(it) {
   if (sb.trait) lines.push(`${statText(sb.trait, equipTrait(it))}<small class="rollp">武器特性</small>`);
   if (sb.extra) lines.push(`<b style="color:#b8860b">${statText(sb.extra, equipExtra(it))}</b><small class="rollp">${CLASS_DEF[sb.cls].tiers[2]}專屬</small>`);
   if (it.prefix) lines.push(`${ATTR_NAMES[it.prefix]} +${it.prefixV}<small class="rollp">前綴</small>`);
-  for (const l of itemLines(it)) lines.push(`<span class="${l.p >= FINE_ROLL ? 'fine' : ''}">${l.p >= FINE_ROLL ? '✦ ' : ''}${lineText(l)}</span><small class="rollp">${Math.round(l.p * 100)}%</small>`);
-  for (const a of itemAffixes(it)) lines.push(`<span class="afx"><b style="background:${AFFIX[a.id].color};color:#2a1d0a;padding:0 6px;border-radius:5px;border:1.5px solid #2a1d0a">◆ ${AFFIX[a.id].name}</b> ${AFFIX[a.id].text(affixValue(it, a))}</span><small class="rollp">後綴・${Math.round(a.p * 100)}%</small>`, ...(a.fz ? [`<span class="afx fzl"><b style="background:linear-gradient(90deg,${AFFIX[a.id].color},${(AFFIX[a.fz2] || AFFIX[a.id]).color});color:#2a1d0a;padding:0 6px;border-radius:5px;border:1.5px solid #2a1d0a">✦ ${a.fz}</b> ${fuseOf(a.id, a.fz2 || a.id).text}</span><small class="rollp">合成</small>`, ...(AFFIX[a.fz2] && a.fz2 !== a.id ? [`<span class="afx" style="opacity:.8">並帶有「${AFFIX[a.fz2].name}」：${AFFIX[a.fz2].text(affixValue(it, { id: a.fz2, p: 0 }))}</span><small class="rollp">最低值</small>`] : [])] : []));
+  for (const l of itemLines(it)) lines.push(`<span class="${l.p >= FINE_ROLL ? 'fine' : ''}">${l.p >= FINE_ROLL ? '★ ' : ''}${lineText(l)}</span><small class="rollp">${Math.round(l.p * 100)}%</small>`);
+  for (const a of itemAffixes(it)) lines.push(`<span class="afx"><b style="background:${AFFIX[a.id].color};color:#2a1d0a;padding:0 6px;border-radius:5px;border:1.5px solid #2a1d0a">◆ ${AFFIX[a.id].name}</b> ${AFFIX[a.id].text(affixValue(it, a))}</span><small class="rollp">後綴・${Math.round(a.p * 100)}%</small>`, ...(a.fz ? [`<span class="afx fzl"><b style="background:linear-gradient(90deg,${AFFIX[a.id].color},${(AFFIX[a.fz2] || AFFIX[a.id]).color});color:#2a1d0a;padding:0 6px;border-radius:5px;border:1.5px solid #2a1d0a">★ ${a.fz}</b> ${fuseOf(a.id, a.fz2 || a.id).text}</span><small class="rollp">合成</small>`, ...(AFFIX[a.fz2] && a.fz2 !== a.id ? [`<span class="afx" style="opacity:.8">並帶有「${AFFIX[a.fz2].name}」：${AFFIX[a.fz2].text(affixValue(it, { id: a.fz2, p: 0 }))}</span><small class="rollp">最低值</small>`] : [])] : []));
   if (sb.job3) {
     const n = saintWorn();
     lines.push(`<span style="color:#b8860b">天裝套裝（目前穿 ${n} 件）</span><small class="rollp">${SAVE.job3 ? '' : '三轉後才能穿'}</small>`);

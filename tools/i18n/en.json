@@ -836,7 +836,7 @@
  "合成失敗": "Fusion Failed",
  "合成失敗…材料消失了，這一件沒變": "Fusion failed... the materials vanished; this piece is unchanged",
  "合成成功": "Fusion Success",
- "合成成功！得到「✦ {0}」": "Fusion success! Got \"✦ {0}\"",
+ "合成成功！得到「★ {0}」": "Fusion success! Got \"★ {0}\"",
  "合計：{0}": "Total: {0}",
  "同一張卡插幾張，特殊效果都只算一次": "No matter how many copies of a card you slot, its special effect counts only once",
  "同一支骨矛打中的敵人之間連起骨鏈 2 秒，期間每個敵人分擔其他敵人 20% 的骨矛傷害": "Enemies hit by the same Bone Spear are linked by Bone Chain for 2s; each shares 20% of the Bone Spear damage dealt to the others",

@@ -200,15 +200,15 @@ static func gear_hint(b: Button, g: Dictionary, offhand := false) -> void:
 	for a in g.get("afx",[]):
 		var affix: Dictionary = Advancement.data.affixes[a.id]
 		title += "・"+b.tr(a.get("fz",affix.name))
-		body.append("✦ "+b.tr(affix.name)+" · 擲到 %d%% · "%roundi(a.p*100)+b.tr(Advancement.affix_text(a,g.q)))
+		body.append("★ "+b.tr(affix.name)+" · 擲到 %d%% · "%roundi(a.p*100)+b.tr(Advancement.affix_text(a,g.q)))
 		if a.has("fz"):
 			var pair := [a.id,a.fz2]
 			pair.sort()
 			var result: Dictionary = Advancement.data.fusions["+".join(pair)]
-			body.append("✦ "+b.tr(result.name)+" · "+b.tr(result.text))
+			body.append("★ "+b.tr(result.name)+" · "+b.tr(result.text))
 			if a.fz2!=a.id:
 				var secondary := {"id":a.fz2,"p":0.0}
-				body.append("✦ "+b.tr(Advancement.data.affixes[a.fz2].name)+" · 最低值 · "+b.tr(Advancement.affix_text(secondary,g.q)))
+				body.append("★ "+b.tr(Advancement.data.affixes[a.fz2].name)+" · 最低值 · "+b.tr(Advancement.affix_text(secondary,g.q)))
 	body.append_array(socket_lines(g))
 	b.set_meta("hint_sheet",[title,"\n".join(body),LootData.icon(g),tier_color(g.q)])
 

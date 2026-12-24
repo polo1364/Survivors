@@ -180,7 +180,7 @@ func build(data: Array) -> void:
 		var row := PanelContainer.new()
 		var parts := raw.split("   ",false,1)
 		var section := raw.begins_with("◆")
-		var special := raw.begins_with("✦")
+		var special := raw.begins_with("★")
 		var fill := Color("#ffe7a5") if section else Color("#f0e4fa") if special else Color("#e1f1e8") if parts.size()==2 else Color.TRANSPARENT
 		var style := UiStyle.box(fill,4,0)
 		style.content_margin_left = 14

@@ -354,7 +354,7 @@ func refine_hint(g: Dictionary) -> Array:
 			preview.plus = i+1
 			var after := LootData.gear_stats(preview,bag.worn.get(job,{}).get("盾牌")==selected)
 			for key in after:
-				if after[key]>before.get(key,0): lines.append("✦ "+LootData.describe({key:after[key]-before.get(key,0)}))
+				if after[key]>before.get(key,0): lines.append("★ "+LootData.describe({key:after[key]-before.get(key,0)}))
 	return ["精煉裝備","\n".join(lines),LootData.icon(g)]
 
 
@@ -364,7 +364,7 @@ func card_hint(id: String, icon: Texture2D) -> Array:
 	var lines := [source[3],"◆ "+source[2],source[0]+"   "+source[1]]
 	var special: Dictionary = Advancement.data.cards.get(key,{})
 	if not special.is_empty():
-		lines.append("✦ "+special.name+" · "+special.text)
+		lines.append("★ "+special.name+" · "+special.text)
 		lines.append("同名卡片的特殊效果只計算一次。")
 	var used := 0
 	for uid in bag.gear:

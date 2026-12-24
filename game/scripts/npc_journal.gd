@@ -165,7 +165,7 @@ func merchant() -> void:
 		var part := LootData.describe({key:stats[key]})
 		if not part.is_empty(): lines.append(part)
 	for a in gear.get("afx",[]):
-		lines.append("✦ "+tr(Advancement.data.affixes[a.id].name)+" · "+told(Advancement.affix_text(a,gear.q)))
+		lines.append("★ "+tr(Advancement.data.affixes[a.id].name)+" · "+told(Advancement.affix_text(a,gear.q)))
 	var height := mini(34,240/maxi(1,lines.size()))
 	for i in lines.size():
 		UiStyle.gear_text(board,gear,lines[i],Rect2(684,274+i*height,386,height),18,true)
