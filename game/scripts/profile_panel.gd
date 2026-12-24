@@ -7,6 +7,7 @@ const PAPER := Color("#f5eed0")
 const INK := Color("#282018")
 const GREEN := Color("#406d2d")
 const MUTED := Color("#73634d")
+const NO_SAVE := "還沒有角色。舊版的進度請按「讀取舊版」，有備份檔請按「匯入 JSON」。"
 const NO_LEGACY := "這裡找不到舊版存檔。如果有匯出備份，請按「匯入 JSON」。"
 const HINT := "點空位建立角色，再點已選角色直接開始。"
 const COUNT := 9
@@ -28,6 +29,8 @@ func open(save: SaveStore, new_game := false) -> void:
 	refresh()
 	if new_game and files.has("") and files.size()==COUNT:
 		select(files.find(""))
+	elif not new_game and not store.has_save():
+		status.text = NO_SAVE
 
 
 # Only use paths enumerated locally. Old saves without slot numbers fill gaps.

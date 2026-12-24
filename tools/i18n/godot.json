@@ -3363,9 +3363,13 @@
     "Base",
     "基礎"
   ],
-  "還沒有存檔": [
-    "No save yet",
-    "セーブなし"
+  "還沒有存檔。舊版的進度可以從「讀取進度」搬過來。": [
+    "No save yet. Bring over progress from the old version via Continue.",
+    "セーブなし。旧版の進行状況は「つづきから」で移せます。"
+  ],
+  "還沒有角色。舊版的進度請按「讀取舊版」，有備份檔請按「匯入 JSON」。": [
+    "No characters yet. Use Read local for progress from the old version, or Import JSON for a backup file.",
+    "キャラがいません。旧版の進行状況は「旧版読込」、バックアップは「取込 JSON」から。"
   ],
   "脊城": [
     "Spinehold",

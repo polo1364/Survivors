@@ -45,7 +45,7 @@ func _save_store() -> SaveStore:
 
 func has_save() -> bool:
 	var save := _save_store()
-	return save != null and save.has_save()
+	return save != null and (save.has_save() or save.recover())
 
 
 # ---------------------------------------------------------------- 建立畫面
@@ -244,11 +244,10 @@ func _build_settings() -> Control:
 
 # ---------------------------------------------------------------- 選單
 
-## 沒有存檔時「讀取進度」不能按；有的話在選單下面寫出那份進度的概要。
+## 有存檔時在選單下面寫出那份進度的概要。沒有存檔也能按「讀取進度」，舊版玩家要從那裡搬存檔。
 func _refresh_load_state() -> void:
 	var save := _save_store()
 	var available := has_save()
-	_buttons[1].disabled = not available
 	if available:
 		_save_note.text = "目前的進度：基礎 Lv %d　%s Lv %d　出戰 %d 次" % [save.base_level, Advancement.title(save.selected_job,save.legacy), save.job_level(save.selected_job), save.total_runs]
 		if not save.legacy.is_empty():
@@ -256,7 +255,7 @@ func _refresh_load_state() -> void:
 			_save_note.text = str(save.legacy.get("name",""))+"\n"+tr(_save_note.text)
 			if save.legacy.has("run"): _save_note.text += "   ▶ %02d:%02d"%[int(save.legacy.run.get("t",0))/60,int(save.legacy.run.get("t",0))%60]
 	else:
-		_save_note.text = "還沒有存檔"
+		_save_note.text = "還沒有存檔。舊版的進度可以從「讀取進度」搬過來。"
 
 
 func _refresh_settings() -> void:

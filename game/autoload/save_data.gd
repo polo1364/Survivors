@@ -52,7 +52,21 @@ func _ready() -> void:
 			var hero := FileAccess.get_file_as_string("user://active.txt")
 			if hero==hero.get_file() and hero.begins_with("hero-") and hero.ends_with(".json") and FileAccess.file_exists("user://"+hero):
 				path = "user://"+hero
-		load_file()
+		if not load_file(): recover()
+
+
+## 使用中的存檔不見或讀不懂時，改用最近一份讀得懂的角色存檔。都沒有就維持原狀。
+func recover() -> bool:
+	if path==TEST_SAVE_PATH: return false
+	var original := path
+	var files := [SAVE_PATH]
+	for file in DirAccess.get_files_at("user://"):
+		if file.begins_with("hero-") and file.ends_with(".json"): files.append("user://"+file)
+	files = files.filter(func(file): return file!=original and FileAccess.file_exists(file))
+	files.sort_custom(func(a,b): return FileAccess.get_modified_time(a)>FileAccess.get_modified_time(b))
+	for file: String in files:
+		if JSON.parse_string(FileAccess.get_file_as_string(file)) is Dictionary and switch_profile(file): return true
+	return false
 
 
 func switch_profile(file: String) -> bool:
