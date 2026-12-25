@@ -4351,12 +4351,24 @@
     "%d left",
     "残り %d"
   ],
-  "轉職後 +%d 點": [
-    "+%d locked",
-    "転職後 +%d"
+  "起始能力": [
+    "Starting stats",
+    "初期ステータス"
+  ],
+  "一轉天賦": [
+    "1st Class talents",
+    "一次職の才能"
+  ],
+  "可以抽到的奧義卡（先在一轉天賦點奧義）": [
+    "Arcana cards you can draw (learn Arcana in 1st Class talents)",
+    "引けるようになる奥義カード（一次職の才能で奥義を習得）"
+  ],
+  "前往天賦": [
+    "Go to talents",
+    "才能を見る"
   ],
   "轉職後可投入 %d 點": [
-    "%d after class change",
+    "%d points after class change",
     "転職後に %d ポイント"
   ],
   "裝備精煉與後綴合成": [

@@ -7,8 +7,14 @@ var save: SaveStore
 var job := ""
 
 var _points: Label
-## 二轉、三轉天賦的按鈕：這一頁只有一轉的 20 點，其餘的點數在轉職頁。
-var _later: Array[Button] = []
+var _reset: Button
+## 一轉、二轉、三轉的分頁按鈕，旁邊寫還剩幾點。
+var _tier_tabs: Array[Button] = []
+## 目前看的是哪一轉：0 是一轉。
+var tier := 0
+## 一轉的三棵樹、說明與圖例。
+var _basic: VBoxContainer
+var _late: LaterTalents
 var _detail: Label
 ## 分支 id → 那一棵樹
 var _trees := {}
@@ -33,8 +39,26 @@ func open(save_store: SaveStore, job_id: String) -> void:
 	if job != job_id or _trees.is_empty():
 		job = job_id
 		_build()
-	refresh()
+	# 先看還有點數沒用的那一轉；都用完就看目前這一轉。
+	tier = Advancement.rank(save)
+	for i in 3:
+		if left_in(i)>0:
+			tier = i
+			break
+	show_tier(tier)
 	visible = true
+
+
+func show_tier(new_tier: int) -> void:
+	tier = new_tier
+	if tier>0: _late.open(save,tier)
+	refresh()
+
+
+## 某一轉還沒用掉、而且現在就能投入的點數。
+func left_in(which: int) -> int:
+	if which>Advancement.rank(save): return 0
+	return Advancement.remaining(save,which) if which else save.talent_points_left(job)
 
 
 func _build() -> void:
@@ -54,37 +78,41 @@ func _build() -> void:
 	board.add_child(_margin(column, 20, 12))
 	column.add_child(UiStyle.character_tabs("talent"))
 
-	# 標題列：「天賦」的牌子、剩餘點數、重置。
+	# 標題列：三轉的分頁、剩餘點數、重置。
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 8)
 	column.add_child(header)
-	var tag := UiStyle.panel(UiStyle.MOSS, 8, 3)
-	header.add_child(tag)
-	tag.add_child(_margin(UiStyle.outlined("天賦", 22, Color.WHITE, 6), 18, 0))
+	_tier_tabs = []
+	for i in 3:
+		var tab := UiStyle.button("",17,UiStyle.PAPER_DARK,Vector2(120,36))
+		tab.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		tab.pressed.connect(show_tier.bind(i))
+		header.add_child(tab)
+		_tier_tabs.append(tab)
 	_points = UiStyle.label("", 20)
+	_points.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_points.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_points.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	header.add_child(_points)
-	_later = []
-	for tier: int in [1,2]:
-		var later := UiStyle.button("",15,UiStyle.PAPER_DARK)
-		later.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		later.pressed.connect(open_later.bind(tier))
-		header.add_child(later)
-		_later.append(later)
-	var gap := Control.new()
-	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(gap)
-	var reset_button := UiStyle.button("重置天賦", 16, UiStyle.PAPER_DARK)
-	reset_button.pressed.connect(reset)
-	header.add_child(reset_button)
+	_reset = UiStyle.button("重置天賦", 16, UiStyle.PAPER_DARK)
+	_reset.pressed.connect(reset)
+	header.add_child(_reset)
 	var back := UiStyle.button("返回",16,UiStyle.AMBER)
 	back.pressed.connect(func(): get_tree().current_scene.close_panel())
 	header.add_child(back)
 
+	_basic = VBoxContainer.new()
+	_basic.add_theme_constant_override("separation", 7)
+	column.add_child(_basic)
+	_late = LaterTalents.new()
+	_late.custom_minimum_size = Vector2(1080,577)
+	_late.changed.connect(refresh)
+	column.add_child(_late)
+
 	# 三棵樹並排，每一棵是一塊獨立的板子：上面是分支的名稱與說明，下面是樹。
 	var branch_row := HBoxContainer.new()
 	branch_row.add_theme_constant_override("separation", 12)
-	column.add_child(branch_row)
+	_basic.add_child(branch_row)
 	for branch: Dictionary in TalentData.branches(job):
 		var branch_id: String = branch["id"]
 		var card := UiStyle.panel(UiStyle.PAPER_DARK, 10, 0, 3)
@@ -133,14 +161,14 @@ func _build() -> void:
 
 	var detail_board := UiStyle.panel(UiStyle.PAPER_DARK, 8, 0, 2)
 	detail_board.custom_minimum_size = Vector2(0, 58)
-	column.add_child(detail_board)
+	_basic.add_child(detail_board)
 	_detail = UiStyle.label("把滑鼠移到節點上看說明，點一下投入 1 點。", 16)
 	detail_board.add_child(_margin(_detail, 12, 4))
 
 	# 最下面：圖例，以及怎麼關閉。
 	var legend := HBoxContainer.new()
 	legend.add_theme_constant_override("separation", 16)
-	column.add_child(legend)
+	_basic.add_child(legend)
 	for item: Array in [[TalentTree.FILL_MAXED, TalentTree.FRAME_MAXED, "已點滿"], [TalentTree.FILL_LEARNED, TalentTree.FRAME_LEARNED, "已投入"], [TalentTree.FILL_OPEN, TalentTree.FRAME_OPEN, "可以點"], [TalentTree.FILL_BLOCKED, TalentTree.FRAME_BLOCKED, "還不能點"], [TalentTree.FILL_BLOCKED, TalentTree.FRAME_ULTIMATE, "奧義"]]:
 		var entry := HBoxContainer.new()
 		entry.add_theme_constant_override("separation", 5)
@@ -181,7 +209,10 @@ func learn(branch_id: String, node_id: String) -> bool:
 
 
 func reset() -> void:
-	save.reset_talents(job)
+	if tier==0: save.reset_talents(job)
+	else:
+		Advancement.reset_tier(save,tier)
+		_late.refresh()
 	refresh()
 
 
@@ -243,24 +274,21 @@ func _branch(branch_id: String) -> Dictionary:
 	return {}
 
 
-func open_later(tier: int) -> void:
-	var town := get_tree().current_scene
-	town.open_panel("advance")
-	(town._panels.advance as AdvancementPanel).show_tier(tier)
-
-
 func refresh() -> void:
 	var levels := save.talent_levels(job)
 	var left := save.talent_points_left(job)
-	_points.text = "天賦點　剩 %d　／　共 %d" % [left, save.talent_points(job)]
-	for i in _later.size():
-		var tier := i+1
-		var total := Advancement.tier_points(save.job_level(job),tier)
-		var open_now := Advancement.rank(save)>=tier
-		var amount := Advancement.remaining(save,tier) if open_now else total
-		_later[i].visible = total>0
-		_later[i].text = tr(["二轉","三轉"][i])+"　"+(tr("剩 %d 點") if open_now else tr("轉職後 +%d 點"))%amount
-		UiStyle.tint_button(_later[i],UiStyle.STICKER if open_now and amount>0 else UiStyle.PAPER_DARK)
+	_basic.visible = tier==0
+	_late.visible = tier>0
+	for i in 3:
+		var amount := left_in(i)
+		_tier_tabs[i].text = tr(["一轉","二轉","三轉"][i])+("　"+tr("剩 %d 點")%amount if amount>0 else "")
+		UiStyle.tint_button(_tier_tabs[i],UiStyle.AMBER if i==tier else UiStyle.STICKER if amount>0 else UiStyle.PAPER_DARK)
+	var total := Advancement.tier_points(save.job_level(job),tier)
+	var locked := tier>Advancement.rank(save)
+	_points.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED if locked else Node.AUTO_TRANSLATE_MODE_INHERIT
+	if locked: _points.text = tr("轉職後可投入 %d 點")%total if total>0 else tr("轉職後才能投入")
+	else: _points.text = "天賦點　剩 %d　／　共 %d" % [left_in(tier), total]
+	_reset.disabled = tier>0 and (locked or _late.total_spent()==0)
 	for branch: Dictionary in TalentData.branches(job):
 		var branch_id: String = branch["id"]
 		(_branch_labels[branch_id] as Label).text = "%d / %d" % [TalentData.branch_points(levels, branch_id), TalentData.branch_capacity()]

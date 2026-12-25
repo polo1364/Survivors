@@ -1046,9 +1046,9 @@ func refresh_marks() -> void:
 	for attr in GameData.ATTRS:
 		var cost := SaveStore.attr_cost(save.allocated(save.selected_job,attr))
 		if cost>0 and cost<=save.attr_points_left(save.selected_job): attrs = save.attr_points_left(save.selected_job)
-	var advanced := Advancement.unspent(save)
-	var marks := {"character":str(attrs) if attrs>0 else "","talent":str(save.talent_points_left(save.selected_job)) if save.talent_points_left(save.selected_job)>0 else "",
-		"advance":"！" if Advancement.can_promote(save) else str(advanced) if advanced>0 else ""}
+	var points := save.talent_points_left(save.selected_job)+Advancement.unspent(save)
+	var marks := {"character":str(attrs) if attrs>0 else "","talent":str(points) if points>0 else "",
+		"advance":"！" if Advancement.can_promote(save) else ""}
 	for id: String in marks:
 		if not _buttons.has(id): continue
 		var mark: Control = _buttons[id].find_child("Mark",true,false)

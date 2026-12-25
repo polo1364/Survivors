@@ -42,6 +42,17 @@ func label(text: String, x: int, y: int, width: int, font := 20, tint := UiStyle
 	l.size.x = width
 
 
+## 只有一行的字：放不下就縮小，不換行蓋到下面。
+func one_line(text: String, rect: Rect2, font: int, tint := UiStyle.INK) -> void:
+	var words := tr(text)
+	while font>12 and UiStyle.BOLD.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,font).x>rect.size.x: font -= 1
+	caption(words,rect,font,tint)
+	var l := board.get_child(-1) as Label
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	# 已經翻好了，再翻一次會把日文裡的漢字換掉。
+	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+
+
 func caption(text: String, bounds: Rect2, point_size: int, ink := UiStyle.INK) -> void:
 	var l := UiStyle.label(text,point_size,ink)
 	l.position = bounds.position

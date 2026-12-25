@@ -102,33 +102,42 @@ func run() -> void:
 	change_scene_to_file("res://scenes/town.tscn")
 	await scene_changed
 	var town := current_scene
-	# 天賦頁要看得到一轉以外的點數，按下去到轉職頁對應的那一轉。
+	# 三轉的天賦都在天賦頁投入與重置。
 	var kept_job: Dictionary = save.jobs.swordsman
-	var kept_ranks: Dictionary = save.legacy.get("ranks",{})
+	var kept_legacy := save.legacy.duplicate(true)
 	save.jobs.swordsman = {"level":75,"exp":0.0}
+	var page: TalentPanel = town._panels.talent
 	for n in 3:
 		save.legacy.ranks = {"swordsman":n}
+		save.legacy.advanced = {}
+		town.refresh_marks()
+		check(town._buttons.talent.find_child("Count",true,false).text==str([20,50,75][n]),"天賦按鈕上是全部的點數")
 		town.open_panel("talent")
-		var page: TalentPanel = town._panels.talent
-		check(page._later[0].visible and page._later[0].text.contains("30") and page._later[1].text.contains("25"),"75 級顯示二轉 30 點、三轉 25 點")
+		for t in [1,2]:
+			page._tier_tabs[t].pressed.emit()
+			check(page._late.visible and not page._basic.visible and page._points.text.contains(str([0,30,25][t])),"看得到第 %d 轉的點數"%(t+1))
+			page._late.invest(page._late.tree_id(0),Advancement.data.trees[page._late.tree_id(0)].nodes[0])
+			check(page.left_in(t)==([0,29,24][t] if n>=t else 0) and page._reset.disabled==(n<t),"轉職後才能投入")
+			page.reset()
+			check(page.left_in(t)==([0,30,25][t] if n>=t else 0),"只重置這一轉")
 		for language in ["en","ja","zh"]:
 			LocaleText.set_language(language)
-			page.refresh()
-			await process_frame
-			await process_frame
-			check(page._points.get_parent().get_combined_minimum_size().x<=1080,language+" 標題列撐寬了天賦頁")
-		page._later[1].pressed.emit()
-		check(town.panel_open=="advance" and town._panels.advance.tier==2 and not page.visible,"按三轉天賦就到三轉那一頁")
+			for t in 3:
+				page.show_tier(t)
+				await process_frame
+				await process_frame
+				check(page._points.get_parent().get_combined_minimum_size().x<=1080,language+" 標題列撐寬了天賦頁")
+		page.show_tier(0)
+		town.open_panel("advance")
+		town._panels.advance.show_tier(2)
+		town._panels.advance.open_talents()
+		check(town.panel_open=="talent" and page.tier==2,"轉職頁按前往天賦")
 		town.close_panel()
-	save.jobs.swordsman = {"level":20,"exp":0.0}
-	town.open_panel("talent")
-	check(not town._panels.talent._later[0].visible,"20 級以下不顯示")
-	town.close_panel()
 	save.jobs.swordsman = kept_job
-	save.legacy.ranks = kept_ranks
+	save.legacy = kept_legacy
 	town.refresh_marks()
 	var mark: Control = town._buttons.advance.find_child("Mark",true,false)
-	check(mark.visible and mark.find_child("Count",true,false).text==str(Advancement.unspent(save)),"轉職按鈕的點數")
+	check(mark.visible==Advancement.can_promote(save),"可以轉職時才標記轉職按鈕")
 	town.open_panel("keeper")
 	var keeper: Control = town._panels.keeper
 	keeper.select("flea")
