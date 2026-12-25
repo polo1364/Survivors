@@ -3237,7 +3237,7 @@ const ENEMIES = {
 // 技能冷卻（2026-12-06）：全部比原本長 20%，而且不能比普攻快（cdAdj 會把太快的拉到普攻的冷卻）。
 const SKILL_CD_MULT = 1.2;
 function cdAdj(o, floor = 1.0) { for (const k in o) if (k !== 'basic') o[k] = Math.max(floor, Math.round(o[k] * SKILL_CD_MULT * 10) / 10); return o; }
-const BASE_CD = cdAdj({ basic: 1.0, whirl: 3.0, cry: 12, wave: 2.2, charge: 10, bash: 4.5, aegis: 14, breath: 12, daunt: 11, stride: 12, skyblade: 7, domain: 16, tempest: 9 });
+const BASE_CD = cdAdj({ basic: 1.0, whirl: 3.0, cry: 12, wave: 2.2, charge: 10, bash: 4.5, aegis: 7, breath: 6, daunt: 5.5, stride: 6, skyblade: 7, domain: 16, tempest: 9 });
 // 2026-11-29 重新評估冷卻：
 // 1. 普攻改成一次只打 1 隻之後，1.2 秒太慢，縮到 1.0 秒；其餘五招維持不變。
 // 2. 冷卻卡：每張縮 5%（戰吼、蓄力 6%），單招最多縮 50%（原本每張 6%／8%、上限 60%）。
@@ -3255,18 +3255,18 @@ const SHIELD_BASH_DMG = 0.2, SHIELD_BASH_KNOCK = 0.3;   // 有裝備盾牌時，
 const SKILLS = {
   basic: { name: '普攻', school: '', role: '普攻', icon: 'icon_basic_sword.webp', desc: `朝最近的敵人揮劍，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 隻，沒有上限），攻擊距離 70，傷害 ${BASE_DMG.basic}，冷卻 ${BASE_CD.basic} 秒`, ups: { targets: 1, dmg: 0.2, cdr: 0.05, area: 0.1, crit: 0.05 } },
   whirl: { name: '迴旋斬', school: '旋風流', role: '主攻', icon: 'icon_whirl_slash.webp', desc: `以自己為中心環形揮砍，半徑 90，傷害 ${BASE_DMG.whirl}，冷卻 ${BASE_CD.whirl} 秒`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 } },
-  cry: { name: '戰吼', school: '旋風流', role: '輔助', needs: 'whirl', icon: 'icon_war_cry.webp', desc: `每 ${BASE_CD.cry} 秒把半徑 200 內的敵人牽引到身邊`, ups: { cdr: 0.06, area: 0.1 } },
+  cry: { name: '戰吼', school: '旋風流', role: '輔助', needs: 'whirl', icon: 'icon_war_cry.webp', desc: `每 ${BASE_CD.cry} 秒把半徑 200 內的敵人牽引到身邊（頭目不會被牽引）`, ups: { cdr: 0.06, area: 0.1 } },
   whirlM: { name: '旋風精通', school: '旋風流', role: '強化', needs: 'whirl', icon: 'icon_whirl_mastery.webp', desc: '迴旋斬半徑 +30%', ups: { area: 0.1 } },
   wave: { name: '劍氣斬', school: '劍氣流', role: '主攻', icon: 'icon_sword_wave.webp', desc: `朝最近的敵人放出直線劍氣，射程 400，傷害 ${BASE_DMG.wave}，冷卻 ${BASE_CD.wave} 秒`, ups: { dmg: 0.2, cdr: 0.05, count: 1, range: 0.1 } },
   charge: { name: '蓄力', school: '劍氣流', role: '輔助', needs: 'wave', icon: 'icon_charge.webp', desc: `每 ${BASE_CD.charge} 秒，下一發劍氣斬必定爆擊`, ups: { cdr: 0.06, dmg: 0.2 } },
-  waveM: { name: '劍氣精通', school: '劍氣流', role: '強化', needs: 'wave', icon: 'icon_wave_mastery.webp', desc: '劍氣穿透所有敵人，射程 +30%', ups: { range: 0.1 } },
+  waveM: { name: '劍氣精通', school: '劍氣流', role: '強化', needs: 'wave', icon: 'icon_wave_mastery.webp', desc: '劍氣可以穿透多個敵人，射程 +30%', ups: { range: 0.1 } },
   bash: { name: '盾擊', school: '鐵壁流', role: '主攻', icon: 'icon_shield_bash.webp', desc: `朝最近的敵人扇形重擊，造成 ${BASE_DMG.bash} 傷害並擊退，冷卻 ${BASE_CD.bash} 秒。有裝備盾牌時改用盾牌撞出去（盾擊）：傷害 +${Math.round(SHIELD_BASH_DMG * 100)}%、擊退距離 +${Math.round(SHIELD_BASH_KNOCK * 100)}%`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, knock: 0.2 } },
   wall: { name: '鐵壁', school: '鐵壁流', role: '輔助', needs: 'bash', icon: 'icon_iron_wall.webp', desc: '護盾 +20，5 秒沒受傷後開始回復', ups: { shield: 8 } },
   counter: { name: '反擊精通', school: '鐵壁流', role: '強化', needs: 'bash', icon: 'icon_counter_mastery.webp', desc: '護盾被打破時，對周圍半徑 120 的敵人造成 32 傷害', ups: { dmg: 0.2, area: 0.1 } },
   // 奧義卡：每個流派的第四張卡。要二轉、天賦點了奧義節點、而且局內持有同流派的主攻卡才會出現。
   hurricane: { name: '颶風斬', school: '旋風流', role: '奧義', needs: 'whirl', icon: 'icon_hurricane.webp', desc: '迴旋斬改為持續 1 秒的旋風，期間每 0.25 秒造成一次傷害，每次為原傷害的 50%', ups: { power: 0.2 } },
   cross: { name: '十字劍氣', school: '劍氣流', role: '奧義', needs: 'wave', icon: 'icon_cross_wave.webp', desc: '劍氣斬每次以瞄準的方向為前，同時朝左右後三個方向各放一道', ups: { side: 0.2 } },
-  will: { name: '鋼鐵意志', school: '鐵壁流', role: '奧義', needs: 'bash', icon: 'icon_steel_will.webp', desc: '身上有護盾時防禦 +20；護盾被打破 3 秒後，直接回復一半的護盾', ups: { def: 4, heal: 0.1 } },
+  will: { name: '鋼鐵意志', school: '鐵壁流', role: '奧義', needs: 'bash', icon: 'icon_steel_will.webp', desc: '身上有護盾時防禦 +20；護盾被打破 3 秒後，直接回復一半的護盾（臨時護盾不算）', ups: { def: 4, heal: 0.1 } },
 };
 // 鐵壁流的主攻：沒拿盾牌是「重擊」，有裝備盾牌是「盾擊」（名字和圖示跟著身上的裝備變）。
 function hasShield() { return !!(typeof scene !== 'undefined' && scene !== 'town' && G && G.look ? G.look : heroLook()).shield; }
@@ -3333,22 +3333,25 @@ function psvUp(id) { for (const b of clsBranchIds()) if (TAL_PSV[b].includes(id)
 const UP_LABEL = { dmg: '傷害', cdr: '冷卻縮減', area: '範圍', crit: '爆擊率', count: '數量', targets: '攻擊目標', range: '射程', knock: '擊退距離', shield: '護盾', power: '旋風每次傷害', side: '側面與後方劍氣傷害', def: '有護盾時防禦', heal: '破盾後回復量' };
 UP_LABEL.heal = '回復量'; UP_LABEL.dur = '持續時間'; UP_LABEL.vuln = '敵人多受傷害';
 
+// 卡片上的數字：有小數就寫一位，免得「9% → 9%」看起來沒變。
+function num1(v) { return String(Math.round(v * 10 + 1e-6) / 10); }
+function pct1(v) { return num1(v * 100) + '%'; }
 const PASSIVES = {
-  sharpen: { name: '鋒銳', icon: 'icon_passive_sharpen.webp', desc: '所有傷害 +10%', unit: v => `所有傷害 +${pct(0.10 * v)}` },
-  haste: { name: '迅捷', icon: 'icon_passive_haste.webp', desc: '攻擊速度與吟唱速度 +8%', unit: v => `攻擊速度 +${pct(0.08 * v)}` },
-  expand: { name: '擴張', icon: 'icon_passive_expand.webp', desc: '技能範圍 +8%', unit: v => `技能範圍 +${pct(0.08 * v)}` },
-  swift: { name: '疾步', icon: 'icon_passive_swift.webp', desc: '移動速度 +6%', unit: v => `移動速度 +${pct(0.06 * v)}` },
-  magnet: { name: '磁石', icon: 'icon_passive_magnet.webp', desc: '拾取範圍 +20%', unit: v => `拾取範圍 +${pct(0.20 * v)}` },
-  tough: { name: '堅韌', icon: 'icon_passive_tough.webp', desc: '最大生命 +10%，每秒回復 +0.2', unit: v => `最大生命 +${pct(0.10 * v)}、每秒回復 +${(0.2 * v).toFixed(2)}` },
+  sharpen: { name: '鋒銳', icon: 'icon_passive_sharpen.webp', desc: '所有傷害 +10%', unit: v => `所有傷害 +${pct1(0.10 * v)}` },
+  haste: { name: '迅捷', icon: 'icon_passive_haste.webp', desc: '攻擊速度與吟唱速度 +8%', unit: v => `攻擊速度 +${pct1(0.08 * v)}` },
+  expand: { name: '擴張', icon: 'icon_passive_expand.webp', desc: '技能範圍 +8%', unit: v => `技能範圍 +${pct1(0.08 * v)}` },
+  swift: { name: '疾步', icon: 'icon_passive_swift.webp', desc: '移動速度 +6%', unit: v => `移動速度 +${pct1(0.06 * v)}` },
+  magnet: { name: '磁石', icon: 'icon_passive_magnet.webp', desc: '拾取範圍 +20%', unit: v => `拾取範圍 +${pct1(0.20 * v)}` },
+  tough: { name: '堅韌', icon: 'icon_passive_tough.webp', desc: '最大生命 +10%，每秒回復 +0.2', unit: v => `最大生命 +${pct1(0.10 * v)}、每秒回復 +${(0.2 * v).toFixed(2)}` },
   // 劍士專屬的被動（2026-11-29 新增）：不分流派，和上面六張通用被動共用被動欄，自己搭配。
   // maxed：對應的數值已經到上限時回傳 true，那張升級卡就不再出現，免得抽到沒用的卡。
-  edge: { name: '劍術修練', tag: '職業被動', icon: 'icon_passive_edge.webp', desc: '爆擊率 +4%', unit: v => `爆擊率 +${pct(0.04 * v)}`, maxed: () => G.st.crit >= 0.6 },
-  rend: { name: '破甲', tag: '職業被動', icon: 'icon_passive_rend.webp', desc: '爆擊傷害 +15%', unit: v => `爆擊傷害 +${pct(0.15 * v)}`, maxed: () => G.st.critDmg >= 4 },
-  thirst: { name: '血刃', tag: '職業被動', icon: 'icon_passive_thirst.webp', desc: '吸血 +0.8%（造成傷害時回復生命）', unit: v => `吸血 +${(0.8 * v).toFixed(1)}%`, maxed: () => G.st.lifesteal >= 0.1 },
-  iron: { name: '鋼鐵體魄', tag: '職業被動', icon: 'icon_passive_iron.webp', desc: '防禦 +4，魔法防禦 +2', unit: v => `防禦 +${Math.round(4 * v)}、魔法防禦 +${Math.round(2 * v)}` },
-  evade: { name: '見切', tag: '職業被動', icon: 'icon_passive_evade.webp', desc: '迴避率 +3%', unit: v => `迴避率 +${pct(0.03 * v)}`, maxed: () => G.st.dodge >= 0.4 },
+  edge: { name: '劍術修練', tag: '職業被動', icon: 'icon_passive_edge.webp', desc: '爆擊率 +4%', unit: v => `爆擊率 +${pct1(0.04 * v)}`, maxed: () => G.st.crit >= 0.6 },
+  rend: { name: '破甲', tag: '職業被動', icon: 'icon_passive_rend.webp', desc: '爆擊傷害 +15%', unit: v => `爆擊傷害 +${pct1(0.15 * v)}`, maxed: () => G.st.critDmg >= 4 },
+  thirst: { name: '血刃', tag: '職業被動', icon: 'icon_passive_thirst.webp', desc: '吸血 +0.8%（造成傷害時回復生命）', unit: v => `吸血 +${num1(0.8 * v)}%`, maxed: () => G.st.lifesteal >= 0.1 },
+  iron: { name: '鋼鐵體魄', tag: '職業被動', icon: 'icon_passive_iron.webp', desc: '防禦 +4，魔法防禦 +2', unit: v => `防禦 +${num1(4 * v)}、魔法防禦 +${num1(2 * v)}` },
+  evade: { name: '見切', tag: '職業被動', icon: 'icon_passive_evade.webp', desc: '迴避率 +3%', unit: v => `迴避率 +${pct1(0.03 * v)}`, maxed: () => G.st.dodge >= 0.4 },
   // 破軍劍客專屬的被動：三轉後才會出現。
-  saintheart: { name: '劍心', tag: '破軍劍客被動', job3: true, cls: 'swordsman', icon: 'icon_passive_saintheart.webp', desc: '爆擊率 +3%、爆擊傷害 +10%', unit: v => `爆擊率 +${pct(0.03 * v)}、爆擊傷害 +${pct(0.10 * v)}`, maxed: () => G.st.crit >= 0.6 && G.st.critDmg >= 4 },
+  saintheart: { name: '劍心', tag: '破軍劍客被動', job3: true, cls: 'swordsman', icon: 'icon_passive_saintheart.webp', desc: '爆擊率 +3%、爆擊傷害 +10%', unit: v => `爆擊率 +${pct1(0.03 * v)}、爆擊傷害 +${pct1(0.10 * v)}`, maxed: () => G.st.crit >= 0.6 && G.st.critDmg >= 4 },
 };
 const PASSIVE_SLOTS = 5;   // 舊制的被動欄格數，2026-12-03 起不再使用（改看 SHARED_SLOTS）
 
@@ -3566,7 +3569,7 @@ function cooldown(id) {
 // 同一招兩次放出去的間隔（冷卻＋吟唱）不能比普攻快。冷卻縮減、天賦可以把冷卻縮到這條線為止。
 function cdFloor(id) { return Math.max(0.05, cooldown('basic') - (castable(id) ? castTime(id) : 0)); }
 // 這一招的冷卻已經到底了（再拿冷卻卡也不會更快）。
-function cdMaxed(id) { return G.skills[id].b.cdr >= CDR_CAP || cooldown(id) <= BASE_CD[id] * CD_FLOOR + 1e-6 || (id !== 'basic' && cooldown(id) <= cdFloor(id) + 1e-6); }
+function cdMaxed(id) { return G.skills[id].b.cdr >= CDR_CAP || cooldown(id) <= BASE_CD[id] * CD_FLOOR + 0.02 || (id !== 'basic' && cooldown(id) <= cdFloor(id) + 0.02); }
 const MOD_DMG = { bonespear: 'boneM', judgehammer: 'twinhammer', iai: 'issen', thornmail: 'thornM', wraithbolt: 'wraithM' };   // 這幾張強化卡升級加的傷害，算在它強化的那一招上
 function rollDamage(base, id, forceCrit, extra) {
   const s = G.skills[id], st = G.st, md = G.skills[MOD_DMG[id]];
@@ -3585,11 +3588,12 @@ function hitBase(id) { return hitSingle(id) ? 1 + (HIT_PIERCE1[id] || 0) : 3; }
 // 「攻擊目標」（單體招是「穿透」）卡與星座多給的隻數。
 function hitMore(id) { const s = G.skills[id]; return (s ? (hitSingle(id) ? s.b.pierce || 0 : s.b.targets || 0) : 0) + starCap(id); }
 // 每一發（每一下）本來就只打得到固定隻數的招，寫真正的數字，不能跟範圍招一樣寫 3。
-const HIT_NAMED = { shadowbury: 5, skybolt: 6, timeprison: 6, windarrow: 6 };   // 說明裡寫明「幾個敵人／幾支」的招
+const HIT_NAMED = { shadowbury: 5, skybolt: 6, timeprison: 6, windarrow: 6, barrage: 12, fangdance: 12, senjin: 8, hookstorm: 16 };   // 說明裡寫明「幾個敵人／幾支」的招
 function hitStart(id) {
   const S = G.skills, n = (k, base) => S[k] ? base + (S[k].b.count || 0) : 0;
   if (id === 'wave') return S.waveM ? 3 : 1;
   if (id === 'beartrap') return S.trapM ? 3 : 1;
+  if (id === 'volley') return hitBase(id) + rgPierce();   // 神射手起：箭多穿透 1 個
   if (id === 'drone') return 1 + (S.droneM ? 1 + S.droneM.b.pierce : 0);
   if (id === 'chain') return 4 + n('chain', 0) + n('boltM', 2);
   if (id === 'curse') return 2 + n('contagion', hasUlt('contagion') ? 3 : 1);
@@ -3600,14 +3604,31 @@ function hitStart(id) {
 // 說明、卡片上寫的「一次最多打到幾隻」。
 function hitShown(id) { return hitStart(id) + hitMore(id); }
 // 真正的上限：多發的招，每多一發就多一個名額，不然多出來的那發會打不到人。
+// 其他卡片讓這一招多放出來的發數。
+function hitExtraShots(id) {
+  const S = G.skills, n = k => S[k] ? S[k].b.count || 0 : 0;
+  if (id === 'volley') return S.multi ? (hasUlt('multi') ? 4 : 2) : 0;
+  if (id === 'timebolt') return S.accelM ? (hasUlt('accelM') ? 7 : 3) + n('accelM') : 0;
+  if (id === 'bonespear') return (S.boneM ? (hasUlt('boneM') ? 4 : 2) : 0) + (S.boneprison ? 1 : 0);
+  if (id === 'quakeslash') return S.quakeM ? 2 : 0;
+  if (id === 'hooksweep') return (S.hookM ? 2 : 0) + (S.chainhook ? 2 + n('chainhook') : 0) + (hasUlt('hooksweep') ? 7 : 0);
+  if (id === 'coinshot') return S.coinM ? (hasUlt('coinM') ? 7 : 3) : 0;
+  if (id === 'risesword') return (S.riseM ? 1 : 0) + (hasUlt('risesword') ? 2 : 0);
+  return 0;
+}
+// 一次落下好幾個爆炸的招，每個爆炸各算各的名額：爆炸前先呼叫這個。
+function hitFresh(id) { if (G.hitN) delete G.hitN[id]; }
+// 說明、卡片上要不要寫「一次最多打到幾隻」。
+function hitCounted(id) { return id !== 'basic' && !SKILLS[id].noCap && (BASE_DMG[id] != null || SKILLS[id].role === '主攻'); }
 function hitCap(id) {
   if (id === 'curse') return hitBase(id) + hitMore(id);   // 詛咒只有「爆炸」會佔名額：蔓延多選的目標數不能連爆炸能炸到的隻數一起加
   const s = G.skills[id], shots = s && id !== 'chain' && !HIT_NAMED[id] ? (s.b.count || 0) + (id === 'wave' && G.skills.cross ? 3 : 0) : 0;
-  return Math.max(hitBase(id), hitStart(id)) + hitMore(id) + shots;
+  return Math.max(hitBase(id), hitStart(id)) + hitMore(id) + shots + hitExtraShots(id);
 }
 function hitAllowed(e, id) {
-  if (id === 'basic' || !SKILLS[id] || e.rank || G.hitFree) return true;   // hitFree：持續傷害的結算、附帶的落雷，不算在這一招的名額裡
-  const all = G.hitN || (G.hitN = {}), h = all[id] || (all[id] = { t: -9, set: new Set() });
+  if (id === 'basic' || !SKILLS[id] || SKILLS[id].noCap || e.rank || G.hitFree) return true;   // hitFree：持續傷害的結算、附帶的落雷，不算在這一招的名額裡
+  const key = G.hitKey && G.hitKey.startsWith(id + ':') ? G.hitKey : id;   // hitKey（招式:名稱）：留在地上的附帶傷害另外算名額，不搶本體的
+  const all = G.hitN || (G.hitN = {}), h = all[key] || (all[key] = { t: -9, set: new Set() });
   if (G.t - h.t > HIT_BURST) { h.t = G.t; h.set.clear(); }
   if (h.set.has(e)) return true;
   if (h.set.size >= hitCap(id)) return false;
@@ -3617,7 +3638,7 @@ function hitAllowed(e, id) {
 let targetUpsDone = false;
 function addTargetUps() {
   if (targetUpsDone) return; targetUpsDone = true;
-  for (const id in SKILLS) { const d = SKILLS[id]; if (id !== 'basic' && d.ups && !hitSingle(id) && (BASE_DMG[id] != null || d.role === '主攻') && d.ups.targets === undefined) d.ups.targets = 1; }
+  for (const id in SKILLS) { const d = SKILLS[id]; if (d.ups && hitCounted(id) && !hitSingle(id) && d.ups.targets === undefined) d.ups.targets = 1; }
 }
 function hitEnemy(e, base, id, forceCrit, extra) {
   if (e.dead || e.under) return;   // 鑽在地下的打不到
@@ -3918,7 +3939,10 @@ function hurtPlayer(amount, magic) {
   // 終極技「以牙還牙」：每次受傷都反擊。
   if (hasUlt('counter') && G.t - (P.lastCounter || -9) >= ultTime('counter')) { P.lastCounter = G.t; counterBurst(true); }
   G.nums.push({ x: P.x, y: P.y - 60, v: Math.round(dmg), t: 0, own: true });
-  if (P.extraShield > 0) { const used = Math.min(P.extraShield, dmg); P.extraShield -= used; dmg -= used; }
+  if (P.extraShield > 0) {
+    const used = Math.min(P.extraShield, dmg); P.extraShield -= used; dmg -= used;
+    if (P.extraShield <= 0 && P.shield <= 0 && G.skills.counter) counterBurst(hasUlt('counter'));   // 只有臨時護盾時，打破它也算「護盾被打破」
+  }
   if (P.shield > 0 && dmg > 0) {
     const used = Math.min(P.shield, dmg);
     P.shield -= used; dmg -= used;
@@ -4625,20 +4649,18 @@ function updateSkills(dt) {
     for (const e of G.enemies) {
       if (e.dead || e.rank) continue;
       const d = Math.hypot(e.x - P.x, e.y - P.y);
-      if (d <= r + e.r && d > 44) { e.pull = { x: P.x, y: P.y, t: 0.6 }; any = true; }
+      if (d <= r + e.r && d > 44) { e.pull = { x: P.x, y: P.y, t: Math.max(0.6, d / 300) }; any = true; }
     }
     if (any) { addFx('fx_cry.webp', P.x, P.y, r * 2, 0, 0.5, true); SFX.play('roar'); s.cd = cooldown('cry'); if (s.ult) ultCry(r * ultA('cry')); }
   }
   // ---- 劍士通用輔助技 ----
   // 劍氣護體：補一層臨時護盾（身上那層還比較厚就不動它）。
   if ((s = S.aegis)) {
-    s.cd -= dt;
     const v = AEGIS_BASE + s.b.shield;
     if (s.cd <= 0 && P.extraShield < v) { P.extraShield = v; s.cd = cooldown('aegis'); SFX.play('holy'); addRing(P.x, P.y, 14, 64, 0.45, '#9fd4ff', 7, true); addParts(P.x, P.y - 20, 10, '#cfeaff', 180, 0.5, 4); }
   }
   // 調息：有受傷才放，滿血時留著不浪費。
   if ((s = S.breath)) {
-    s.cd -= dt;
     if (s.cd <= 0 && P.hp < st.maxHp * 0.92) {
       const v = st.maxHp * (BREATH_BASE + s.b.heal); P.hp = Math.min(st.maxHp, P.hp + v); s.cd = cooldown('breath'); SFX.play('heal');
       G.nums.push({ x: P.x, y: P.y - 70, text: '+' + Math.round(v), t: 0, own: true }); addRing(P.x, P.y, 10, 50, 0.5, '#8fe08a', 6, true); addParts(P.x, P.y - 10, 12, '#b8f2a8', 140, 0.7, 4);
@@ -4646,7 +4668,6 @@ function updateSkills(dt) {
   }
   // 威嚇：附近有敵人才放。
   if ((s = S.daunt)) {
-    s.cd -= dt;
     if (s.cd <= 0) {
       const r = 160 * st.area * (1 + s.b.area); let any = false;
       for (const e of G.enemies) {
@@ -4690,6 +4711,7 @@ function updateSkills(dt) {
     b.t += dt;
     if (b.t >= SKY_FALL && !b.done) {
       b.done = true;
+      hitFresh('skyblade');
       if (S.skyblade) for (const e of G.enemies) if (!e.dead && Math.hypot(e.x - b.x, e.y - b.y) <= b.r + e.r) hitEnemy(e, BASE_DMG.skyblade, 'skyblade', false, 0.10 * tl('wave3', 'sig'));
       addRing(b.x, b.y, 12, b.r, 0.3, '#ffe9a0', 6); addParts(b.x, b.y, 8, '#fff3c4', 220, 0.4, 4); shake(2); SFX.play('skyhit');
     }
@@ -4709,7 +4731,6 @@ function updateSkills(dt) {
   }
   // 疾步：沿用加速藥劑的那個狀態。
   if ((s = S.stride)) {
-    s.cd -= dt;
     if (s.cd <= 0 && P.moving) { G.buffs.gale = Math.max(G.buffs.gale, 3 + s.b.dur); s.cd = cooldown('stride'); SFX.play('dash'); addParts(P.x, P.y, 10, '#a8f0e0', 220, 0.4, 4); recalc(); }
   }
   // 蓄力
@@ -5190,15 +5211,31 @@ function rollTier0() {
   return 0;
 }
 // far 原本是遊俠的「遠距增傷」；其他職業的輔助、強化卡借它來加強自己的效果，所以那些卡用 farLabel 寫出真正加強的是什麼。
+const UP_NAME = {
+  pblade: { burn: '中毒傷害' }, venomM: { burn: '中毒傷害' }, miasma: { burn: '毒霧傷害' }, toxic: { dmg: '中毒每秒的增幅' }, shade: { cdr: '留下殘影的距離縮短' },
+  quicken: { aspd: '吟唱速度' }, swordtomb: { dmg: '消失時爆炸的傷害' }, will: { heal: '護盾回復量' },
+};
+// 「持續時間」卡的起點（秒）。沒列到的是 3 秒。
+const UP_DUR = { tempest: 3.5, domain: 5, storm: 2, starfield: 5, freeze: 1, frostfield: 5, nightveil: 5, bladefield: 5, stillness: 0.8, freezeT: 2, timerush: 5, timebeam: 2, slowfield: 5,
+  daze: 2, warfield: 5, raise: 15, boneprison: 1, deathfield: 5, sanctum: 6, dawnaegis: 5, hundred: 2, vajra: 2, qiaura: 5, heavystep: 0.8, ironwall: 5, curse: 5, mire: 5, ghostgate: 4, cursefield: 5,
+  smokescreen: 5, mgturret: 10, railgun: 6, forcefield: 5, scar: 2, runefield: 5 };
+// 這幾張卡是替別的效果加時間，所以寫「增加幾秒」。
+const UP_DUR_ADD = { stasisM: 1, spinM: 0.5, ammo: 2 };
+const UP_VULN = { domain: 0.12, starfield: 0.12, frostfield: 0.12, bladefield: 0.12, slowfield: 0.12, shock: 0.15 };
+function secText(v) { return String(Math.round(v * 100) / 100); }
 function upgradeText(key, amount, id) {
-  if (key === 'far' && id && SKILLS[id] && SKILLS[id].farLabel) return `${SKILLS[id].farLabel} +${Math.round(amount * 1000) / 10}%`;
+  const own = UP_NAME[id] && UP_NAME[id][key];
+  if (own) return `${own} +${pct1(amount)}`;
+  if (key === 'dur' && id === 'prayer') return `等待時間再縮短 ${secText(amount)} 秒`;
+  if (key === 'dur' && id === 'endless') return `最多延長的時間 +${secText(amount)} 秒`;
+  if (key === 'far' && id && SKILLS[id] && SKILLS[id].farLabel) return `${SKILLS[id].farLabel} +${pct1(amount)}`;
   if (key === 'count') return `數量 +${amount}`;
   if (key === 'targets') return `多攻擊 ${amount} 個目標`;
   if (key === 'pierce') return `多穿透 ${amount} 個敵人`;
   if (key === 'shield') return `護盾 +${Math.round(amount)}`;
-  if (key === 'dur') return `持續時間 +${amount.toFixed(1)} 秒`;
+  if (key === 'dur') return `持續時間 +${secText(amount)} 秒`;
   if (key === 'def') return `有護盾時防禦 +${Math.round(amount)}`;
-  return `${UP_LABEL[key]} +${pct(amount)}`;
+  return `${UP_LABEL[key]} +${pct1(amount)}`;
 }
 function rollUpgrade(id) {
   const tier = rollTier(), T = TIERS[tier], ups = SKILLS[id].ups;
@@ -5274,8 +5311,8 @@ function rollCards() {
 function cardView(c) {
   if (c.type === 'ultup') {
     const d = SKILLS[c.id], u = ULTS[c.id], uu = ultU(c.id), T = TIERS[c.tier];
-    const desc = c.key === 'area' ? `<b>終極技範圍 +${pct(c.amount)}</b>` : `<b>終極技冷卻加快 ${pct(c.amount)}</b>`;
-    const more = c.key === 'area' ? `範圍累計 +${pct(uu.area)} → +${pct(uu.area + c.amount)}` : `${ultCdText(c.id, uu.cd)} → ${ultCdText(c.id, uu.cd + c.amount)}`;
+    const desc = c.key === 'area' ? `<b>終極技範圍 +${pct1(c.amount)}</b>` : `<b>終極技冷卻加快 ${pct1(c.amount)}</b>`;
+    const more = c.key === 'area' ? `範圍累計 +${pct1(uu.area)} → +${pct1(uu.area + c.amount)}` : `${ultCdText(c.id, uu.cd)} → ${ultCdText(c.id, uu.cd + c.amount)}`;
     return { icon: ultUpIcon(c.id), name: u.name, school: d.school, role: '終極技', sub: `終極技 Lv ${uu.lv} → Lv ${uu.lv + 1}`, band: T.name, color: T.color, desc, more };
   }
   if (c.type === 'ult') {
@@ -5285,7 +5322,7 @@ function cardView(c) {
   if (c.type === 'new' || c.type === 'up') {
     const d = SKILLS[c.id], lv = G.skills[c.id] ? G.skills[c.id].level : 0;
     let more = '';
-    if (c.type === 'up') more = c.gains.map(g => upPreview(c.id, g)).join('<br>');
+    if (c.type === 'up') more = c.gains.map(g => upPreview(c.id, g, c.gains)).join('<br>');
     else if (d.needs) more = `搭配已有的「${SKILLS[d.needs].name}」`;
     else if (d.role === '主攻') {
       // 主攻卡：列出拿了之後、天賦已經解鎖而能抽到的同流派卡。
@@ -5362,25 +5399,35 @@ function iconHtml(v) {
 // 卡片在排除清單裡用的名字：同一張技能卡、被動卡或卷軸各算一種。
 function cardKey(c) { return c.type === 'scroll' ? 'scroll:' + c.id : c.type === 'pnew' || c.type === 'pup' ? 'p:' + c.id : c.type + ':' + c.id; }
 // 升級卡的「選了之後實際會變成多少」。
-function upPreview(id, g) {
+function upPreview(id, g, all) {
   const s = G.skills[id], k = g.key, v = s.b[k];
   if (k === 'dmg' && BASE_DMG[id]) {
-    const base = (id === 'basic' && heroClass() === 'ranger' ? RG_BASIC : id === 'basic' && heroClass() === 'mage' ? MG_BASIC : id === 'basic' && heroClass() === 'assassin' ? AS_BASIC : id === 'basic' && heroClass() === 'bladesaint' ? BS_BASIC : id === 'basic' && heroClass() === 'chrono' ? CH_BASIC : id === 'basic' && heroClass() === 'berserker' ? BZ_BASIC : id === 'basic' && heroClass() === 'necro' ? NC_BASIC : id === 'basic' && heroClass() === 'paladin' ? PL_BASIC : id === 'basic' && heroClass() === 'monk' ? MK_BASIC : id === 'basic' && heroClass() === 'knight' ? KN_BASIC : id === 'basic' && heroClass() === 'warlock' ? WL_BASIC : id === 'basic' && heroClass() === 'thief' ? TH_BASIC : id === 'basic' && heroClass() === 'engineer' ? EN_BASIC : id === 'basic' && heroClass() === 'spellblade' ? SB_BASIC : BASE_DMG[id]) * (1 + G.st.phys), t = talentDmg(id);
+    const base = (id === 'basic' && heroClass() === 'ranger' ? RG_BASIC : id === 'basic' && heroClass() === 'mage' ? MG_BASIC : id === 'basic' && heroClass() === 'assassin' ? AS_BASIC : id === 'basic' && heroClass() === 'bladesaint' ? BS_BASIC : id === 'basic' && heroClass() === 'chrono' ? CH_BASIC : id === 'basic' && heroClass() === 'berserker' ? BZ_BASIC : id === 'basic' && heroClass() === 'necro' ? NC_BASIC : id === 'basic' && heroClass() === 'paladin' ? PL_BASIC : id === 'basic' && heroClass() === 'monk' ? MK_BASIC : id === 'basic' && heroClass() === 'knight' ? KN_BASIC : id === 'basic' && heroClass() === 'warlock' ? WL_BASIC : id === 'basic' && heroClass() === 'thief' ? TH_BASIC : id === 'basic' && heroClass() === 'engineer' ? EN_BASIC : id === 'basic' && heroClass() === 'spellblade' ? SB_BASIC : BASE_DMG[id]) * (1 + (id === 'risesword' || id === 'elemstorm' ? G.st.magic : G.st.phys)), t = talentDmg(id);
+    if (id === 'curse') { const c = base * (1 + WL_CURSE_JOB[Math.min(2, G.P.job)]); return `每秒傷害 ${(c * (1 + v + t)).toFixed(1)} → ${(c * (1 + v + g.amount + t)).toFixed(1)}`; }
     return `每下傷害 ${(base * (1 + v + t)).toFixed(1)} → ${(base * (1 + v + g.amount + t)).toFixed(1)}`;
   }
   if (k === 'cdr' && BASE_CD[id]) {
-    const a = cooldown(id); s.b.cdr += g.amount; const b = cooldown(id); s.b.cdr -= g.amount;
+    const a = cooldown(id); s.b.cdr = v + g.amount; const b = cooldown(id); s.b.cdr = v;
     return `冷卻 ${a.toFixed(2)} → ${b.toFixed(2)} 秒`;
   }
   if (k === 'count') return `數量 +${v} → +${v + g.amount}`;
-  if (k === 'pierce') return `穿透 ${1 + v} → ${1 + v + g.amount} 個敵人`;
-  if (k === 'targets') { const b0 = id === 'basic' ? 1 : hitStart(id); return `一次攻擊 ${b0 + (v || 0)} → ${b0 + (v || 0) + g.amount} 個目標`; }
-  if (k === 'shield') { const b0 = id === 'aegis' ? AEGIS_BASE : 20; return `護盾 ${Math.round(b0 + v)} → ${Math.round(b0 + v + g.amount)}`; }
-  if (k === 'dur') return `持續 ${(3 + v).toFixed(1)} → ${(3 + v + g.amount).toFixed(1)} 秒`;
-  if (k === 'heal') return `每次回復 ${pct(BREATH_BASE + v)} → ${pct(BREATH_BASE + v + g.amount)} 最大生命`;
-  if (k === 'vuln') return `多受傷害 ${pct(DAUNT_VULN + v)} → ${pct(DAUNT_VULN + v + g.amount)}`;
+  if (k === 'pierce') { const b0 = id === 'timebolt' ? 0 : id === 'volley' ? 1 + rgPierce() : 1; return `穿透 ${b0 + v} → ${b0 + v + g.amount} 個敵人`; }
+  if (k === 'targets') { const start = () => id === 'basic' ? 1 : hitStart(id), b0 = start(), more = (all || []).find(x => x.key === 'count'), n = s.b.count;
+    if (more) s.b.count = n + more.amount;   // 傳說卡同時加數量：隻數也會跟著變多
+    const b1 = start(); s.b.count = n;
+    return `一次攻擊 ${b0 + (v || 0)} → ${b1 + (v || 0) + g.amount} 個目標`; }
+  if (k === 'shield') { const b0 = id === 'aegis' ? AEGIS_BASE : id === 'shieldM' ? 25 : 20; return `護盾 ${Math.round(b0 + v)} → ${Math.round(b0 + v + g.amount)}`; }
+  if (k === 'dur') {
+    if (id === 'prayer') return `等待時間縮短 ${secText(0.5 + v)} → ${secText(0.5 + v + g.amount)} 秒`;
+    if (id === 'endless') return `最多延長 ${secText(3 + v)} → ${secText(3 + v + g.amount)} 秒`;
+    if (UP_DUR_ADD[id]) return `增加 ${secText(UP_DUR_ADD[id] + v)} → ${secText(UP_DUR_ADD[id] + v + g.amount)} 秒`;
+    const b0 = UP_DUR[id] || 3; return `持續 ${secText(b0 + v)} → ${secText(b0 + v + g.amount)} 秒`;
+  }
+  if (k === 'heal' && id === 'will') return `回復護盾上限的 ${pct1(0.5 * (1 + v))} → ${pct1(0.5 * (1 + v + g.amount))}`;
+  if (k === 'heal') return `每次回復 ${pct1(BREATH_BASE + v)} → ${pct1(BREATH_BASE + v + g.amount)} 最大生命`;
+  if (k === 'vuln') { const b0 = UP_VULN[id] || DAUNT_VULN; return `多受傷害 ${pct1(b0 + v)} → ${pct1(b0 + v + g.amount)}`; }
   if (k === 'def') return `有護盾時防禦 ${Math.round(20 + v)} → ${Math.round(20 + v + g.amount)}`;
-  return `累計 +${pct(v)} → +${pct(v + g.amount)}`;
+  return `累計 +${pct1(v)} → +${pct1(v + g.amount)}`;
 }
 
 function rerollCards() {
@@ -5791,7 +5838,7 @@ function skillTip(id) {
   if (BASE_CD[id]) rows.push(skTipRow('目前冷卻', `${cooldown(id).toFixed(2)} 秒`));
   if (castable(id)) rows.push(skTipRow('吟唱時間', `${castTime(id).toFixed(2)} 秒`, s.castT !== undefined ? '吟唱中' : ''));
   let foot = '';
-  if (id !== 'basic' && (BASE_DMG[id] != null || d.role === '主攻')) { rows.push(skTipRow('一次最多打到', `${hitShown(id)} 個敵人`, id === 'corpse' ? `爆炸 ${hitCap(id)} 個敵人` : '')); foot = hitSingle(id) ? '抽到「穿透」可以增加目標數；頭目不算在內' : '抽到「攻擊目標」可以增加目標數；頭目不算在內'; }
+  if (hitCounted(id)) { rows.push(skTipRow('一次最多打到', `${hitShown(id)} 個敵人`, id === 'corpse' ? `爆炸 ${hitCap(id)} 個敵人` : '')); foot = hitSingle(id) ? '抽到「穿透」可以增加目標數；頭目不算在內' : '抽到「攻擊目標」可以增加目標數；頭目不算在內'; }
   if (s.dealt > 0) rows.push(skTipRow('本局傷害', Math.round(s.dealt)));
   let ult = '';
   if (ULTS[id]) {
@@ -7646,19 +7693,16 @@ CLS_HOOK.ranger = {
     }
     // ---- 通用輔助技（和劍士共用同一套做法） ----
     if ((s = S.aegis)) {   // 風障
-      s.cd -= dt;
       const v = AEGIS_BASE + s.b.shield;
       if (s.cd <= 0 && P.extraShield < v) { P.extraShield = v; s.cd = cooldown('aegis'); SFX.play('gust'); addRing(P.x, P.y, 14, 64, 0.45, '#a8f0c8', 7, true); addParts(P.x, P.y - 20, 10, '#d6ffe6', 180, 0.5, 4); }
     }
     if ((s = S.breath)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.hp < st.maxHp * 0.92) {
         const v = st.maxHp * (BREATH_BASE + s.b.heal); P.hp = Math.min(st.maxHp, P.hp + v); s.cd = cooldown('breath'); SFX.play('heal');
         G.nums.push({ x: P.x, y: P.y - 70, text: '+' + Math.round(v), t: 0, own: true }); addRing(P.x, P.y, 10, 50, 0.5, '#8fe08a', 6, true); addParts(P.x, P.y - 10, 12, '#b8f2a8', 140, 0.7, 4);
       }
     }
     if ((s = S.daunt)) {
-      s.cd -= dt;
       if (s.cd <= 0) {
         const r = 160 * st.area * (1 + s.b.area); let any = false;
         for (const o of G.enemies) {
@@ -7669,7 +7713,6 @@ CLS_HOOK.ranger = {
       }
     }
     if ((s = S.stride)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.moving) { G.buffs.gale = Math.max(G.buffs.gale, 3 + s.b.dur); s.cd = cooldown('stride'); SFX.play('dash'); addParts(P.x, P.y, 10, '#a8f0e0', 220, 0.4, 4); recalc(); }
     }
   },
@@ -8080,19 +8123,16 @@ CLS_HOOK.mage = {
     }
     // ---- 通用輔助技（和劍士共用同一套做法） ----
     if ((s = S.aegis)) {   // 魔力護盾
-      s.cd -= dt;
       const v = AEGIS_BASE + s.b.shield;
       if (s.cd <= 0 && P.extraShield < v) { P.extraShield = v; s.cd = cooldown('aegis'); SFX.play('holy'); addRing(P.x, P.y, 14, 64, 0.45, '#c9b6ff', 7, true); addParts(P.x, P.y - 20, 10, '#e6dcff', 180, 0.5, 4); }
     }
     if ((s = S.breath)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.hp < st.maxHp * 0.92) {
         const v = st.maxHp * (BREATH_BASE + s.b.heal); P.hp = Math.min(st.maxHp, P.hp + v); s.cd = cooldown('breath'); SFX.play('heal');
         G.nums.push({ x: P.x, y: P.y - 70, text: '+' + Math.round(v), t: 0, own: true }); addRing(P.x, P.y, 10, 50, 0.5, '#8fe08a', 6, true); addParts(P.x, P.y - 10, 12, '#b8f2a8', 140, 0.7, 4);
       }
     }
     if ((s = S.daunt)) {
-      s.cd -= dt;
       if (s.cd <= 0) {
         const r = 160 * st.area * (1 + s.b.area); let any = false;
         for (const o of G.enemies) {
@@ -8103,7 +8143,6 @@ CLS_HOOK.mage = {
       }
     }
     if ((s = S.stride)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.moving) { G.buffs.gale = Math.max(G.buffs.gale, 3 + s.b.dur); s.cd = cooldown('stride'); SFX.play('dash'); addParts(P.x, P.y, 10, '#a8f0e0', 220, 0.4, 4); recalc(); }
     }
   },
@@ -8131,7 +8170,7 @@ CLS_HOOK.mage = {
       if (!f.done && f.t >= f.delay) {
         f.done = true;
         if (f.kind === 'meteor') mgExplode(f.x, f.y, f.r, f.base, { main: true, big: true });
-        else { for (const e of G.enemies) if (!e.dead && !e.under && Math.hypot(e.x - f.x, e.y - f.y) <= f.r + e.r) hitEnemy(e, f.base, 'skyfire', false, mgExtra('skyfire')); addRing(f.x, f.y - 8, f.r * 0.3, f.r, 0.3, '#ffb347', 8); addParts(f.x, f.y - 8, 12, '#ffe0a0', 280, 0.4, 5); shake(4); SFX.play('impact'); G.mbooms.push({ x: f.x, y: f.y, r: f.r, t: 0, sky: true }); }
+        else { hitFresh('skyfire'); for (const e of G.enemies) if (!e.dead && !e.under && Math.hypot(e.x - f.x, e.y - f.y) <= f.r + e.r) hitEnemy(e, f.base, 'skyfire', false, mgExtra('skyfire')); addRing(f.x, f.y - 8, f.r * 0.3, f.r, 0.3, '#ffb347', 8); addParts(f.x, f.y - 8, 12, '#ffe0a0', 280, 0.4, 5); shake(4); SFX.play('impact'); G.mbooms.push({ x: f.x, y: f.y, r: f.r, t: 0, sky: true }); }
       }
     }
     G.mfalls = G.mfalls.filter(f => !f.done);
@@ -8275,12 +8314,12 @@ Object.assign(SKILLS, {
   pblade: { name: '毒刃', school: '毒刃流', role: '主攻', icon: 'icon_pblade.webp', desc: `對身前扇形造成 ${BASE_DMG.pblade} 傷害，並讓敵人中毒 ${AS_PSN_TIME} 秒：每 0.5 秒受 ${BASE_DMG.poison} 傷害；冷卻 ${BASE_CD.pblade} 秒`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, burn: 0.2 } },
   miasma: { name: '毒霧', school: '毒刃流', role: '輔助', needs: 'pblade', icon: 'icon_miasma.webp', desc: `中毒的敵人死亡時，在原地留下 3 秒的毒霧（半徑 60），裡面的敵人每 0.5 秒受 ${BASE_DMG.miasma} 傷害`, ups: { burn: 0.2, dur: 0.5, area: 0.1 } },
   venomM: { name: '毒刃精通', school: '毒刃流', role: '強化', needs: 'pblade', icon: 'icon_venom_mastery.webp', desc: '中毒可以疊加到 2 層（每層各算一次傷害）', ups: { burn: 0.1 } },
-  toxic: { name: '劇毒', school: '毒刃流', role: '奧義', needs: 'pblade', icon: 'icon_toxic.webp', desc: '中毒的傷害在持續期間每秒增加 20%', ups: { dmg: 0.05 } },
+  toxic: { name: '劇毒', school: '毒刃流', role: '奧義', needs: 'pblade', icon: 'icon_toxic.webp', desc: '中毒的傷害在持續期間每秒增加 20%（重新中毒時重算）', ups: { dmg: 0.05 } },
   // ---- 殘影流 ----
   shade: { name: '殘影', school: '殘影流', role: '主攻', icon: 'icon_shade.webp', desc: `每移動 ${AS_SHADE_DIST} 的距離留下一個殘影，1 秒後殘影突刺最近的敵人（距離 ${AS_SHADE_RANGE} 內），造成 ${BASE_DMG.shade} 傷害`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, crit: 0.05 } },
   dashstep: { name: '疾走', school: '殘影流', role: '輔助', needs: 'shade', icon: 'icon_dashstep.webp', desc: '移動速度 +10%', farLabel: '移動速度', ups: { far: 0.02 } },
   shadeM: { name: '殘影精通', school: '殘影流', role: '強化', needs: 'shade', icon: 'icon_shade_mastery.webp', desc: '殘影有 25% 機率突刺兩次', farLabel: '突刺兩次的機率', ups: { far: 0.05 } },
-  clone: { name: '影分身', school: '殘影流', role: '奧義', needs: 'shade', icon: 'icon_clone.webp', desc: '殘影突刺後不消失，多停留 3 秒，每秒再突刺一次', ups: { dur: 0.5, dmg: 0.1 } },
+  clone: { name: '影分身', school: '殘影流', role: '奧義', needs: 'shade', icon: 'icon_clone.webp', desc: '殘影突刺後不消失，多停留 3 秒，每秒再突刺一次', ups: { dur: 1, dmg: 0.1 } },
   // ---- 幽夜行者（三轉）專屬：影葬（天殺流）、毒牙亂舞（天毒流）放主動欄；夜幕（天影流）放輔助欄 ----
   shadowbury: { name: '影葬', school: '天殺流', role: '主攻', job3: true, icon: 'icon_shadowbury.webp', desc: `每 ${BASE_CD.shadowbury} 秒瞬間依序斬過附近 5 個敵人，每一刀必定爆擊，造成 ${BASE_DMG.shadowbury} 傷害`, ups: { dmg: 0.2, cdr: 0.05, count: 1 } },
   fangdance: { name: '毒牙亂舞', school: '天毒流', role: '主攻', job3: true, icon: 'icon_fangdance.webp', desc: `每 ${BASE_CD.fangdance} 秒向四周射出一圈 12 把毒刃，每把造成 ${BASE_DMG.fangdance} 傷害、可以穿透 2 個敵人，命中的敵人中毒且層數直接疊滿`, ups: { dmg: 0.2, cdr: 0.05, count: 2 } },
@@ -8470,9 +8509,9 @@ CLS_HOOK.assassin = {
           if (first && s.ult) G.asechoes.push({ t: 0.25, x: cur.x, y: cur.y, fx, fy });   // 連影
           first = false; anyKill = anyKill || killed; fx = cur.x; fy = cur.y;
           if (!(killed && chain < maxChain && Math.random() < chance)) break;
-          chain++; cur = asNear(fx, fy, range, seen);
+          chain++; cur = asNear(fx, fy, range, seen); hitFresh('ambush');   // 再出手是新的一刀，名額重算
         }
-        for (let i = 0; i < more; i++) { const o = asNear(P.x, P.y, range, seen); if (!o) break; seen.add(o); asAmbushHit(o, 1, P.x, P.y); }
+        for (let i = 0; i < more; i++) { const o = asNear(P.x, P.y, range, seen); if (!o) break; seen.add(o); hitFresh('ambush'); asAmbushHit(o, 1, P.x, P.y); }
         SFX.play('ambush'); s.cd = cooldown('ambush'); P.atkT = 0; P.facing = e.x < P.x ? -1 : 1;
         if (anyKill && Math.random() < 0.12 * tl('kill', 'specA2')) s.cd = Math.min(s.cd, 0.05);   // 獵首
       }
@@ -8489,8 +8528,7 @@ CLS_HOOK.assassin = {
           if (d > o.r && angleDiff(Math.atan2(dy, dx), ang) > Math.PI / 3 + Math.asin(Math.min(1, o.r / d))) continue;
           hits++;
           if (s.ult && o.psnT > 0) hitEnemy(o, o.psnDps * (o.psn || 1) * (o.psnT / 0.5) * 0.3 * ultA('pblade'), 'pblade', false, extra);   // 潰毒
-          asHit(o, BASE_DMG.pblade, 'pblade', false, extra);
-          asPoison(o, false);
+          if (asHit(o, BASE_DMG.pblade, 'pblade', false, extra)) asPoison(o, false);   // 真的被打中的才中毒
         }
         addFx('fx_slash.webp', P.x + Math.cos(ang) * r * 0.5, P.y - 18 + Math.sin(ang) * r * 0.5, r * 1.5, ang, 0.2);
         addParts(P.x + Math.cos(ang) * r * 0.6, P.y - 18 + Math.sin(ang) * r * 0.6, 8, '#8fd94a', 160, 0.4, 4);
@@ -8520,19 +8558,16 @@ CLS_HOOK.assassin = {
     }
     // ---- 通用輔助技（和劍士共用同一套做法） ----
     if ((s = S.aegis)) {   // 影幕
-      s.cd -= dt;
       const v = AEGIS_BASE + s.b.shield;
       if (s.cd <= 0 && P.extraShield < v) { P.extraShield = v; s.cd = cooldown('aegis'); SFX.play('veil'); addRing(P.x, P.y, 14, 64, 0.45, '#7a6ab0', 7, true); addParts(P.x, P.y - 20, 10, '#b9a8e6', 180, 0.5, 4); }
     }
     if ((s = S.breath)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.hp < st.maxHp * 0.92) {
         const v = st.maxHp * (BREATH_BASE + s.b.heal); P.hp = Math.min(st.maxHp, P.hp + v); s.cd = cooldown('breath'); SFX.play('heal');
         G.nums.push({ x: P.x, y: P.y - 70, text: '+' + Math.round(v), t: 0, own: true }); addRing(P.x, P.y, 10, 50, 0.5, '#8fe08a', 6, true); addParts(P.x, P.y - 10, 12, '#b8f2a8', 140, 0.7, 4);
       }
     }
     if ((s = S.daunt)) {
-      s.cd -= dt;
       if (s.cd <= 0) {
         const r = 160 * st.area * (1 + s.b.area); let any = false;
         for (const o of G.enemies) {
@@ -8543,7 +8578,6 @@ CLS_HOOK.assassin = {
       }
     }
     if ((s = S.stride)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.moving) { G.buffs.gale = Math.max(G.buffs.gale, 3 + s.b.dur); s.cd = cooldown('stride'); SFX.play('dash'); addParts(P.x, P.y, 10, '#a8f0e0', 220, 0.4, 4); recalc(); }
     }
   },
@@ -8582,7 +8616,7 @@ CLS_HOOK.assassin = {
       if (e.psnTick <= 0) {
         e.psnTick += 0.5;
         const id = G.skills[e.psnId] ? e.psnId : S.pblade ? 'pblade' : S.fangdance ? 'fangdance' : null;
-        if (id) hitEnemy(e, e.psnDps * (e.psn || 1) * (tox ? 1 + (0.20 + tox.b.dmg) * (1 + talentEff('toxic')) * e.psnAge : 1), id, false, asExtra(id));
+        if (id) { G.hitFree = true; hitEnemy(e, e.psnDps * (e.psn || 1) * (tox ? 1 + (0.20 + tox.b.dmg) * (1 + talentEff('toxic')) * e.psnAge : 1), id, false, asExtra(id)); G.hitFree = false; }   // 毒傷不佔命中名額
       }
       if (e.psnT <= 0) e.psn = 0;
     }
@@ -8606,7 +8640,7 @@ CLS_HOOK.assassin = {
         if (e.dead || e.under || a.hit.has(e)) continue;
         if (Math.hypot(e.x - a.x, e.y - a.y) > a.w + e.r + 4) continue;
         a.hit.add(e);
-        asHit(e, BASE_DMG.fangdance, 'fangdance', false, a.extra); asPoison(e, true);
+        if (asHit(e, BASE_DMG.fangdance, 'fangdance', false, a.extra)) asPoison(e, true);
         if (a.pierce <= 0) { a.left = 0; break; }
         a.pierce--;
       }
@@ -8703,7 +8737,7 @@ Object.assign(SKILLS, {
   afterimage: { name: '殘像斬', school: '連斬流', role: '奧義', needs: 'flurry', icon: 'icon_bladesaint_s03.webp', desc: '每次疾風連斬在 0.3 秒後重複一次，傷害為 50%', ups: { dmg: 0.1 } },
   // ---- 居合流 ----
   iai: { name: '居合', school: '居合流', role: '主攻', icon: 'icon_bladesaint_s10.webp', desc: `朝最近的敵人方向斬出一道長直線，射程 ${BS_IAI_LEN}，傷害 ${BASE_DMG.iai}，冷卻 ${BASE_CD.iai} 秒`, ups: { dmg: 0.2, cdr: 0.05, range: 0.1, crit: 0.05 } },
-  calm: { name: '凝神', school: '居合流', role: '輔助', needs: 'iai', icon: 'icon_bladesaint_s11.webp', desc: '居合冷卻期間爆擊率逐漸上升，最多 +20%，出招後歸零', farLabel: '爆擊率的上限', ups: { far: 0.04 } },
+  calm: { name: '凝神', school: '居合流', role: '輔助', needs: 'iai', icon: 'icon_bladesaint_s11.webp', desc: '下一次居合的爆擊率隨著冷卻逐漸上升，最多 +20%，出招後歸零', farLabel: '爆擊率的上限', ups: { far: 0.04 } },
   iaiM: { name: '居合精通', school: '居合流', role: '強化', needs: 'iai', icon: 'icon_bladesaint_s12.webp', desc: '居合擊殺至少一個敵人時，冷卻縮短 20%', farLabel: '擊殺時的冷卻縮短', ups: { far: 0.04 } },
   issen: { name: '一閃', school: '居合流', role: '奧義', needs: 'iai', icon: 'icon_bladesaint_s13.webp', desc: '居合爆擊時冷卻立刻重置，每 8 秒最多觸發一次', ups: { dmg: 0.2 } },
   // ---- 劍舞流 ----
@@ -8881,15 +8915,18 @@ CLS_HOOK.bladesaint = {
     if ((s = S.senjin) && s.cd <= 0) {
       const r = 150 * st.area, near = G.enemies.filter(o => !o.dead && !o.under && Math.hypot(o.x - P.x, o.y - P.y) <= r + o.r);
       if (near.length) {
-        const n = 8 + s.b.count, extra = bsExtra('senjin');
-        for (let i = 0; i < n; i++) { const o = near[Math.floor(Math.random() * near.length)]; if (o.dead) continue; hitEnemy(o, BASE_DMG.senjin, 'senjin', false, extra); G.bslines.push({ x: o.x - 30, y: o.y - 40, ang: rand(0, 6.28), len: 60, w: 10, t: -i * 0.03 }); }
+        const n = hitShown('senjin'), extra = bsExtra('senjin'); let bag = [];
+        for (let i = 0; i < n; i++) {   // 每刀隨機挑一個還活著的；全部挑過一輪才會重複
+          bag = bag.filter(o => !o.dead); if (!bag.length) bag = near.filter(o => !o.dead); if (!bag.length) break;
+          const o = bag.splice(Math.floor(Math.random() * bag.length), 1)[0]; hitEnemy(o, BASE_DMG.senjin, 'senjin', false, extra); G.bslines.push({ x: o.x - 30, y: o.y - 40, ang: rand(0, 6.28), len: 60, w: 10, t: -i * 0.03 });
+        }
         bsGain(); SFX.play('iai'); shake(3); s.cd = cooldown('senjin');
       }
     }
     if ((s = S.danku) && s.cd <= 0 && (e = rgDensest(520, 140))) {
       const ang = Math.atan2(e.y - P.y, e.x - P.x);
-      G.bsdelay.push({ t: 0.4, kind: 'danku', x: P.x - Math.cos(ang) * 200, y: P.y - 4 - Math.sin(ang) * 200, ang, len: 900, w: 50 * st.area * (1 + s.b.area) });
-      G.bslines.push({ x: P.x - Math.cos(ang) * 200, y: P.y - 4 - Math.sin(ang) * 200, ang, len: 900, w: 6, t: 0, warn: true });
+      G.bsdelay.push({ t: 0.4, kind: 'danku', x: P.x - Math.cos(ang) * 700, y: P.y - 4 - Math.sin(ang) * 700, ang, len: 1400, w: 50 * st.area * (1 + s.b.area) });
+      G.bslines.push({ x: P.x - Math.cos(ang) * 700, y: P.y - 4 - Math.sin(ang) * 700, ang, len: 1400, w: 6, t: 0, warn: true });
       SFX.play('iai'); s.cd = cooldown('danku');
     }
     if ((s = S.bladefield) && s.cd <= 0 && nearest(BS_FIELD_R)) {
@@ -8898,19 +8935,16 @@ CLS_HOOK.bladesaint = {
     }
     // ---- 通用輔助技 ----
     if ((s = S.aegis)) {
-      s.cd -= dt;
       const v = AEGIS_BASE + s.b.shield;
       if (s.cd <= 0 && P.extraShield < v) { P.extraShield = v; s.cd = cooldown('aegis'); SFX.play('holy'); addRing(P.x, P.y, 14, 64, 0.45, '#7fe0c8', 7, true); addParts(P.x, P.y - 20, 10, '#c8f5ea', 180, 0.5, 4); }
     }
     if ((s = S.breath)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.hp < st.maxHp * 0.92) {
         const v = st.maxHp * (BREATH_BASE + s.b.heal); P.hp = Math.min(st.maxHp, P.hp + v); s.cd = cooldown('breath'); SFX.play('heal');
         G.nums.push({ x: P.x, y: P.y - 70, text: '+' + Math.round(v), t: 0, own: true }); addRing(P.x, P.y, 10, 50, 0.5, '#8fe08a', 6, true); addParts(P.x, P.y - 10, 12, '#b8f2a8', 140, 0.7, 4);
       }
     }
     if ((s = S.daunt)) {
-      s.cd -= dt;
       if (s.cd <= 0) {
         const r = 160 * st.area * (1 + s.b.area); let any = false;
         for (const o of G.enemies) { if (o.dead || Math.hypot(o.x - P.x, o.y - P.y) > r + o.r) continue; stunEnemy(o, DAUNT_STUN); o.vuln = Math.max(o.vulnT > 0 && o.vuln ? o.vuln : 0, DAUNT_VULN + s.b.vuln); o.vulnT = 4; any = true; }
@@ -8918,7 +8952,6 @@ CLS_HOOK.bladesaint = {
       }
     }
     if ((s = S.stride)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.moving) { G.buffs.gale = Math.max(G.buffs.gale, 3 + s.b.dur); s.cd = cooldown('stride'); SFX.play('dash'); addParts(P.x, P.y, 10, '#a8f0e0', 220, 0.4, 4); recalc(); }
     }
   },
@@ -9043,11 +9076,11 @@ Object.assign(SKILLS, {
   // ---- 加速流 ----
   timebolt: { name: '時光彈', school: '加速流', role: '主攻', icon: 'icon_chrono_s10.webp', desc: `朝最近的敵人發射快速彈，射程 ${CH_BOLT_RANGE}，傷害 ${BASE_DMG.timebolt}，冷卻 ${BASE_CD.timebolt} 秒`, ups: { dmg: 0.2, cdr: 0.05, pierce: 1, crit: 0.05 } },
   quicken: { name: '急速', school: '加速流', role: '輔助', needs: 'timebolt', icon: 'icon_chrono_s11.webp', desc: '吟唱速度 +15%', ups: { aspd: 0.03 } },
-  accelM: { name: '加速精通', school: '加速流', role: '強化', needs: 'timebolt', icon: 'icon_chrono_s12.webp', desc: '每施放 10 次時光彈，下一次同時射出 4 發', ups: { count: 1 } },
+  accelM: { name: '加速精通', school: '加速流', role: '強化', needs: 'timebolt', icon: 'icon_chrono_s12.webp', desc: '每第 10 次時光彈改成同時射出 4 發', ups: { count: 1 } },
   timerush: { name: '時間加速', school: '加速流', role: '奧義', needs: 'timebolt', icon: 'icon_chrono_s13.webp', desc: '每擊殺 20 個敵人，5 秒內吟唱速度 +50%', ups: { dur: 0.5 } },
   // ---- 裂隙流 ----
   riftgate: { name: '時空裂隙', school: '裂隙流', role: '主攻', icon: 'icon_chrono_s20.webp', desc: `在敵人最密集的位置開啟裂隙，1.5 秒後爆發，半徑 ${CH_RIFT_R}，傷害 ${BASE_DMG.riftgate}，冷卻 ${BASE_CD.riftgate} 秒`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 } },
-  gravity: { name: '引力', school: '裂隙流', role: '輔助', needs: 'riftgate', icon: 'icon_chrono_s21.webp', desc: `裂隙爆發前持續牽引半徑 ${CH_PULL_R} 內的敵人`, ups: { area: 0.1 } },
+  gravity: { name: '引力', school: '裂隙流', role: '輔助', needs: 'riftgate', icon: 'icon_chrono_s21.webp', desc: `裂隙爆發前持續牽引半徑 ${CH_PULL_R} 內的敵人（頭目不會被牽引）`, ups: { area: 0.1 } },
   riftM: { name: '裂隙精通', school: '裂隙流', role: '強化', needs: 'riftgate', icon: 'icon_chrono_s22.webp', desc: '爆發後 2 秒在同一位置再爆發一次，傷害為 40%', ups: { dmg: 0.1 } },
   blackhole: { name: '黑洞', school: '裂隙流', role: '奧義', needs: 'riftgate', icon: 'icon_chrono_s23.webp', desc: '裂隙的牽引範圍與爆發半徑 +50%，被牽引的敵人易傷 20%', ups: { area: 0.1 } },
   // ---- 刻時者（三轉）專屬 ----
@@ -9214,19 +9247,16 @@ CLS_HOOK.chrono = {
     }
     // ---- 通用輔助技 ----
     if ((s = S.aegis)) {
-      s.cd -= dt;
       const v = AEGIS_BASE + s.b.shield;
       if (s.cd <= 0 && P.extraShield < v) { P.extraShield = v; s.cd = cooldown('aegis'); SFX.play('holy'); addRing(P.x, P.y, 14, 64, 0.45, '#9fd4ff', 7, true); addParts(P.x, P.y - 20, 10, '#e2f2ff', 180, 0.5, 4); }
     }
     if ((s = S.breath)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.hp < st.maxHp * 0.92) {
         const v = st.maxHp * (BREATH_BASE + s.b.heal); P.hp = Math.min(st.maxHp, P.hp + v); s.cd = cooldown('breath'); SFX.play('heal');
         G.nums.push({ x: P.x, y: P.y - 70, text: '+' + Math.round(v), t: 0, own: true }); addRing(P.x, P.y, 10, 50, 0.5, '#8fe08a', 6, true); addParts(P.x, P.y - 10, 12, '#b8f2a8', 140, 0.7, 4);
       }
     }
     if ((s = S.daunt)) {
-      s.cd -= dt;
       if (s.cd <= 0) {
         const r = 160 * st.area * (1 + s.b.area); let any = false;
         for (const o of G.enemies) { if (o.dead || Math.hypot(o.x - P.x, o.y - P.y) > r + o.r) continue; stunEnemy(o, DAUNT_STUN); o.vuln = Math.max(o.vulnT > 0 && o.vuln ? o.vuln : 0, DAUNT_VULN + s.b.vuln); o.vulnT = 4; any = true; }
@@ -9234,7 +9264,6 @@ CLS_HOOK.chrono = {
       }
     }
     if ((s = S.stride)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.moving) { G.buffs.gale = Math.max(G.buffs.gale, 3 + s.b.dur); s.cd = cooldown('stride'); SFX.play('dash'); addParts(P.x, P.y, 10, '#a8f0e0', 220, 0.4, 4); recalc(); }
     }
   },
@@ -9301,11 +9330,11 @@ CLS_HOOK.chrono = {
     const gv = S.gravity;
     for (const r of G.chrifts) {
       r.t += dt;
-      if (gv && r.t < r.delay) for (const o of G.enemies) {
+      if ((gv || S.blackhole) && r.t < r.delay) for (const o of G.enemies) {
         if (o.dead || o.under || o.rank) continue;
         const dx = r.x - o.x, dy = r.y - o.y, d = Math.hypot(dx, dy);
         if (d > r.pull + o.r || d < 6) continue;
-        const k = Math.min(d, 150 * (1 + gv.b.area) * (1 + talentEff('gravity')) * dt); o.x += dx / d * k; o.y += dy / d * k;
+        const k = Math.min(d, 150 * (gv ? (1 + gv.b.area) * (1 + talentEff('gravity')) : 1) * dt); o.x += dx / d * k; o.y += dy / d * k;
         if (hasUlt('gravity')) chSlow(o, 0.6, 0.3);
         if (S.blackhole) chVuln(o, 0.20, 1);
       }
@@ -9629,19 +9658,16 @@ CLS_HOOK.berserker = {
     }
     // ---- 通用輔助技 ----
     if ((s = S.aegis)) {
-      s.cd -= dt;
       const v = AEGIS_BASE + s.b.shield;
       if (s.cd <= 0 && P.extraShield < v) { P.extraShield = v; s.cd = cooldown('aegis'); SFX.play('holy'); addRing(P.x, P.y, 14, 64, 0.45, '#ff9a6a', 7, true); addParts(P.x, P.y - 20, 10, '#ffd2b8', 180, 0.5, 4); }
     }
     if ((s = S.breath)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.hp < st.maxHp * 0.92) {
         const v = st.maxHp * (BREATH_BASE + s.b.heal); P.hp = Math.min(st.maxHp, P.hp + v); s.cd = cooldown('breath'); SFX.play('heal');
         G.nums.push({ x: P.x, y: P.y - 70, text: '+' + Math.round(v), t: 0, own: true }); addRing(P.x, P.y, 10, 50, 0.5, '#8fe08a', 6, true); addParts(P.x, P.y - 10, 12, '#b8f2a8', 140, 0.7, 4);
       }
     }
     if ((s = S.daunt)) {
-      s.cd -= dt;
       if (s.cd <= 0) {
         const r = 160 * st.area * (1 + s.b.area); let any = false;
         for (const o of G.enemies) { if (o.dead || Math.hypot(o.x - P.x, o.y - P.y) > r + o.r) continue; stunEnemy(o, DAUNT_STUN); o.vuln = Math.max(o.vulnT > 0 && o.vuln ? o.vuln : 0, DAUNT_VULN + s.b.vuln); o.vulnT = 4; any = true; }
@@ -9649,7 +9675,6 @@ CLS_HOOK.berserker = {
       }
     }
     if ((s = S.stride)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.moving) { G.buffs.gale = Math.max(G.buffs.gale, 3 + s.b.dur); s.cd = cooldown('stride'); SFX.play('dash'); addParts(P.x, P.y, 10, '#ffc8a0', 220, 0.4, 4); recalc(); }
     }
   },
@@ -9689,8 +9714,9 @@ CLS_HOOK.berserker = {
       c.t += dt; c.tick -= dt;
       if (c.tick <= 0) {
         c.tick += 0.5;
-        const co = Math.cos(c.ang), si = Math.sin(c.ang);
+        const co = Math.cos(c.ang), si = Math.sin(c.ang); G.hitKey = 'quakeslash:cleft';
         for (const o of G.enemies) { if (o.dead || o.under) continue; const dx = o.x - c.x, dy = o.y - c.y, al = dx * co + dy * si, side = Math.abs(-dx * si + dy * co); if (al > -o.r && al < c.len + o.r && side < c.w / 2 + o.r) hitEnemy(o, c.base, 'quakeslash', false, bzExtra('quakeslash')); }
+        G.hitKey = null;
       }
     }
     G.bzclefts = G.bzclefts.filter(c => c.t < c.dur);
@@ -9869,9 +9895,9 @@ function ncBoom(b) {
   let n = 0;
   for (const o of G.enemies) {
     if (o.dead || o.under || Math.hypot(o.x - b.x, o.y - b.y) > r + o.r) continue;
-    hitEnemy(o, NC_BOOM_DMG, id, false, extra); n++;
+    const got = hitEnemy(o, NC_BOOM_DMG, id, false, extra); n++;
     ncVuln(o, 0.03 * tl('plague', 'specB2'));
-    if (S.pestburst && !o.dead) { o.ncPsn = 4 * (1 + S.pestburst.b.dmg) * (1 + talentEff('pestburst')); o.ncPsnT = 4; o.ncPsnTick = o.ncPsnTick || 0.5; }
+    if (S.pestburst && got && !o.dead) { o.ncPsn = 4 * (1 + S.pestburst.b.dmg) * (1 + talentEff('pestburst')); o.ncPsnT = 4; o.ncPsnTick = o.ncPsnTick || 0.5; }
   }
   G.ncBlast = false;
   if (S.corpse && tl('plague', 'haste')) S.corpse.cd *= 1 - 0.01 * tl('plague', 'haste') * Math.min(10, n);
@@ -9969,7 +9995,7 @@ CLS_HOOK.necro = {
     // ---- 冥府祭司專屬 ----
     if ((s = S.deathmarch) && s.cd <= 0 && nearest(400)) {
       const dir = P.facing || 1, h = 260 * st.area * (1 + s.b.area);
-      G.ncmarch = { x: P.x - dir * 520, y: P.y, dir, h, t: 0, hit: new Set() };
+      G.ncmarch = { x: P.x - dir * 700, y: P.y, dir, h, t: 0, hit: new Set() };
       SFX.play('march'); s.cd = cooldown('deathmarch');
     }
     if ((s = S.bonestorm) && s.cd <= 0 && (e = rgDensest(460, 90))) {
@@ -9983,19 +10009,16 @@ CLS_HOOK.necro = {
     }
     // ---- 通用輔助技 ----
     if ((s = S.aegis)) {
-      s.cd -= dt;
       const v = AEGIS_BASE + s.b.shield;
       if (s.cd <= 0 && P.extraShield < v) { P.extraShield = v; s.cd = cooldown('aegis'); SFX.play('holy'); addRing(P.x, P.y, 14, 64, 0.45, '#d8e8c0', 7, true); addParts(P.x, P.y - 20, 10, '#f0f6e2', 180, 0.5, 4); }
     }
     if ((s = S.breath)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.hp < st.maxHp * 0.92) {
         const v = st.maxHp * (BREATH_BASE + s.b.heal); P.hp = Math.min(st.maxHp, P.hp + v); s.cd = cooldown('breath'); SFX.play('heal');
         G.nums.push({ x: P.x, y: P.y - 70, text: '+' + Math.round(v), t: 0, own: true }); addRing(P.x, P.y, 10, 50, 0.5, '#8fe08a', 6, true); addParts(P.x, P.y - 10, 12, '#b8f2a8', 140, 0.7, 4);
       }
     }
     if ((s = S.daunt)) {
-      s.cd -= dt;
       if (s.cd <= 0) {
         const r = 160 * st.area * (1 + s.b.area); let any = false;
         for (const o of G.enemies) { if (o.dead || Math.hypot(o.x - P.x, o.y - P.y) > r + o.r) continue; stunEnemy(o, DAUNT_STUN); o.vuln = Math.max(o.vulnT > 0 && o.vuln ? o.vuln : 0, DAUNT_VULN + s.b.vuln); o.vulnT = 4; any = true; }
@@ -10003,7 +10026,6 @@ CLS_HOOK.necro = {
       }
     }
     if ((s = S.stride)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.moving) { G.buffs.gale = Math.max(G.buffs.gale, 3 + s.b.dur); s.cd = cooldown('stride'); SFX.play('dash'); addParts(P.x, P.y, 10, '#c8f0b0', 220, 0.4, 4); recalc(); }
     }
   },
@@ -10062,7 +10084,9 @@ CLS_HOOK.necro = {
           if (S.bonespear && tl('bone', 'haste')) S.bonespear.cd *= 1 - 0.01 * tl('bone', 'haste');
           if (S.bonespur) {
             const k = (0.30 + S.bonespur.b.far) * (1 + talentEff('bonespur'));
+            G.hitKey = 'bonespear:spur';
             for (const o of G.enemies) if (o !== e && !o.dead && !o.under && Math.hypot(o.x - e.x, o.y - e.y) <= 55 + o.r) hitEnemy(o, a.base * k, 'bonespear', false, extra);
+            G.hitKey = null;
             if (hasUlt('bonespur')) G.ncthorns.push({ x: e.x, y: e.y, r: 55 * ultA('bonespur'), t: 0, dur: 2 });
           }
           if (a.first && S.boneprison) { a.first = false; stunEnemy(e, (1 + S.boneprison.b.dur) * (1 + talentEff('boneprison'))); ncSpear(e.x, e.y, a.ang, true); addRing(e.x, e.y - 14, 6, 34, 0.3, '#f0ead8', 5); }
@@ -10088,7 +10112,7 @@ CLS_HOOK.necro = {
     for (const o of G.enemies) {
       if (!o.ncPsnT || o.dead) continue;
       o.ncPsnT -= dt; o.ncPsnTick -= dt;
-      if (o.ncPsnTick <= 0) { o.ncPsnTick += 0.5; if (G.skills.corpse) hitEnemy(o, o.ncPsn, 'corpse', false, ncExtra('corpse')); }
+      if (o.ncPsnTick <= 0) { o.ncPsnTick += 0.5; if (G.skills.corpse) { G.hitFree = true; hitEnemy(o, o.ncPsn, 'corpse', false, ncExtra('corpse')); G.hitFree = false; } }
       if (o.ncPsnT <= 0) o.ncPsnT = 0;
     }
     // 鬼火
@@ -10103,17 +10127,17 @@ CLS_HOOK.necro = {
       mr.t += dt; mr.x += mr.dir * 1000 * dt;
       for (const o of G.enemies) {
         if (o.dead || o.under || mr.hit.has(o) || Math.abs(o.x - mr.x) > 40 + o.r || Math.abs(o.y - mr.y) > mr.h / 2 + o.r) continue;
-        mr.hit.add(o); hitEnemy(o, BASE_DMG.deathmarch, 'deathmarch', false, ncExtra('deathmarch'));
-        if (!o.rank && !o.dead) o.x += mr.dir * 60;
+        mr.hit.add(o); const got = hitEnemy(o, BASE_DMG.deathmarch, 'deathmarch', false, ncExtra('deathmarch'));
+        if (got && !o.rank && !o.dead) o.x += mr.dir * 60;
       }
-      if (mr.t >= 1.05) G.ncmarch = null;
+      if (mr.t >= 1.4) G.ncmarch = null;
     }
     // 骨之雨
     for (const r of G.ncrain) {
       r.t += dt;
       if (!r.done && r.t >= 0) {
         r.done = true;
-        const rad = 50 * st.area;
+        const rad = 50 * st.area; hitFresh('bonestorm');
         for (const o of G.enemies) if (!o.dead && !o.under && Math.hypot(o.x - r.x, o.y - r.y) <= rad + o.r) hitEnemy(o, BASE_DMG.bonestorm, 'bonestorm', false, ncExtra('bonestorm'));
         addRing(r.x, r.y - 6, 6, rad, 0.25, '#f0ead8', 5); addParts(r.x, r.y - 10, 6, '#e8e2cc', 180, 0.3, 4);
       }
@@ -10218,7 +10242,7 @@ Object.assign(SKILLS, {
   holyland: { name: '神聖領域', school: '聖域流', role: '奧義', needs: 'sanctum', icon: 'icon_paladin_s23.webp', desc: '聖域改為跟著自己移動', ups: { dmg: 0.1 } },
   // ---- 曙光聖衛（三轉）專屬 ----
   smite: { name: '聖裁', school: '天光流', role: '主攻', job3: true, icon: 'icon_paladin_t3a.webp', desc: `每 ${BASE_CD.smite} 秒，一道光柱落在最近的敵人身上，對半徑 90 內造成 ${BASE_DMG.smite} 傷害；身上有護盾時多落一道`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 } },
-  heavenhammer: { name: '天罰之錘', school: '天罰流', role: '主攻', job3: true, icon: 'icon_paladin_t3b.webp', desc: `每 ${BASE_CD.heavenhammer} 秒投出一把巨大的光錘直線前進，貫穿所有敵人（${BASE_DMG.heavenhammer} 傷害），到盡頭時爆炸（半徑 100，傷害 1.5 倍）`, ups: { dmg: 0.2, cdr: 0.05, count: 1 } },
+  heavenhammer: { name: '天罰之錘', school: '天罰流', role: '主攻', job3: true, icon: 'icon_paladin_t3b.webp', desc: `每 ${BASE_CD.heavenhammer} 秒投出一把巨大的光錘直線前進，貫穿途中的敵人（${BASE_DMG.heavenhammer} 傷害），到盡頭時爆炸（半徑 100，傷害 1.5 倍）`, ups: { dmg: 0.2, cdr: 0.05, count: 1 } },
   dawnaegis: { name: '曙光庇護', school: '天佑流', role: '輔助', job3: true, icon: 'icon_paladin_t3c.webp', desc: `每 ${BASE_CD.dawnaegis} 秒展開跟著自己的光域 ${PL_AEGIS_TIME} 秒（半徑 ${PL_AEGIS_R}）：裡面的敵人緩速 30%，自己每秒回復 1% 最大生命`, ups: { cdr: 0.06, area: 0.1, dur: 0.5 } },
 });
 PASSIVES.holyheart = { name: '聖心', tag: '曙光聖衛被動', job3: true, cls: 'paladin', icon: 'icon_passive_paladin.webp', desc: '爆擊率 +3%、爆擊傷害 +10%', unit: v => `爆擊率 +${pct(0.03 * v)}、爆擊傷害 +${pct(0.10 * v)}`, maxed: () => G.st.crit >= 0.6 && G.st.critDmg >= 4 };
@@ -10395,7 +10419,7 @@ CLS_HOOK.paladin = {
       if (plShielded()) {
         const others = G.enemies.filter(o => o !== e && !o.dead && !o.under && Math.hypot(o.x - P.x, o.y - P.y) < 420);
         const o2 = others.length ? others[Math.floor(Math.random() * others.length)] : e;
-        plPillar(o2.x, o2.y, r, BASE_DMG.smite, 'smite', ex);
+        hitFresh('smite'); plPillar(o2.x, o2.y, r, BASE_DMG.smite, 'smite', ex);
       }
       SFX.play('smite'); shake(2); s.cd = cooldown('smite');
     }
@@ -10410,19 +10434,16 @@ CLS_HOOK.paladin = {
     }
     // ---- 通用輔助技 ----
     if ((s = S.aegis)) {
-      s.cd -= dt;
       const v = AEGIS_BASE + s.b.shield;
       if (s.cd <= 0 && P.extraShield < v) { P.extraShield = v; s.cd = cooldown('aegis'); SFX.play('holy'); addRing(P.x, P.y, 14, 64, 0.45, '#ffe08a', 7, true); addParts(P.x, P.y - 20, 10, '#fff3c4', 180, 0.5, 4); }
     }
     if ((s = S.breath)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.hp < st.maxHp * 0.92) {
         const v = st.maxHp * (BREATH_BASE + s.b.heal); plHeal(v); s.cd = cooldown('breath'); SFX.play('heal');
         G.nums.push({ x: P.x, y: P.y - 70, text: '+' + Math.round(v), t: 0, own: true }); addRing(P.x, P.y, 10, 50, 0.5, '#8fe08a', 6, true); addParts(P.x, P.y - 10, 12, '#b8f2a8', 140, 0.7, 4);
       }
     }
     if ((s = S.daunt)) {
-      s.cd -= dt;
       if (s.cd <= 0) {
         const r = 160 * st.area * (1 + s.b.area); let any = false;
         for (const o of G.enemies) { if (o.dead || Math.hypot(o.x - P.x, o.y - P.y) > r + o.r) continue; stunEnemy(o, DAUNT_STUN); o.vuln = Math.max(o.vulnT > 0 && o.vuln ? o.vuln : 0, DAUNT_VULN + s.b.vuln); o.vulnT = 4; any = true; }
@@ -10430,7 +10451,6 @@ CLS_HOOK.paladin = {
       }
     }
     if ((s = S.stride)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.moving) { G.buffs.gale = Math.max(G.buffs.gale, 3 + s.b.dur); s.cd = cooldown('stride'); SFX.play('dash'); addParts(P.x, P.y, 10, '#fff0b0', 220, 0.4, 4); recalc(); }
     }
   },
@@ -10546,7 +10566,7 @@ CLS_HOOK.paladin = {
         b.hit.add(o); hitEnemy(o, BASE_DMG.heavenhammer, 'heavenhammer', false, plExtra('heavenhammer'));
       }
       if (b.left <= 0) {
-        b.done = true; const r = 100 * st.area;
+        b.done = true; const r = 100 * st.area; hitFresh('heavenhammer');
         plRing(b.x, b.y + 20, r, BASE_DMG.heavenhammer * 1.5, 'heavenhammer', plExtra('heavenhammer'));
         addRing(b.x, b.y + 20, 10, r, 0.35, '#ffe08a', 10); addParts(b.x, b.y, 16, '#fff3c4', 320, 0.45, 5); SFX.play('holynova'); shake(3);
       }
@@ -10734,7 +10754,9 @@ function mkShoot(ang, kind) {
   const P = G.P, S = G.skills, s = S.qiball;
   const range = MK_QI_RANGE * (1 + s.b.range) * (1 + 0.06 * tl('qi', 'expand'));
   if (kind === 'beam') {
+    G.hitFree = true;   // 貫穿到底：線上的敵人全部打到
     const hit = mkLine(P.x, P.y - 20, ang, range * 1.3, 40, BASE_DMG.qiball * 3 * (1 + S.qicannon.b.dmg), 'qiball', mkExtra('qiball'));
+    G.hitFree = false;
     for (const o of hit) mkVuln(o, 0.03 * tl('qi', 'specB2'));
     G.mkbeams.push({ x: P.x, y: P.y - 20, ang, len: range * 1.3, t: 0, dur: 0.3 });
     SFX.play('beam'); shake(2);
@@ -10883,19 +10905,16 @@ CLS_HOOK.monk = {
     }
     // ---- 通用輔助技 ----
     if ((s = S.aegis)) {
-      s.cd -= dt;
       const v = AEGIS_BASE + s.b.shield;
       if (s.cd <= 0 && P.extraShield < v) { P.extraShield = v; s.cd = cooldown('aegis'); SFX.play('holy'); addRing(P.x, P.y, 14, 64, 0.45, '#ffc86a', 7, true); addParts(P.x, P.y - 20, 10, '#ffe8b8', 180, 0.5, 4); }
     }
     if ((s = S.breath)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.hp < st.maxHp * 0.92) {
         const v = st.maxHp * (BREATH_BASE + s.b.heal); mkHeal(v); s.cd = cooldown('breath'); SFX.play('heal');
         G.nums.push({ x: P.x, y: P.y - 70, text: '+' + Math.round(v), t: 0, own: true }); addRing(P.x, P.y, 10, 50, 0.5, '#8fe08a', 6, true); addParts(P.x, P.y - 10, 12, '#b8f2a8', 140, 0.7, 4);
       }
     }
     if ((s = S.daunt)) {
-      s.cd -= dt;
       if (s.cd <= 0) {
         const r = 160 * st.area * (1 + s.b.area); let any = false;
         for (const o of G.enemies) { if (o.dead || Math.hypot(o.x - P.x, o.y - P.y) > r + o.r) continue; stunEnemy(o, DAUNT_STUN); o.vuln = Math.max(o.vulnT > 0 && o.vuln ? o.vuln : 0, DAUNT_VULN + s.b.vuln); o.vulnT = 4; any = true; }
@@ -10903,7 +10922,6 @@ CLS_HOOK.monk = {
       }
     }
     if ((s = S.stride)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.moving) { G.buffs.gale = Math.max(G.buffs.gale, 3 + s.b.dur); s.cd = cooldown('stride'); SFX.play('dash'); addParts(P.x, P.y, 10, '#ffd8a0', 220, 0.4, 4); recalc(); }
     }
   },
@@ -10912,7 +10930,7 @@ CLS_HOOK.monk = {
     // 百裂：每 8 秒進入 2 秒的爆發
     if (S.hundred) {
       if (G.mkBurstT > 0) { if ((G.mkBurstT -= dt) <= 0) { G.mkBurstT = 0; recalc(); } }
-      else if ((G.mkBurstCd -= dt) <= 0) { G.mkBurstCd = 8; G.mkBurstT = (2 + S.hundred.b.dur) * (1 + talentEff('hundred')); recalc(); addRing(P.x, P.y, 14, 70, 0.4, '#ff7a4a', 6, true); G.nums.push({ x: P.x, y: P.y - 80, text: '百裂', color: '#ff9a6a', t: 0, loot: true }); }
+      if ((G.mkBurstCd -= dt) <= 0) { G.mkBurstCd = 8; G.mkBurstT = (2 + S.hundred.b.dur) * (1 + talentEff('hundred')); recalc(); addRing(P.x, P.y, 14, 70, 0.4, '#ff7a4a', 6, true); G.nums.push({ x: P.x, y: P.y - 80, text: '百裂', color: '#ff9a6a', t: 0, loot: true }); }
     }
     // 熱身：連續出拳 3 秒後攻擊速度 +15%，停手 2 秒歸零
     if (hasUlt('comboM')) {
@@ -10944,7 +10962,7 @@ CLS_HOOK.monk = {
       b.x += Math.cos(b.ang) * sp; b.y += Math.sin(b.ang) * sp; b.left -= sp;
       for (const o of G.enemies) {
         if (o.dead || o.under || b.hit.has(o) || Math.hypot(o.x - b.x, o.y - 14 - b.y) > b.r + o.r) continue;
-        b.hit.add(o); hitEnemy(o, b.dmg, 'qiball', false, mkExtra('qiball')); mkVuln(o, 0.03 * tl('qi', 'specB2'));
+        b.hit.add(o); G.hitFree = b.big; hitEnemy(o, b.dmg, 'qiball', false, mkExtra('qiball')); G.hitFree = false; mkVuln(o, 0.03 * tl('qi', 'specB2'));
         if (S.qiM) {
           const r = 50 * st.area * (1 + S.qiM.b.area) * (b.big ? 1.5 : 1);
           for (const q of G.enemies) {
@@ -11084,10 +11102,10 @@ Object.assign(SKILLS, {
   ironhoof: { name: '鐵蹄', school: '衝鋒流', role: '主攻', icon: 'icon_knight_s20.webp', desc: `移動時撞到的敵人受到 ${BASE_DMG.ironhoof} 傷害並被擊退，同一個敵人每 ${BASE_CD.ironhoof} 秒最多一次`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, knock: 0.2 } },
   gallop: { name: '疾馳', school: '衝鋒流', role: '輔助', needs: 'ironhoof', icon: 'icon_knight_s21.webp', desc: '移動速度 +10%', farLabel: '移動速度', ups: { far: 0.02 } },
   chargeM: { name: '衝鋒精通', school: '衝鋒流', role: '強化', needs: 'ironhoof', icon: 'icon_knight_s22.webp', desc: '持續移動 2 秒以上時，鐵蹄傷害 +40%', ups: { dmg: 0.1 } },
-  trample: { name: '踐踏', school: '衝鋒流', role: '奧義', needs: 'ironhoof', icon: 'icon_knight_s23.webp', desc: '持續移動 3 秒後，下一次撞擊變成範圍傷害（半徑 90），並讓命中的敵人定身 1 秒', ups: { dmg: 0.2 } },
+  trample: { name: '踐踏', school: '衝鋒流', role: '奧義', needs: 'ironhoof', icon: 'icon_knight_s23.webp', desc: '持續移動 3 秒後，下一次撞擊變成範圍傷害（半徑 90），並讓命中的敵人定身 1 秒（頭目不會被定身）', ups: { dmg: 0.2 } },
   // ---- 鐵城守將（三轉）專屬 ----
   spikering: { name: '鋼棘陣', school: '天棘流', role: '主攻', job3: true, icon: 'icon_knight_t3a.webp', desc: `每 ${BASE_CD.spikering} 秒從腳下向四周刺出一圈鋼棘（半徑 ${KN_SPIKE_R}），造成最大生命 ${Math.round(KN_SPIKE * 100)}% 的傷害並擊退敵人`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 } },
-  fallhammer: { name: '隕鎚', school: '天震流', role: '主攻', job3: true, icon: 'icon_knight_t3b.webp', desc: `每 ${BASE_CD.fallhammer} 秒高高躍起，砸向敵人最密集的地方（躍起時無敵），落地時對半徑 130 造成 ${BASE_DMG.fallhammer} 傷害並定身 1 秒`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 } },
+  fallhammer: { name: '隕鎚', school: '天震流', role: '主攻', job3: true, icon: 'icon_knight_t3b.webp', desc: `每 ${BASE_CD.fallhammer} 秒高高躍起，砸向敵人最密集的地方（躍起時無敵），落地時對半徑 130 造成 ${BASE_DMG.fallhammer} 傷害並定身 1 秒（頭目不會被定身）`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 } },
   ironwall: { name: '鐵壁陣', school: '天馳流', role: '輔助', job3: true, icon: 'icon_knight_t3c.webp', desc: `每 ${BASE_CD.ironwall} 秒展開跟著自己的陣 ${KN_WALL_TIME} 秒（半徑 ${KN_WALL_R}）：裡面的敵人緩速 30%，自己受到的傷害減少 15%`, ups: { cdr: 0.06, area: 0.1, dur: 0.5 } },
 });
 PASSIVES.ironheart = { name: '鐵心', tag: '鐵城守將被動', job3: true, cls: 'knight', icon: 'icon_passive_knight.webp', desc: '爆擊率 +3%、爆擊傷害 +10%', unit: v => `爆擊率 +${pct(0.03 * v)}、爆擊傷害 +${pct(0.10 * v)}`, maxed: () => G.st.crit >= 0.6 && G.st.critDmg >= 4 };
@@ -11338,19 +11356,16 @@ CLS_HOOK.knight = {
     }
     // ---- 通用輔助技 ----
     if ((s = S.aegis)) {
-      s.cd -= dt;
       const v = AEGIS_BASE + s.b.shield;
       if (s.cd <= 0 && P.extraShield < v) { P.extraShield = v; s.cd = cooldown('aegis'); SFX.play('bash'); addRing(P.x, P.y, 14, 64, 0.45, '#c8d8ee', 7, true); addParts(P.x, P.y - 20, 10, '#e8f0fa', 180, 0.5, 4); }
     }
     if ((s = S.breath)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.hp < st.maxHp * 0.92) {
         const v = st.maxHp * (BREATH_BASE + s.b.heal); knHeal(v); s.cd = cooldown('breath'); SFX.play('heal');
         G.nums.push({ x: P.x, y: P.y - 70, text: '+' + Math.round(v), t: 0, own: true }); addRing(P.x, P.y, 10, 50, 0.5, '#8fe08a', 6, true); addParts(P.x, P.y - 10, 12, '#b8f2a8', 140, 0.7, 4);
       }
     }
     if ((s = S.daunt)) {
-      s.cd -= dt;
       if (s.cd <= 0) {
         const r = 160 * st.area * (1 + s.b.area); let any = false;
         for (const o of G.enemies) { if (o.dead || Math.hypot(o.x - P.x, o.y - P.y) > r + o.r) continue; stunEnemy(o, DAUNT_STUN); o.vuln = Math.max(o.vulnT > 0 && o.vuln ? o.vuln : 0, DAUNT_VULN + s.b.vuln); o.vulnT = 4; any = true; }
@@ -11358,7 +11373,6 @@ CLS_HOOK.knight = {
       }
     }
     if ((s = S.stride)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.moving) { G.buffs.gale = Math.max(G.buffs.gale, 3 + s.b.dur); s.cd = cooldown('stride'); SFX.play('dash'); addParts(P.x, P.y, 10, '#dde8f6', 220, 0.4, 4); recalc(); }
     }
   },
@@ -11520,13 +11534,13 @@ const WL_BOLT_R = 50, WL_MIRE_R = 100, WL_MIRE_T = 5, WL_FIELD_TIME = 5, WL_FIEL
 
 Object.assign(SKILLS, {
   // ---- 瘟疫流 ----
-  curse: { name: '詛咒', school: '瘟疫流', role: '主攻', icon: 'icon_warlock_s00.webp', desc: `每 ${BASE_CD.curse} 秒詛咒最近的 2 個敵人：每秒 ${WL_CURSE} 傷害，持續 ${WL_CURSE_T} 秒`, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5, crit: 0.05 } },
+  curse: { name: '詛咒', school: '瘟疫流', role: '主攻', icon: 'icon_warlock_s00.webp', desc: `每 ${BASE_CD.curse} 秒詛咒最近的 2 個敵人（優先選還沒被詛咒的）：每秒 ${WL_CURSE} 傷害，持續 ${WL_CURSE_T} 秒`, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5, crit: 0.05 } },
   contagion: { name: '蔓延', school: '瘟疫流', role: '輔助', needs: 'curse', icon: 'icon_warlock_s01.webp', desc: '每次詛咒額外多選 1 個敵人', ups: { count: 1 } },
   hexM: { name: '瘟疫精通', school: '瘟疫流', role: '強化', needs: 'curse', icon: 'icon_warlock_s02.webp', desc: '被詛咒的敵人死亡時爆炸，半徑 60，傷害 12；被爆炸炸死的敵人不會再爆炸', ups: { dmg: 0.1 } },
   doom: { name: '災厄', school: '瘟疫流', role: '奧義', needs: 'curse', icon: 'icon_warlock_s03.webp', desc: '被詛咒的敵人同時易傷 20%', farLabel: '被詛咒敵人的易傷', ups: { far: 0.03 } },
   // ---- 怨靈流 ----
   wraithbolt: { name: '怨靈彈', school: '怨靈流', role: '主攻', icon: 'icon_warlock_s10.webp', desc: `放出自動追蹤敵人的慢速彈，命中時對半徑 ${WL_BOLT_R} 內的敵人造成 ${BASE_DMG.wraithbolt} 傷害，冷卻 ${BASE_CD.wraithbolt} 秒`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, crit: 0.05 } },
-  grudge: { name: '怨念', school: '怨靈流', role: '輔助', needs: 'wraithbolt', icon: 'icon_warlock_s11.webp', desc: '怨靈彈命中後分裂出 2 個小怨靈，各造成 30% 傷害', farLabel: '小怨靈的傷害比例', ups: { far: 0.05 } },
+  grudge: { name: '怨念', school: '怨靈流', role: '輔助', needs: 'wraithbolt', icon: 'icon_warlock_s11.webp', desc: '怨靈彈命中後分裂出 2 個小怨靈，追向其他敵人，各造成 30% 傷害', farLabel: '小怨靈的傷害比例', ups: { far: 0.05 } },
   wraithM: { name: '怨靈精通', school: '怨靈流', role: '強化', needs: 'wraithbolt', icon: 'icon_warlock_s12.webp', desc: '怨靈彈命中後不消失，繼續追蹤下一個敵人，最多多命中 1 次', ups: { dmg: 0.1 } },
   hundredghost: { name: '百鬼', school: '怨靈流', role: '奧義', needs: 'wraithbolt', icon: 'icon_warlock_s13.webp', desc: '每 10 秒一次放出 6 個怨靈彈', ups: { count: 1 } },
   // ---- 毒沼流 ----
@@ -11535,7 +11549,7 @@ Object.assign(SKILLS, {
   mireM: { name: '毒沼精通', school: '毒沼流', role: '強化', needs: 'mire', icon: 'icon_warlock_s22.webp', desc: '毒沼半徑 +25%，並緩速 20%', ups: { area: 0.05 } },
   rotmire: { name: '腐沼', school: '毒沼流', role: '奧義', needs: 'mire', icon: 'icon_warlock_s23.webp', desc: '毒沼的持續時間加倍，最多可同時存在 3 個', ups: { dmg: 0.1 } },
   // ---- 萬咒巫祝（三轉）專屬 ----
-  allcurse: { name: '萬咒', school: '天疫流', role: '主攻', job3: true, icon: 'icon_warlock_t3a.webp', desc: `每 ${BASE_CD.allcurse} 秒，畫面上所有被詛咒的敵人立刻受到一次「剩餘詛咒傷害的總和」（詛咒不會因此消失）`, ups: { dmg: 0.2, cdr: 0.05 } },
+  allcurse: { noCap: true, name: '萬咒', school: '天疫流', role: '主攻', job3: true, icon: 'icon_warlock_t3a.webp', desc: `每 ${BASE_CD.allcurse} 秒，畫面上所有被詛咒的敵人立刻受到一次「剩餘詛咒傷害的總和」（詛咒不會因此消失）`, ups: { dmg: 0.2, cdr: 0.05 } },
   ghostgate: { name: '鬼門', school: '天怨流', role: '主攻', job3: true, icon: 'icon_warlock_t3b.webp', desc: `每 ${BASE_CD.ghostgate} 秒在身邊開一道鬼門 4 秒，持續湧出追蹤敵人的小怨靈（每個 ${BASE_DMG.ghostgate} 傷害）`, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 } },
   cursefield: { name: '咒域', school: '天穢流', role: '輔助', job3: true, icon: 'icon_warlock_t3c.webp', desc: `每 ${BASE_CD.cursefield} 秒展開跟著自己的領域 ${WL_FIELD_TIME} 秒（半徑 ${WL_FIELD_R}）：裡面的敵人緩速 30%，並每秒被施加一層詛咒`, ups: { cdr: 0.06, area: 0.1, dur: 0.5 } },
 });
@@ -11739,7 +11753,7 @@ CLS_HOOK.warlock = {
       const list = G.enemies.filter(o => !o.dead && !o.under && wlCursed(o) && Math.hypot(o.x - P.x, o.y - P.y) < 700);
       if (list.length) {
         for (const o of list) { const c = o.wlC; if (!c || o.dead) continue;   // 前一隻的引爆（或雷鳴後綴的跳電）可能已經把這隻打死、詛咒也清掉了
-          const rest = wlTickBase() * 2 * c.n * c.t; hitEnemy(o, rest, 'allcurse', false, wlExtra('allcurse')); G.wlpops.push({ x1: o.x, y1: o.y - 60, x2: o.x, y2: o.y, t: 0, burst: true }); addParts(o.x, o.y - 14, 6, '#c070f0', 200, 0.4, 4); }
+          const rest = wlTickBase() * 2 * c.n * c.t * (1 + (S.curse ? S.curse.b.dmg : 0)); hitEnemy(o, rest, 'allcurse', false, wlExtra('allcurse')); G.wlpops.push({ x1: o.x, y1: o.y - 60, x2: o.x, y2: o.y, t: 0, burst: true }); addParts(o.x, o.y - 14, 6, '#c070f0', 200, 0.4, 4); }
         SFX.play('hexburst'); shake(2); s.cd = cooldown('allcurse');
       }
     }
@@ -11753,19 +11767,16 @@ CLS_HOOK.warlock = {
     }
     // ---- 通用輔助技 ----
     if ((s = S.aegis)) {
-      s.cd -= dt;
       const v = AEGIS_BASE + s.b.shield;
       if (s.cd <= 0 && P.extraShield < v) { P.extraShield = v; s.cd = cooldown('aegis'); SFX.play('holy'); addRing(P.x, P.y, 14, 64, 0.45, '#c890f0', 7, true); addParts(P.x, P.y - 20, 10, '#ecd8fa', 180, 0.5, 4); }
     }
     if ((s = S.breath)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.hp < st.maxHp * 0.92) {
         const v = st.maxHp * (BREATH_BASE + s.b.heal); P.hp = Math.min(st.maxHp, P.hp + v); s.cd = cooldown('breath'); SFX.play('heal');
         G.nums.push({ x: P.x, y: P.y - 70, text: '+' + Math.round(v), t: 0, own: true }); addRing(P.x, P.y, 10, 50, 0.5, '#8fe08a', 6, true); addParts(P.x, P.y - 10, 12, '#b8f2a8', 140, 0.7, 4);
       }
     }
     if ((s = S.daunt)) {
-      s.cd -= dt;
       if (s.cd <= 0) {
         const r = 160 * st.area * (1 + s.b.area); let any = false;
         for (const o of G.enemies) { if (o.dead || Math.hypot(o.x - P.x, o.y - P.y) > r + o.r) continue; stunEnemy(o, DAUNT_STUN); o.vuln = Math.max(o.vulnT > 0 && o.vuln ? o.vuln : 0, DAUNT_VULN + s.b.vuln); o.vulnT = 4; any = true; }
@@ -11773,7 +11784,6 @@ CLS_HOOK.warlock = {
       }
     }
     if ((s = S.stride)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.moving) { G.buffs.gale = Math.max(G.buffs.gale, 3 + s.b.dur); s.cd = cooldown('stride'); SFX.play('dash'); addParts(P.x, P.y, 10, '#e0c8f4', 220, 0.4, 4); recalc(); }
     }
   },
@@ -11786,7 +11796,12 @@ CLS_HOOK.warlock = {
       if (!c || o.dead) continue;
       if (c.t <= 0) { o.wlC = null; continue; }
       c.t -= dt; c.tick -= dt;
-      if (c.tick <= 0) { c.tick += 0.5; if (G.skills[c.id]) { G.hitFree = true; hitEnemy(o, base * c.n, c.id, false, wlExtra(c.id)); G.hitFree = false; } }   // 詛咒的持續傷害不佔命中名額
+      if (c.tick <= 0) {
+        c.tick += 0.5;
+        const left = c.t; if (left <= 0) c.t = 0.001;   // 最後一跳打死的也算「被詛咒時死亡」
+        if (G.skills[c.id]) { G.hitFree = true; hitEnemy(o, base * c.n, c.id, false, wlExtra(c.id)); G.hitFree = false; }
+        if (c.t === 0.001) c.t = left;
+      }   // 詛咒的持續傷害不佔命中名額
     }
     // 詛咒爆炸佇列
     for (const b of G.wlbooms) { b.t += dt; if (!b.done && b.t >= 0) { b.done = true; if (S.hexM) wlHexBoom(b.x, b.y); } }
@@ -11958,8 +11973,8 @@ Object.assign(SKILLS, {
   // ---- 陷阱流 ----
   beartrap: { name: '捕獸夾', school: '陷阱流', role: '主攻', icon: 'icon_thief_s10.webp', desc: `每 ${BASE_CD.beartrap} 秒在腳下放一個陷阱，敵人踩到受到 ${BASE_DMG.beartrap} 傷害並定身 1.5 秒（頭目不會被定身）；最多同時存在 ${TH_TRAP_CAP} 個`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, crit: 0.05 } },
   bait: { name: '誘餌', school: '陷阱流', role: '輔助', needs: 'beartrap', icon: 'icon_thief_s11.webp', desc: `陷阱每 3 秒牽引半徑 ${TH_BAIT_R} 內的敵人（頭目不會被牽引）`, ups: { area: 0.1 } },
-  trapM: { name: '陷阱精通', school: '陷阱流', role: '強化', needs: 'beartrap', icon: 'icon_thief_s12.webp', desc: `陷阱觸發時對半徑 ${TH_TRAP_R} 內所有敵人造成傷害`, ups: { dmg: 0.1 } },
-  chaintrap: { name: '連環陷阱', school: '陷阱流', role: '奧義', needs: 'beartrap', icon: 'icon_thief_s13.webp', desc: '一個陷阱觸發時，場上其他陷阱同時引爆', ups: { dmg: 0.1 } },
+  trapM: { name: '陷阱精通', school: '陷阱流', role: '強化', needs: 'beartrap', icon: 'icon_thief_s12.webp', desc: `陷阱觸發時對半徑 ${TH_TRAP_R} 內的敵人造成傷害`, ups: { dmg: 0.1 } },
+  chaintrap: { name: '連環陷阱', school: '陷阱流', role: '奧義', needs: 'beartrap', icon: 'icon_thief_s13.webp', desc: '一個陷阱觸發時，場上旁邊有敵人的其他陷阱同時引爆', ups: { dmg: 0.1 } },
   // ---- 財寶流 ----
   coinshot: { name: '金幣彈', school: '財寶流', role: '主攻', icon: 'icon_thief_s20.webp', desc: `朝最近的敵人丟出金幣，可穿透 1 個敵人，傷害 ${BASE_DMG.coinshot}，冷卻 ${BASE_CD.coinshot} 秒；本局每持有 100 金幣傷害 +5%，最多 +50%`, ups: { dmg: 0.2, cdr: 0.05, pierce: 1, crit: 0.05 } },
   plunder: { name: '搜刮', school: '財寶流', role: '輔助', needs: 'coinshot', icon: 'icon_thief_s21.webp', desc: '掉落率 +20%', farLabel: '掉落率', ups: { far: 0.04 } },
@@ -11968,7 +11983,7 @@ Object.assign(SKILLS, {
   // ---- 千面大盜（三轉）專屬 ----
   hookstorm: { name: '旋鉤亂舞', school: '天鉤流', role: '主攻', job3: true, icon: 'icon_thief_t3a.webp', desc: `每 ${BASE_CD.hookstorm} 秒向四面八方甩出 16 道鉤刃，每道可以穿透 2 個敵人，傷害 ${BASE_DMG.hookstorm}`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 } },
   blasttrap: { name: '爆破陷阱', school: '天機流', role: '主攻', job3: true, icon: 'icon_thief_t3b.webp', desc: `每 ${BASE_CD.blasttrap} 秒在敵人最密集的地方丟出 3 個炸藥陷阱，1 秒後一起爆炸，每個對半徑 90 造成 ${BASE_DMG.blasttrap} 傷害`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 } },
-  smokescreen: { name: '障眼煙', school: '天財流', role: '輔助', job3: true, icon: 'icon_thief_t3c.webp', desc: `每 ${BASE_CD.smokescreen} 秒展開跟著自己的煙幕 ${TH_SMOKE_TIME} 秒（半徑 ${TH_SMOKE_R}）：裡面的敵人緩速 30%，在煙幕裡死掉的敵人多掉 30% 金幣`, ups: { cdr: 0.06, area: 0.1, dur: 0.5 } },
+  smokescreen: { name: '障眼煙', school: '天財流', role: '輔助', job3: true, icon: 'icon_thief_t3c.webp', desc: `每 ${BASE_CD.smokescreen} 秒展開跟著自己的煙幕 ${TH_SMOKE_TIME} 秒（半徑 ${TH_SMOKE_R}）：裡面的敵人緩速 30%，在煙幕裡死掉的敵人有 30% 機率多掉一枚金幣`, ups: { cdr: 0.06, area: 0.1, dur: 0.5 } },
 });
 PASSIVES.thiefheart = { name: '盜心', tag: '千面大盜被動', job3: true, cls: 'thief', icon: 'icon_passive_thief.webp', desc: '爆擊率 +3%、爆擊傷害 +10%', unit: v => `爆擊率 +${pct(0.03 * v)}、爆擊傷害 +${pct(0.10 * v)}`, maxed: () => G.st.crit >= 0.6 && G.st.critDmg >= 4 };
 CLS_ORDER.thief = { skills: ['hooksweep', 'backhook', 'hookM', 'chainhook', 'beartrap', 'bait', 'trapM', 'chaintrap', 'coinshot', 'plunder', 'coinM', 'goldrain'], support: ['backhook', 'bait', 'plunder', 'aegis', 'breath', 'daunt', 'stride', 'smokescreen'], saint: ['hookstorm', 'blasttrap', 'smokescreen'] };
@@ -12198,19 +12213,16 @@ CLS_HOOK.thief = {
     }
     // ---- 通用輔助技 ----
     if ((s = S.aegis)) {
-      s.cd -= dt;
       const v = AEGIS_BASE + s.b.shield;
       if (s.cd <= 0 && P.extraShield < v) { P.extraShield = v; s.cd = cooldown('aegis'); SFX.play('smoke'); addRing(P.x, P.y, 14, 64, 0.45, '#b8a8d0', 7, true); addParts(P.x, P.y - 20, 10, '#e0d8ee', 180, 0.5, 4); }
     }
     if ((s = S.breath)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.hp < st.maxHp * 0.92) {
         const v = st.maxHp * (BREATH_BASE + s.b.heal); thHeal(v); s.cd = cooldown('breath'); SFX.play('heal');
         G.nums.push({ x: P.x, y: P.y - 70, text: '+' + Math.round(v), t: 0, own: true }); addRing(P.x, P.y, 10, 50, 0.5, '#8fe08a', 6, true); addParts(P.x, P.y - 10, 12, '#b8f2a8', 140, 0.7, 4);
       }
     }
     if ((s = S.daunt)) {
-      s.cd -= dt;
       if (s.cd <= 0) {
         const r = 160 * st.area * (1 + s.b.area); let any = false;
         for (const o of G.enemies) { if (o.dead || Math.hypot(o.x - P.x, o.y - P.y) > r + o.r) continue; stunEnemy(o, DAUNT_STUN); o.vuln = Math.max(o.vulnT > 0 && o.vuln ? o.vuln : 0, DAUNT_VULN + s.b.vuln); o.vulnT = 4; any = true; }
@@ -12218,7 +12230,6 @@ CLS_HOOK.thief = {
       }
     }
     if ((s = S.stride)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.moving) { G.buffs.gale = Math.max(G.buffs.gale, 3 + s.b.dur); s.cd = cooldown('stride'); SFX.play('dash'); addParts(P.x, P.y, 10, '#e8dcc0', 220, 0.4, 4); recalc(); }
     }
   },
@@ -12303,6 +12314,7 @@ CLS_HOOK.thief = {
       f.t += dt;
       if (f.t >= f.dur && !f.done) {
         f.done = true;
+        hitFresh('coinshot');
         if (S.coinshot) for (const o of thNear(f.x, f.y, 40 * st.area)) thCoinHit({ ratio: 1 }, o);
         addRing(f.x, f.y, 4, 40 * st.area, 0.25, '#ffd23a', 5); addParts(f.x, f.y - 6, 5, '#ffe680', 160, 0.3, 3);
       }
@@ -12313,6 +12325,7 @@ CLS_HOOK.thief = {
       b.t += dt;
       if (b.t >= b.dur && !b.done) {
         b.done = true;
+        hitFresh('blasttrap');
         if (S.blasttrap) for (const o of thNear(b.x, b.y, b.r)) hitEnemy(o, BASE_DMG.blasttrap, 'blasttrap', false, thExtra('blasttrap'));
         addRing(b.x, b.y, 10, b.r, 0.35, '#f08a3a', 10); addParts(b.x, b.y - 8, 14, '#ffc060', 300, 0.45, 5); SFX.play('blast'); shake(4);
       }
@@ -12416,10 +12429,10 @@ const EN_RAIL_LIFE = 6, EN_RAIL_GAP = 1.5, EN_FIELD_TIME = 5, EN_FIELD_R = 200;
 
 Object.assign(SKILLS, {
   // ---- 砲塔流 ----
-  mgturret: { name: '機槍塔', school: '砲塔流', role: '主攻', icon: 'icon_engineer_s00.webp', desc: `每 ${BASE_CD.mgturret} 秒在原地架設一座持續 ${EN_MG_LIFE} 秒的機槍塔，每 ${EN_TURRET_GAP} 秒射擊最近的敵人，每發 ${BASE_DMG.mgturret} 傷害`, ups: { dmg: 0.2, cdr: 0.05, dur: 1, crit: 0.05 } },
-  ammo: { name: '彈藥補給', school: '砲塔流', role: '輔助', needs: 'mgturret', icon: 'icon_engineer_s01.webp', desc: '所有砲塔（含職業特性的砲塔）持續時間 +2 秒', ups: { dur: 0.5 } },
-  turretM: { name: '砲塔精通', school: '砲塔流', role: '強化', needs: 'mgturret', icon: 'icon_engineer_s02.webp', desc: '所有砲塔射速 +20%', farLabel: '砲塔射速', ups: { far: 0.04 } },
-  heavygun: { name: '重砲', school: '砲塔流', role: '奧義', needs: 'mgturret', icon: 'icon_engineer_s03.webp', desc: '每第 3 座架設的機槍塔改為重砲塔，每發子彈命中後小範圍爆炸（半徑 45）', ups: { dmg: 0.1 } },
+  mgturret: { name: '機槍塔', school: '砲塔流', role: '主攻', icon: 'icon_engineer_s00.webp', desc: `每 ${BASE_CD.mgturret} 秒在原地架設一座持續 ${EN_MG_LIFE} 秒的機槍塔，每 ${EN_TURRET_GAP} 秒射擊最近的敵人，每發 ${BASE_DMG.mgturret} 傷害；同時最多 3 座`, ups: { dmg: 0.2, cdr: 0.05, dur: 1, crit: 0.05 } },
+  ammo: { name: '彈藥補給', school: '砲塔流', role: '輔助', needs: 'mgturret', icon: 'icon_engineer_s01.webp', desc: '機槍塔與職業特性的砲塔持續時間 +2 秒', ups: { dur: 0.5 } },
+  turretM: { name: '砲塔精通', school: '砲塔流', role: '強化', needs: 'mgturret', icon: 'icon_engineer_s02.webp', desc: '機槍塔與職業特性的砲塔射速 +20%', farLabel: '砲塔射速', ups: { far: 0.04 } },
+  heavygun: { name: '重砲', school: '砲塔流', role: '奧義', needs: 'mgturret', icon: 'icon_engineer_s03.webp', desc: '每第 3 座架設的機槍塔改為重砲塔，每發子彈命中後小範圍爆炸（半徑 45，子彈傷害的 60%）', ups: { dmg: 0.1 } },
   // ---- 炸彈流 ----
   grenade: { name: '榴彈', school: '炸彈流', role: '主攻', icon: 'icon_engineer_s10.webp', desc: `拋向一群敵人，落地爆炸，半徑 ${EN_GRENADE_R}，傷害 ${BASE_DMG.grenade}，冷卻 ${BASE_CD.grenade} 秒`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, crit: 0.05 } },
   mine: { name: '地雷', school: '炸彈流', role: '輔助', needs: 'grenade', icon: 'icon_engineer_s11.webp', desc: `每 ${BASE_CD.mine} 秒在腳下放一枚地雷，敵人踩到時對半徑 ${EN_MINE_R} 造成 ${BASE_DMG.mine} 傷害；最多同時存在 ${EN_MINE_CAP} 枚`, ups: { dmg: 0.2, cdr: 0.06 } },
@@ -12525,6 +12538,7 @@ function enTurretEnd(t, quiet) {
 function enBoom(x, y, r, base, id, small) {
   if (typeof BattleCanvas !== 'undefined' && id === 'mine') addFx('fx_engineer_1.webp', x, y, r * 2, 0, 0.3, false, 0, 'mine');
   const S = G.skills, ex = enExtra(id), hit = enNear(x, y, r);
+  hitFresh(id);   // 每一顆各算各的名額
   for (const o of hit) { hitEnemy(o, base, id, false, ex); if (!o.dead && id === 'grenade') enVuln(o, 0.03 * tl('bomb', 'specB2')); }
   addRing(x, y, r * 0.2, r, 0.3, '#f08a3a', small ? 6 : 9); addParts(x, y - 8, small ? 6 : 12, '#ffc060', 260, 0.4, small ? 4 : 5);
   SFX.play(small ? 'pop' : 'blast'); if (!small) shake(2);
@@ -12637,19 +12651,16 @@ CLS_HOOK.engineer = {
     }
     // ---- 通用輔助技 ----
     if ((s = S.aegis)) {
-      s.cd -= dt;
       const v = AEGIS_BASE + s.b.shield;
       if (s.cd <= 0 && P.extraShield < v) { P.extraShield = v; s.cd = cooldown('aegis'); SFX.play('deploy'); addRing(P.x, P.y, 14, 64, 0.45, '#8ad0f8', 7, true); addParts(P.x, P.y - 20, 10, '#d8f0ff', 180, 0.5, 4); }
     }
     if ((s = S.breath)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.hp < st.maxHp * 0.92) {
         const v = st.maxHp * (BREATH_BASE + s.b.heal); enHeal(v); s.cd = cooldown('breath'); SFX.play('heal');
         G.nums.push({ x: P.x, y: P.y - 70, text: '+' + Math.round(v), t: 0, own: true }); addRing(P.x, P.y, 10, 50, 0.5, '#8fe08a', 6, true); addParts(P.x, P.y - 10, 12, '#b8f2a8', 140, 0.7, 4);
       }
     }
     if ((s = S.daunt)) {
-      s.cd -= dt;
       if (s.cd <= 0) {
         const r = 160 * st.area * (1 + s.b.area); let any = false;
         for (const o of G.enemies) { if (o.dead || Math.hypot(o.x - P.x, o.y - P.y) > r + o.r) continue; stunEnemy(o, DAUNT_STUN); o.vuln = Math.max(o.vulnT > 0 && o.vuln ? o.vuln : 0, DAUNT_VULN + s.b.vuln); o.vulnT = 4; any = true; }
@@ -12657,7 +12668,6 @@ CLS_HOOK.engineer = {
       }
     }
     if ((s = S.stride)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.moving) { G.buffs.gale = Math.max(G.buffs.gale, 3 + s.b.dur); s.cd = cooldown('stride'); SFX.play('dash'); addParts(P.x, P.y, 10, '#d8e8f0', 220, 0.4, 4); recalc(); }
     }
   },
@@ -12967,8 +12977,9 @@ function sbHit(e, base, id, kind, k) {
   if (!G.skills[id]) return;
   const st = G.st, p = st.phys;
   if (kind === 'm') st.phys = st.magic;
-  hitEnemy(e, base * (k || 1), id, false, sbExtra(id));
+  const got = hitEnemy(e, base * (k || 1), id, false, sbExtra(id));
   st.phys = p;
+  return got;
 }
 // 交替增傷的幅度（共鳴會再放大）
 function sbAlt() {
@@ -13008,10 +13019,10 @@ function sbBurst(x, y, k, ratio) {
   const dmg = SB_BURST * (ratio || 1) * (hasUlt('infuse') ? 1 + 0.4 * ultA('infuse') : 1);
   const list = sbNear(x, y, r);
   for (const o of list) {
-    sbHit(o, dmg, 'enchslash', 'm', k);
+    const got = sbHit(o, dmg, 'enchslash', 'm', k);
     if (o.dead) continue;
     sbVuln(o, 0.03 * tl('enchant', 'specB2'));
-    if (S.enchM || elem === 0) sbBurn(o, k);
+    if (got && (S.enchM || elem === 0)) sbBurn(o, k);
     if (elem === 1) sbSlow(o, 0.7, 2);
     if (elem === 2) sbVuln(o, 0.08, 3);
   }
@@ -13140,19 +13151,16 @@ CLS_HOOK.spellblade = {
     }
     // ---- 通用輔助技 ----
     if ((s = S.aegis)) {
-      s.cd -= dt;
       const v = AEGIS_BASE + s.b.shield;
       if (s.cd <= 0 && P.extraShield < v) { P.extraShield = v; s.cd = cooldown('aegis'); SFX.play('runefield'); addRing(P.x, P.y, 14, 64, 0.45, '#9a8aff', 7, true); addParts(P.x, P.y - 20, 10, '#d0c8ff', 180, 0.5, 4); }
     }
     if ((s = S.breath)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.hp < st.maxHp * 0.92) {
         const v = st.maxHp * (BREATH_BASE + s.b.heal); sbHeal(v); s.cd = cooldown('breath'); SFX.play('heal');
         G.nums.push({ x: P.x, y: P.y - 70, text: '+' + Math.round(v), t: 0, own: true }); addRing(P.x, P.y, 10, 50, 0.5, '#8fe08a', 6, true); addParts(P.x, P.y - 10, 12, '#b8f2a8', 140, 0.7, 4);
       }
     }
     if ((s = S.daunt)) {
-      s.cd -= dt;
       if (s.cd <= 0) {
         const r = 160 * st.area * (1 + s.b.area); let any = false;
         for (const o of G.enemies) { if (o.dead || Math.hypot(o.x - P.x, o.y - P.y) > r + o.r) continue; stunEnemy(o, DAUNT_STUN); o.vuln = Math.max(o.vulnT > 0 && o.vuln ? o.vuln : 0, DAUNT_VULN + s.b.vuln); o.vulnT = 4; any = true; }
@@ -13160,7 +13168,6 @@ CLS_HOOK.spellblade = {
       }
     }
     if ((s = S.stride)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.moving) { G.buffs.gale = Math.max(G.buffs.gale, 3 + s.b.dur); s.cd = cooldown('stride'); SFX.play('dash'); addParts(P.x, P.y, 10, '#e8dcc0', 220, 0.4, 4); recalc(); }
     }
   },
@@ -13177,10 +13184,12 @@ CLS_HOOK.spellblade = {
         if (o.dead || o.under || w.hit.has(o) || Math.hypot(o.x - w.x, o.y - 16 - w.y) > 20 + o.r) continue;
         w.hit.add(o);
         if (S.sbwave) {
+          G.hitFree = !!w.all;   // 魔刃精通的那一發：線上的敵人全部打到
           let d = w.dmg * (w.all && hasUlt('sbwaveM') ? 1 + Math.min(1, 0.10 * ultA('sbwaveM') * w.n) : 1);
           w.n++;
           if (S.twinblade) { d *= 0.7 + S.twinblade.b.far; sbHit(o, d, 'sbwave', 'p', w.k); sbHit(o, d, 'sbwave', 'm', w.k); }
           else sbHit(o, d, 'sbwave', w.kind, w.k);
+          G.hitFree = false;
           if (!o.dead) sbVuln(o, 0.03 * tl('mblade', 'specB2'));
           const s = S.sbwave;
           if (s.cd > 0.2 && tl('mblade', 'haste')) s.cd = Math.max(0.2, s.cd - cooldown('sbwave') * 0.01 * tl('mblade', 'haste'));
@@ -13206,7 +13215,7 @@ CLS_HOOK.spellblade = {
       const b = o.sbBurn;
       if (!b || o.dead) continue;
       b.t -= dt; b.tick -= dt;
-      if (b.tick <= 0) { b.tick += 1; sbHit(o, b.dps, S.enchslash ? 'enchslash' : 'elemstorm', 'm'); }
+      if (b.tick <= 0) { b.tick += 1; G.hitFree = true; sbHit(o, b.dps, S.enchslash ? 'enchslash' : 'elemstorm', 'm'); G.hitFree = false; }   // 燃燒不佔命中名額
       if (b.t <= 0) o.sbBurn = null;
     }
     // 地劍：先在地上亮起符文，0.3 秒後刺出來
@@ -13224,7 +13233,7 @@ CLS_HOOK.spellblade = {
       w.stay -= dt;
       if (w.tomb) {
         w.sec -= dt;
-        if (w.sec <= 0 && w.stay > 0) { w.sec += 1; for (const o of sbNear(w.x, w.y, sbSwordR())) sbHit(o, SB_TOMB, 'risesword', 'm', w.k); }
+        if (w.sec <= 0 && w.stay > 0) { w.sec += 1; G.hitKey = 'risesword:tomb'; for (const o of sbNear(w.x, w.y, sbSwordR())) sbHit(o, SB_TOMB, 'risesword', 'm', w.k); G.hitKey = null; }
         if (w.stay <= 0) {
           sbSwordHit(w, BASE_DMG.risesword * (1 + (S.swordtomb ? S.swordtomb.b.dmg : 0)) * (1 + talentEff('swordtomb')));
           addRing(w.x, w.y, 10, sbSwordR() * 1.1, 0.35, '#c090ff', 8); addParts(w.x, w.y - 10, 10, '#e0d0ff', 260, 0.4, 4); SFX.play('elemburst');
@@ -13240,7 +13249,7 @@ CLS_HOOK.spellblade = {
       if (hit) c.tick += 0.5;
       if (hit || hasUlt('scar')) for (const o of sbNear(c.x, c.y, c.r)) {
         if (hasUlt('scar')) sbVuln(o, 0.12 * ultA('scar'), 0.6);
-        if (hit && S.scar) sbHit(o, SB_SCAR * (1 + talentEff('scar')), 'risesword', 'm', c.k);
+        if (hit && S.scar) { G.hitKey = 'risesword:scar'; sbHit(o, SB_SCAR * (1 + talentEff('scar')), 'risesword', 'm', c.k); G.hitKey = null; }
       }
     }
     G.sbscars = G.sbscars.filter(c => c.t < c.dur);
@@ -13252,9 +13261,9 @@ CLS_HOOK.spellblade = {
         sm.tick += 0.3;
         const el = sm.i++ % 3;
         for (const o of sbNear(P.x, P.y, sm.r)) {
-          sbHit(o, BASE_DMG.elemstorm, 'elemstorm', 'm', sm.k);
+          const got = sbHit(o, BASE_DMG.elemstorm, 'elemstorm', 'm', sm.k);
           if (o.dead) continue;
-          if (el === 0) sbBurn(o, sm.k, 3); else if (el === 1) sbSlow(o, 0.7, 1.5); else sbVuln(o, 0.05, 2);
+          if (el === 0) { if (got) sbBurn(o, sm.k, 3); } else if (el === 1) sbSlow(o, 0.7, 1.5); else sbVuln(o, 0.05, 2);
         }
         addRing(P.x, P.y, sm.r * 0.3, sm.r, 0.28, SB_ELEM[el], 5, true);
       }
@@ -13892,12 +13901,12 @@ function advance(r){
   // 卡片上的「一次最多打幾隻」：[哪一招（這張卡自己就空白）, 拿之前, 拿之後]。輔助、強化卡看它幫的那一招。
   const cardHits=c=>{
     if(c.type!=='new'&&c.type!=='up') return [];
-    const count=id=>id==='basic'?basicTargets():hitShown(id), hurts=id=>id==='basic'||BASE_DMG[id]!=null||SKILLS[id].role==='主攻';
+    const count=id=>id==='basic'?basicTargets():hitShown(id), hurts=id=>id==='basic'||hitCounted(id);
     const own=G.skills[c.id], needs=SKILLS[c.id].needs, helped=needs&&G.skills[needs]?needs:'';
-    const before=own?count(c.id):0, was=helped?count(helped):0;
+    const kept=own&&{...own.b}, before=own?count(c.id):0, was=helped?count(helped):0;
     if(own) c.gains.forEach(g=>{own.b[g.key]=(own.b[g.key]||0)+g.amount;}); else G.skills[c.id]=mkSkill();
     const after=count(c.id), now=helped?count(helped):0;
-    if(own) c.gains.forEach(g=>{own.b[g.key]-=g.amount;}); else delete G.skills[c.id];
+    if(own) Object.assign(own.b,kept); else delete G.skills[c.id];
     if(now!==was) return [SKILLS[helped].name,was,now];
     return hurts(c.id)?['',before,after]:[];
   };
