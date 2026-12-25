@@ -278,9 +278,7 @@ func auto_wear() -> void:
 		for uid in bag.gear:
 			var g: Dictionary = bag.gear[uid]
 			if uid in used or bag.in_use(uid) or not bag.can_equip(job,uid,slot): continue
-			if g.has("legacy_base"):
-				var base: Dictionary = Advancement.data.bases[g.legacy_base]
-				if int(g.rank)>Advancement.rank(store)+1 or (base.saint and (base.cls!=Advancement.cls(job) or Advancement.rank(store)<2)): continue
+			if Advancement.blocked(store,g)!="": continue
 			if LootData.score(g)>score:
 				score = LootData.score(g)
 				best = uid
@@ -316,12 +314,12 @@ func gear_detail(equipped: Dictionary) -> void:
 	label("%s　%s　T%d · %s"%[slot,GameData.TIER_NAMES[g.q],g.stage,StageData.TITLES[g.stage-1]],669,127,17,UiStyle.MOSS_DARK)
 	UiStyle.gear_text(board,g,LootData.describe(LootData.gear_stats(g,equipped.get("盾牌")==selected)),Rect2(669,154,420,64),14,true)
 	var compare: String = equipped.get("飾品Ⅱ" if filter=="飾品Ⅱ" else slot,"")
+	var reason := Advancement.blocked(store,g)
 	if wearing: label("已穿戴　同一件裝備的強化與卡片跨職業共用",669,222,16,UiStyle.TEXT_SOFT)
 	elif compare!="": label("與目前裝備比較　分數 %+d"%(LootData.score(g)-LootData.score(bag.gear[compare])),669,222,16,UiStyle.TEXT_SOFT)
 	if wearing: button("卸下",670,256,198,40,wear.bind(""),UiStyle.MOSS)
-	elif not bag.can_equip(job,selected,slot):
-		var blocked: bool = slot=="盾牌" and bag.main_type(job) in Advancement.data.twoHand
-		label("拿著雙手武器時不能拿盾牌" if blocked else "職業或轉職階級不符",670,256,16,UiStyle.TEXT_SOFT,416)
+	elif reason!="":
+		label(reason,670,256,16,Color("#a01921"),416)
 	else:
 		button("穿戴",670,256,198,40,wear.bind(slot),UiStyle.MOSS)
 		if slot=="武器" and equipped.has("武器") and bag.can_equip(job,selected,"盾牌"):
@@ -403,8 +401,7 @@ func card_detail() -> void:
 
 func pet_detail() -> void:
 	var level := bag.pet_level(selected)
-	var pet: Dictionary = LootData.PETS[selected]
-	label(tr(pet.name)+"　Lv %d"%level+"　"+"★".repeat(bag.evolution.get(selected,0)),669,90,24)
+	label(tr(LootData.pet_name(selected,bag.evolution.get(selected,0)))+"　Lv %d"%level+"　"+"★".repeat(bag.evolution.get(selected,0)),669,90,24)
 	var icon := TextureRect.new()
 	icon.texture = LootData.icon({"type":"pet","id":selected})
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -435,14 +432,9 @@ func wear(slot: String) -> void:
 		bag.fix_hands(job)
 	else:
 		var g: Dictionary = bag.gear[selected]
-		if g.has("legacy_base"):
-			var base: Dictionary = Advancement.data.bases[g.legacy_base]
-			if (base.saint and (base.cls!=Advancement.cls(job) or Advancement.rank(store)<2)) or int(g.rank)>Advancement.rank(store)+1:
-				message = "職業或轉職階級不符"
-				refresh()
-				return
-		if not bag.equip(job,selected,slot):
-			message = "職業或轉職階級不符"
+		var reason := Advancement.blocked(store,g)
+		if reason!="" or not bag.equip(job,selected,slot):
+			message = reason if reason!="" else "職業或轉職階級不符"
 			refresh()
 			return
 	commit("已更新穿戴配置")
@@ -541,7 +533,7 @@ func fill_bulk(shade: ColorRect, sure: bool) -> void:
 		bulk_button(card,("✓ " if bulk[key] else "")+tr(row[1]),Rect2(30 if key=="better" else 266,262,228 if key=="better" else 464,50),UiStyle.STICKER if bulk[key] else Color("#fffaf0"),func():
 			bulk[key] = not bulk[key]
 			fill_bulk(shade,false),16)
-	var list := bag.junk(job,bulk.q,bulk.better,bulk.special)
+	var list := bag.junk(job,bulk.q,bulk.better,bulk.special,Advancement.rank(store))
 	var total: int = list.gear.size()+list.reserve.size()
 	bulk_text(card,tr("分解 %d 件　（背包 %d、暫存 %d）")%[total,list.gear.size(),list.reserve.size()],Rect2(30,328,700,32),20)
 	bulk_text(card,tr("得到 %d 金幣、%d 顆精煉石。穿戴中的不會動，插著的卡片會退還。")%[list.gold,list.stones],Rect2(30,362,700,48),16,UiStyle.TEXT_SOFT)

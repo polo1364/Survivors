@@ -84,7 +84,7 @@ static func pet_hint(store: SaveStore, id: String, icon: Texture2D) -> Array:
 	for i in LootData.BOND.size():
 		lines.append(("▶ " if i+1==level else "")+"Lv %d   "%(i+1)+pet_bonus(store,id,i+1))
 	lines.append("每局只能帶一隻寵物。寵物不攻擊，也不會受傷。")
-	return [LootData.PETS[id].name,"\n".join(lines),icon]
+	return [LootData.pet_name(id,bag.evolution.get(id,0) if level else 0),"\n".join(lines),icon]
 
 
 # Keep attack, traits and individual rolls separate before combat combines them.
@@ -179,10 +179,7 @@ static func gear_hint(b: Button, g: Dictionary, offhand := false) -> void:
 				if (rule.shield if slot=="盾牌" else Inventory.weapon_type(g) in rule.weapons): jobs.append(b.tr(rule.name))
 			body.append("可用職業 · "+"、".join(jobs))
 		if wearing: body.append("◆ 穿戴中")
-		elif base.get("saint",false) and base.cls!=Advancement.cls(job): body.append("◆ 職業或轉職階級不符")
-		elif slot=="盾牌" and not rules.classGear[Advancement.cls(job)].shield: body.append("◆ 職業或轉職階級不符")
-		elif slot=="盾牌" and bag.main_type(job) in Advancement.data.twoHand: body.append("◆ 拿著雙手武器時不能拿盾牌")
-		elif slot=="武器" and Inventory.weapon_type(g) not in Advancement.data.classGear[Advancement.cls(job)].weapons: body.append("◆ 職業或轉職階級不符")
+		elif Advancement.blocked(save,g)!="": body.append("◆ "+b.tr(Advancement.blocked(save,g)))
 		var compare := "盾牌" if offhand else slot
 		if not wearing and equipped.has(compare):
 			body.append("裝備分數差   %+d"%(LootData.score(g)-LootData.score(bag.gear[equipped[compare]])))

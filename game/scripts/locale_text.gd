@@ -15,6 +15,14 @@ func tip_text(value: String) -> String:
 	return whole if whole!="" else TranslationServer.translate(value)
 
 
+## 試煉目標「擊倒 3 / 150　剩 2:59」：用全形空白隔開的兩段分開翻。
+static func objective(value: String) -> String:
+	if current==null: return value
+	var parts := PackedStringArray()
+	for part in value.split("　"): parts.append(current.tip_text(part))
+	return "　".join(parts)
+
+
 ## 只有數字不同的整句說明；沒有對照時回傳空字串。
 func sentence(value: String) -> String:
 	var first := value.left(1)

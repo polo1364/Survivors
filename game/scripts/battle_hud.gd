@@ -389,7 +389,7 @@ func draw_map() -> void:
 		var v := (Vector2(pair[0],pair[1])-origin)*scale_map
 		if v.length_squared()<4900: canvas.draw_rect(Rect2(center+v-Vector2.ONE*3,Vector2.ONE*6),GOLD)
 	box(Rect2(center.x-80,center.y+66,160,29),DARK,8,2)
-	text_at(tr(battle.stage.title)+" · "+tr("附近" if nearby else "全圖"),center.x-75,center.y+86,150,14,Color.WHITE)
+	text_at(tr(Advancement.data.stars[battle.state.trial].name if battle.state.has("trial") else battle.stage.title)+" · "+tr("附近" if nearby else "全圖"),center.x-75,center.y+86,150,14,Color.WHITE)
 
 
 func draw_report() -> void:

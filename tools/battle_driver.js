@@ -118,6 +118,9 @@ function begin(request){
     // Only replace cached bonuses if migration removed an incompatible hand item.
     if(run.rebuildGear){
       const gear=gearBonus();
+      // 天狼星的加成直接加在裝備裡，重算時要補回來。
+      const pet=run.sign?.id==='sirius'&&SAVE.pets?.[run.pet]&&PETS[run.pet];
+      if(pet)gear.stats[pet.stat]=(gear.stats[pet.stat]||0)+petValue(run.pet)*starValue('sirius',run.sign.tier);
       const attrs=Object.fromEntries(Object.keys(BASE_ATTRS).map(k=>[k,jobBaseAttr(k)+(SAVE.alloc[k]||0)+(gear.attrs[k]||0)]));
       restoreRun({...run,gear,attrs});
     }else restoreRun(run);
@@ -386,7 +389,7 @@ if(typeof module!=='undefined' && module.exports){
     buildMap();
     return {cells:Object.fromEntries(mapCells),size:MAP_CELL,props:MAP_PROPS,decals:MAP_DECALS};
   },catalog:{statFormat:STATS,rankPower:RANK_POWER,rollRange:[ROLL_MIN,ROLL_MAX,FINE_ROLL],sets:SAINT_SET,pieces:SAINT_BASES.map(b=>[b.id,b.name,b.cls]),classGear:CLASS_GEAR,twoHand:TWO_HAND,offhandAtk:OFFHAND_ATK,tips:weaponTips,grips:weaponGrips,weaponTypes:WEAPON_TYPE,skillArt:Object.fromEntries(Object.entries(CLS_ORDER).map(([key,order])=>[key,order.saint.map(id=>({id,name:SKILLS[id].name,slot:artSlot(order,id,true),icon:SKILLS[id].icon,role:SKILLS[id].role}))])),stages:STAGES,encounters:STAGES.map(encounterPages),lootPages:STAGES.map(lootPages),
-    petSources:Object.fromEntries(Object.entries(PETS).map(([key,p])=>[key,[p.fromName,!!ENEMIES[p.from]?.rank,PET_EVO_BASE.map((_,e)=>PET_AFF.map((_,i)=>statText(p.stat,p.per*petMult(e,i+1))))]])),
+    petSources:Object.fromEntries(Object.entries(PETS).map(([key,p])=>[key,[p.fromName,!!ENEMIES[p.from]?.rank,PET_EVO_BASE.map((_,e)=>PET_AFF.map((_,i)=>statText(p.stat,p.per*petMult(e,i+1)))),PET_EVO_NAMES[key]]])),
     cardSources:Object.fromEntries(Object.entries(CARDS).map(([key,c])=>[key,[ENEMIES[key]?.name,c.boss?'10%':c.mini?'5%':'0.02% · 精英 2%',STAGES.find(s=>s.mobs.some(m=>m[1]===key)||s.minis.some(m=>m[2]===key)||s.boss[1]===key)?.name,fxLines(c.fx).join(' · ')]])),difficulty:DIFF,rewards:DIFF_TIERS,permanent:Object.fromEntries(Object.entries(PERM).map(([k,v])=>[k,{name:v.name,per:v.per,totals:Array.from({length:11},(_,i)=>v.total(i))}])),rates:PERM_RATE,cost:PERM_COST,dropFrom:PERM_DROP_FROM,starLevel:STAR_LEVEL,stars:Object.fromEntries(STAR_IDS.map(id=>{
     const d=STARS[id];return [id,{name:d.name,desc:d.soon||d.text(starValue(id,0)),trial:d.trial?.text||'',tiers:d.soon?[]:[0,1,2,3,4].map(i=>d.short(starValue(id,i)))}]
   })),bases:Object.fromEntries(Object.entries(BASE_BY_ID).map(([id,b])=>[id,{stat:b.stat,trait:b.trait||"",extra:b.extra||"",attack:b.apower||1,power:b.power||1,cls:b.cls||"",saint:!!b.job3}])),jobs:CLASS_DEF,trees:ADV_BRANCHES,affixes:Object.fromEntries(Object.entries(AFFIX).map(([k,v])=>[k,{...v,desc:v.text(v.v[0]),template:v.text(0.1234567).replace("12.3%","@%").replace("0.1234567","@")}])),cards:CARD_SP,fusions:FUSE}};

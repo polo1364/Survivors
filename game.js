@@ -4129,7 +4129,7 @@ function endGame() {
 const RUN_FIELDS = ['afxReborn', 'spReborn', 'reborn', 'fzGold', 't', 't0', 'kills', 'tal', 'perm', 'rerolls', 'branchGot', 'banishes', 'dmgTotal', 'dmgB', 'dmgBi', 'bossT', 'lastHeal',
   'gear', 'loot', 'got', 'pet', 'gold', 'items', 'chestOpens', 'buffs', 'windKills', 'whirlHits', 'skills', 'passives', 'pending',
   'spawnT', 'eliteNext', 'scheduleIdx', 'bossOut', 'diff', 'sign', 'starT', 'starN', 'starGems', 'starUsed', 'gems', 'drops', 'golds', 'chests', 'frostT', 'lsT', 'lsLeft', 'hazardT'];
-const RUN_HERO = ['x', 'y', 'facing', 'dirX', 'dirY', 'level', 'exp', 'hp', 'shield', 'extraShield', 'job', 'charged', 'willT', 'lastCounter'];
+const RUN_HERO = ['x', 'y', 'facing', 'dirX', 'dirY', 'level', 'exp', 'hp', 'shield', 'extraShield', 'shell', 'job', 'charged', 'willT', 'lastCounter'];
 function snapshotRun() {
   const P = G.P, r1 = v => Math.round(v * 10) / 10;
   const s = { v: 1, at: Date.now(), stage: G.stage || 0, P: {}, attrs: P.attrs, dead: P.dead, won: G.won };

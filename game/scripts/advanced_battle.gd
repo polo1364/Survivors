@@ -495,12 +495,21 @@ func show_result(summary: Dictionary, drops: Array) -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	menu.add_child(center)
 	result_card = ResultCard.new()
-	result_card.setup(self,"通關" if state.won else "你倒下了" if player.is_dead else "撤退",summary,drops)
+	var outcome := "通關" if state.won else "你倒下了" if player.is_dead else "撤退"
+	# 試煉時間到也算失敗，不一定是倒下。
+	if state.has("trial"): outcome = "試煉通過" if state.won else "試煉失敗"
+	result_card.setup(self,outcome,summary,drops)
+	result_card.retry.connect(retry_trial,CONNECT_ONE_SHOT)
 	result_card.leave.connect(get_parent().return_to_town,CONNECT_ONE_SHOT)
 	center.add_child(result_card)
 	menu.show()
 	result_card.modulate.a = 0
 	create_tween().tween_property(result_card,"modulate:a",1.0,0.2)
+
+
+func retry_trial() -> void:
+	save.pending_trial = state.trial
+	get_tree().change_scene_to_file("res://scenes/main.tscn")
 
 
 func retry_save() -> void:
@@ -529,7 +538,8 @@ func draw_state(dt: float) -> void:
 	if pet.visible:
 		pet.position = Vector2(state.pet.x,state.pet.y)
 		pet.texture = LootData.icon({"type":"pet","id":save.inventory.active})
-		pet.scale = Vector2(44,44)/pet.texture.get_size() if pet.texture else Vector2.ONE
+		# 進化一次大一圈。
+		pet.scale = Vector2(44,44)*(1+0.16*save.inventory.evolution.get(save.inventory.active,0))/pet.texture.get_size() if pet.texture else Vector2.ONE
 	player.facing_left = state.face<0
 	player.is_dead = state.pose=="death"
 	player.modulate = Color(1.6,0.76,0.76) if state.pose=="hurt" else Color(1,1,1,0.78 if state.blink else 1.0)
@@ -549,7 +559,7 @@ func draw_state(dt: float) -> void:
 	journal.update_state(state)
 	banner.text = tr(str(state.banner))
 	if state.has("trial"):
-		banner.text = tr(state.objective)
+		banner.text = LocaleText.objective(state.objective)
 	walk_rows = []
 	if state.has("crowd"):
 		walk_rows = state.crowd[1]

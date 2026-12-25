@@ -37,7 +37,9 @@ func load_stock() -> void:
 	var history: Dictionary = store.legacy.get("shop",{})
 	if history.get("id")!=stock.period or history.get("tier")!=stock.tier:
 		history = {"id":stock.period,"tier":stock.tier,"bought":[]}
-	stock.bought = history.bought.duplicate()
+	# 存檔讀回來的數字是小數，不轉成整數會認不出已經買過。
+	stock.bought = []
+	for i in history.get("bought",[]): stock.bought.append(int(i))
 
 
 # 第一件還沒買走的裝備。
@@ -153,10 +155,9 @@ func merchant() -> void:
 	label(tr(GameData.TIER_NAMES[gear.q])+" · "+tr(LootData.BASE[gear.id].slot),788,170,294,16,UiStyle.TEXT_SOFT)
 	label(tr("裝備分數")+" %d"%LootData.score(gear),788,192,294,16)
 	var verdict := compare(gear)
-	var fits: bool = verdict[2]
 	panel(Rect2(674,224,404,38),verdict[1],8)
 	var worn: Dictionary = worn_like(gear)
-	caption("這個職業不能用" if not fits else "這個部位還沒有裝備" if worn.is_empty() else tr("比身上的裝備 %+d 分")%(LootData.score(gear)-LootData.score(worn)),Rect2(674,224,404,38),17,Color.WHITE)
+	caption(verdict[2] if verdict[2]!="" else "這個部位還沒有裝備" if worn.is_empty() else tr("比身上的裝備 %+d 分")%(LootData.score(gear)-LootData.score(worn)),Rect2(674,224,404,38),17,Color.WHITE)
 	var stats := LootData.gear_stats(gear)
 	var lines := []
 	for key in stats:
@@ -175,25 +176,23 @@ func merchant() -> void:
 # 現在角色身上同部位的裝備。
 func worn_like(g: Dictionary) -> Dictionary:
 	var bag := store.inventory
-	var uid: String = bag.worn.get(store.selected_job,{}).get(LootData.BASE[g.id].slot,"")
-	return bag.gear.get(uid,{})
-
-
-# 和身上同部位的裝備比：[貨架上的短評, 顏色, 這個職業能不能用]。
-func compare(g: Dictionary) -> Array:
-	var rules := Advancement.data
-	var cls := Advancement.cls(store.selected_job)
-	var base: Dictionary = rules.bases.get(g.get("legacy_base",""),{})
+	var slots: Dictionary = bag.worn.get(store.selected_job,{})
 	var slot: String = LootData.BASE[g.id].slot
-	var fits: bool = not (base.get("saint",false) and base.cls!=cls)
-	if fits and not base.get("saint",false):
-		if slot=="武器": fits = Inventory.weapon_type(g) in rules.classGear[cls].weapons
-		elif slot=="盾牌": fits = rules.classGear[cls].shield
-	if not fits: return ["不能用",Color("#7b6f66"),false]
+	var now: Dictionary = bag.gear.get(slots.get(slot,""),{})
+	if slot!="飾品" or now.is_empty(): return now
+	# 飾品有兩格，和比較差的那一格比；有空格就當作還沒裝備。
+	var other: Dictionary = bag.gear.get(slots.get("飾品Ⅱ",""),{})
+	return other if other.is_empty() or LootData.score(other)<LootData.score(now) else now
+
+
+# 和身上同部位的裝備比：[貨架上的短評, 顏色, 不能用的原因]。
+func compare(g: Dictionary) -> Array:
+	var reason := Advancement.blocked(store,g)
+	if reason!="": return [{"二轉後才能用":"要二轉","三轉後才能用":"要三轉"}.get(reason,"不能用"),Color("#7b6f66"),reason]
 	var worn := worn_like(g)
 	var gap := LootData.score(g)-(0 if worn.is_empty() else LootData.score(worn))
-	if gap>0: return ["▲ %d"%gap,Color("#1d6b45"),true]
-	return ["▼ %d"%-gap if gap<0 else "＝",Color("#9a3a2a") if gap<0 else Color("#5b5147"),true]
+	if gap>0: return ["▲ %d"%gap,Color("#1d6b45"),""]
+	return ["▼ %d"%-gap if gap<0 else "＝",Color("#9a3a2a") if gap<0 else Color("#5b5147"),""]
 
 
 func open_bag() -> void:
@@ -214,7 +213,7 @@ func buy(index: int, count: int) -> void:
 		message = "金幣不夠"
 		refresh()
 		return
-	var before := bag.snapshot().duplicate(true)
+	var before := bag.stones.duplicate()
 	var old_shop: Variant = store.legacy.get("shop")
 	if index<0:
 		bag.stones["通用"] = bag.stones.get("通用",0)+count
@@ -229,7 +228,10 @@ func buy(index: int, count: int) -> void:
 	message = tr("買好了")+"   −%d G"%cost
 	if not store.save_file():
 		store.gold += cost
-		bag.restore(before)
+		bag.stones = before
+		if index>=0:
+			bag.gear.erase(str(bag.serial))
+			bag.serial -= 1
 		if old_shop==null: store.legacy.erase("shop")
 		else: store.legacy.shop = old_shop
 		load_stock()
@@ -375,19 +377,19 @@ func pets() -> void:
 			if id==bag.active:
 				if id!=selected: UiStyle.tint_button(b,UiStyle.STICKER)
 				panel(Rect2(156+i*79+4,y+52,65,18),UiStyle.MOSS_DARK,5).mouse_filter = Control.MOUSE_FILTER_IGNORE
-				caption("出戰",Rect2(156+i*79+4,y+52,65,18),12,Color.WHITE)
+				caption("出戰",Rect2(156+i*79+4,y+48,65,18),12,Color.WHITE)
 			var stars: int = bag.evolution.get(id,0) if owned else 0
-			if stars: caption("★".repeat(stars),Rect2(156+i*79+4,y+2,65,18),12,UiStyle.MOSS_DARK)
 			if owned and bag.pet_level(id)==5 and bag.evolve_cost(id)>0:
 				panel(Rect2(156+i*79+4,y+2,65,18),UiStyle.AMBER,5).mouse_filter = Control.MOUSE_FILTER_IGNORE
-				caption("進化",Rect2(156+i*79+4,y+2,65,18),12)
+				caption("進化",Rect2(156+i*79+4,y-2,65,18),12)
+			elif stars: caption("★".repeat(stars),Rect2(156+i*79+4,y+2,65,18),12,UiStyle.MOSS_DARK)
 	var owned := bag.pets.has(selected)
 	var level := bag.pet_level(selected)
 	detail(488)
 	panel(Rect2(504,114,132,132),UiStyle.PAPER)
 	picture(LootData.icon({"type":"pet" if owned else "egg","id":selected}),Vector2(510,120),120)
 	var evo: int = bag.evolution.get(selected,0)
-	label(tr(LootData.PETS[selected].name)+("   "+tr(["","成長體","完全體"][evo])+" "+"★".repeat(evo) if evo else "") if owned else "還沒孵出來",654,116,424,26)
+	label(tr(LootData.pet_name(selected,evo))+("   "+tr(["","成長體","完全體"][evo])+" "+"★".repeat(evo) if evo else "") if owned else "還沒孵出來",654,116,424,26)
 	label(tr("蛋的來源")+"   "+tr(StageData.TITLES[stage]),654,158,424,16,UiStyle.TEXT_SOFT)
 	if owned:
 		var goal: int = LootData.BOND[mini(level,4)]

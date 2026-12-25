@@ -59,7 +59,7 @@ const STARS = {
   milkyway: { name: '銀河', glyph: '河', group: 's', color: '#5a6ab8', base: 0.40, step: 0.10, text: v => `拾取範圍 +${pct(v)}；每撿 60 顆經驗，放出一道星河打周圍所有敵人`, short: v => '+' + pct(v),
     trial: { goal: 'gems', n: 120, text: '3 分鐘內撿到 120 顆經驗', ground: 'ground_star_milkyway.webp', base: '#3c4658' },
     pts: [[5, 86], [24, 66], [40, 56], [56, 42], [76, 30], [95, 12], [30, 44], [66, 56]], lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5]], big: 3 },
-  pleiades: { name: '昴宿星團', glyph: '昴', group: 's', color: '#4a9ad0', base: 5, step: 2, text: v => `七顆小星繞著你轉，碰到的敵人受到 ${v} 點傷害`, short: v => v + ' 傷害',
+  pleiades: { name: '昴宿星團', glyph: '昴', group: 's', color: '#4a9ad0', base: 3, step: 1, text: v => `七顆小星繞著你轉，碰到的敵人受到 ${v} 點傷害`, short: v => v + ' 傷害',
     trial: { goal: 'move', still: 6, text: '不能停下腳步：站著不動累計超過 6 秒就失敗，撐滿 3 分鐘', ground: 'ground_star_pleiades.webp', base: '#2f4a4a' },
     pts: [[30, 40], [45, 28], [60, 34], [56, 52], [40, 56], [72, 56], [82, 72]], lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0], [3, 5], [5, 6]], big: 3 },
   sirius: { name: '天狼星', glyph: '狼', group: 's', color: '#2f8a8a', base: 0.50, step: 0.25, text: v => `出戰寵物的加成 +${pct(v)}（沒帶寵物就沒有效果）`, short: v => '+' + pct(v),
@@ -135,7 +135,7 @@ function starAfterHit(e, d) {
   if (id === 'gemini' && Math.random() < starVal()) {
     const x = d.v * 0.5; e.hp -= x; G.dmgTotal += x; G.skills.basic.dealt += x;
     G.nums.push({ x: e.x + rand(-10, 10), y: e.y - e.h * 0.95, v: Math.round(x), t: 0 });
-  } else if (id === 'scorpio') { e.psn = (e.psn || 0) + d.v * starVal(); e.psnN = 6; }
+  } else if (id === 'scorpio') { e.starPsn = (e.starPsn || 0) + d.v * starVal(); e.starPsnN = 6; }
 }
 function starHurtMult() {
   if (!G.sign) return 1;
@@ -187,8 +187,8 @@ function starTick(dt) {
     if (G.starT >= 0.5) {
       G.starT -= 0.5;
       for (const e of [...G.enemies]) {
-        if (e.dead || !e.psn || !e.psnN) continue;
-        const x = e.psn / e.psnN; e.psn -= x; e.psnN--; e.hp -= x; G.dmgTotal += x; G.skills.basic.dealt += x;
+        if (e.dead || !e.starPsn || !e.starPsnN) continue;
+        const x = e.starPsn / e.starPsnN; e.starPsn -= x; e.starPsnN--; e.hp -= x; G.dmgTotal += x; G.skills.basic.dealt += x;
         if (e.hp <= 0) killEnemy(e, true);
       }
     }

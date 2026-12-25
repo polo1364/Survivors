@@ -209,8 +209,8 @@ func dismantle(uid: String) -> int:
 
 
 ## 大量分解要處理哪些：qualities 是選到的品階；keep_better 留下比身上好的；
-## keep_special 留下精煉過、插了卡或有特殊效果的。穿戴中的一律不動，暫存的也一起算。
-func junk(job: String, qualities: Array, keep_better: bool, keep_special: bool) -> Dictionary:
+## tier 是轉職次數，空的部位要留現在就穿得上的；keep_special 留下精煉過、插了卡或有特殊效果的。穿戴中的一律不動，暫存的也一起算。
+func junk(job: String, qualities: Array, keep_better: bool, keep_special: bool, tier := 2) -> Dictionary:
 	var result := {"gear":[],"reserve":[],"gold":0,"stones":0}
 	var used := {}
 	for slots: Dictionary in worn.values():
@@ -230,7 +230,7 @@ func junk(job: String, qualities: Array, keep_better: bool, keep_special: bool) 
 				var value := LootData.score(free[i])
 				# 空的部位只留最好的一件，不然整個背包都算「比較好」。
 				if now!="" and value>score: keep[i] = true
-				elif now=="" and value>score:
+				elif now=="" and value>score and int(free[i].get("rank",1))<=tier+1:
 					score = value
 					best = i
 			if best>=0: keep[best] = true

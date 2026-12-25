@@ -293,6 +293,8 @@ func settle_run(job: String, kills: int, seconds: float, stage: int, cleared: bo
 	var gained := run_exp(kills, seconds)*exp_rate
 	gained = roundf(gained)
 	var gold_gained := maxi(0, unspent) + maxi(0, floori(seconds / 60.0)) * 20 + (300 if cleared else 0)
+	var pet := inventory.active
+	var pet_before := inventory.pet_level(pet)
 	var loot := inventory.receive(drops,seconds)
 	gold_gained += int(loot.gold)
 	gold += gold_gained
@@ -321,6 +323,8 @@ func settle_run(job: String, kills: int, seconds: float, stage: int, cleared: bo
 	result["job_after"] = job_level(job)
 	result["attr_points_gained"] = attr_points() - int(result["attr_points_before"])
 	result["talent_points_gained"] = all_talent_points(job) - talents_before
+	if pet!="":
+		result.pet = {"name":LootData.pet_name(pet,inventory.evolution.get(pet,0)),"bond":floori(seconds/60.0),"before":pet_before,"after":inventory.pet_level(pet)}
 	result.saved = save_file()
 	return result
 

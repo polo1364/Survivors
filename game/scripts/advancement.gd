@@ -15,6 +15,22 @@ static func rank(save: SaveStore) -> int:
 	return int(save.legacy.get("ranks",{}).get(save.selected_job,0))
 
 
+## 現在的職業不能穿這件裝備的原因；可以穿就回傳空字串。左手能不能放武器由 Inventory 決定。
+static func blocked(save: SaveStore, g: Dictionary) -> String:
+	var name := cls(save.selected_job)
+	var base: Dictionary = data.bases.get(g.get("legacy_base",""),{})
+	var slot: String = LootData.BASE[g.id].slot
+	var rule: Dictionary = data.classGear[name]
+	var fits: bool = not (base.get("saint",false) and base.cls!=name)
+	if slot=="武器": fits = fits and Inventory.weapon_type(g) in rule.weapons
+	elif slot=="盾牌": fits = fits and rule.shield
+	if not fits: return "這個職業不能用"
+	var tier := maxi(2 if base.get("saint",false) else 0,int(g.get("rank",1))-1)
+	if tier>rank(save): return ["二轉後才能用","三轉後才能用"][tier-1]
+	if slot=="盾牌" and save.inventory.main_type(save.selected_job) in data.twoHand: return "拿著雙手武器時不能拿盾牌"
+	return ""
+
+
 static func cost(save: SaveStore) -> Array:
 	var tier := rank(save)
 	if tier>=2: return []

@@ -183,6 +183,11 @@ static func score(g: Dictionary) -> int:
 	return roundi(value)
 
 
+## 寵物進化後會換名字。
+static func pet_name(id: String, evo: int) -> String:
+	return PETS[id].name if evo<=0 else Advancement.data.petSources[LegacyIds.PETS.find_key(id)][3][mini(evo,2)-1]
+
+
 static func title(d: Dictionary) -> String:
 	match d.type:
 		"stone": return ("" if d.id=="通用" else d.id)+"精煉石 ×%d"%d.count

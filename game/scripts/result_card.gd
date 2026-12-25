@@ -3,6 +3,7 @@ extends PanelContainer
 ## 戰鬥結束時的結算卡：勝敗、這一場的成績、技能傷害佔比、帶回城鎮的東西。
 
 signal leave
+signal retry
 
 const WIDTH := 760.0
 const GOLD_TEXT := Color("#a8480f")
@@ -19,7 +20,8 @@ func setup(battle: Node, outcome: String, summary: Dictionary, drops: Array) -> 
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override("separation",0)
 	add_child(page)
-	page.add_child(header(outcome,state,tr(battle.stage.title)))
+	var star: Dictionary = Advancement.data.stars.get(state.get("trial",""),{})
+	page.add_child(header(outcome,state,tr(battle.stage.title if star.is_empty() else star.name)))
 	var margin := MarginContainer.new()
 	for side in ["left","right"]: margin.add_theme_constant_override("margin_"+side,24)
 	margin.add_theme_constant_override("margin_top",16)
@@ -28,6 +30,12 @@ func setup(battle: Node, outcome: String, summary: Dictionary, drops: Array) -> 
 	var body := VBoxContainer.new()
 	body.add_theme_constant_override("separation",14)
 	margin.add_child(body)
+
+	if not star.is_empty():
+		var goal := UiStyle.label(tr("已經綁定%s，下一局開始生效")%tr(star.name) if state.won else tr(star.trial)+"\n"+LocaleText.objective(state.objective),18,UiStyle.MOSS_DARK if state.won else UiStyle.INK)
+		goal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		body.add_child(goal)
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation",10)
@@ -45,9 +53,16 @@ func setup(battle: Node, outcome: String, summary: Dictionary, drops: Array) -> 
 	if not summary.is_empty(): body.add_child(loot_section(summary.loot,drops))
 
 	var back := UiStyle.button("回城鎮（空白鍵）",20,UiStyle.MOSS,Vector2(300,50))
-	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	back.pressed.connect(leave.emit)
-	body.add_child(back)
+	var actions := HBoxContainer.new()
+	actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	actions.add_theme_constant_override("separation",14)
+	body.add_child(actions)
+	actions.add_child(back)
+	if not star.is_empty() and not state.won:
+		var again := UiStyle.button("再挑戰一次",20,UiStyle.AMBER,Vector2(300,50))
+		again.pressed.connect(retry.emit)
+		actions.add_child(again)
 
 
 func header(outcome: String, state: Dictionary, place: String) -> Control:
@@ -112,6 +127,10 @@ func rewards(summary: Dictionary) -> Control:
 		box.add_child(line(entry[0],"Lv %d → %d"%[before,after] if grew else "Lv %d"%after,GOLD_TEXT if grew else UiStyle.INK))
 	for entry in [["屬性點","attr_points_gained"],["天賦點","talent_points_gained"]]:
 		if summary[entry[1]]>0: box.add_child(line(entry[0],"+%d"%summary[entry[1]],GOLD_TEXT))
+	if summary.has("pet"):
+		var pet: Dictionary = summary.pet
+		var grew: bool = pet.after>pet.before
+		box.add_child(line(pet.name,"Lv %d → %d"%[pet.before,pet.after] if grew else tr("親密度")+" +%d"%pet.bond,GOLD_TEXT if grew else UiStyle.INK))
 	return box
 
 
