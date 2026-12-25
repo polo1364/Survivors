@@ -95,7 +95,9 @@ func stages() -> void:
 		picture(Jobs.portrait(Jobs.IDS.find(job),i>0,Jobs.saved_gender(self),i==2),at+Vector2(8,5),64)
 		if i>rank: board.get_child(-1).modulate = Color(1,1,1,0.5)
 		line(["一轉","二轉","三轉"][i],Rect2(at+Vector2(82,7),Vector2(100,24)),15,UiStyle.TEXT_SOFT)
-		caption("目前" if i==rank else "已完成" if i<rank else "尚未轉職",Rect2(at+Vector2(192,7),Vector2(98,24)),15,UiStyle.MOSS_DARK if i<=rank else UiStyle.TEXT_SOFT)
+		var left := 0 if i>rank else Advancement.remaining(store,i) if i else store.talent_points_left(job)
+		caption(tr("剩 %d 點")%left if left>0 else tr("目前" if i==rank else "已完成" if i<rank else "尚未轉職"),Rect2(at+Vector2(192,7),Vector2(98,24)),15,Color("#a01921") if left>0 else UiStyle.MOSS_DARK if i<=rank else UiStyle.TEXT_SOFT)
+		board.get_child(-1).auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		line(names[i],Rect2(at+Vector2(82,33),Vector2(210,30)),20)
 		for node in board.get_children().slice(b.get_index()+1): node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -161,7 +163,8 @@ func talents() -> void:
 	line("二轉天賦" if tier==1 else "三轉天賦",Rect2(358,106,166,36),22)
 	var points := panel(Rect2(530,106,250,36),UiStyle.STICKER if left>0 else UiStyle.PAPER_DARK,9)
 	points.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	caption(tr("轉職後才能投入") if rank<tier else tr("天賦點")+"   %d"%left,Rect2(530,106,250,36),18)
+	var waiting := Advancement.tier_points(store.job_level(store.selected_job),tier)
+	caption((tr("轉職後可投入 %d 點")%waiting if waiting>0 else tr("轉職後才能投入")) if rank<tier else tr("天賦點")+"   %d"%left,Rect2(530,106,250,36),18)
 	board.get_child(-1).auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	var back := button("重置天賦",Rect2(920,106,160,36),reset)
 	back.add_theme_font_size_override("font_size",15)

@@ -102,6 +102,31 @@ func run() -> void:
 	change_scene_to_file("res://scenes/town.tscn")
 	await scene_changed
 	var town := current_scene
+	# 天賦頁要看得到一轉以外的點數，按下去到轉職頁對應的那一轉。
+	var kept_job: Dictionary = save.jobs.swordsman
+	var kept_ranks: Dictionary = save.legacy.get("ranks",{})
+	save.jobs.swordsman = {"level":75,"exp":0.0}
+	for n in 3:
+		save.legacy.ranks = {"swordsman":n}
+		town.open_panel("talent")
+		var page: TalentPanel = town._panels.talent
+		check(page._later[0].visible and page._later[0].text.contains("30") and page._later[1].text.contains("25"),"75 級顯示二轉 30 點、三轉 25 點")
+		for language in ["en","ja","zh"]:
+			LocaleText.set_language(language)
+			page.refresh()
+			await process_frame
+			await process_frame
+			check(page._points.get_parent().get_combined_minimum_size().x<=1080,language+" 標題列撐寬了天賦頁")
+		page._later[1].pressed.emit()
+		check(town.panel_open=="advance" and town._panels.advance.tier==2 and not page.visible,"按三轉天賦就到三轉那一頁")
+		town.close_panel()
+	save.jobs.swordsman = {"level":20,"exp":0.0}
+	town.open_panel("talent")
+	check(not town._panels.talent._later[0].visible,"20 級以下不顯示")
+	town.close_panel()
+	save.jobs.swordsman = kept_job
+	save.legacy.ranks = kept_ranks
+	town.refresh_marks()
 	var mark: Control = town._buttons.advance.find_child("Mark",true,false)
 	check(mark.visible and mark.find_child("Count",true,false).text==str(Advancement.unspent(save)),"轉職按鈕的點數")
 	town.open_panel("keeper")

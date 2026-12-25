@@ -4347,9 +4347,17 @@
     "Evolved!",
     "進化成功"
   ],
-  "之後的點數用在轉職天賦": [
-    "Later points go to class talents",
-    "以降のポイントは転職の才能へ"
+  "剩 %d 點": [
+    "%d left",
+    "残り %d"
+  ],
+  "轉職後 +%d 點": [
+    "+%d locked",
+    "転職後 +%d"
+  ],
+  "轉職後可投入 %d 點": [
+    "%d after class change",
+    "転職後に %d ポイント"
   ],
   "裝備精煉與後綴合成": [
     "Refining gear and fusing suffixes",
