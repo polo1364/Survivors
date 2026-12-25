@@ -16,13 +16,13 @@ const WL_BOLT_R = 50, WL_MIRE_R = 100, WL_MIRE_T = 5, WL_FIELD_TIME = 5, WL_FIEL
 
 Object.assign(SKILLS, {
   // ---- 瘟疫流 ----
-  curse: { name: '詛咒', school: '瘟疫流', role: '主攻', icon: 'icon_warlock_s00.webp', desc: `每 ${BASE_CD.curse} 秒詛咒最近的 2 個敵人：每秒 ${WL_CURSE} 傷害，持續 ${WL_CURSE_T} 秒`, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5, crit: 0.05 } },
+  curse: { name: '詛咒', school: '瘟疫流', role: '主攻', icon: 'icon_warlock_s00.webp', desc: `每 ${BASE_CD.curse} 秒詛咒最近的 2 個敵人（優先選還沒被詛咒的）：每秒 ${WL_CURSE} 傷害，持續 ${WL_CURSE_T} 秒`, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5, crit: 0.05 } },
   contagion: { name: '蔓延', school: '瘟疫流', role: '輔助', needs: 'curse', icon: 'icon_warlock_s01.webp', desc: '每次詛咒額外多選 1 個敵人', ups: { count: 1 } },
   hexM: { name: '瘟疫精通', school: '瘟疫流', role: '強化', needs: 'curse', icon: 'icon_warlock_s02.webp', desc: '被詛咒的敵人死亡時爆炸，半徑 60，傷害 12；被爆炸炸死的敵人不會再爆炸', ups: { dmg: 0.1 } },
   doom: { name: '災厄', school: '瘟疫流', role: '奧義', needs: 'curse', icon: 'icon_warlock_s03.webp', desc: '被詛咒的敵人同時易傷 20%', farLabel: '被詛咒敵人的易傷', ups: { far: 0.03 } },
   // ---- 怨靈流 ----
   wraithbolt: { name: '怨靈彈', school: '怨靈流', role: '主攻', icon: 'icon_warlock_s10.webp', desc: `放出自動追蹤敵人的慢速彈，命中時對半徑 ${WL_BOLT_R} 內的敵人造成 ${BASE_DMG.wraithbolt} 傷害，冷卻 ${BASE_CD.wraithbolt} 秒`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, crit: 0.05 } },
-  grudge: { name: '怨念', school: '怨靈流', role: '輔助', needs: 'wraithbolt', icon: 'icon_warlock_s11.webp', desc: '怨靈彈命中後分裂出 2 個小怨靈，各造成 30% 傷害', farLabel: '小怨靈的傷害比例', ups: { far: 0.05 } },
+  grudge: { name: '怨念', school: '怨靈流', role: '輔助', needs: 'wraithbolt', icon: 'icon_warlock_s11.webp', desc: '怨靈彈命中後分裂出 2 個小怨靈，追向其他敵人，各造成 30% 傷害', farLabel: '小怨靈的傷害比例', ups: { far: 0.05 } },
   wraithM: { name: '怨靈精通', school: '怨靈流', role: '強化', needs: 'wraithbolt', icon: 'icon_warlock_s12.webp', desc: '怨靈彈命中後不消失，繼續追蹤下一個敵人，最多多命中 1 次', ups: { dmg: 0.1 } },
   hundredghost: { name: '百鬼', school: '怨靈流', role: '奧義', needs: 'wraithbolt', icon: 'icon_warlock_s13.webp', desc: '每 10 秒一次放出 6 個怨靈彈', ups: { count: 1 } },
   // ---- 毒沼流 ----
@@ -31,7 +31,7 @@ Object.assign(SKILLS, {
   mireM: { name: '毒沼精通', school: '毒沼流', role: '強化', needs: 'mire', icon: 'icon_warlock_s22.webp', desc: '毒沼半徑 +25%，並緩速 20%', ups: { area: 0.05 } },
   rotmire: { name: '腐沼', school: '毒沼流', role: '奧義', needs: 'mire', icon: 'icon_warlock_s23.webp', desc: '毒沼的持續時間加倍，最多可同時存在 3 個', ups: { dmg: 0.1 } },
   // ---- 萬咒巫祝（三轉）專屬 ----
-  allcurse: { name: '萬咒', school: '天疫流', role: '主攻', job3: true, icon: 'icon_warlock_t3a.webp', desc: `每 ${BASE_CD.allcurse} 秒，畫面上所有被詛咒的敵人立刻受到一次「剩餘詛咒傷害的總和」（詛咒不會因此消失）`, ups: { dmg: 0.2, cdr: 0.05 } },
+  allcurse: { noCap: true, name: '萬咒', school: '天疫流', role: '主攻', job3: true, icon: 'icon_warlock_t3a.webp', desc: `每 ${BASE_CD.allcurse} 秒，畫面上所有被詛咒的敵人立刻受到一次「剩餘詛咒傷害的總和」（詛咒不會因此消失）`, ups: { dmg: 0.2, cdr: 0.05 } },
   ghostgate: { name: '鬼門', school: '天怨流', role: '主攻', job3: true, icon: 'icon_warlock_t3b.webp', desc: `每 ${BASE_CD.ghostgate} 秒在身邊開一道鬼門 4 秒，持續湧出追蹤敵人的小怨靈（每個 ${BASE_DMG.ghostgate} 傷害）`, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 } },
   cursefield: { name: '咒域', school: '天穢流', role: '輔助', job3: true, icon: 'icon_warlock_t3c.webp', desc: `每 ${BASE_CD.cursefield} 秒展開跟著自己的領域 ${WL_FIELD_TIME} 秒（半徑 ${WL_FIELD_R}）：裡面的敵人緩速 30%，並每秒被施加一層詛咒`, ups: { cdr: 0.06, area: 0.1, dur: 0.5 } },
 });
@@ -235,7 +235,7 @@ CLS_HOOK.warlock = {
       const list = G.enemies.filter(o => !o.dead && !o.under && wlCursed(o) && Math.hypot(o.x - P.x, o.y - P.y) < 700);
       if (list.length) {
         for (const o of list) { const c = o.wlC; if (!c || o.dead) continue;   // 前一隻的引爆（或雷鳴後綴的跳電）可能已經把這隻打死、詛咒也清掉了
-          const rest = wlTickBase() * 2 * c.n * c.t; hitEnemy(o, rest, 'allcurse', false, wlExtra('allcurse')); G.wlpops.push({ x1: o.x, y1: o.y - 60, x2: o.x, y2: o.y, t: 0, burst: true }); addParts(o.x, o.y - 14, 6, '#c070f0', 200, 0.4, 4); }
+          const rest = wlTickBase() * 2 * c.n * c.t * (1 + (S.curse ? S.curse.b.dmg : 0)); hitEnemy(o, rest, 'allcurse', false, wlExtra('allcurse')); G.wlpops.push({ x1: o.x, y1: o.y - 60, x2: o.x, y2: o.y, t: 0, burst: true }); addParts(o.x, o.y - 14, 6, '#c070f0', 200, 0.4, 4); }
         SFX.play('hexburst'); shake(2); s.cd = cooldown('allcurse');
       }
     }
@@ -249,19 +249,16 @@ CLS_HOOK.warlock = {
     }
     // ---- 通用輔助技 ----
     if ((s = S.aegis)) {
-      s.cd -= dt;
       const v = AEGIS_BASE + s.b.shield;
       if (s.cd <= 0 && P.extraShield < v) { P.extraShield = v; s.cd = cooldown('aegis'); SFX.play('holy'); addRing(P.x, P.y, 14, 64, 0.45, '#c890f0', 7, true); addParts(P.x, P.y - 20, 10, '#ecd8fa', 180, 0.5, 4); }
     }
     if ((s = S.breath)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.hp < st.maxHp * 0.92) {
         const v = st.maxHp * (BREATH_BASE + s.b.heal); P.hp = Math.min(st.maxHp, P.hp + v); s.cd = cooldown('breath'); SFX.play('heal');
         G.nums.push({ x: P.x, y: P.y - 70, text: '+' + Math.round(v), t: 0, own: true }); addRing(P.x, P.y, 10, 50, 0.5, '#8fe08a', 6, true); addParts(P.x, P.y - 10, 12, '#b8f2a8', 140, 0.7, 4);
       }
     }
     if ((s = S.daunt)) {
-      s.cd -= dt;
       if (s.cd <= 0) {
         const r = 160 * st.area * (1 + s.b.area); let any = false;
         for (const o of G.enemies) { if (o.dead || Math.hypot(o.x - P.x, o.y - P.y) > r + o.r) continue; stunEnemy(o, DAUNT_STUN); o.vuln = Math.max(o.vulnT > 0 && o.vuln ? o.vuln : 0, DAUNT_VULN + s.b.vuln); o.vulnT = 4; any = true; }
@@ -269,7 +266,6 @@ CLS_HOOK.warlock = {
       }
     }
     if ((s = S.stride)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.moving) { G.buffs.gale = Math.max(G.buffs.gale, 3 + s.b.dur); s.cd = cooldown('stride'); SFX.play('dash'); addParts(P.x, P.y, 10, '#e0c8f4', 220, 0.4, 4); recalc(); }
     }
   },
@@ -282,7 +278,12 @@ CLS_HOOK.warlock = {
       if (!c || o.dead) continue;
       if (c.t <= 0) { o.wlC = null; continue; }
       c.t -= dt; c.tick -= dt;
-      if (c.tick <= 0) { c.tick += 0.5; if (G.skills[c.id]) { G.hitFree = true; hitEnemy(o, base * c.n, c.id, false, wlExtra(c.id)); G.hitFree = false; } }   // 詛咒的持續傷害不佔命中名額
+      if (c.tick <= 0) {
+        c.tick += 0.5;
+        const left = c.t; if (left <= 0) c.t = 0.001;   // 最後一跳打死的也算「被詛咒時死亡」
+        if (G.skills[c.id]) { G.hitFree = true; hitEnemy(o, base * c.n, c.id, false, wlExtra(c.id)); G.hitFree = false; }
+        if (c.t === 0.001) c.t = left;
+      }   // 詛咒的持續傷害不佔命中名額
     }
     // 詛咒爆炸佇列
     for (const b of G.wlbooms) { b.t += dt; if (!b.done && b.t >= 0) { b.done = true; if (S.hexM) wlHexBoom(b.x, b.y); } }

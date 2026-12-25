@@ -21,8 +21,8 @@ Object.assign(SKILLS, {
   // ---- 陷阱流 ----
   beartrap: { name: '捕獸夾', school: '陷阱流', role: '主攻', icon: 'icon_thief_s10.webp', desc: `每 ${BASE_CD.beartrap} 秒在腳下放一個陷阱，敵人踩到受到 ${BASE_DMG.beartrap} 傷害並定身 1.5 秒（頭目不會被定身）；最多同時存在 ${TH_TRAP_CAP} 個`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, crit: 0.05 } },
   bait: { name: '誘餌', school: '陷阱流', role: '輔助', needs: 'beartrap', icon: 'icon_thief_s11.webp', desc: `陷阱每 3 秒牽引半徑 ${TH_BAIT_R} 內的敵人（頭目不會被牽引）`, ups: { area: 0.1 } },
-  trapM: { name: '陷阱精通', school: '陷阱流', role: '強化', needs: 'beartrap', icon: 'icon_thief_s12.webp', desc: `陷阱觸發時對半徑 ${TH_TRAP_R} 內所有敵人造成傷害`, ups: { dmg: 0.1 } },
-  chaintrap: { name: '連環陷阱', school: '陷阱流', role: '奧義', needs: 'beartrap', icon: 'icon_thief_s13.webp', desc: '一個陷阱觸發時，場上其他陷阱同時引爆', ups: { dmg: 0.1 } },
+  trapM: { name: '陷阱精通', school: '陷阱流', role: '強化', needs: 'beartrap', icon: 'icon_thief_s12.webp', desc: `陷阱觸發時對半徑 ${TH_TRAP_R} 內的敵人造成傷害`, ups: { dmg: 0.1 } },
+  chaintrap: { name: '連環陷阱', school: '陷阱流', role: '奧義', needs: 'beartrap', icon: 'icon_thief_s13.webp', desc: '一個陷阱觸發時，場上旁邊有敵人的其他陷阱同時引爆', ups: { dmg: 0.1 } },
   // ---- 財寶流 ----
   coinshot: { name: '金幣彈', school: '財寶流', role: '主攻', icon: 'icon_thief_s20.webp', desc: `朝最近的敵人丟出金幣，可穿透 1 個敵人，傷害 ${BASE_DMG.coinshot}，冷卻 ${BASE_CD.coinshot} 秒；本局每持有 100 金幣傷害 +5%，最多 +50%`, ups: { dmg: 0.2, cdr: 0.05, pierce: 1, crit: 0.05 } },
   plunder: { name: '搜刮', school: '財寶流', role: '輔助', needs: 'coinshot', icon: 'icon_thief_s21.webp', desc: '掉落率 +20%', farLabel: '掉落率', ups: { far: 0.04 } },
@@ -31,7 +31,7 @@ Object.assign(SKILLS, {
   // ---- 千面大盜（三轉）專屬 ----
   hookstorm: { name: '旋鉤亂舞', school: '天鉤流', role: '主攻', job3: true, icon: 'icon_thief_t3a.webp', desc: `每 ${BASE_CD.hookstorm} 秒向四面八方甩出 16 道鉤刃，每道可以穿透 2 個敵人，傷害 ${BASE_DMG.hookstorm}`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 } },
   blasttrap: { name: '爆破陷阱', school: '天機流', role: '主攻', job3: true, icon: 'icon_thief_t3b.webp', desc: `每 ${BASE_CD.blasttrap} 秒在敵人最密集的地方丟出 3 個炸藥陷阱，1 秒後一起爆炸，每個對半徑 90 造成 ${BASE_DMG.blasttrap} 傷害`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 } },
-  smokescreen: { name: '障眼煙', school: '天財流', role: '輔助', job3: true, icon: 'icon_thief_t3c.webp', desc: `每 ${BASE_CD.smokescreen} 秒展開跟著自己的煙幕 ${TH_SMOKE_TIME} 秒（半徑 ${TH_SMOKE_R}）：裡面的敵人緩速 30%，在煙幕裡死掉的敵人多掉 30% 金幣`, ups: { cdr: 0.06, area: 0.1, dur: 0.5 } },
+  smokescreen: { name: '障眼煙', school: '天財流', role: '輔助', job3: true, icon: 'icon_thief_t3c.webp', desc: `每 ${BASE_CD.smokescreen} 秒展開跟著自己的煙幕 ${TH_SMOKE_TIME} 秒（半徑 ${TH_SMOKE_R}）：裡面的敵人緩速 30%，在煙幕裡死掉的敵人有 30% 機率多掉一枚金幣`, ups: { cdr: 0.06, area: 0.1, dur: 0.5 } },
 });
 PASSIVES.thiefheart = { name: '盜心', tag: '千面大盜被動', job3: true, cls: 'thief', icon: 'icon_passive_thief.webp', desc: '爆擊率 +3%、爆擊傷害 +10%', unit: v => `爆擊率 +${pct(0.03 * v)}、爆擊傷害 +${pct(0.10 * v)}`, maxed: () => G.st.crit >= 0.6 && G.st.critDmg >= 4 };
 CLS_ORDER.thief = { skills: ['hooksweep', 'backhook', 'hookM', 'chainhook', 'beartrap', 'bait', 'trapM', 'chaintrap', 'coinshot', 'plunder', 'coinM', 'goldrain'], support: ['backhook', 'bait', 'plunder', 'aegis', 'breath', 'daunt', 'stride', 'smokescreen'], saint: ['hookstorm', 'blasttrap', 'smokescreen'] };
@@ -261,19 +261,16 @@ CLS_HOOK.thief = {
     }
     // ---- 通用輔助技 ----
     if ((s = S.aegis)) {
-      s.cd -= dt;
       const v = AEGIS_BASE + s.b.shield;
       if (s.cd <= 0 && P.extraShield < v) { P.extraShield = v; s.cd = cooldown('aegis'); SFX.play('smoke'); addRing(P.x, P.y, 14, 64, 0.45, '#b8a8d0', 7, true); addParts(P.x, P.y - 20, 10, '#e0d8ee', 180, 0.5, 4); }
     }
     if ((s = S.breath)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.hp < st.maxHp * 0.92) {
         const v = st.maxHp * (BREATH_BASE + s.b.heal); thHeal(v); s.cd = cooldown('breath'); SFX.play('heal');
         G.nums.push({ x: P.x, y: P.y - 70, text: '+' + Math.round(v), t: 0, own: true }); addRing(P.x, P.y, 10, 50, 0.5, '#8fe08a', 6, true); addParts(P.x, P.y - 10, 12, '#b8f2a8', 140, 0.7, 4);
       }
     }
     if ((s = S.daunt)) {
-      s.cd -= dt;
       if (s.cd <= 0) {
         const r = 160 * st.area * (1 + s.b.area); let any = false;
         for (const o of G.enemies) { if (o.dead || Math.hypot(o.x - P.x, o.y - P.y) > r + o.r) continue; stunEnemy(o, DAUNT_STUN); o.vuln = Math.max(o.vulnT > 0 && o.vuln ? o.vuln : 0, DAUNT_VULN + s.b.vuln); o.vulnT = 4; any = true; }
@@ -281,7 +278,6 @@ CLS_HOOK.thief = {
       }
     }
     if ((s = S.stride)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.moving) { G.buffs.gale = Math.max(G.buffs.gale, 3 + s.b.dur); s.cd = cooldown('stride'); SFX.play('dash'); addParts(P.x, P.y, 10, '#e8dcc0', 220, 0.4, 4); recalc(); }
     }
   },
@@ -366,6 +362,7 @@ CLS_HOOK.thief = {
       f.t += dt;
       if (f.t >= f.dur && !f.done) {
         f.done = true;
+        hitFresh('coinshot');
         if (S.coinshot) for (const o of thNear(f.x, f.y, 40 * st.area)) thCoinHit({ ratio: 1 }, o);
         addRing(f.x, f.y, 4, 40 * st.area, 0.25, '#ffd23a', 5); addParts(f.x, f.y - 6, 5, '#ffe680', 160, 0.3, 3);
       }
@@ -376,6 +373,7 @@ CLS_HOOK.thief = {
       b.t += dt;
       if (b.t >= b.dur && !b.done) {
         b.done = true;
+        hitFresh('blasttrap');
         if (S.blasttrap) for (const o of thNear(b.x, b.y, b.r)) hitEnemy(o, BASE_DMG.blasttrap, 'blasttrap', false, thExtra('blasttrap'));
         addRing(b.x, b.y, 10, b.r, 0.35, '#f08a3a', 10); addParts(b.x, b.y - 8, 14, '#ffc060', 300, 0.45, 5); SFX.play('blast'); shake(4);
       }

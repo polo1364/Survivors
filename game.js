@@ -408,7 +408,7 @@ const ENEMIES = {
 // 技能冷卻（2026-12-06）：全部比原本長 20%，而且不能比普攻快（cdAdj 會把太快的拉到普攻的冷卻）。
 const SKILL_CD_MULT = 1.2;
 function cdAdj(o, floor = 1.0) { for (const k in o) if (k !== 'basic') o[k] = Math.max(floor, Math.round(o[k] * SKILL_CD_MULT * 10) / 10); return o; }
-const BASE_CD = cdAdj({ basic: 1.0, whirl: 3.0, cry: 12, wave: 2.2, charge: 10, bash: 4.5, aegis: 14, breath: 12, daunt: 11, stride: 12, skyblade: 7, domain: 16, tempest: 9 });
+const BASE_CD = cdAdj({ basic: 1.0, whirl: 3.0, cry: 12, wave: 2.2, charge: 10, bash: 4.5, aegis: 7, breath: 6, daunt: 5.5, stride: 6, skyblade: 7, domain: 16, tempest: 9 });
 // 2026-11-29 重新評估冷卻：
 // 1. 普攻改成一次只打 1 隻之後，1.2 秒太慢，縮到 1.0 秒；其餘五招維持不變。
 // 2. 冷卻卡：每張縮 5%（戰吼、蓄力 6%），單招最多縮 50%（原本每張 6%／8%、上限 60%）。
@@ -426,18 +426,18 @@ const SHIELD_BASH_DMG = 0.2, SHIELD_BASH_KNOCK = 0.3;   // 有裝備盾牌時，
 const SKILLS = {
   basic: { name: '普攻', school: '', role: '普攻', icon: 'icon_basic_sword.webp', desc: `朝最近的敵人揮劍，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 隻，沒有上限），攻擊距離 70，傷害 ${BASE_DMG.basic}，冷卻 ${BASE_CD.basic} 秒`, ups: { targets: 1, dmg: 0.2, cdr: 0.05, area: 0.1, crit: 0.05 } },
   whirl: { name: '迴旋斬', school: '旋風流', role: '主攻', icon: 'icon_whirl_slash.webp', desc: `以自己為中心環形揮砍，半徑 90，傷害 ${BASE_DMG.whirl}，冷卻 ${BASE_CD.whirl} 秒`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 } },
-  cry: { name: '戰吼', school: '旋風流', role: '輔助', needs: 'whirl', icon: 'icon_war_cry.webp', desc: `每 ${BASE_CD.cry} 秒把半徑 200 內的敵人牽引到身邊`, ups: { cdr: 0.06, area: 0.1 } },
+  cry: { name: '戰吼', school: '旋風流', role: '輔助', needs: 'whirl', icon: 'icon_war_cry.webp', desc: `每 ${BASE_CD.cry} 秒把半徑 200 內的敵人牽引到身邊（頭目不會被牽引）`, ups: { cdr: 0.06, area: 0.1 } },
   whirlM: { name: '旋風精通', school: '旋風流', role: '強化', needs: 'whirl', icon: 'icon_whirl_mastery.webp', desc: '迴旋斬半徑 +30%', ups: { area: 0.1 } },
   wave: { name: '劍氣斬', school: '劍氣流', role: '主攻', icon: 'icon_sword_wave.webp', desc: `朝最近的敵人放出直線劍氣，射程 400，傷害 ${BASE_DMG.wave}，冷卻 ${BASE_CD.wave} 秒`, ups: { dmg: 0.2, cdr: 0.05, count: 1, range: 0.1 } },
   charge: { name: '蓄力', school: '劍氣流', role: '輔助', needs: 'wave', icon: 'icon_charge.webp', desc: `每 ${BASE_CD.charge} 秒，下一發劍氣斬必定爆擊`, ups: { cdr: 0.06, dmg: 0.2 } },
-  waveM: { name: '劍氣精通', school: '劍氣流', role: '強化', needs: 'wave', icon: 'icon_wave_mastery.webp', desc: '劍氣穿透所有敵人，射程 +30%', ups: { range: 0.1 } },
+  waveM: { name: '劍氣精通', school: '劍氣流', role: '強化', needs: 'wave', icon: 'icon_wave_mastery.webp', desc: '劍氣可以穿透多個敵人，射程 +30%', ups: { range: 0.1 } },
   bash: { name: '盾擊', school: '鐵壁流', role: '主攻', icon: 'icon_shield_bash.webp', desc: `朝最近的敵人扇形重擊，造成 ${BASE_DMG.bash} 傷害並擊退，冷卻 ${BASE_CD.bash} 秒。有裝備盾牌時改用盾牌撞出去（盾擊）：傷害 +${Math.round(SHIELD_BASH_DMG * 100)}%、擊退距離 +${Math.round(SHIELD_BASH_KNOCK * 100)}%`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, knock: 0.2 } },
   wall: { name: '鐵壁', school: '鐵壁流', role: '輔助', needs: 'bash', icon: 'icon_iron_wall.webp', desc: '護盾 +20，5 秒沒受傷後開始回復', ups: { shield: 8 } },
   counter: { name: '反擊精通', school: '鐵壁流', role: '強化', needs: 'bash', icon: 'icon_counter_mastery.webp', desc: '護盾被打破時，對周圍半徑 120 的敵人造成 32 傷害', ups: { dmg: 0.2, area: 0.1 } },
   // 奧義卡：每個流派的第四張卡。要二轉、天賦點了奧義節點、而且局內持有同流派的主攻卡才會出現。
   hurricane: { name: '颶風斬', school: '旋風流', role: '奧義', needs: 'whirl', icon: 'icon_hurricane.webp', desc: '迴旋斬改為持續 1 秒的旋風，期間每 0.25 秒造成一次傷害，每次為原傷害的 50%', ups: { power: 0.2 } },
   cross: { name: '十字劍氣', school: '劍氣流', role: '奧義', needs: 'wave', icon: 'icon_cross_wave.webp', desc: '劍氣斬每次以瞄準的方向為前，同時朝左右後三個方向各放一道', ups: { side: 0.2 } },
-  will: { name: '鋼鐵意志', school: '鐵壁流', role: '奧義', needs: 'bash', icon: 'icon_steel_will.webp', desc: '身上有護盾時防禦 +20；護盾被打破 3 秒後，直接回復一半的護盾', ups: { def: 4, heal: 0.1 } },
+  will: { name: '鋼鐵意志', school: '鐵壁流', role: '奧義', needs: 'bash', icon: 'icon_steel_will.webp', desc: '身上有護盾時防禦 +20；護盾被打破 3 秒後，直接回復一半的護盾（臨時護盾不算）', ups: { def: 4, heal: 0.1 } },
 };
 // 鐵壁流的主攻：沒拿盾牌是「重擊」，有裝備盾牌是「盾擊」（名字和圖示跟著身上的裝備變）。
 function hasShield() { return !!(typeof scene !== 'undefined' && scene !== 'town' && G && G.look ? G.look : heroLook()).shield; }
@@ -504,22 +504,25 @@ function psvUp(id) { for (const b of clsBranchIds()) if (TAL_PSV[b].includes(id)
 const UP_LABEL = { dmg: '傷害', cdr: '冷卻縮減', area: '範圍', crit: '爆擊率', count: '數量', targets: '攻擊目標', range: '射程', knock: '擊退距離', shield: '護盾', power: '旋風每次傷害', side: '側面與後方劍氣傷害', def: '有護盾時防禦', heal: '破盾後回復量' };
 UP_LABEL.heal = '回復量'; UP_LABEL.dur = '持續時間'; UP_LABEL.vuln = '敵人多受傷害';
 
+// 卡片上的數字：有小數就寫一位，免得「9% → 9%」看起來沒變。
+function num1(v) { return String(Math.round(v * 10 + 1e-6) / 10); }
+function pct1(v) { return num1(v * 100) + '%'; }
 const PASSIVES = {
-  sharpen: { name: '鋒銳', icon: 'icon_passive_sharpen.webp', desc: '所有傷害 +10%', unit: v => `所有傷害 +${pct(0.10 * v)}` },
-  haste: { name: '迅捷', icon: 'icon_passive_haste.webp', desc: '攻擊速度與吟唱速度 +8%', unit: v => `攻擊速度 +${pct(0.08 * v)}` },
-  expand: { name: '擴張', icon: 'icon_passive_expand.webp', desc: '技能範圍 +8%', unit: v => `技能範圍 +${pct(0.08 * v)}` },
-  swift: { name: '疾步', icon: 'icon_passive_swift.webp', desc: '移動速度 +6%', unit: v => `移動速度 +${pct(0.06 * v)}` },
-  magnet: { name: '磁石', icon: 'icon_passive_magnet.webp', desc: '拾取範圍 +20%', unit: v => `拾取範圍 +${pct(0.20 * v)}` },
-  tough: { name: '堅韌', icon: 'icon_passive_tough.webp', desc: '最大生命 +10%，每秒回復 +0.2', unit: v => `最大生命 +${pct(0.10 * v)}、每秒回復 +${(0.2 * v).toFixed(2)}` },
+  sharpen: { name: '鋒銳', icon: 'icon_passive_sharpen.webp', desc: '所有傷害 +10%', unit: v => `所有傷害 +${pct1(0.10 * v)}` },
+  haste: { name: '迅捷', icon: 'icon_passive_haste.webp', desc: '攻擊速度與吟唱速度 +8%', unit: v => `攻擊速度 +${pct1(0.08 * v)}` },
+  expand: { name: '擴張', icon: 'icon_passive_expand.webp', desc: '技能範圍 +8%', unit: v => `技能範圍 +${pct1(0.08 * v)}` },
+  swift: { name: '疾步', icon: 'icon_passive_swift.webp', desc: '移動速度 +6%', unit: v => `移動速度 +${pct1(0.06 * v)}` },
+  magnet: { name: '磁石', icon: 'icon_passive_magnet.webp', desc: '拾取範圍 +20%', unit: v => `拾取範圍 +${pct1(0.20 * v)}` },
+  tough: { name: '堅韌', icon: 'icon_passive_tough.webp', desc: '最大生命 +10%，每秒回復 +0.2', unit: v => `最大生命 +${pct1(0.10 * v)}、每秒回復 +${(0.2 * v).toFixed(2)}` },
   // 劍士專屬的被動（2026-11-29 新增）：不分流派，和上面六張通用被動共用被動欄，自己搭配。
   // maxed：對應的數值已經到上限時回傳 true，那張升級卡就不再出現，免得抽到沒用的卡。
-  edge: { name: '劍術修練', tag: '職業被動', icon: 'icon_passive_edge.webp', desc: '爆擊率 +4%', unit: v => `爆擊率 +${pct(0.04 * v)}`, maxed: () => G.st.crit >= 0.6 },
-  rend: { name: '破甲', tag: '職業被動', icon: 'icon_passive_rend.webp', desc: '爆擊傷害 +15%', unit: v => `爆擊傷害 +${pct(0.15 * v)}`, maxed: () => G.st.critDmg >= 4 },
-  thirst: { name: '血刃', tag: '職業被動', icon: 'icon_passive_thirst.webp', desc: '吸血 +0.8%（造成傷害時回復生命）', unit: v => `吸血 +${(0.8 * v).toFixed(1)}%`, maxed: () => G.st.lifesteal >= 0.1 },
-  iron: { name: '鋼鐵體魄', tag: '職業被動', icon: 'icon_passive_iron.webp', desc: '防禦 +4，魔法防禦 +2', unit: v => `防禦 +${Math.round(4 * v)}、魔法防禦 +${Math.round(2 * v)}` },
-  evade: { name: '見切', tag: '職業被動', icon: 'icon_passive_evade.webp', desc: '迴避率 +3%', unit: v => `迴避率 +${pct(0.03 * v)}`, maxed: () => G.st.dodge >= 0.4 },
+  edge: { name: '劍術修練', tag: '職業被動', icon: 'icon_passive_edge.webp', desc: '爆擊率 +4%', unit: v => `爆擊率 +${pct1(0.04 * v)}`, maxed: () => G.st.crit >= 0.6 },
+  rend: { name: '破甲', tag: '職業被動', icon: 'icon_passive_rend.webp', desc: '爆擊傷害 +15%', unit: v => `爆擊傷害 +${pct1(0.15 * v)}`, maxed: () => G.st.critDmg >= 4 },
+  thirst: { name: '血刃', tag: '職業被動', icon: 'icon_passive_thirst.webp', desc: '吸血 +0.8%（造成傷害時回復生命）', unit: v => `吸血 +${num1(0.8 * v)}%`, maxed: () => G.st.lifesteal >= 0.1 },
+  iron: { name: '鋼鐵體魄', tag: '職業被動', icon: 'icon_passive_iron.webp', desc: '防禦 +4，魔法防禦 +2', unit: v => `防禦 +${num1(4 * v)}、魔法防禦 +${num1(2 * v)}` },
+  evade: { name: '見切', tag: '職業被動', icon: 'icon_passive_evade.webp', desc: '迴避率 +3%', unit: v => `迴避率 +${pct1(0.03 * v)}`, maxed: () => G.st.dodge >= 0.4 },
   // 破軍劍客專屬的被動：三轉後才會出現。
-  saintheart: { name: '劍心', tag: '破軍劍客被動', job3: true, cls: 'swordsman', icon: 'icon_passive_saintheart.webp', desc: '爆擊率 +3%、爆擊傷害 +10%', unit: v => `爆擊率 +${pct(0.03 * v)}、爆擊傷害 +${pct(0.10 * v)}`, maxed: () => G.st.crit >= 0.6 && G.st.critDmg >= 4 },
+  saintheart: { name: '劍心', tag: '破軍劍客被動', job3: true, cls: 'swordsman', icon: 'icon_passive_saintheart.webp', desc: '爆擊率 +3%、爆擊傷害 +10%', unit: v => `爆擊率 +${pct1(0.03 * v)}、爆擊傷害 +${pct1(0.10 * v)}`, maxed: () => G.st.crit >= 0.6 && G.st.critDmg >= 4 },
 };
 const PASSIVE_SLOTS = 5;   // 舊制的被動欄格數，2026-12-03 起不再使用（改看 SHARED_SLOTS）
 
@@ -796,7 +799,7 @@ function cooldown(id) {
 // 同一招兩次放出去的間隔（冷卻＋吟唱）不能比普攻快。冷卻縮減、天賦可以把冷卻縮到這條線為止。
 function cdFloor(id) { return Math.max(0.05, cooldown('basic') - (castable(id) ? castTime(id) : 0)); }
 // 這一招的冷卻已經到底了（再拿冷卻卡也不會更快）。
-function cdMaxed(id) { return G.skills[id].b.cdr >= CDR_CAP || cooldown(id) <= BASE_CD[id] * CD_FLOOR + 1e-6 || (id !== 'basic' && cooldown(id) <= cdFloor(id) + 1e-6); }
+function cdMaxed(id) { return G.skills[id].b.cdr >= CDR_CAP || cooldown(id) <= BASE_CD[id] * CD_FLOOR + 0.02 || (id !== 'basic' && cooldown(id) <= cdFloor(id) + 0.02); }
 const MOD_DMG = { bonespear: 'boneM', judgehammer: 'twinhammer', iai: 'issen', thornmail: 'thornM', wraithbolt: 'wraithM' };   // 這幾張強化卡升級加的傷害，算在它強化的那一招上
 function rollDamage(base, id, forceCrit, extra) {
   const s = G.skills[id], st = G.st, md = G.skills[MOD_DMG[id]];
@@ -815,11 +818,12 @@ function hitBase(id) { return hitSingle(id) ? 1 + (HIT_PIERCE1[id] || 0) : 3; }
 // 「攻擊目標」（單體招是「穿透」）卡與星座多給的隻數。
 function hitMore(id) { const s = G.skills[id]; return (s ? (hitSingle(id) ? s.b.pierce || 0 : s.b.targets || 0) : 0) + starCap(id); }
 // 每一發（每一下）本來就只打得到固定隻數的招，寫真正的數字，不能跟範圍招一樣寫 3。
-const HIT_NAMED = { shadowbury: 5, skybolt: 6, timeprison: 6, windarrow: 6 };   // 說明裡寫明「幾個敵人／幾支」的招
+const HIT_NAMED = { shadowbury: 5, skybolt: 6, timeprison: 6, windarrow: 6, barrage: 12, fangdance: 12, senjin: 8, hookstorm: 16 };   // 說明裡寫明「幾個敵人／幾支」的招
 function hitStart(id) {
   const S = G.skills, n = (k, base) => S[k] ? base + (S[k].b.count || 0) : 0;
   if (id === 'wave') return S.waveM ? 3 : 1;
   if (id === 'beartrap') return S.trapM ? 3 : 1;
+  if (id === 'volley') return hitBase(id) + rgPierce();   // 神射手起：箭多穿透 1 個
   if (id === 'drone') return 1 + (S.droneM ? 1 + S.droneM.b.pierce : 0);
   if (id === 'chain') return 4 + n('chain', 0) + n('boltM', 2);
   if (id === 'curse') return 2 + n('contagion', hasUlt('contagion') ? 3 : 1);
@@ -830,14 +834,31 @@ function hitStart(id) {
 // 說明、卡片上寫的「一次最多打到幾隻」。
 function hitShown(id) { return hitStart(id) + hitMore(id); }
 // 真正的上限：多發的招，每多一發就多一個名額，不然多出來的那發會打不到人。
+// 其他卡片讓這一招多放出來的發數。
+function hitExtraShots(id) {
+  const S = G.skills, n = k => S[k] ? S[k].b.count || 0 : 0;
+  if (id === 'volley') return S.multi ? (hasUlt('multi') ? 4 : 2) : 0;
+  if (id === 'timebolt') return S.accelM ? (hasUlt('accelM') ? 7 : 3) + n('accelM') : 0;
+  if (id === 'bonespear') return (S.boneM ? (hasUlt('boneM') ? 4 : 2) : 0) + (S.boneprison ? 1 : 0);
+  if (id === 'quakeslash') return S.quakeM ? 2 : 0;
+  if (id === 'hooksweep') return (S.hookM ? 2 : 0) + (S.chainhook ? 2 + n('chainhook') : 0) + (hasUlt('hooksweep') ? 7 : 0);
+  if (id === 'coinshot') return S.coinM ? (hasUlt('coinM') ? 7 : 3) : 0;
+  if (id === 'risesword') return (S.riseM ? 1 : 0) + (hasUlt('risesword') ? 2 : 0);
+  return 0;
+}
+// 一次落下好幾個爆炸的招，每個爆炸各算各的名額：爆炸前先呼叫這個。
+function hitFresh(id) { if (G.hitN) delete G.hitN[id]; }
+// 說明、卡片上要不要寫「一次最多打到幾隻」。
+function hitCounted(id) { return id !== 'basic' && !SKILLS[id].noCap && (BASE_DMG[id] != null || SKILLS[id].role === '主攻'); }
 function hitCap(id) {
   if (id === 'curse') return hitBase(id) + hitMore(id);   // 詛咒只有「爆炸」會佔名額：蔓延多選的目標數不能連爆炸能炸到的隻數一起加
   const s = G.skills[id], shots = s && id !== 'chain' && !HIT_NAMED[id] ? (s.b.count || 0) + (id === 'wave' && G.skills.cross ? 3 : 0) : 0;
-  return Math.max(hitBase(id), hitStart(id)) + hitMore(id) + shots;
+  return Math.max(hitBase(id), hitStart(id)) + hitMore(id) + shots + hitExtraShots(id);
 }
 function hitAllowed(e, id) {
-  if (id === 'basic' || !SKILLS[id] || e.rank || G.hitFree) return true;   // hitFree：持續傷害的結算、附帶的落雷，不算在這一招的名額裡
-  const all = G.hitN || (G.hitN = {}), h = all[id] || (all[id] = { t: -9, set: new Set() });
+  if (id === 'basic' || !SKILLS[id] || SKILLS[id].noCap || e.rank || G.hitFree) return true;   // hitFree：持續傷害的結算、附帶的落雷，不算在這一招的名額裡
+  const key = G.hitKey && G.hitKey.startsWith(id + ':') ? G.hitKey : id;   // hitKey（招式:名稱）：留在地上的附帶傷害另外算名額，不搶本體的
+  const all = G.hitN || (G.hitN = {}), h = all[key] || (all[key] = { t: -9, set: new Set() });
   if (G.t - h.t > HIT_BURST) { h.t = G.t; h.set.clear(); }
   if (h.set.has(e)) return true;
   if (h.set.size >= hitCap(id)) return false;
@@ -847,7 +868,7 @@ function hitAllowed(e, id) {
 let targetUpsDone = false;
 function addTargetUps() {
   if (targetUpsDone) return; targetUpsDone = true;
-  for (const id in SKILLS) { const d = SKILLS[id]; if (id !== 'basic' && d.ups && !hitSingle(id) && (BASE_DMG[id] != null || d.role === '主攻') && d.ups.targets === undefined) d.ups.targets = 1; }
+  for (const id in SKILLS) { const d = SKILLS[id]; if (d.ups && hitCounted(id) && !hitSingle(id) && d.ups.targets === undefined) d.ups.targets = 1; }
 }
 function hitEnemy(e, base, id, forceCrit, extra) {
   if (e.dead || e.under) return;   // 鑽在地下的打不到
@@ -1148,7 +1169,10 @@ function hurtPlayer(amount, magic) {
   // 終極技「以牙還牙」：每次受傷都反擊。
   if (hasUlt('counter') && G.t - (P.lastCounter || -9) >= ultTime('counter')) { P.lastCounter = G.t; counterBurst(true); }
   G.nums.push({ x: P.x, y: P.y - 60, v: Math.round(dmg), t: 0, own: true });
-  if (P.extraShield > 0) { const used = Math.min(P.extraShield, dmg); P.extraShield -= used; dmg -= used; }
+  if (P.extraShield > 0) {
+    const used = Math.min(P.extraShield, dmg); P.extraShield -= used; dmg -= used;
+    if (P.extraShield <= 0 && P.shield <= 0 && G.skills.counter) counterBurst(hasUlt('counter'));   // 只有臨時護盾時，打破它也算「護盾被打破」
+  }
   if (P.shield > 0 && dmg > 0) {
     const used = Math.min(P.shield, dmg);
     P.shield -= used; dmg -= used;
@@ -1855,20 +1879,18 @@ function updateSkills(dt) {
     for (const e of G.enemies) {
       if (e.dead || e.rank) continue;
       const d = Math.hypot(e.x - P.x, e.y - P.y);
-      if (d <= r + e.r && d > 44) { e.pull = { x: P.x, y: P.y, t: 0.6 }; any = true; }
+      if (d <= r + e.r && d > 44) { e.pull = { x: P.x, y: P.y, t: Math.max(0.6, d / 300) }; any = true; }
     }
     if (any) { addFx('fx_cry.webp', P.x, P.y, r * 2, 0, 0.5, true); SFX.play('roar'); s.cd = cooldown('cry'); if (s.ult) ultCry(r * ultA('cry')); }
   }
   // ---- 劍士通用輔助技 ----
   // 劍氣護體：補一層臨時護盾（身上那層還比較厚就不動它）。
   if ((s = S.aegis)) {
-    s.cd -= dt;
     const v = AEGIS_BASE + s.b.shield;
     if (s.cd <= 0 && P.extraShield < v) { P.extraShield = v; s.cd = cooldown('aegis'); SFX.play('holy'); addRing(P.x, P.y, 14, 64, 0.45, '#9fd4ff', 7, true); addParts(P.x, P.y - 20, 10, '#cfeaff', 180, 0.5, 4); }
   }
   // 調息：有受傷才放，滿血時留著不浪費。
   if ((s = S.breath)) {
-    s.cd -= dt;
     if (s.cd <= 0 && P.hp < st.maxHp * 0.92) {
       const v = st.maxHp * (BREATH_BASE + s.b.heal); P.hp = Math.min(st.maxHp, P.hp + v); s.cd = cooldown('breath'); SFX.play('heal');
       G.nums.push({ x: P.x, y: P.y - 70, text: '+' + Math.round(v), t: 0, own: true }); addRing(P.x, P.y, 10, 50, 0.5, '#8fe08a', 6, true); addParts(P.x, P.y - 10, 12, '#b8f2a8', 140, 0.7, 4);
@@ -1876,7 +1898,6 @@ function updateSkills(dt) {
   }
   // 威嚇：附近有敵人才放。
   if ((s = S.daunt)) {
-    s.cd -= dt;
     if (s.cd <= 0) {
       const r = 160 * st.area * (1 + s.b.area); let any = false;
       for (const e of G.enemies) {
@@ -1920,6 +1941,7 @@ function updateSkills(dt) {
     b.t += dt;
     if (b.t >= SKY_FALL && !b.done) {
       b.done = true;
+      hitFresh('skyblade');
       if (S.skyblade) for (const e of G.enemies) if (!e.dead && Math.hypot(e.x - b.x, e.y - b.y) <= b.r + e.r) hitEnemy(e, BASE_DMG.skyblade, 'skyblade', false, 0.10 * tl('wave3', 'sig'));
       addRing(b.x, b.y, 12, b.r, 0.3, '#ffe9a0', 6); addParts(b.x, b.y, 8, '#fff3c4', 220, 0.4, 4); shake(2); SFX.play('skyhit');
     }
@@ -1939,7 +1961,6 @@ function updateSkills(dt) {
   }
   // 疾步：沿用加速藥劑的那個狀態。
   if ((s = S.stride)) {
-    s.cd -= dt;
     if (s.cd <= 0 && P.moving) { G.buffs.gale = Math.max(G.buffs.gale, 3 + s.b.dur); s.cd = cooldown('stride'); SFX.play('dash'); addParts(P.x, P.y, 10, '#a8f0e0', 220, 0.4, 4); recalc(); }
   }
   // 蓄力
@@ -2420,15 +2441,31 @@ function rollTier0() {
   return 0;
 }
 // far 原本是遊俠的「遠距增傷」；其他職業的輔助、強化卡借它來加強自己的效果，所以那些卡用 farLabel 寫出真正加強的是什麼。
+const UP_NAME = {
+  pblade: { burn: '中毒傷害' }, venomM: { burn: '中毒傷害' }, miasma: { burn: '毒霧傷害' }, toxic: { dmg: '中毒每秒的增幅' }, shade: { cdr: '留下殘影的距離縮短' },
+  quicken: { aspd: '吟唱速度' }, swordtomb: { dmg: '消失時爆炸的傷害' }, will: { heal: '護盾回復量' },
+};
+// 「持續時間」卡的起點（秒）。沒列到的是 3 秒。
+const UP_DUR = { tempest: 3.5, domain: 5, storm: 2, starfield: 5, freeze: 1, frostfield: 5, nightveil: 5, bladefield: 5, stillness: 0.8, freezeT: 2, timerush: 5, timebeam: 2, slowfield: 5,
+  daze: 2, warfield: 5, raise: 15, boneprison: 1, deathfield: 5, sanctum: 6, dawnaegis: 5, hundred: 2, vajra: 2, qiaura: 5, heavystep: 0.8, ironwall: 5, curse: 5, mire: 5, ghostgate: 4, cursefield: 5,
+  smokescreen: 5, mgturret: 10, railgun: 6, forcefield: 5, scar: 2, runefield: 5 };
+// 這幾張卡是替別的效果加時間，所以寫「增加幾秒」。
+const UP_DUR_ADD = { stasisM: 1, spinM: 0.5, ammo: 2 };
+const UP_VULN = { domain: 0.12, starfield: 0.12, frostfield: 0.12, bladefield: 0.12, slowfield: 0.12, shock: 0.15 };
+function secText(v) { return String(Math.round(v * 100) / 100); }
 function upgradeText(key, amount, id) {
-  if (key === 'far' && id && SKILLS[id] && SKILLS[id].farLabel) return `${SKILLS[id].farLabel} +${Math.round(amount * 1000) / 10}%`;
+  const own = UP_NAME[id] && UP_NAME[id][key];
+  if (own) return `${own} +${pct1(amount)}`;
+  if (key === 'dur' && id === 'prayer') return `等待時間再縮短 ${secText(amount)} 秒`;
+  if (key === 'dur' && id === 'endless') return `最多延長的時間 +${secText(amount)} 秒`;
+  if (key === 'far' && id && SKILLS[id] && SKILLS[id].farLabel) return `${SKILLS[id].farLabel} +${pct1(amount)}`;
   if (key === 'count') return `數量 +${amount}`;
   if (key === 'targets') return `多攻擊 ${amount} 個目標`;
   if (key === 'pierce') return `多穿透 ${amount} 個敵人`;
   if (key === 'shield') return `護盾 +${Math.round(amount)}`;
-  if (key === 'dur') return `持續時間 +${amount.toFixed(1)} 秒`;
+  if (key === 'dur') return `持續時間 +${secText(amount)} 秒`;
   if (key === 'def') return `有護盾時防禦 +${Math.round(amount)}`;
-  return `${UP_LABEL[key]} +${pct(amount)}`;
+  return `${UP_LABEL[key]} +${pct1(amount)}`;
 }
 function rollUpgrade(id) {
   const tier = rollTier(), T = TIERS[tier], ups = SKILLS[id].ups;
@@ -2504,8 +2541,8 @@ function rollCards() {
 function cardView(c) {
   if (c.type === 'ultup') {
     const d = SKILLS[c.id], u = ULTS[c.id], uu = ultU(c.id), T = TIERS[c.tier];
-    const desc = c.key === 'area' ? `<b>終極技範圍 +${pct(c.amount)}</b>` : `<b>終極技冷卻加快 ${pct(c.amount)}</b>`;
-    const more = c.key === 'area' ? `範圍累計 +${pct(uu.area)} → +${pct(uu.area + c.amount)}` : `${ultCdText(c.id, uu.cd)} → ${ultCdText(c.id, uu.cd + c.amount)}`;
+    const desc = c.key === 'area' ? `<b>終極技範圍 +${pct1(c.amount)}</b>` : `<b>終極技冷卻加快 ${pct1(c.amount)}</b>`;
+    const more = c.key === 'area' ? `範圍累計 +${pct1(uu.area)} → +${pct1(uu.area + c.amount)}` : `${ultCdText(c.id, uu.cd)} → ${ultCdText(c.id, uu.cd + c.amount)}`;
     return { icon: ultUpIcon(c.id), name: u.name, school: d.school, role: '終極技', sub: `終極技 Lv ${uu.lv} → Lv ${uu.lv + 1}`, band: T.name, color: T.color, desc, more };
   }
   if (c.type === 'ult') {
@@ -2515,7 +2552,7 @@ function cardView(c) {
   if (c.type === 'new' || c.type === 'up') {
     const d = SKILLS[c.id], lv = G.skills[c.id] ? G.skills[c.id].level : 0;
     let more = '';
-    if (c.type === 'up') more = c.gains.map(g => upPreview(c.id, g)).join('<br>');
+    if (c.type === 'up') more = c.gains.map(g => upPreview(c.id, g, c.gains)).join('<br>');
     else if (d.needs) more = `搭配已有的「${SKILLS[d.needs].name}」`;
     else if (d.role === '主攻') {
       // 主攻卡：列出拿了之後、天賦已經解鎖而能抽到的同流派卡。
@@ -2592,25 +2629,35 @@ function iconHtml(v) {
 // 卡片在排除清單裡用的名字：同一張技能卡、被動卡或卷軸各算一種。
 function cardKey(c) { return c.type === 'scroll' ? 'scroll:' + c.id : c.type === 'pnew' || c.type === 'pup' ? 'p:' + c.id : c.type + ':' + c.id; }
 // 升級卡的「選了之後實際會變成多少」。
-function upPreview(id, g) {
+function upPreview(id, g, all) {
   const s = G.skills[id], k = g.key, v = s.b[k];
   if (k === 'dmg' && BASE_DMG[id]) {
-    const base = (id === 'basic' && heroClass() === 'ranger' ? RG_BASIC : id === 'basic' && heroClass() === 'mage' ? MG_BASIC : id === 'basic' && heroClass() === 'assassin' ? AS_BASIC : id === 'basic' && heroClass() === 'bladesaint' ? BS_BASIC : id === 'basic' && heroClass() === 'chrono' ? CH_BASIC : id === 'basic' && heroClass() === 'berserker' ? BZ_BASIC : id === 'basic' && heroClass() === 'necro' ? NC_BASIC : id === 'basic' && heroClass() === 'paladin' ? PL_BASIC : id === 'basic' && heroClass() === 'monk' ? MK_BASIC : id === 'basic' && heroClass() === 'knight' ? KN_BASIC : id === 'basic' && heroClass() === 'warlock' ? WL_BASIC : id === 'basic' && heroClass() === 'thief' ? TH_BASIC : id === 'basic' && heroClass() === 'engineer' ? EN_BASIC : id === 'basic' && heroClass() === 'spellblade' ? SB_BASIC : BASE_DMG[id]) * (1 + G.st.phys), t = talentDmg(id);
+    const base = (id === 'basic' && heroClass() === 'ranger' ? RG_BASIC : id === 'basic' && heroClass() === 'mage' ? MG_BASIC : id === 'basic' && heroClass() === 'assassin' ? AS_BASIC : id === 'basic' && heroClass() === 'bladesaint' ? BS_BASIC : id === 'basic' && heroClass() === 'chrono' ? CH_BASIC : id === 'basic' && heroClass() === 'berserker' ? BZ_BASIC : id === 'basic' && heroClass() === 'necro' ? NC_BASIC : id === 'basic' && heroClass() === 'paladin' ? PL_BASIC : id === 'basic' && heroClass() === 'monk' ? MK_BASIC : id === 'basic' && heroClass() === 'knight' ? KN_BASIC : id === 'basic' && heroClass() === 'warlock' ? WL_BASIC : id === 'basic' && heroClass() === 'thief' ? TH_BASIC : id === 'basic' && heroClass() === 'engineer' ? EN_BASIC : id === 'basic' && heroClass() === 'spellblade' ? SB_BASIC : BASE_DMG[id]) * (1 + (id === 'risesword' || id === 'elemstorm' ? G.st.magic : G.st.phys)), t = talentDmg(id);
+    if (id === 'curse') { const c = base * (1 + WL_CURSE_JOB[Math.min(2, G.P.job)]); return `每秒傷害 ${(c * (1 + v + t)).toFixed(1)} → ${(c * (1 + v + g.amount + t)).toFixed(1)}`; }
     return `每下傷害 ${(base * (1 + v + t)).toFixed(1)} → ${(base * (1 + v + g.amount + t)).toFixed(1)}`;
   }
   if (k === 'cdr' && BASE_CD[id]) {
-    const a = cooldown(id); s.b.cdr += g.amount; const b = cooldown(id); s.b.cdr -= g.amount;
+    const a = cooldown(id); s.b.cdr = v + g.amount; const b = cooldown(id); s.b.cdr = v;
     return `冷卻 ${a.toFixed(2)} → ${b.toFixed(2)} 秒`;
   }
   if (k === 'count') return `數量 +${v} → +${v + g.amount}`;
-  if (k === 'pierce') return `穿透 ${1 + v} → ${1 + v + g.amount} 個敵人`;
-  if (k === 'targets') { const b0 = id === 'basic' ? 1 : hitStart(id); return `一次攻擊 ${b0 + (v || 0)} → ${b0 + (v || 0) + g.amount} 個目標`; }
-  if (k === 'shield') { const b0 = id === 'aegis' ? AEGIS_BASE : 20; return `護盾 ${Math.round(b0 + v)} → ${Math.round(b0 + v + g.amount)}`; }
-  if (k === 'dur') return `持續 ${(3 + v).toFixed(1)} → ${(3 + v + g.amount).toFixed(1)} 秒`;
-  if (k === 'heal') return `每次回復 ${pct(BREATH_BASE + v)} → ${pct(BREATH_BASE + v + g.amount)} 最大生命`;
-  if (k === 'vuln') return `多受傷害 ${pct(DAUNT_VULN + v)} → ${pct(DAUNT_VULN + v + g.amount)}`;
+  if (k === 'pierce') { const b0 = id === 'timebolt' ? 0 : id === 'volley' ? 1 + rgPierce() : 1; return `穿透 ${b0 + v} → ${b0 + v + g.amount} 個敵人`; }
+  if (k === 'targets') { const start = () => id === 'basic' ? 1 : hitStart(id), b0 = start(), more = (all || []).find(x => x.key === 'count'), n = s.b.count;
+    if (more) s.b.count = n + more.amount;   // 傳說卡同時加數量：隻數也會跟著變多
+    const b1 = start(); s.b.count = n;
+    return `一次攻擊 ${b0 + (v || 0)} → ${b1 + (v || 0) + g.amount} 個目標`; }
+  if (k === 'shield') { const b0 = id === 'aegis' ? AEGIS_BASE : id === 'shieldM' ? 25 : 20; return `護盾 ${Math.round(b0 + v)} → ${Math.round(b0 + v + g.amount)}`; }
+  if (k === 'dur') {
+    if (id === 'prayer') return `等待時間縮短 ${secText(0.5 + v)} → ${secText(0.5 + v + g.amount)} 秒`;
+    if (id === 'endless') return `最多延長 ${secText(3 + v)} → ${secText(3 + v + g.amount)} 秒`;
+    if (UP_DUR_ADD[id]) return `增加 ${secText(UP_DUR_ADD[id] + v)} → ${secText(UP_DUR_ADD[id] + v + g.amount)} 秒`;
+    const b0 = UP_DUR[id] || 3; return `持續 ${secText(b0 + v)} → ${secText(b0 + v + g.amount)} 秒`;
+  }
+  if (k === 'heal' && id === 'will') return `回復護盾上限的 ${pct1(0.5 * (1 + v))} → ${pct1(0.5 * (1 + v + g.amount))}`;
+  if (k === 'heal') return `每次回復 ${pct1(BREATH_BASE + v)} → ${pct1(BREATH_BASE + v + g.amount)} 最大生命`;
+  if (k === 'vuln') { const b0 = UP_VULN[id] || DAUNT_VULN; return `多受傷害 ${pct1(b0 + v)} → ${pct1(b0 + v + g.amount)}`; }
   if (k === 'def') return `有護盾時防禦 ${Math.round(20 + v)} → ${Math.round(20 + v + g.amount)}`;
-  return `累計 +${pct(v)} → +${pct(v + g.amount)}`;
+  return `累計 +${pct1(v)} → +${pct1(v + g.amount)}`;
 }
 function renderCards(animate) {
   const box = $('cards'); box.innerHTML = '';
@@ -3721,7 +3768,7 @@ function skillTip(id) {
   if (BASE_CD[id]) rows.push(skTipRow('目前冷卻', `${cooldown(id).toFixed(2)} 秒`));
   if (castable(id)) rows.push(skTipRow('吟唱時間', `${castTime(id).toFixed(2)} 秒`, s.castT !== undefined ? '吟唱中' : ''));
   let foot = '';
-  if (id !== 'basic' && (BASE_DMG[id] != null || d.role === '主攻')) { rows.push(skTipRow('一次最多打到', `${hitShown(id)} 個敵人`, id === 'corpse' ? `爆炸 ${hitCap(id)} 個敵人` : '')); foot = hitSingle(id) ? '抽到「穿透」可以增加目標數；頭目不算在內' : '抽到「攻擊目標」可以增加目標數；頭目不算在內'; }
+  if (hitCounted(id)) { rows.push(skTipRow('一次最多打到', `${hitShown(id)} 個敵人`, id === 'corpse' ? `爆炸 ${hitCap(id)} 個敵人` : '')); foot = hitSingle(id) ? '抽到「穿透」可以增加目標數；頭目不算在內' : '抽到「攻擊目標」可以增加目標數；頭目不算在內'; }
   if (s.dealt > 0) rows.push(skTipRow('本局傷害', Math.round(s.dealt)));
   let ult = '';
   if (ULTS[id]) {

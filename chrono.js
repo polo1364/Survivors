@@ -22,11 +22,11 @@ Object.assign(SKILLS, {
   // ---- 加速流 ----
   timebolt: { name: '時光彈', school: '加速流', role: '主攻', icon: 'icon_chrono_s10.webp', desc: `朝最近的敵人發射快速彈，射程 ${CH_BOLT_RANGE}，傷害 ${BASE_DMG.timebolt}，冷卻 ${BASE_CD.timebolt} 秒`, ups: { dmg: 0.2, cdr: 0.05, pierce: 1, crit: 0.05 } },
   quicken: { name: '急速', school: '加速流', role: '輔助', needs: 'timebolt', icon: 'icon_chrono_s11.webp', desc: '吟唱速度 +15%', ups: { aspd: 0.03 } },
-  accelM: { name: '加速精通', school: '加速流', role: '強化', needs: 'timebolt', icon: 'icon_chrono_s12.webp', desc: '每施放 10 次時光彈，下一次同時射出 4 發', ups: { count: 1 } },
+  accelM: { name: '加速精通', school: '加速流', role: '強化', needs: 'timebolt', icon: 'icon_chrono_s12.webp', desc: '每第 10 次時光彈改成同時射出 4 發', ups: { count: 1 } },
   timerush: { name: '時間加速', school: '加速流', role: '奧義', needs: 'timebolt', icon: 'icon_chrono_s13.webp', desc: '每擊殺 20 個敵人，5 秒內吟唱速度 +50%', ups: { dur: 0.5 } },
   // ---- 裂隙流 ----
   riftgate: { name: '時空裂隙', school: '裂隙流', role: '主攻', icon: 'icon_chrono_s20.webp', desc: `在敵人最密集的位置開啟裂隙，1.5 秒後爆發，半徑 ${CH_RIFT_R}，傷害 ${BASE_DMG.riftgate}，冷卻 ${BASE_CD.riftgate} 秒`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 } },
-  gravity: { name: '引力', school: '裂隙流', role: '輔助', needs: 'riftgate', icon: 'icon_chrono_s21.webp', desc: `裂隙爆發前持續牽引半徑 ${CH_PULL_R} 內的敵人`, ups: { area: 0.1 } },
+  gravity: { name: '引力', school: '裂隙流', role: '輔助', needs: 'riftgate', icon: 'icon_chrono_s21.webp', desc: `裂隙爆發前持續牽引半徑 ${CH_PULL_R} 內的敵人（頭目不會被牽引）`, ups: { area: 0.1 } },
   riftM: { name: '裂隙精通', school: '裂隙流', role: '強化', needs: 'riftgate', icon: 'icon_chrono_s22.webp', desc: '爆發後 2 秒在同一位置再爆發一次，傷害為 40%', ups: { dmg: 0.1 } },
   blackhole: { name: '黑洞', school: '裂隙流', role: '奧義', needs: 'riftgate', icon: 'icon_chrono_s23.webp', desc: '裂隙的牽引範圍與爆發半徑 +50%，被牽引的敵人易傷 20%', ups: { area: 0.1 } },
   // ---- 刻時者（三轉）專屬 ----
@@ -193,19 +193,16 @@ CLS_HOOK.chrono = {
     }
     // ---- 通用輔助技 ----
     if ((s = S.aegis)) {
-      s.cd -= dt;
       const v = AEGIS_BASE + s.b.shield;
       if (s.cd <= 0 && P.extraShield < v) { P.extraShield = v; s.cd = cooldown('aegis'); SFX.play('holy'); addRing(P.x, P.y, 14, 64, 0.45, '#9fd4ff', 7, true); addParts(P.x, P.y - 20, 10, '#e2f2ff', 180, 0.5, 4); }
     }
     if ((s = S.breath)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.hp < st.maxHp * 0.92) {
         const v = st.maxHp * (BREATH_BASE + s.b.heal); P.hp = Math.min(st.maxHp, P.hp + v); s.cd = cooldown('breath'); SFX.play('heal');
         G.nums.push({ x: P.x, y: P.y - 70, text: '+' + Math.round(v), t: 0, own: true }); addRing(P.x, P.y, 10, 50, 0.5, '#8fe08a', 6, true); addParts(P.x, P.y - 10, 12, '#b8f2a8', 140, 0.7, 4);
       }
     }
     if ((s = S.daunt)) {
-      s.cd -= dt;
       if (s.cd <= 0) {
         const r = 160 * st.area * (1 + s.b.area); let any = false;
         for (const o of G.enemies) { if (o.dead || Math.hypot(o.x - P.x, o.y - P.y) > r + o.r) continue; stunEnemy(o, DAUNT_STUN); o.vuln = Math.max(o.vulnT > 0 && o.vuln ? o.vuln : 0, DAUNT_VULN + s.b.vuln); o.vulnT = 4; any = true; }
@@ -213,7 +210,6 @@ CLS_HOOK.chrono = {
       }
     }
     if ((s = S.stride)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.moving) { G.buffs.gale = Math.max(G.buffs.gale, 3 + s.b.dur); s.cd = cooldown('stride'); SFX.play('dash'); addParts(P.x, P.y, 10, '#a8f0e0', 220, 0.4, 4); recalc(); }
     }
   },
@@ -280,11 +276,11 @@ CLS_HOOK.chrono = {
     const gv = S.gravity;
     for (const r of G.chrifts) {
       r.t += dt;
-      if (gv && r.t < r.delay) for (const o of G.enemies) {
+      if ((gv || S.blackhole) && r.t < r.delay) for (const o of G.enemies) {
         if (o.dead || o.under || o.rank) continue;
         const dx = r.x - o.x, dy = r.y - o.y, d = Math.hypot(dx, dy);
         if (d > r.pull + o.r || d < 6) continue;
-        const k = Math.min(d, 150 * (1 + gv.b.area) * (1 + talentEff('gravity')) * dt); o.x += dx / d * k; o.y += dy / d * k;
+        const k = Math.min(d, 150 * (gv ? (1 + gv.b.area) * (1 + talentEff('gravity')) : 1) * dt); o.x += dx / d * k; o.y += dy / d * k;
         if (hasUlt('gravity')) chSlow(o, 0.6, 0.3);
         if (S.blackhole) chVuln(o, 0.20, 1);
       }

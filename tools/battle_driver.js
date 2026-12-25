@@ -320,12 +320,12 @@ function advance(r){
   // 卡片上的「一次最多打幾隻」：[哪一招（這張卡自己就空白）, 拿之前, 拿之後]。輔助、強化卡看它幫的那一招。
   const cardHits=c=>{
     if(c.type!=='new'&&c.type!=='up') return [];
-    const count=id=>id==='basic'?basicTargets():hitShown(id), hurts=id=>id==='basic'||BASE_DMG[id]!=null||SKILLS[id].role==='主攻';
+    const count=id=>id==='basic'?basicTargets():hitShown(id), hurts=id=>id==='basic'||hitCounted(id);
     const own=G.skills[c.id], needs=SKILLS[c.id].needs, helped=needs&&G.skills[needs]?needs:'';
-    const before=own?count(c.id):0, was=helped?count(helped):0;
+    const kept=own&&{...own.b}, before=own?count(c.id):0, was=helped?count(helped):0;
     if(own) c.gains.forEach(g=>{own.b[g.key]=(own.b[g.key]||0)+g.amount;}); else G.skills[c.id]=mkSkill();
     const after=count(c.id), now=helped?count(helped):0;
-    if(own) c.gains.forEach(g=>{own.b[g.key]-=g.amount;}); else delete G.skills[c.id];
+    if(own) Object.assign(own.b,kept); else delete G.skills[c.id];
     if(now!==was) return [SKILLS[helped].name,was,now];
     return hurts(c.id)?['',before,after]:[];
   };

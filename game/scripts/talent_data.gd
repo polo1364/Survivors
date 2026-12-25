@@ -62,7 +62,7 @@ static func node_text(branch: Dictionary, node: Dictionary) -> String:
 	match node["id"]:
 		"ultimate":
 			var info: Dictionary = Jobs.CARDS[branch.ultimate]
-			return "%s｜二轉後解鎖。%s" % [info.name, info.desc]
+			return "%s｜二轉後解鎖。\n%s" % [info.name, info.desc]
 		"spec_a", "spec_a2":
 			return branch["spec_a"]["text"]
 		"spec_b", "spec_b2":

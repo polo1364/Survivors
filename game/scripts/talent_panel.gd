@@ -219,6 +219,8 @@ func detail_text(branch_id: String, node_id: String) -> String:
 		"boost":
 			text += "（%s）" % CardData.info(branch["boost"])["name"]
 	var reason := TalentData.blocked_reason(levels, save.talent_points_left(job), branch_id, node_id)
+	if node_id=="ultimate":
+		return "%s・%s　%d／%d　　二轉後解鎖　　%s\n%s" % [branch["name"], node_title(branch, node), current, node["max"], "可以投入" if reason=="" else reason, CardData.info(branch.ultimate).desc]
 	text += "\n" + ("可以投入" if reason == "" else reason)
 	return text
 

@@ -55,7 +55,7 @@ func can_cast() -> bool:
 		"鐵蹄": return player.velocity.length() > 0 and enemies.any_in_radius(player.position,radius())
 		"冰霜光環": return enemies.any_in_radius(player.position,radius()*(1.5 if player.combat.has_card("暴風雪") else 1.0))
 		"大地震擊": return enemies.any_in_radius(player.position,radius()*(1.25 if player.combat.has_card("震地精通") else 1.0))
-		"震腳": return enemies.any_in_radius(player.position,radius()*(1.5 if player.combat.has_card("崩山") else 1.0))
+		"震腳": return enemies.any_in_radius(player.position,radius()*(1.5 if player.combat.has_card("撼地") else 1.0))
 		"飛劍": return player.combat.orbit_hit_ready()
 		"荊棘甲": return enemies.any_in_radius(player.position,radius()+30*int(player.combat.has_card("荊棘精通")))
 	return enemies.any_in_radius(player.position,radius())

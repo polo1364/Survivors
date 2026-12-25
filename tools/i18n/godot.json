@@ -1240,8 +1240,8 @@
     "上級"
   ],
   "分解後自動補入": [
-    "Auto-fill after salvage",
-    "分解後に自動補充"
+    "refills bag",
+    "自動で補充"
   ],
   "已穿戴": [
     "Equipped",
@@ -3367,10 +3367,6 @@
     "No save yet. Bring over progress from the old version via Continue.",
     "セーブなし。旧版の進行状況は「つづきから」で移せます。"
   ],
-  "還沒有角色。舊版的進度請按「讀取舊版」，有備份檔請按「匯入 JSON」。": [
-    "No characters yet. Use Read local for progress from the old version, or Import JSON for a backup file.",
-    "キャラがいません。旧版の進行状況は「旧版読込」、バックアップは「取込 JSON」から。"
-  ],
   "脊城": [
     "Spinehold",
     "脊城"
@@ -3628,12 +3624,8 @@
     "続きから戦闘を再開できます"
   ],
   "還原備份": [
-    "Restore backups",
-    "バックアップ復元"
-  ],
-  "這裡找不到舊版存檔。如果有匯出備份，請按「匯入 JSON」。": [
-    "No saves from the old version were found here. If you exported a backup, use Import JSON.",
-    "ここには旧版のセーブがありません。書き出したバックアップがあれば「取込 JSON」を押してください。"
+    "Restore",
+    "復元"
   ],
   "第 5、6 關掉落 · 12%": [
     "Drops in Stages 5 and 6 · 12%",
@@ -4618,5 +4610,209 @@
   "職業 Lv 20 後可以轉職": [
     "Class change from Class Lv 20",
     "職業Lv 20から転職できます"
+  ],
+  "對緩速、定身敵人的傷害 +{0}": [
+    "Damage to slowed/rooted enemies +{0}",
+    "スロウ・拘束中の敵へのダメージ +{0}"
+  ],
+  "每 {0} 下觸發一次 → 每 {1} 下觸發一次": [
+    "Every {0} hits → every {1} hits",
+    "{0}回ごと → {1}回ごとに発動"
+  ],
+  "一個陷阱觸發時，場上旁邊有敵人的其他陷阱同時引爆": [
+    "When one trap triggers, all other traps with enemies nearby detonate too",
+    "罠が1つ作動すると、近くに敵がいる他の罠も同時に起爆する"
+  ],
+  "中毒的傷害在持續期間每秒增加 20%（重新中毒時重算）": [
+    "Poison damage increases by 20% each second over its duration (restarts when poisoned again)",
+    "毒のダメージが持続中、毎秒20%増加する（再び毒になると最初から）"
+  ],
+  "劍氣可以穿透多個敵人，射程 +30%": [
+    "Aura Slash can pierce several enemies, range +30%",
+    "剣気が複数の敵を貫通、射程 +30%"
+  ],
+  "下一次居合的爆擊率隨著冷卻逐漸上升，最多 +20%，出招後歸零": [
+    "The next Iai's Crit Rate rises as it cools down, up to +20%; resets after you strike",
+    "次の居合のクリティカル率がクールダウン中に徐々に上昇（最大+20%）。技を出すとリセット"
+  ],
+  "每第 10 次時光彈改成同時射出 4 發": [
+    "Every 10th Time Bolt fires 4 shots at once",
+    "時光弾10回ごとに、同時に4発を撃つ"
+  ],
+  "怨靈彈命中後分裂出 2 個小怨靈，追向其他敵人，各造成 30% 傷害": [
+    "Wraith Bolts split on hit into 2 small wraiths that chase other enemies, each dealing 30% damage",
+    "怨霊弾は命中後に小怨霊2体に分裂し、他の敵を追ってそれぞれ30%のダメージを与える"
+  ],
+  "機槍塔與職業特性的砲塔射速 +20%": [
+    "Gun Turrets and class passive turrets: fire rate +20%",
+    "機銃塔と職業パッシブの砲塔の連射速度+20%"
+  ],
+  "機槍塔與職業特性的砲塔持續時間 +2 秒": [
+    "Gun Turrets and class passive turrets last 2s longer",
+    "機銃塔と職業パッシブの砲塔の持続時間+2秒"
+  ],
+  "持續移動 3 秒後，下一次撞擊變成範圍傷害（半徑 90），並讓命中的敵人定身 1 秒（頭目不會被定身）": [
+    "After moving continuously for 3s, the next impact becomes area damage (radius 90) and roots enemies hit for 1s (bosses can't be rooted)",
+    "3秒移動し続けると、次の衝突が範囲ダメージ（半径90）になり、命中した敵を1秒拘束（ボスは拘束されない）"
+  ],
+  "每 {0} 秒在原地架設一座持續 {1} 秒的機槍塔，每 {2} 秒射擊最近的敵人，每發 {3} 傷害；同時最多 3 座": [
+    "Every {0}s, set up a Gun Turret on the spot for {1}s; every {2}s it shoots the nearest enemy for {3} damage per shot; up to 3 at once",
+    "{0}秒ごとにその場へ機銃塔を{1}秒間設置し、{2}秒ごとに最も近い敵を撃つ。1発{3}ダメージ、同時に3基まで"
+  ],
+  "每 {0} 秒投出一把巨大的光錘直線前進，貫穿途中的敵人（{1} 傷害），到盡頭時爆炸（半徑 100，傷害 1.5 倍）": [
+    "Every {0}s, throw a giant light hammer in a line that pierces enemies in its path ({1} damage) and explodes at the end (radius 100, 1.5× damage)",
+    "{0}秒ごとに巨大な光の槌を直線に投げ、途中の敵を貫通（{1} ダメージ）。終点で爆発（半径 100、ダメージ1.5倍）"
+  ],
+  "每 {0} 秒詛咒最近的 2 個敵人（優先選還沒被詛咒的）：每秒 {1} 傷害，持續 {2} 秒": [
+    "Every {0}s, curses the 2 nearest enemies (uncursed ones first): {1} damage per second for {2}s",
+    "{0}秒ごとに最も近い敵2体を呪う（呪われていない敵を優先）：毎秒{1}ダメージ、{2}秒間"
+  ],
+  "每 {0} 秒高高躍起，砸向敵人最密集的地方（躍起時無敵），落地時對半徑 130 造成 {1} 傷害並定身 1 秒（頭目不會被定身）": [
+    "Every {0}s, leap high and crash onto the densest cluster of enemies (invulnerable while airborne), dealing {1} damage in radius 130 and rooting for 1s (bosses can't be rooted)",
+    "{0} 秒ごとに高く跳び上がり、敵が最も密集した場所へ叩きつける（跳躍中は無敵）。着地時に半径130へ {1} ダメージ、1秒拘束（ボスは拘束されない）"
+  ],
+  "每第 3 座架設的機槍塔改為重砲塔，每發子彈命中後小範圍爆炸（半徑 45，子彈傷害的 60%）": [
+    "Every 3rd Gun Turret deployed becomes a Heavy Cannon turret; each bullet explodes on hit (radius 45, 60% of bullet damage)",
+    "3基目の機銃塔ごとに重砲塔に変わり、弾が命中するたび小範囲（半径45、弾の60%のダメージ）で爆発する"
+  ],
+  "裂隙爆發前持續牽引半徑 {0} 內的敵人（頭目不會被牽引）": [
+    "Before the rift bursts, it keeps pulling in enemies within {0} (bosses aren't pulled)",
+    "裂隙が爆発するまで、半径{0}以内の敵を引き寄せ続ける（ボスは引き寄せられない）"
+  ],
+  "陷阱觸發時對半徑 {0} 內的敵人造成傷害": [
+    "When a trap triggers, deal damage to enemies within radius {0}",
+    "罠の作動時、半径 {0} 内の敵にダメージ"
+  ],
+  "身上有護盾時防禦 +20；護盾被打破 3 秒後，直接回復一半的護盾（臨時護盾不算）": [
+    "DEF +20 while shielded; 3s after your shield breaks, half of it is restored at once (temporary shields don't count)",
+    "シールドがある間は防御 +20。シールドが破られて3秒後、その半分を即座に回復（一時シールドは対象外）"
+  ],
+  "每 {0} 秒展開跟著自己的煙幕 {1} 秒（半徑 {2}）：裡面的敵人緩速 30%，在煙幕裡死掉的敵人有 30% 機率多掉一枚金幣": [
+    "Every {0}s, spread a smokescreen that follows you for {1}s (radius {2}): enemies inside are slowed by 30%, and enemies that die inside have a 30% chance to drop an extra coin",
+    "{0}秒ごとに自分について来る煙幕を{1}秒展開（半径{2}）：中の敵は30%スロウ、煙幕の中で倒れた敵は30%の確率でコインを1枚多く落とす"
+  ],
+  "中毒傷害 +{0}": [
+    "Poison Damage +{0}",
+    "毒ダメージ +{0}"
+  ],
+  "毒霧傷害 +{0}": [
+    "Venom Mist Damage +{0}",
+    "毒霧ダメージ +{0}"
+  ],
+  "中毒每秒的增幅 +{0}": [
+    "Poison growth per second +{0}",
+    "毒の毎秒増加量 +{0}"
+  ],
+  "留下殘影的距離縮短 +{0}": [
+    "Afterimage spacing reduced +{0}",
+    "残影を残す間隔の短縮 +{0}"
+  ],
+  "吟唱速度 +{0}": [
+    "Cast Speed +{0}",
+    "詠唱速度 +{0}"
+  ],
+  "消失時爆炸的傷害 +{0}": [
+    "Final explosion damage +{0}",
+    "消える時の爆発ダメージ +{0}"
+  ],
+  "護盾回復量 +{0}": [
+    "Shield restored +{0}",
+    "シールド回復量 +{0}"
+  ],
+  "等待時間再縮短 {0} 秒": [
+    "Wait time shortened by another {0}s",
+    "待ち時間をさらに{0}秒短縮"
+  ],
+  "最多延長的時間 +{0} 秒": [
+    "Max extension +{0}s",
+    "最大延長時間 +{0}秒"
+  ],
+  "等待時間縮短 {0} → {1} 秒": [
+    "Wait shortened by {0} → {1}s",
+    "待ち時間の短縮 {0} → {1}秒"
+  ],
+  "最多延長 {0} → {1} 秒": [
+    "Extends up to {0} → {1}s",
+    "最大延長 {0} → {1}秒"
+  ],
+  "增加 {0} → {1} 秒": [
+    "Adds {0} → {1}s",
+    "追加 {0} → {1}秒"
+  ],
+  "回復護盾上限的 {0} → {1}": [
+    "Restores {0} → {1} of max shield",
+    "シールド上限の {0} → {1} を回復"
+  ],
+  "每秒傷害 {0} → {1}": [
+    "Damage per second {0} → {1}",
+    "毎秒ダメージ {0} → {1}"
+  ],
+  "大量分解": [
+    "Bulk salvage",
+    "まとめて分解"
+  ],
+  "要分解的品階": [
+    "Qualities to salvage",
+    "分解する品質"
+  ],
+  "留下來不分解": [
+    "Keep these",
+    "残しておくもの"
+  ],
+  "比身上好的裝備": [
+    "Better than equipped",
+    "装備中より良い物"
+  ],
+  "精煉過、插了卡或有特殊效果的裝備": [
+    "Refined, carded or with special effects",
+    "精錬済み・カード付き・特殊効果付き"
+  ],
+  "分解 %d 件　（背包 %d、暫存 %d）": [
+    "Salvage %d items  (Bag %d, Stored %d)",
+    "%d 個を分解　（バッグ %d、保管 %d）"
+  ],
+  "得到 %d 金幣、%d 顆精煉石。穿戴中的不會動，插著的卡片會退還。": [
+    "You get %d gold and %d refining stones. Equipped gear is never touched and socketed cards are returned.",
+    "%d ゴールドと精錬石 %d 個を獲得。装備中の物はそのまま、挿したカードは戻ります。"
+  ],
+  "再按一次，分解 %d 件": [
+    "Tap again to salvage %d items",
+    "もう一度押すと %d 個を分解"
+  ],
+  "已分解 %d 件　＋%d 金幣　＋%d 精煉石": [
+    "Salvaged %d  +%d gold  +%d stones",
+    "%d 個を分解　+%d ゴールド　+%d 精錬石"
+  ],
+  "匯出進度": [
+    "Export save",
+    "書き出し"
+  ],
+  "匯入進度": [
+    "Import save",
+    "読み込み"
+  ],
+  "還沒有角色可以匯出": [
+    "No characters to export yet",
+    "書き出せるキャラがいません"
+  ],
+  "已匯出。把檔案帶到另一台電腦，在這個畫面按「匯入進度」。": [
+    "Exported. Take the file to your other computer and press Import save on this screen.",
+    "書き出しました。ファイルを別のPCに移し、この画面で「読み込み」を押してください。"
+  ],
+  "這些角色已經是最新的進度": [
+    "These characters are already up to date",
+    "これらのキャラは最新の状態です"
+  ],
+  "新增 %d 個角色，更新 %d 個角色，請點選角色": [
+    "Added %d and updated %d characters. Select one.",
+    "%d 人を追加、%d 人を更新しました。キャラを選んでください"
+  ],
+  "還沒有角色。換電腦請在原本的電腦按「匯出進度」，再到這裡按「匯入進度」。舊版的進度請按「讀取舊版」。": [
+    "No characters yet. On your old computer press Export save, then Import save here. Old version: Read local.",
+    "キャラがいません。別のPCからは、元のPCで「書き出し」、ここで「読み込み」。旧版の進行状況は「旧版読込」。"
+  ],
+  "這裡找不到舊版存檔。如果有匯出備份，請按「匯入進度」。": [
+    "No saves from the old version were found here. If you exported a backup, use Import save.",
+    "ここには旧版のセーブがありません。書き出したバックアップがあれば「読み込み」を押してください。"
   ]
 }

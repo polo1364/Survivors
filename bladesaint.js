@@ -20,7 +20,7 @@ Object.assign(SKILLS, {
   afterimage: { name: '殘像斬', school: '連斬流', role: '奧義', needs: 'flurry', icon: 'icon_bladesaint_s03.webp', desc: '每次疾風連斬在 0.3 秒後重複一次，傷害為 50%', ups: { dmg: 0.1 } },
   // ---- 居合流 ----
   iai: { name: '居合', school: '居合流', role: '主攻', icon: 'icon_bladesaint_s10.webp', desc: `朝最近的敵人方向斬出一道長直線，射程 ${BS_IAI_LEN}，傷害 ${BASE_DMG.iai}，冷卻 ${BASE_CD.iai} 秒`, ups: { dmg: 0.2, cdr: 0.05, range: 0.1, crit: 0.05 } },
-  calm: { name: '凝神', school: '居合流', role: '輔助', needs: 'iai', icon: 'icon_bladesaint_s11.webp', desc: '居合冷卻期間爆擊率逐漸上升，最多 +20%，出招後歸零', farLabel: '爆擊率的上限', ups: { far: 0.04 } },
+  calm: { name: '凝神', school: '居合流', role: '輔助', needs: 'iai', icon: 'icon_bladesaint_s11.webp', desc: '下一次居合的爆擊率隨著冷卻逐漸上升，最多 +20%，出招後歸零', farLabel: '爆擊率的上限', ups: { far: 0.04 } },
   iaiM: { name: '居合精通', school: '居合流', role: '強化', needs: 'iai', icon: 'icon_bladesaint_s12.webp', desc: '居合擊殺至少一個敵人時，冷卻縮短 20%', farLabel: '擊殺時的冷卻縮短', ups: { far: 0.04 } },
   issen: { name: '一閃', school: '居合流', role: '奧義', needs: 'iai', icon: 'icon_bladesaint_s13.webp', desc: '居合爆擊時冷卻立刻重置，每 8 秒最多觸發一次', ups: { dmg: 0.2 } },
   // ---- 劍舞流 ----
@@ -198,15 +198,18 @@ CLS_HOOK.bladesaint = {
     if ((s = S.senjin) && s.cd <= 0) {
       const r = 150 * st.area, near = G.enemies.filter(o => !o.dead && !o.under && Math.hypot(o.x - P.x, o.y - P.y) <= r + o.r);
       if (near.length) {
-        const n = 8 + s.b.count, extra = bsExtra('senjin');
-        for (let i = 0; i < n; i++) { const o = near[Math.floor(Math.random() * near.length)]; if (o.dead) continue; hitEnemy(o, BASE_DMG.senjin, 'senjin', false, extra); G.bslines.push({ x: o.x - 30, y: o.y - 40, ang: rand(0, 6.28), len: 60, w: 10, t: -i * 0.03 }); }
+        const n = hitShown('senjin'), extra = bsExtra('senjin'); let bag = [];
+        for (let i = 0; i < n; i++) {   // 每刀隨機挑一個還活著的；全部挑過一輪才會重複
+          bag = bag.filter(o => !o.dead); if (!bag.length) bag = near.filter(o => !o.dead); if (!bag.length) break;
+          const o = bag.splice(Math.floor(Math.random() * bag.length), 1)[0]; hitEnemy(o, BASE_DMG.senjin, 'senjin', false, extra); G.bslines.push({ x: o.x - 30, y: o.y - 40, ang: rand(0, 6.28), len: 60, w: 10, t: -i * 0.03 });
+        }
         bsGain(); SFX.play('iai'); shake(3); s.cd = cooldown('senjin');
       }
     }
     if ((s = S.danku) && s.cd <= 0 && (e = rgDensest(520, 140))) {
       const ang = Math.atan2(e.y - P.y, e.x - P.x);
-      G.bsdelay.push({ t: 0.4, kind: 'danku', x: P.x - Math.cos(ang) * 200, y: P.y - 4 - Math.sin(ang) * 200, ang, len: 900, w: 50 * st.area * (1 + s.b.area) });
-      G.bslines.push({ x: P.x - Math.cos(ang) * 200, y: P.y - 4 - Math.sin(ang) * 200, ang, len: 900, w: 6, t: 0, warn: true });
+      G.bsdelay.push({ t: 0.4, kind: 'danku', x: P.x - Math.cos(ang) * 700, y: P.y - 4 - Math.sin(ang) * 700, ang, len: 1400, w: 50 * st.area * (1 + s.b.area) });
+      G.bslines.push({ x: P.x - Math.cos(ang) * 700, y: P.y - 4 - Math.sin(ang) * 700, ang, len: 1400, w: 6, t: 0, warn: true });
       SFX.play('iai'); s.cd = cooldown('danku');
     }
     if ((s = S.bladefield) && s.cd <= 0 && nearest(BS_FIELD_R)) {
@@ -215,19 +218,16 @@ CLS_HOOK.bladesaint = {
     }
     // ---- 通用輔助技 ----
     if ((s = S.aegis)) {
-      s.cd -= dt;
       const v = AEGIS_BASE + s.b.shield;
       if (s.cd <= 0 && P.extraShield < v) { P.extraShield = v; s.cd = cooldown('aegis'); SFX.play('holy'); addRing(P.x, P.y, 14, 64, 0.45, '#7fe0c8', 7, true); addParts(P.x, P.y - 20, 10, '#c8f5ea', 180, 0.5, 4); }
     }
     if ((s = S.breath)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.hp < st.maxHp * 0.92) {
         const v = st.maxHp * (BREATH_BASE + s.b.heal); P.hp = Math.min(st.maxHp, P.hp + v); s.cd = cooldown('breath'); SFX.play('heal');
         G.nums.push({ x: P.x, y: P.y - 70, text: '+' + Math.round(v), t: 0, own: true }); addRing(P.x, P.y, 10, 50, 0.5, '#8fe08a', 6, true); addParts(P.x, P.y - 10, 12, '#b8f2a8', 140, 0.7, 4);
       }
     }
     if ((s = S.daunt)) {
-      s.cd -= dt;
       if (s.cd <= 0) {
         const r = 160 * st.area * (1 + s.b.area); let any = false;
         for (const o of G.enemies) { if (o.dead || Math.hypot(o.x - P.x, o.y - P.y) > r + o.r) continue; stunEnemy(o, DAUNT_STUN); o.vuln = Math.max(o.vulnT > 0 && o.vuln ? o.vuln : 0, DAUNT_VULN + s.b.vuln); o.vulnT = 4; any = true; }
@@ -235,7 +235,6 @@ CLS_HOOK.bladesaint = {
       }
     }
     if ((s = S.stride)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.moving) { G.buffs.gale = Math.max(G.buffs.gale, 3 + s.b.dur); s.cd = cooldown('stride'); SFX.play('dash'); addParts(P.x, P.y, 10, '#a8f0e0', 220, 0.4, 4); recalc(); }
     }
   },

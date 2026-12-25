@@ -4636,6 +4636,66 @@
         ]
       ],
       [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 下觸發一次 → 每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 下觸發一次$",
+        "Every {0} hits → every {1} hits",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒在原地架設一座持續 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒的機槍塔，每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒射擊最近的敵人，每發 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害；同時最多 3 座$",
+        "Every {0}s, set up a Gun Turret on the spot for {1}s; every {2}s it shoots the nearest enemy for {3} damage per shot; up to 3 at once",
+        [
+          "0",
+          "1",
+          "2",
+          "3"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒投出一把巨大的光錘直線前進，貫穿途中的敵人（([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害），到盡頭時爆炸（半徑 100，傷害 1\\.5 倍）$",
+        "Every {0}s, throw a giant light hammer in a line that pierces enemies in its path ({1} damage) and explodes at the end (radius 100, 1.5× damage)",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒詛咒最近的 2 個敵人（優先選還沒被詛咒的）：每秒 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害，持續 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Every {0}s, curses the 2 nearest enemies (uncursed ones first): {1} damage per second for {2}s",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒高高躍起，砸向敵人最密集的地方（躍起時無敵），落地時對半徑 130 造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害並定身 1 秒（頭目不會被定身）$",
+        "Every {0}s, leap high and crash onto the densest cluster of enemies (invulnerable while airborne), dealing {1} damage in radius 130 and rooting for 1s (bosses can't be rooted)",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒展開跟著自己的煙幕 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）：裡面的敵人緩速 30%，在煙幕裡死掉的敵人有 30% 機率多掉一枚金幣$",
+        "Every {0}s, spread a smokescreen that follows you for {1}s (radius {2}): enemies inside are slowed by 30%, and enemies that die inside have a 30% chance to drop an extra coin",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^每秒傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) → ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Damage per second {0} → {1}",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
         "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 下觸發一次$",
         "Triggers every {0} hits",
         [
@@ -5675,6 +5735,338 @@
         ]
       ]
     ],
+    "對": [
+      [
+        "^對緩速、定身敵人的傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Damage to slowed/rooted enemies +{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^對滿血的敵人傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Damage to full-HP enemies +{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^對生命低於 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 的敵人，傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Damage +{1} against enemies below {0} HP",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^對生命高於 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 的敵人，傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Damage +{1} against enemies above {0} HP",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^對精英、小頭目、首領傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Damage to Elites, Mini-bosses, and Bosses +{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^對精英、小頭目與首領的傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Damage +{0} against Elites, Mini-bosses and Bosses",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^對身前大扇形範圍（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Deal {1} damage in a wide cone ahead (radius {0}). Cooldown {2}s",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^對身前小範圍（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）快速出拳，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Rapid punches in a small area ahead (radius {0}), {1} damage, {2}s cooldown",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^對身前扇形造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害，並讓敵人中毒 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒：每 0\\.5 秒受 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害；冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Deals {0} damage in a cone ahead and poisons enemies for {1}s: {2} damage every 0.5s. Cooldown {3}s",
+        [
+          "0",
+          "1",
+          "2",
+          "3"
+        ]
+      ],
+      [
+        "^對身前扇形造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒；每次斬擊後在落點引發一次元素爆發，半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 魔法傷害$",
+        "Deal {0} damage in a fan ahead, {1}s cooldown; after each slash, trigger an elemental burst at the impact point, radius {2}, {3} Magic Damage",
+        [
+          "0",
+          "1",
+          "2",
+          "3"
+        ]
+      ]
+    ],
+    "裂": [
+      [
+        "^裂隙爆發前持續牽引半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 內的敵人（頭目不會被牽引）$",
+        "Before the rift bursts, it keeps pulling in enemies within {0} (bosses aren't pulled)",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^裂隙爆發前持續牽引半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 內的敵人$",
+        "Before the rift bursts, it keeps pulling in enemies within {0}",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "陷": [
+      [
+        "^陷阱觸發時對半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 內的敵人造成傷害$",
+        "When a trap triggers, deal damage to enemies within radius {0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^陷阱每 3 秒牽引半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 內的敵人（頭目不會被牽引）$",
+        "Every 3s, traps pull in enemies within radius {0} (bosses are immune)",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^陷阱觸發時對半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 內所有敵人造成傷害$",
+        "When a trap triggers, deal damage to all enemies within radius {0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^陷阱觸發時，半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 內的敵人也一起定身 0\\.8 秒$",
+        "When a trap triggers, enemies within radius {0} are also rooted for 0.8s",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "中": [
+      [
+        "^中毒傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Poison Damage +{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^中毒每秒的增幅 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Poison growth per second +{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^中毒的敵人死亡時，在原地留下 3 秒的毒霧（半徑 60），裡面的敵人每 0\\.5 秒受 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
+        "When a poisoned enemy dies, it leaves a Venom Mist (radius 60) for 3s; enemies inside take {0} damage every 0.5s",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "毒": [
+      [
+        "^毒霧傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Venom Mist Damage +{0}",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "留": [
+      [
+        "^留下殘影的距離縮短 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Afterimage spacing reduced +{0}",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "吟": [
+      [
+        "^吟唱速度 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Cast Speed +{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^吟唱速度 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Cast Speed +{0}",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "消": [
+      [
+        "^消失時爆炸的傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Final explosion damage +{0}",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "護": [
+      [
+        "^護盾回復量 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Shield restored +{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^護盾 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Shield +{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^護盾 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) → ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Shield {0} → {1}",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^護盾全滿時，每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒向四周放出一圈聖光，傷害是護盾上限的 150%，半徑 160$",
+        "While your Shield is full, every {0}s release a ring of holy light dealing 150% of max Shield as damage, radius 160",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "等": [
+      [
+        "^等待時間再縮短 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Wait time shortened by another {0}s",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^等待時間縮短 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) → ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Wait shortened by {0} → {1}s",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^等級 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) / ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Level {0} / {1}",
+        [
+          "0",
+          "1"
+        ]
+      ]
+    ],
+    "最": [
+      [
+        "^最多延長的時間 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Max extension +{0}s",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^最多延長 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) → ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Extends up to {0} → {1}s",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^最多 10 個字，不填就叫「無名([+-]?[0-9]+(?:\\.[0-9]+)?%?)」$",
+        "Up to 10 characters; leave blank to be called \"Nameless{0}\"",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^最多 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 個角色，進度各自分開存$",
+        "Up to {0} characters, each with separate progress",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^最大生命 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Max HP +{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^最大生命 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "Max HP +{0}%",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^最大生命 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)、每秒回復 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Max HP +{0}, Regen/sec +{1}",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^最大生命 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)；站定不動時受到的傷害 −15%$",
+        "Max HP +{0}; damage taken −15% while standing still",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "增": [
+      [
+        "^增加 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) → ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Adds {0} → {1}s",
+        [
+          "0",
+          "1"
+        ]
+      ]
+    ],
+    "回": [
+      [
+        "^回復護盾上限的 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) → ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Restores {0} → {1} of max shield",
+        [
+          "0",
+          "1"
+        ]
+      ]
+    ],
     "R": [
       [
         "^RPG Survivors 網頁版([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
@@ -6272,18 +6664,16 @@
         ]
       ]
     ],
-    "中": [
-      [
-        "^中毒的敵人死亡時，在原地留下 3 秒的毒霧（半徑 60），裡面的敵人每 0\\.5 秒受 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
-        "When a poisoned enemy dies, it leaves a Venom Mist (radius 60) for 3s; enemies inside take {0} damage every 0.5s",
-        [
-          "0"
-        ]
-      ]
-    ],
     "之": [
       [
         "^之後可以抽到：([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Can be drawn later: {0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^之後可以抽到：(.+)$",
         "Can be drawn later: {0}",
         [
           "0"
@@ -6648,12 +7038,10 @@
         [
           "0"
         ]
-      ]
-    ],
-    "吟": [
+      ],
       [
-        "^吟唱速度 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Cast Speed +{0}",
+        "^合計：(.+)$",
+        "Total: {0}",
         [
           "0"
         ]
@@ -6951,83 +7339,6 @@
         "Arcana: {0}",
         [
           "0"
-        ]
-      ]
-    ],
-    "對": [
-      [
-        "^對滿血的敵人傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Damage to full-HP enemies +{0}",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^對生命低於 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 的敵人，傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Damage +{1} against enemies below {0} HP",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^對生命高於 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 的敵人，傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Damage +{1} against enemies above {0} HP",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^對精英、小頭目、首領傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Damage to Elites, Mini-bosses, and Bosses +{0}",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^對精英、小頭目與首領的傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Damage +{0} against Elites, Mini-bosses and Bosses",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^對身前大扇形範圍（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
-        "Deal {1} damage in a wide cone ahead (radius {0}). Cooldown {2}s",
-        [
-          "0",
-          "1",
-          "2"
-        ]
-      ],
-      [
-        "^對身前小範圍（半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）快速出拳，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
-        "Rapid punches in a small area ahead (radius {0}), {1} damage, {2}s cooldown",
-        [
-          "0",
-          "1",
-          "2"
-        ]
-      ],
-      [
-        "^對身前扇形造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害，並讓敵人中毒 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒：每 0\\.5 秒受 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害；冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
-        "Deals {0} damage in a cone ahead and poisons enemies for {1}s: {2} damage every 0.5s. Cooldown {3}s",
-        [
-          "0",
-          "1",
-          "2",
-          "3"
-        ]
-      ],
-      [
-        "^對身前扇形造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒；每次斬擊後在落點引發一次元素爆發，半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 魔法傷害$",
-        "Deal {0} damage in a fan ahead, {1}s cooldown; after each slash, trigger an elemental burst at the impact point, radius {2}, {3} Magic Damage",
-        [
-          "0",
-          "1",
-          "2",
-          "3"
         ]
       ]
     ],
@@ -7429,6 +7740,13 @@
         [
           "0"
         ]
+      ],
+      [
+        "^搭配已有的「(.+)」$",
+        "Pairs with your \"{0}\"",
+        [
+          "0"
+        ]
       ]
     ],
     "撿": [
@@ -7572,51 +7890,6 @@
         [
           "0",
           "1"
-        ]
-      ]
-    ],
-    "最": [
-      [
-        "^最多 10 個字，不填就叫「無名([+-]?[0-9]+(?:\\.[0-9]+)?%?)」$",
-        "Up to 10 characters; leave blank to be called \"Nameless{0}\"",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^最多 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 個角色，進度各自分開存$",
-        "Up to {0} characters, each with separate progress",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^最大生命 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Max HP +{0}",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^最大生命 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
-        "Max HP +{0}%",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^最大生命 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)、每秒回復 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Max HP +{0}, Regen/sec +{1}",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^最大生命 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)；站定不動時受到的傷害 −15%$",
-        "Max HP +{0}; damage taken −15% while standing still",
-        [
-          "0"
         ]
       ]
     ],
@@ -8290,16 +8563,6 @@
         ]
       ]
     ],
-    "等": [
-      [
-        "^等級 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) / ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Level {0} / {1}",
-        [
-          "0",
-          "1"
-        ]
-      ]
-    ],
     "箭": [
       [
         "^箭雨的落點留下持續 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒的火焰，範圍內的敵人每 0\\.5 秒受 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
@@ -8536,15 +8799,6 @@
         ]
       ]
     ],
-    "裂": [
-      [
-        "^裂隙爆發前持續牽引半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 內的敵人$",
-        "Before the rift bursts, it keeps pulling in enemies within {0}",
-        [
-          "0"
-        ]
-      ]
-    ],
     "裝": [
       [
         "^裝備 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
@@ -8623,30 +8877,6 @@
         [
           "0",
           "1"
-        ]
-      ]
-    ],
-    "護": [
-      [
-        "^護盾 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Shield +{0}",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^護盾 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) → ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Shield {0} → {1}",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^護盾全滿時，每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒向四周放出一圈聖光，傷害是護盾上限的 150%，半徑 160$",
-        "While your Shield is full, every {0}s release a ring of holy light dealing 150% of max Shield as damage, radius 160",
-        [
-          "0"
         ]
       ]
     ],
@@ -8903,29 +9133,6 @@
         ]
       ]
     ],
-    "陷": [
-      [
-        "^陷阱每 3 秒牽引半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 內的敵人（頭目不會被牽引）$",
-        "Every 3s, traps pull in enemies within radius {0} (bosses are immune)",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^陷阱觸發時對半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 內所有敵人造成傷害$",
-        "When a trap triggers, deal damage to all enemies within radius {0}",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^陷阱觸發時，半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 內的敵人也一起定身 0\\.8 秒$",
-        "When a trap triggers, enemies within radius {0} are also rooted for 0.8s",
-        [
-          "0"
-        ]
-      ]
-    ],
     "震": [
       [
         "^震腳後留下持續 2 秒的震波區域，區域內每 0\\.5 秒 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
@@ -9004,6 +9211,15 @@
       [
         "^（護盾 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）$",
         "(Shield {0})",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "*": [
+      [
+        "^(.+)的終極技$",
+        "{0} Ultimate",
         [
           "0"
         ]
@@ -9253,7 +9469,6 @@
   "連拳": "Flurry",
   "氣功": "Qi",
   "狙擊": "Snipe",
-  "飛鏢": "Darts",
   "陷阱": "Trap",
   "財寶": "Treasure",
   "智力系": "Intellect",
@@ -9270,7 +9485,6 @@
   "混合系": "Hybrid",
   "魔刃": "Spellblade",
   "附魔": "Enchant",
-  "落劍": "Bladefall",
   "砲塔": "Turret",
   "炸彈": "Bomb",
   "無人機": "Drone",
@@ -9377,7 +9591,8 @@
   "選擇有卡槽的裝備來插卡": "Choose gear with a socket",
   "撿到寵物蛋後會在結算時孵化": "Eggs hatch after the run",
   "重複的蛋自動換成": "Duplicates convert to",
-  "分解後自動補入": "Auto-fill after salvage",
+  "分解後自動補入": "refills bag",
+  "大量分解": "Bulk salvage",
   "空": "Empty",
   "可以換的裝備": "Alternatives",
   "在背包裡看": "View in bag",
@@ -9419,6 +9634,15 @@
   "卡片已退回背包": "Card returned",
   "已分解": "Salvaged",
   "卡片退回背包": "Cards returned",
+  "要分解的品階": "Qualities to salvage",
+  "留下來不分解": "Keep these",
+  "比身上好的裝備": "Better than equipped",
+  "精煉過、插了卡或有特殊效果的裝備": "Refined, carded or with special effects",
+  "分解 %d 件　（背包 %d、暫存 %d）": "Salvage %d items  (Bag %d, Stored %d)",
+  "得到 %d 金幣、%d 顆精煉石。穿戴中的不會動，插著的卡片會退還。": "You get %d gold and %d refining stones. Equipped gear is never touched and socketed cards are returned.",
+  "再按一次，分解 %d 件": "Tap again to salvage %d items",
+  "再按一次": "Press again",
+  "已分解 %d 件　＋%d 金幣　＋%d 精煉石": "Salvaged %d  +%d gold  +%d stones",
   "成敗都消耗材料": "Materials are consumed even on failure",
   "插卡退還": "Cards are returned",
   "沒有可用的材料": "No spare gear with affixes",
@@ -9491,23 +9715,21 @@
   "秒造成一次傷害": "s per hit",
   "每次為原傷害的": "Damage ratio",
   "劍氣斬每次以瞄準的方向為前": "Use aim as forward",
-  "同時朝前後左右四個方向各放一道": "Fire waves in four directions",
+  "身上有護盾時防禦 +20；護盾被打破 3 秒後，直接回復一半的護盾（臨時護盾不算）": "DEF +20 while shielded; 3s after your shield breaks, half of it is restored at once (temporary shields don't count)",
   "身上有護盾時防禦": "Defense while shielded",
   "護盾被打破": "Shield breaks",
   "秒後": "s later",
   "直接回復一半的護盾": "Restore half shield",
-  "不必等原本的回復等待時間": "Skip regen delay",
   "朝最近的敵人扇形快斬": "Quick cone slash",
   "攻擊命中後": "On hit",
   "秒內移動速度": "s move speed",
   "疾風連斬每": "Flurry every",
   "次多斬一刀": "hits adds a slash",
-  "殘像連斬": "Echo slash",
   "每次疾風連斬在": "Repeat Flurry after",
   "秒後重複一次": "s delay",
   "傷害為": "Damage",
   "朝最近的敵人方向斬出一道長直線": "Long slash toward nearest foe",
-  "居合冷卻期間爆擊率逐漸上升": "Crit rises during Iaido cooldown",
+  "下一次居合的爆擊率隨著冷卻逐漸上升，最多 +20%，出招後歸零": "The next Iai's Crit Rate rises as it cools down, up to +20%; resets after you strike",
   "出招後歸零": "Resets on use",
   "居合擊殺至少一個敵人時": "On Iaido kill",
   "冷卻縮短": "Cooldown reduced",
@@ -9521,7 +9743,6 @@
   "所有飛劍一齊射向最近的敵人再飛回": "All swords strike and return",
   "造成": "Deal",
   "倍傷害": "× damage",
-  "對身前大扇形範圍造成": "Wide front cone",
   "生命低於": "Below HP",
   "時攻擊速度": "attack speed",
   "時": "when",
@@ -9558,10 +9779,10 @@
   "秒再震一次": "s then repeat",
   "移動時撞到的敵人受到": "Collisions while moving deal",
   "傷害並被擊退": "damage and knockback",
-  "同一個敵人每秒最多一次": "Once per foe per second",
   "持續移動": "Move for",
   "秒以上時": "s or more",
   "鐵蹄傷害": "Trample damage",
+  "持續移動 3 秒後，下一次撞擊變成範圍傷害（半徑 90），並讓命中的敵人定身 1 秒（頭目不會被定身）": "After moving continuously for 3s, the next impact becomes area damage (radius 90) and roots enemies hit for 1s (bosses can't be rooted)",
   "下一次撞擊變成範圍傷害": "Next collision hits an area",
   "並讓命中的敵人定身": "and roots",
   "以自己為中心環形衝擊": "Circular shockwave",
@@ -9586,31 +9807,26 @@
   "自己站在聖域內時": "While in sanctuary",
   "聖域內的敵人緩速": "Slow foes inside",
   "瞬間斬擊最近的敵人": "Slash nearest foe instantly",
-  "對牠與周圍半徑": "Hit target and radius",
-  "內的敵人造成": "around it for",
+  "距離": "Distance",
   "影襲擊殺敵人時": "On Shadow Strike kill",
   "有": "Has",
   "機率立刻對下一個最近的敵人再出手一次": "chance to strike next foe",
   "影襲對生命低於": "Shadow Strike below HP",
   "的敵人造成": "deal",
-  "對身前小扇形造成": "Small front cone",
-  "並附加中毒": "Inflict poison",
+  "對身前扇形造成": "Frontal cone",
   "中毒的敵人死亡時": "When poisoned foe dies",
-  "在原地留下持續": "Leave a",
   "秒的毒霧": "s poison cloud",
-  "範圍內每秒": "Per second inside",
   "中毒可以疊加到": "Poison stacks up to",
   "層": "stacks",
+  "中毒的傷害在持續期間每秒增加 20%（重新中毒時重算）": "Poison damage increases by 20% each second over its duration (restarts when poisoned again)",
   "中毒的傷害在持續期間每秒增加": "Poison damage rises each second",
   "每移動": "Move",
-  "像素留下一個殘影": "px to leave a shade",
   "秒後殘影突刺最近的敵人": "s later it stabs nearest foe",
   "殘影有": "Shades have",
   "機率突刺兩次": "chance to stab twice",
   "殘影突刺後不消失": "Shade remains",
   "多停留": "Extra duration",
   "每秒再突刺一次": "Stabs every second",
-  "對身前小範圍快速出拳": "Quick frontal punches",
   "每第": "Every",
   "拳造成": "punch deals",
   "倍傷害並擊退": "× damage and knockback",
@@ -9621,50 +9837,28 @@
   "可穿透": "Pierces",
   "每擊殺": "Every kill",
   "下一發氣功彈變成穿透所有敵人的大型氣彈": "Next shot is a giant piercing orb",
+  "倍": "×",
   "氣功彈命中後小範圍爆炸": "Qi bursts on hit",
   "發氣功彈變成貫穿到底的光束": "shots fire a piercing beam",
-  "倍": "×",
   "以自己為中心環形震擊並擊退": "Circular quake and knockback",
   "震腳後": "After stomp",
   "秒內防禦": "s defense",
   "震腳後留下持續": "Stomp leaves a",
   "秒的震波區域": "s quake zone",
   "區域內每": "Inside every",
-  "崩山": "Mountain Break",
   "震腳的範圍": "Stomp area",
   "命中的敵人易傷": "Hits inflict vulnerability",
-  "朝最近的敵人射一箭": "Shoot nearest foe",
-  "次射擊": "shots",
   "額外向兩側各多射一箭": "Extra arrow on each side",
   "秒向四周射出一圈箭": "s fire a ring of arrows",
   "支": "arrows",
-  "每支傷害為連射的": "Damage per arrow vs Volley",
-  "朝最近的敵人射出貫穿整條直線的箭": "Fire a piercing arrow",
-  "敵人離自己越遠傷害越高": "Damage scales with distance",
-  "距離": "Distance",
   "以上時": "or more",
   "貫穿箭的爆擊率": "Piercing arrow crit",
   "貫穿箭每穿過一個敵人": "Per foe pierced",
   "對後面敵人的傷害": "Damage to later targets",
-  "在一群敵人的位置落下箭雨": "Rain arrows on a group",
-  "箭雨落點留下持續": "Arrow rain leaves",
   "秒的火焰": "s fire",
-  "箭雨半徑": "Rain radius",
   "箭雨改為持續": "Rain duration",
   "秒落下一波": "s per wave",
-  "每波傷害為": "Damage per wave",
-  "飛鏢扇": "Fan of Darts",
-  "飛鏢流": "Darts",
-  "朝移動方向扇形投出": "Fan forward while moving",
-  "把飛鏢": "darts",
-  "每把傷害": "Each deals",
-  "回力": "Boomerang",
-  "飛鏢飛到盡頭後飛回": "Darts return at max range",
   "回程傷害為": "Return damage",
-  "飛鏢精通": "Dart mastery",
-  "飛鏢數量": "Dart count",
-  "彈射飛鏢": "Ricochet",
-  "飛鏢命中後彈向下一個最近的敵人": "Bounce to nearest foe",
   "最多彈": "Max bounces",
   "秒在腳下放一個陷阱": "s lay a trap",
   "敵人踩到受到": "On contact take",
@@ -9675,9 +9869,8 @@
   "秒牽引半徑": "s pull within",
   "內的敵人": "foes in range",
   "陷阱觸發時對半徑": "Triggered trap radius",
-  "內所有敵人造成傷害": "Damage all inside",
+  "一個陷阱觸發時，場上旁邊有敵人的其他陷阱同時引爆": "When one trap triggers, all other traps with enemies nearby detonate too",
   "一個陷阱觸發時": "When one trap triggers",
-  "場上其他陷阱同時引爆": "All others detonate",
   "朝最近的敵人丟出金幣": "Throw coins at nearest foe",
   "本局每持有": "Per held",
   "金幣傷害": "Coin damage",
@@ -9688,24 +9881,15 @@
   "朝最近的敵人發射火球": "Fireball at nearest foe",
   "命中後爆炸": "Explodes on hit",
   "被火球炸到的敵人燃燒": "Ignites enemies",
-  "火球爆炸半徑": "Blast radius",
-  "顆火球變成隕石": "fireballs become meteors",
   "爆炸半徑與傷害都是": "Radius and damage",
   "常駐環繞自己": "Permanent aura",
-  "範圍內敵人每": "Nearby foes every",
-  "傷害並緩速": "damage and slow",
+  "並緩速": "and slow",
   "在光環內連續停留": "Stay in aura for",
   "秒的敵人定身": "s to root",
   "同一個敵人": "Same enemy",
-  "秒內只觸發一次": "s between triggers",
   "對緩速或定身中的敵人": "Against slowed or rooted",
-  "冰霜光環半徑": "Frost aura radius",
-  "對定身中的敵人傷害": "Damage to rooted foes",
-  "打擊最近的敵人後彈跳": "Hit nearest then bounce",
   "彈跳距離": "Bounce range",
   "被閃電打中的敵人易傷": "Lightning inflicts vulnerability",
-  "受到的傷害": "Damage taken",
-  "彈跳次數": "Bounces",
   "閃電彈跳結束時": "After the last bounce",
   "在最後一個目標身上落雷": "Lightning strikes final target",
   "秒在一群敵人的位置放置持續": "s cast on a group for",
@@ -9717,9 +9901,7 @@
   "時停場出現的瞬間": "On appearance",
   "區域內的敵人定身": "Root foes inside",
   "朝最近的敵人發射快速彈": "Quick bolt at nearest foe",
-  "每施放": "Every",
-  "次時光彈": "time bolts",
-  "下一次同時射出": "Next volley fires",
+  "每第 10 次時光彈改成同時射出 4 發": "Every 10th Time Bolt fires 4 shots at once",
   "發": "shots",
   "秒內吟唱速度": "s cast speed",
   "在敵人最密集的位置開啟裂隙": "Open a rift in a crowd",
@@ -9758,6 +9940,8 @@
   "被詛咒的敵人同時易傷": "Curse inflicts vulnerability",
   "放出自動追蹤敵人的慢速彈": "Slow homing shot",
   "命中時對半徑": "Hit radius",
+  "內的敵人造成": "around it for",
+  "怨靈彈命中後分裂出 2 個小怨靈，追向其他敵人，各造成 30% 傷害": "Wraith Bolts split on hit into 2 small wraiths that chase other enemies, each dealing 30% damage",
   "怨靈彈命中後分裂出": "On hit split into",
   "個小怨靈": "lesser spirits",
   "各造成": "Each deals",
@@ -9768,8 +9952,8 @@
   "個怨靈彈": "spirits",
   "秒的毒沼": "s toxic bog",
   "毒沼內的敵人易傷": "Bog inflicts vulnerability",
+  "受到的傷害": "Damage taken",
   "毒沼半徑": "Bog radius",
-  "並緩速": "and slow",
   "毒沼的持續時間加倍": "Double bog duration",
   "最多可同時存在": "Max active",
   "傷害類型每次在物理與魔法之間輪替": "Alternate physical and magic",
@@ -9778,31 +9962,22 @@
   "發魔刃波穿透所有敵人": "waves pierce all",
   "魔刃波每次同時造成物理與魔法兩段傷害": "Each wave hits physical and magic",
   "各為": "each",
-  "對身前扇形造成": "Frontal cone",
   "每次斬擊後在落點引發一次元素爆發": "Elemental burst after each slash",
   "元素爆發的半徑": "Burst radius",
   "元素爆發附加燃燒": "Burst ignites",
   "元素爆發後": "After burst",
   "在同一個位置再爆發一次": "Repeat at the same spot",
-  "落劍流": "Bladefall",
-  "在隨機": "Random",
-  "個敵人頭上落下魔劍": "targets struck by blades",
   "每把對半徑": "Radius per blade",
-  "落劍處留下持續": "Blades leave",
   "秒的劍痕": "s sword marks",
-  "落劍精通": "Bladefall mastery",
-  "落劍數量": "Sword count",
-  "落下的魔劍留在原地": "Swords remain",
   "每秒對周圍造成": "Area damage per sec",
   "消失時再爆炸一次": "Explode on expiry",
   "秒在原地架設一座持續": "s deploy a",
   "秒的機槍塔": "s gun turret",
   "秒射擊最近的敵人": "s fire at nearest foe",
   "每發": "per shot",
-  "所有砲塔": "All turrets",
-  "含職業特性的砲塔": "Includes class turrets",
-  "所有砲塔射速": "Turret fire rate",
-  "座架設的砲塔改為重砲塔": "turrets deploy heavy guns",
+  "機槍塔與職業特性的砲塔持續時間 +2 秒": "Gun Turrets and class passive turrets last 2s longer",
+  "機槍塔與職業特性的砲塔射速 +20%": "Gun Turrets and class passive turrets: fire rate +20%",
+  "每第 3 座架設的機槍塔改為重砲塔，每發子彈命中後小範圍爆炸（半徑 45，子彈傷害的 60%）": "Every 3rd Gun Turret deployed becomes a Heavy Cannon turret; each bullet explodes on hit (radius 45, 60% of bullet damage)",
   "每發子彈命中後小範圍爆炸": "Explosive rounds",
   "拋向一群敵人": "Throw at a group",
   "落地爆炸": "Explode on landing",
@@ -9854,7 +10029,6 @@
   "開寶箱有機會出現星座升階": "Chests may upgrade your star",
   "過了這個試煉就能綁定": "Clear this trial to bind it",
   "確定放棄": "Confirm release",
-  "再按一次": "Press again",
   "已經綁定%s，要先放棄才能換": "Bound to %s. Release it first",
   "開放": "Unlock",
   "先打完進行中的戰局": "Finish your current run first",
@@ -9874,22 +10048,28 @@
   "進化後親密度重新累積": "Bond restarts after evolving",
   "加成不會變低": "the bonus never drops",
   "進化成功": "Evolved!",
-  "還沒有角色。舊版的進度請按「讀取舊版」，有備份檔請按「匯入 JSON」。": "No characters yet. Use Read local for progress from the old version, or Import JSON for a backup file.",
+  "還沒有角色。換電腦請在原本的電腦按「匯出進度」，再到這裡按「匯入進度」。舊版的進度請按「讀取舊版」。": "No characters yet. On your old computer press Export save, then Import save here. Old version: Read local.",
+  "匯出進度": "Export save",
+  "匯入進度": "Import save",
   "讀取舊版": "Read local",
-  "這裡找不到舊版存檔。如果有匯出備份，請按「匯入 JSON」。": "No saves from the old version were found here. If you exported a backup, use Import JSON.",
+  "這裡找不到舊版存檔。如果有匯出備份，請按「匯入進度」。": "No saves from the old version were found here. If you exported a backup, use Import save.",
   "點空位建立角色，再點已選角色直接開始。": "Pick an empty slot to create. Tap a selected hero to play.",
+  "已匯出。把檔案帶到另一台電腦，在這個畫面按「匯入進度」。": "Exported. Take the file to your other computer and press Import save on this screen.",
   "最多 9 個角色，進度各自分開存": "9 slots, each with its own save",
   "個角色": "heroes",
-  "還原備份": "Restore backups",
+  "還原備份": "Restore",
   "建立新角": "Create",
   "基礎 Lv %d · 職業 Lv %d": "Base %d · Job %d",
   "讀取失敗": "Load failed",
   "確定刪除選取的角色？按返回取消。": "Delete this character? Choose Back to cancel.",
   "確認刪除": "Delete now",
+  "還沒有角色可以匯出": "No characters to export yet",
+  "這些角色已經是最新的進度": "These characters are already up to date",
+  "新增 %d 個角色，更新 %d 個角色，請點選角色": "Added %d and updated %d characters. Select one.",
+  "請點選角色": "Select a hero",
   "匯入失敗": "Import failed",
   "請選擇舊版匯出的備份": "Choose a Classic backup",
   "已匯入": "Imported",
-  "請點選角色": "Select a hero",
   "讀取中": "Loading",
   "找不到備份": "No backups found",
   "獲得獎勵": "Rewards",
@@ -10087,6 +10267,8 @@
   "被動卡「鋒銳」「魔劍修練」「破甲」「磁石」的效果 +8%": "Passive cards \"Sharpness\", \"Spellblade Training\", \"Armor Break\", \"Lodestone\": effect +8%",
   "被動卡「鋒銳」「擴張」「汲時」的效果 +8%": "Passive cards \"Sharpness\", \"Expand\", \"Time Siphon\": effect +8%",
   "自動二轉": "Auto promotion",
+  "飛鏢": "Darts",
+  "落劍": "Bladefall",
   "用於第": "For tier",
   "到": "to",
   "階裝備": "gear",
@@ -10096,6 +10278,65 @@
   "高": "High",
   "石": "stone",
   "金幣或對應階級的精煉石不足": "Need more gold or stones",
+  "同時朝前後左右四個方向各放一道": "Fire waves in four directions",
+  "不必等原本的回復等待時間": "Skip regen delay",
+  "殘像連斬": "Echo slash",
+  "居合冷卻期間爆擊率逐漸上升": "Crit rises during Iaido cooldown",
+  "對身前大扇形範圍造成": "Wide front cone",
+  "同一個敵人每秒最多一次": "Once per foe per second",
+  "對牠與周圍半徑": "Hit target and radius",
+  "對身前小扇形造成": "Small front cone",
+  "並附加中毒": "Inflict poison",
+  "在原地留下持續": "Leave a",
+  "範圍內每秒": "Per second inside",
+  "像素留下一個殘影": "px to leave a shade",
+  "對身前小範圍快速出拳": "Quick frontal punches",
+  "崩山": "Mountain Break",
+  "朝最近的敵人射一箭": "Shoot nearest foe",
+  "次射擊": "shots",
+  "每支傷害為連射的": "Damage per arrow vs Volley",
+  "朝最近的敵人射出貫穿整條直線的箭": "Fire a piercing arrow",
+  "敵人離自己越遠傷害越高": "Damage scales with distance",
+  "在一群敵人的位置落下箭雨": "Rain arrows on a group",
+  "箭雨落點留下持續": "Arrow rain leaves",
+  "箭雨半徑": "Rain radius",
+  "每波傷害為": "Damage per wave",
+  "飛鏢扇": "Fan of Darts",
+  "飛鏢流": "Darts",
+  "朝移動方向扇形投出": "Fan forward while moving",
+  "把飛鏢": "darts",
+  "每把傷害": "Each deals",
+  "回力": "Boomerang",
+  "飛鏢飛到盡頭後飛回": "Darts return at max range",
+  "飛鏢精通": "Dart mastery",
+  "飛鏢數量": "Dart count",
+  "彈射飛鏢": "Ricochet",
+  "飛鏢命中後彈向下一個最近的敵人": "Bounce to nearest foe",
+  "內所有敵人造成傷害": "Damage all inside",
+  "場上其他陷阱同時引爆": "All others detonate",
+  "火球爆炸半徑": "Blast radius",
+  "顆火球變成隕石": "fireballs become meteors",
+  "範圍內敵人每": "Nearby foes every",
+  "傷害並緩速": "damage and slow",
+  "秒內只觸發一次": "s between triggers",
+  "冰霜光環半徑": "Frost aura radius",
+  "對定身中的敵人傷害": "Damage to rooted foes",
+  "打擊最近的敵人後彈跳": "Hit nearest then bounce",
+  "彈跳次數": "Bounces",
+  "每施放": "Every",
+  "次時光彈": "time bolts",
+  "下一次同時射出": "Next volley fires",
+  "落劍流": "Bladefall",
+  "在隨機": "Random",
+  "個敵人頭上落下魔劍": "targets struck by blades",
+  "落劍處留下持續": "Blades leave",
+  "落劍精通": "Bladefall mastery",
+  "落劍數量": "Sword count",
+  "落下的魔劍留在原地": "Swords remain",
+  "所有砲塔": "All turrets",
+  "含職業特性的砲塔": "Includes class turrets",
+  "所有砲塔射速": "Turret fire rate",
+  "座架設的砲塔改為重砲塔": "turrets deploy heavy guns",
   "每局": "Per run",
   "自動轉職": "Auto promotion",
   "舊版續戰": "Classic",
@@ -10193,5 +10434,6 @@
   "2.5%/分": "2.5%/min",
   "3%/分": "3%/min",
   "3.5%/分": "3.5%/min",
-  "4%/分": "4%/min"
+  "4%/分": "4%/min",
+  "劍氣可以穿透多個敵人，射程 +30%": "Aura Slash can pierce several enemies, range +30%"
 }

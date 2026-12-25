@@ -4,6 +4,8 @@ extends ColorRect
 ## 每項屬性可以用 + 與 − 調整；投入越多，再加一點越貴；可以隨時免費重置。
 
 const ROW_HEIGHT := 34.0
+## 推薦星號：在米色底上看得清楚的深橘色。
+const STAR := Color("#c9641a")
 
 var save: SaveStore
 var job := ""
@@ -15,6 +17,7 @@ var _radar := Control.new()
 var _readout := UiStyle.label("",16)
 var _gender := UiStyle.button("",16,UiStyle.PAPER_DARK)
 var _points: Label
+var _advice := UiStyle.label("",16,STAR)
 ## 屬性 → {"value": Label, "cost": Label, "minus": Button, "plus": Button}
 var _rows := {}
 
@@ -79,13 +82,18 @@ func _init() -> void:
 	points_row.add_child(reset_button)
 	_gender.pressed.connect(change_gender)
 	points_row.add_child(_gender)
+	_advice.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	column.add_child(_advice)
 
 	for attr in GameData.ATTRS:
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 10)
+		row.add_theme_constant_override("separation", 8)
 		row.custom_minimum_size = Vector2(0, ROW_HEIGHT)
 		column.add_child(row)
 		row.set_meta("hint_sheet",attribute_hint.bind(attr))
+		var star := UiStyle.label("", 20, STAR)
+		star.custom_minimum_size = Vector2(22, 0)
+		row.add_child(star)
 		var title := UiStyle.label(GameData.ATTR_NAMES[attr], 20)
 		title.custom_minimum_size = Vector2(52, 0)
 		row.add_child(title)
@@ -106,11 +114,11 @@ func _init() -> void:
 		batch.pressed.connect(add_five.bind(attr))
 		row.add_child(batch)
 		var cost := UiStyle.label("", 15, UiStyle.TEXT_SOFT)
-		cost.custom_minimum_size = Vector2(84, 0)
+		cost.custom_minimum_size = Vector2(66, 0)
 		row.add_child(cost)
 		var hint := UiStyle.label(GameData.ATTR_HINTS[attr], 15, UiStyle.TEXT_SOFT)
 		row.add_child(hint)
-		_rows[attr] = {"base": numbers[0], "invested": numbers[1], "gear": numbers[2], "cost": cost, "minus": minus, "plus": plus, "batch": batch}
+		_rows[attr] = {"star": star, "base": numbers[0], "invested": numbers[1], "gear": numbers[2], "cost": cost, "minus": minus, "plus": plus, "batch": batch}
 
 	var hint_label := UiStyle.label("用滑鼠點 + 與 − 配點　　C 或 Esc 關閉", 15, UiStyle.TEXT_SOFT)
 	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -195,10 +203,9 @@ func attribute_hint(attr: String) -> Array:
 	var base := int(base_attrs.get(attr,0))
 	var gear := int(save.inventory.bonuses(job).get(attr,0))
 	var lines := PackedStringArray()
-	var ranks := base_attrs.values()
-	ranks.sort()
-	if base==ranks.back(): lines.append("◆ 這個職業的主推薦")
-	elif ranks.find(ranks.back())>0 and base==ranks[ranks.find(ranks.back())-1]: lines.append("◆ 這個職業的推薦")
+	match recommend(job).get(attr,0):
+		1: lines.append("◆ 這個職業的主推薦")
+		2: lines.append("◆ 這個職業的推薦")
 	lines.append("職業基礎   %d"%base)
 	lines.append("裝備   +%d"%gear)
 	lines.append("已投入   %d / 30"%invested)
@@ -215,7 +222,27 @@ func attribute_hint(attr: String) -> Array:
 	return [tr(GameData.ATTR_NAMES[attr])+"   "+str(base+gear+invested),"\n".join(lines),SpriteLibrary.texture("battle/icon_scroll_"+attr+".webp")]
 
 
+## 推薦配點：看職業本身的屬性，最高的是主推薦（1），第二高的是推薦（2），並列就都算。
+## 不算轉職加的屬性，推薦才不會中途改變。
+static func recommend(job_id: String) -> Dictionary:
+	var own: Dictionary = Jobs.LIST[Jobs.IDS.find(job_id)].attrs
+	var best: int = own.values().max()
+	var second := 0
+	for value: int in own.values():
+		if value<best: second = maxi(second,value)
+	var found := {}
+	for attr: String in own:
+		if own[attr]==best: found[attr] = 1
+		elif own[attr]==second: found[attr] = 2
+	return found
+
+
 func refresh() -> void:
+	var picks := recommend(job)
+	var names := {1:PackedStringArray(),2:PackedStringArray()}
+	for attr in GameData.ATTRS:
+		if picks.has(attr): names[picks[attr]].append(tr(GameData.ATTR_NAMES[attr]))
+	_advice.text = "%s  %s　　%s  %s"%[tr("★ 主推薦")," / ".join(names[1]),tr("☆ 推薦")," / ".join(names[2])]
 	_radar.queue_redraw()
 	_gender.text = "外觀：女" if save.legacy.get("gender")=="f" else "外觀：男"
 	var stats := CharacterStats.new(base_attrs)
@@ -239,6 +266,7 @@ func refresh() -> void:
 	var bonuses := save.inventory.bonuses(job)
 	for attr: String in _rows:
 		var row: Dictionary = _rows[attr]
+		(row["star"] as Label).text = ["","★","☆"][picks.get(attr,0)]
 		var invested := save.allocated(job, attr)
 		var cost := SaveStore.attr_cost(invested)
 		(row["base"] as Label).text = str(int(base_attrs.get(attr, 0)))

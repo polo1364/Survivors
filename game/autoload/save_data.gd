@@ -41,6 +41,10 @@ var total_kills := 0
 var inventory := Inventory.new()
 var gold := 0
 var best_time := 0.0
+## 換電腦搬進度用，見 SaveTransfer。
+var uid := ""
+var mark := ""
+var synced := ""
 
 
 func _ready() -> void:
@@ -117,6 +121,9 @@ func reset() -> void:
 	total_kills = 0
 	gold = 0
 	best_time = 0.0
+	uid = ""
+	mark = ""
+	synced = ""
 
 
 ## 基礎等級從 level 升到下一級需要多少經驗。
@@ -334,6 +341,9 @@ func to_dict() -> Dictionary:
 		"total_kills": total_kills,
 		"gold": gold,
 		"best_time": best_time,
+		"uid": uid,
+		"mark": mark,
+		"synced": synced,
 	}
 
 
@@ -375,9 +385,14 @@ func from_dict(data: Dictionary) -> void:
 	total_kills = int(data.get("total_kills", 0))
 	gold = maxi(0, int(data.get("gold", 0)))
 	best_time = float(data.get("best_time", 0.0))
+	uid = str(data.get("uid", ""))
+	mark = str(data.get("mark", ""))
+	synced = str(data.get("synced", ""))
 
 
 func save_file() -> bool:
+	mark = str(maxi(int(Time.get_unix_time_from_system()*1000000), mark.to_int()+1))
+	if uid == "": uid = "%s-%08x" % [mark, randi()]
 	var file := FileAccess.open(path+".tmp", FileAccess.WRITE)
 	if file == null:
 		push_warning("存檔寫不進去：%s" % path)

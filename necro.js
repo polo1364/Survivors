@@ -110,9 +110,9 @@ function ncBoom(b) {
   let n = 0;
   for (const o of G.enemies) {
     if (o.dead || o.under || Math.hypot(o.x - b.x, o.y - b.y) > r + o.r) continue;
-    hitEnemy(o, NC_BOOM_DMG, id, false, extra); n++;
+    const got = hitEnemy(o, NC_BOOM_DMG, id, false, extra); n++;
     ncVuln(o, 0.03 * tl('plague', 'specB2'));
-    if (S.pestburst && !o.dead) { o.ncPsn = 4 * (1 + S.pestburst.b.dmg) * (1 + talentEff('pestburst')); o.ncPsnT = 4; o.ncPsnTick = o.ncPsnTick || 0.5; }
+    if (S.pestburst && got && !o.dead) { o.ncPsn = 4 * (1 + S.pestburst.b.dmg) * (1 + talentEff('pestburst')); o.ncPsnT = 4; o.ncPsnTick = o.ncPsnTick || 0.5; }
   }
   G.ncBlast = false;
   if (S.corpse && tl('plague', 'haste')) S.corpse.cd *= 1 - 0.01 * tl('plague', 'haste') * Math.min(10, n);
@@ -210,7 +210,7 @@ CLS_HOOK.necro = {
     // ---- 冥府祭司專屬 ----
     if ((s = S.deathmarch) && s.cd <= 0 && nearest(400)) {
       const dir = P.facing || 1, h = 260 * st.area * (1 + s.b.area);
-      G.ncmarch = { x: P.x - dir * 520, y: P.y, dir, h, t: 0, hit: new Set() };
+      G.ncmarch = { x: P.x - dir * 700, y: P.y, dir, h, t: 0, hit: new Set() };
       SFX.play('march'); s.cd = cooldown('deathmarch');
     }
     if ((s = S.bonestorm) && s.cd <= 0 && (e = rgDensest(460, 90))) {
@@ -224,19 +224,16 @@ CLS_HOOK.necro = {
     }
     // ---- 通用輔助技 ----
     if ((s = S.aegis)) {
-      s.cd -= dt;
       const v = AEGIS_BASE + s.b.shield;
       if (s.cd <= 0 && P.extraShield < v) { P.extraShield = v; s.cd = cooldown('aegis'); SFX.play('holy'); addRing(P.x, P.y, 14, 64, 0.45, '#d8e8c0', 7, true); addParts(P.x, P.y - 20, 10, '#f0f6e2', 180, 0.5, 4); }
     }
     if ((s = S.breath)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.hp < st.maxHp * 0.92) {
         const v = st.maxHp * (BREATH_BASE + s.b.heal); P.hp = Math.min(st.maxHp, P.hp + v); s.cd = cooldown('breath'); SFX.play('heal');
         G.nums.push({ x: P.x, y: P.y - 70, text: '+' + Math.round(v), t: 0, own: true }); addRing(P.x, P.y, 10, 50, 0.5, '#8fe08a', 6, true); addParts(P.x, P.y - 10, 12, '#b8f2a8', 140, 0.7, 4);
       }
     }
     if ((s = S.daunt)) {
-      s.cd -= dt;
       if (s.cd <= 0) {
         const r = 160 * st.area * (1 + s.b.area); let any = false;
         for (const o of G.enemies) { if (o.dead || Math.hypot(o.x - P.x, o.y - P.y) > r + o.r) continue; stunEnemy(o, DAUNT_STUN); o.vuln = Math.max(o.vulnT > 0 && o.vuln ? o.vuln : 0, DAUNT_VULN + s.b.vuln); o.vulnT = 4; any = true; }
@@ -244,7 +241,6 @@ CLS_HOOK.necro = {
       }
     }
     if ((s = S.stride)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.moving) { G.buffs.gale = Math.max(G.buffs.gale, 3 + s.b.dur); s.cd = cooldown('stride'); SFX.play('dash'); addParts(P.x, P.y, 10, '#c8f0b0', 220, 0.4, 4); recalc(); }
     }
   },
@@ -303,7 +299,9 @@ CLS_HOOK.necro = {
           if (S.bonespear && tl('bone', 'haste')) S.bonespear.cd *= 1 - 0.01 * tl('bone', 'haste');
           if (S.bonespur) {
             const k = (0.30 + S.bonespur.b.far) * (1 + talentEff('bonespur'));
+            G.hitKey = 'bonespear:spur';
             for (const o of G.enemies) if (o !== e && !o.dead && !o.under && Math.hypot(o.x - e.x, o.y - e.y) <= 55 + o.r) hitEnemy(o, a.base * k, 'bonespear', false, extra);
+            G.hitKey = null;
             if (hasUlt('bonespur')) G.ncthorns.push({ x: e.x, y: e.y, r: 55 * ultA('bonespur'), t: 0, dur: 2 });
           }
           if (a.first && S.boneprison) { a.first = false; stunEnemy(e, (1 + S.boneprison.b.dur) * (1 + talentEff('boneprison'))); ncSpear(e.x, e.y, a.ang, true); addRing(e.x, e.y - 14, 6, 34, 0.3, '#f0ead8', 5); }
@@ -329,7 +327,7 @@ CLS_HOOK.necro = {
     for (const o of G.enemies) {
       if (!o.ncPsnT || o.dead) continue;
       o.ncPsnT -= dt; o.ncPsnTick -= dt;
-      if (o.ncPsnTick <= 0) { o.ncPsnTick += 0.5; if (G.skills.corpse) hitEnemy(o, o.ncPsn, 'corpse', false, ncExtra('corpse')); }
+      if (o.ncPsnTick <= 0) { o.ncPsnTick += 0.5; if (G.skills.corpse) { G.hitFree = true; hitEnemy(o, o.ncPsn, 'corpse', false, ncExtra('corpse')); G.hitFree = false; } }
       if (o.ncPsnT <= 0) o.ncPsnT = 0;
     }
     // 鬼火
@@ -344,17 +342,17 @@ CLS_HOOK.necro = {
       mr.t += dt; mr.x += mr.dir * 1000 * dt;
       for (const o of G.enemies) {
         if (o.dead || o.under || mr.hit.has(o) || Math.abs(o.x - mr.x) > 40 + o.r || Math.abs(o.y - mr.y) > mr.h / 2 + o.r) continue;
-        mr.hit.add(o); hitEnemy(o, BASE_DMG.deathmarch, 'deathmarch', false, ncExtra('deathmarch'));
-        if (!o.rank && !o.dead) o.x += mr.dir * 60;
+        mr.hit.add(o); const got = hitEnemy(o, BASE_DMG.deathmarch, 'deathmarch', false, ncExtra('deathmarch'));
+        if (got && !o.rank && !o.dead) o.x += mr.dir * 60;
       }
-      if (mr.t >= 1.05) G.ncmarch = null;
+      if (mr.t >= 1.4) G.ncmarch = null;
     }
     // 骨之雨
     for (const r of G.ncrain) {
       r.t += dt;
       if (!r.done && r.t >= 0) {
         r.done = true;
-        const rad = 50 * st.area;
+        const rad = 50 * st.area; hitFresh('bonestorm');
         for (const o of G.enemies) if (!o.dead && !o.under && Math.hypot(o.x - r.x, o.y - r.y) <= rad + o.r) hitEnemy(o, BASE_DMG.bonestorm, 'bonestorm', false, ncExtra('bonestorm'));
         addRing(r.x, r.y - 6, 6, rad, 0.25, '#f0ead8', 5); addParts(r.x, r.y - 10, 6, '#e8e2cc', 180, 0.3, 4);
       }

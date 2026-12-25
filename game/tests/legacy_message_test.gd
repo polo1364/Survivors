@@ -33,7 +33,7 @@ func run() -> void:
 		await process_frame
 		var shown: String = panel.status.tr(panel.NO_LEGACY)
 		check((shown==panel.NO_LEGACY)==(lang=="zh"),lang+"："+shown)
-		check(shown.contains(panel.status.tr("匯入 JSON")),lang+" 按鈕名稱與提示一致")
+		check(shown.contains(panel.status.tr("匯入進度")),lang+" 按鈕名稱與提示一致")
 		check(panel.status.get_line_count()*panel.status.get_line_height()<=58,lang+" 提示放得下")
 	LocaleText.set_language("zh")
 	print("失敗 %d 項"%failures)

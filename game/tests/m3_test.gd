@@ -335,6 +335,8 @@ func _test_panels() -> void:
 	_check("按 C 打開角色畫面", town.panel_open == "character" and attr_panel.visible)
 	_check("畫面寫出等級與剩餘的屬性點", attr_panel.summary_text().contains("基礎等級 Lv 6") and attr_panel.summary_text().contains("職業等級 Lv 12") and attr_panel._points.text == "屬性點　剩 20　／　共 20", attr_panel._points.text)
 	_check("六項屬性各有一列，寫出職業本身的值與投入的點數", attr_panel._rows.size() == 6 and (attr_panel._rows["strength"]["base"].text + "　" + attr_panel._rows["strength"]["invested"].text) == "9　+0", (attr_panel._rows["strength"]["base"].text + "　" + attr_panel._rows["strength"]["invested"].text))
+	_check("推薦的屬性標星號：力量主推薦、體質推薦，其他沒有", attr_panel._rows.keys().map(func(a: String) -> String: return attr_panel._rows[a]["star"].text) == ["★","☆","","","",""], attr_panel._advice.text)
+	for id: String in Jobs.IDS: _check(id+" 有主推薦與推薦", AttrPanel.recommend(id).values().has(1) and AttrPanel.recommend(id).values().has(2))
 	_check("還沒投入時減號不能按", (attr_panel._rows["strength"]["minus"] as Button).disabled and not (attr_panel._rows["strength"]["plus"] as Button).disabled)
 	for i in 10:
 		(attr_panel._rows["strength"]["plus"] as Button).pressed.emit()

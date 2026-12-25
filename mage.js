@@ -238,19 +238,16 @@ CLS_HOOK.mage = {
     }
     // ---- 通用輔助技（和劍士共用同一套做法） ----
     if ((s = S.aegis)) {   // 魔力護盾
-      s.cd -= dt;
       const v = AEGIS_BASE + s.b.shield;
       if (s.cd <= 0 && P.extraShield < v) { P.extraShield = v; s.cd = cooldown('aegis'); SFX.play('holy'); addRing(P.x, P.y, 14, 64, 0.45, '#c9b6ff', 7, true); addParts(P.x, P.y - 20, 10, '#e6dcff', 180, 0.5, 4); }
     }
     if ((s = S.breath)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.hp < st.maxHp * 0.92) {
         const v = st.maxHp * (BREATH_BASE + s.b.heal); P.hp = Math.min(st.maxHp, P.hp + v); s.cd = cooldown('breath'); SFX.play('heal');
         G.nums.push({ x: P.x, y: P.y - 70, text: '+' + Math.round(v), t: 0, own: true }); addRing(P.x, P.y, 10, 50, 0.5, '#8fe08a', 6, true); addParts(P.x, P.y - 10, 12, '#b8f2a8', 140, 0.7, 4);
       }
     }
     if ((s = S.daunt)) {
-      s.cd -= dt;
       if (s.cd <= 0) {
         const r = 160 * st.area * (1 + s.b.area); let any = false;
         for (const o of G.enemies) {
@@ -261,7 +258,6 @@ CLS_HOOK.mage = {
       }
     }
     if ((s = S.stride)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.moving) { G.buffs.gale = Math.max(G.buffs.gale, 3 + s.b.dur); s.cd = cooldown('stride'); SFX.play('dash'); addParts(P.x, P.y, 10, '#a8f0e0', 220, 0.4, 4); recalc(); }
     }
   },
@@ -289,7 +285,7 @@ CLS_HOOK.mage = {
       if (!f.done && f.t >= f.delay) {
         f.done = true;
         if (f.kind === 'meteor') mgExplode(f.x, f.y, f.r, f.base, { main: true, big: true });
-        else { for (const e of G.enemies) if (!e.dead && !e.under && Math.hypot(e.x - f.x, e.y - f.y) <= f.r + e.r) hitEnemy(e, f.base, 'skyfire', false, mgExtra('skyfire')); addRing(f.x, f.y - 8, f.r * 0.3, f.r, 0.3, '#ffb347', 8); addParts(f.x, f.y - 8, 12, '#ffe0a0', 280, 0.4, 5); shake(4); SFX.play('impact'); G.mbooms.push({ x: f.x, y: f.y, r: f.r, t: 0, sky: true }); }
+        else { hitFresh('skyfire'); for (const e of G.enemies) if (!e.dead && !e.under && Math.hypot(e.x - f.x, e.y - f.y) <= f.r + e.r) hitEnemy(e, f.base, 'skyfire', false, mgExtra('skyfire')); addRing(f.x, f.y - 8, f.r * 0.3, f.r, 0.3, '#ffb347', 8); addParts(f.x, f.y - 8, 12, '#ffe0a0', 280, 0.4, 5); shake(4); SFX.play('impact'); G.mbooms.push({ x: f.x, y: f.y, r: f.r, t: 0, sky: true }); }
       }
     }
     G.mfalls = G.mfalls.filter(f => !f.done);

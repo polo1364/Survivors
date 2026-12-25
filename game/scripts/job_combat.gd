@@ -276,7 +276,7 @@ func _kill(pos: Vector2, _xp: int) -> void:
 		11:
 			if rng.randf()<0.12:
 				summon(pos,basic,1,10)
-			if active.has(7) and rng.randf() < (0.5 if has_card("連鎖") and exploding else 0.3):
+			if active.has(7) and rng.randf() < (0.5 if has_card("連環屍爆") and exploding else 0.3):
 				later(0.04,corpse.bind(pos))
 
 
@@ -460,7 +460,7 @@ func field(s: SkillBase, pos: Vector2, r: float, damage: float, slot: int, count
 				if has_card("凝滯") and count<=2: root(e,0.8)
 		12:
 			for e in targets:
-				if has_card("腐蝕"): weaken(e,0.15,0.6)
+				if has_card("潰爛"): weaken(e,0.15,0.6)
 				if has_card("毒沼精通"): slow(e,0.2,0.6)
 	if count>1:
 		later(interval,field.bind(s,pos,r,damage,slot,count-1,interval))
@@ -658,8 +658,8 @@ func impact(q: Dictionary, e: Enemy) -> void:
 			if has_card("氣功精通"): area(s,pos,50,5.6*mult,6)
 		"裂地斬":
 			if has_card("震懾"): slow(e,0.3,2)
-		"飛鏢扇":
-			if has_card("彈射飛鏢") and q.hit.size()<3:
+		"鉤刃掃":
+			if has_card("連環鉤") and q.hit.size()<3:
 				var next := nearest(pos,170,q.hit)
 				if next:
 					q.dir = pos.direction_to(next.position)
@@ -703,7 +703,7 @@ func attack(s: JobSkill) -> int:
 		"疾風連斬":
 			var count := slash(s,dir,1,slot)
 			if has_card("連斬精通") and n%4==0: later(0.12,slash.bind(s,dir,1,3))
-			if has_card("殘像連斬"): later(0.3,slash.bind(s,dir,0.5,10))
+			if has_card("殘像斬"): later(0.3,slash.bind(s,dir,0.5,10))
 			return count
 		"居合":
 			fx(slot,origin+dir*reach*0.5,reach,dir.angle())
@@ -774,9 +774,9 @@ func attack(s: JobSkill) -> int:
 			fire(s,origin,dir,reach,3 if beam else 1,99 if beam or charged else 2,11 if beam else 4,false,146 if beam or charged else 80)
 			charged = false
 		"震腳":
-			for e in area(s,origin,180 if has_card("崩山") else 120,18,7):
+			for e in area(s,origin,180 if has_card("撼地") else 120,18,7):
 				e.knock_back(origin.direction_to(e.position))
-				if has_card("崩山"): weaken(e,0.2,3)
+				if has_card("撼地"): weaken(e,0.2,3)
 			if has_card("金剛"): burst_time = clock+2
 			if has_card("震腳精通"): field(s,origin,120,4,9,4)
 		"連射":
@@ -789,10 +789,10 @@ func attack(s: JobSkill) -> int:
 			if has_card("暴風箭雨"): field(s,pos,r,7.5,12,4)
 			else: area(s,pos,r,15,7)
 			if has_card("燃燒箭"): field(s,pos,r,4,8,3,1)
-		"飛鏢扇":
+		"鉤刃掃":
 			if moving>0: dir = player.velocity.normalized()
-			var half := 2 if n%3==0 and has_card("飛鏢精通") else 1
-			for i in range(-half,half+1): fire(s,origin,dir.rotated(i*0.3),reach,1,99 if has_card("回力") else 0,1,has_card("回力"))
+			var half := 2 if n%3==0 and has_card("鉤刃精通") else 1
+			for i in range(-half,half+1): fire(s,origin,dir.rotated(i*0.3),reach,1,99 if has_card("回鉤") else 0,1,has_card("回鉤"))
 		"捕獸夾": trap_at(s,4,5)
 		"金幣彈": fire(s,origin,dir,reach,1+minf(0.5,floorf(items.gold/100.0)*0.05),1,7)
 		"火球":
@@ -868,9 +868,9 @@ func attack(s: JobSkill) -> int:
 			slash(s,dir,1,4)
 			element(s,pos)
 			if has_card("元素連爆"): later(0.5,element.bind(s,pos))
-		"落劍":
+		"地劍":
 			var targets := enemies.get_in_radius(origin,reach)
-			for i in mini(targets.size(),4 if has_card("落劍精通") else 3):
+			for i in mini(targets.size(),4 if has_card("地劍精通") else 3):
 				var e: Enemy = targets.pop_at(rng.randi_range(0,targets.size()-1))
 				area(s,e.position,50,16,7)
 				if has_card("劍痕"): field(s,e.position,50,4,8,4)

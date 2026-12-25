@@ -118,8 +118,7 @@ func receive(drops: Array, seconds: float) -> Dictionary:
 					reserve.append(d)
 					result.overflow += 1
 				else:
-					serial += 1
-					gear[str(serial)] = d
+					receive_gear(d)
 			"card": cards[d.id] = cards.get(d.id,0)+1
 			"stone": stones["通用"] = stones.get("通用",0)+d.count
 			"egg":
@@ -138,8 +137,11 @@ func main_type(job: String) -> String:
 
 
 func can_equip(job: String, uid: String, slot: String) -> bool:
-	if not job in Jobs.IDS or not gear.has(uid): return false
-	var g: Dictionary = gear[uid]
+	return gear.has(uid) and fits(job,gear[uid],slot)
+
+
+func fits(job: String, g: Dictionary, slot: String) -> bool:
+	if not job in Jobs.IDS: return false
 	var cls := Advancement.cls(job)
 	var rule: Dictionary = Advancement.data.classGear[cls]
 	var base: Dictionary = Advancement.data.bases.get(g.get("legacy_base",""),{})
@@ -202,8 +204,81 @@ func dismantle(uid: String) -> int:
 	if g.q>=3:
 		stones["通用"] = stones.get("通用",0)+1
 	gear.erase(uid)
-	if not reserve.is_empty(): receive([reserve.pop_front()],0)
+	if not reserve.is_empty(): receive_gear(reserve.pop_front())
 	return LootData.SELL[g.q]*g.stage
+
+
+## 大量分解要處理哪些：qualities 是選到的品階；keep_better 留下比身上好的；
+## keep_special 留下精煉過、插了卡或有特殊效果的。穿戴中的一律不動，暫存的也一起算。
+func junk(job: String, qualities: Array, keep_better: bool, keep_special: bool) -> Dictionary:
+	var result := {"gear":[],"reserve":[],"gold":0,"stones":0}
+	var used := {}
+	for slots: Dictionary in worn.values():
+		for uid in slots.values(): used[uid] = true
+	var keep := {}
+	if keep_better:
+		var free := []
+		for uid in gear:
+			if not used.has(uid): free.append(gear[uid])
+		free.append_array(reserve)
+		for slot: String in LootData.SLOTS:
+			var now: String = worn.get(job,{}).get(slot,"")
+			var best := -1
+			var score := LootData.score(gear[now]) if now!="" else -1
+			for i in free.size():
+				if not fits(job,free[i],slot): continue
+				var value := LootData.score(free[i])
+				# 空的部位只留最好的一件，不然整個背包都算「比較好」。
+				if now!="" and value>score: keep[i] = true
+				elif now=="" and value>score:
+					score = value
+					best = i
+			if best>=0: keep[best] = true
+	var index := 0
+	for uid in gear:
+		if used.has(uid): continue
+		if _is_junk(gear[uid],qualities,keep_special) and not keep.has(index):
+			result.gear.append(uid)
+			_worth(result,gear[uid])
+		index += 1
+	for i in reserve.size():
+		if _is_junk(reserve[i],qualities,keep_special) and not keep.has(index):
+			result.reserve.append(i)
+			_worth(result,reserve[i])
+		index += 1
+	return result
+
+
+func _is_junk(g: Dictionary, qualities: Array, keep_special: bool) -> bool:
+	return g.q in qualities and not (keep_special and (g.plus>0 or not g.cards.is_empty() or not g.get("afx",[]).is_empty()))
+
+
+func _worth(result: Dictionary, g: Dictionary) -> void:
+	result.gold += LootData.SELL[g.q]*g.stage
+	if g.q>=3: result.stones += 1
+
+
+## 分解 junk() 挑出來的裝備，卡片退回卡片匣，再把暫存補進背包。回傳得到的金幣。
+func dismantle_all(list: Dictionary) -> int:
+	var gone: Array = list.reserve.duplicate()
+	gone.reverse()
+	var items := []
+	for i: int in gone:
+		items.append(reserve[i])
+		reserve.remove_at(i)
+	for uid in list.gear:
+		items.append(gear[uid])
+		gear.erase(uid)
+	for g: Dictionary in items:
+		for id in g.cards: cards[id] = cards.get(id,0)+1
+	if list.stones: stones["通用"] = stones.get("通用",0)+list.stones
+	while gear.size()<CAP and not reserve.is_empty(): receive_gear(reserve.pop_front())
+	return list.gold
+
+
+func receive_gear(g: Dictionary) -> void:
+	serial += 1
+	gear[str(serial)] = g
 
 
 func refine(uid: String, gold: int, roll: float) -> int:

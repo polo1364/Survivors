@@ -21,6 +21,8 @@ var show_weapon := false
 var confirm := false
 var message := ""
 var board: Control
+# 大量分解的選擇，這次開遊戲期間都記得。
+static var bulk := {"q":[0,1,2],"better":true,"special":true}
 
 
 func _init() -> void:
@@ -168,6 +170,7 @@ func refresh() -> void:
 	var counts := "精煉石　%d"%bag.stone_count()
 	if not bag.reserve.is_empty(): counts += "　暫存 %d 件，分解後自動補入"%bag.reserve.size()
 	label(counts,24,568,16,UiStyle.TEXT_SOFT)
+	if tab=="gear": button("大量分解",468,557,170,40,open_bulk,UiStyle.AMBER)
 	label(message,660,565,17,UiStyle.MOSS_DARK)
 
 
@@ -482,6 +485,75 @@ func salvage() -> void:
 		return
 	store.gold += bag.dismantle(selected)
 	commit("已分解，卡片退回背包")
+
+
+func open_bulk() -> void:
+	var shade := ColorRect.new()
+	shade.color = UiStyle.OVERLAY
+	board.add_child(shade)
+	shade.set_anchors_preset(PRESET_FULL_RECT)
+	fill_bulk(shade,false)
+
+
+func bulk_button(parent: Control, text: String, rect: Rect2, bg: Color, action: Callable, point := 17) -> Button:
+	var b := UiStyle.button(text,point,bg)
+	b.position = rect.position
+	b.pressed.connect(action)
+	parent.add_child(b)
+	b.size = rect.size
+	return b
+
+
+func bulk_text(parent: Control, text: String, rect: Rect2, point: int, tint := UiStyle.INK) -> void:
+	var l := UiStyle.label(text,point,tint)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.position = rect.position
+	parent.add_child(l)
+	l.size = rect.size
+
+
+func fill_bulk(shade: ColorRect, sure: bool) -> void:
+	for old in shade.get_children():
+		shade.remove_child(old)
+		old.queue_free()
+	var card := Panel.new()
+	card.add_theme_stylebox_override("panel",UiStyle.box(UiStyle.PAPER,16,4,UiStyle.INK,8))
+	card.position = Vector2(180,58)
+	card.size = Vector2(760,494)
+	shade.add_child(card)
+	bulk_text(card,"大量分解",Rect2(30,20,420,40),26)
+	bulk_button(card,"返回",Rect2(610,20,120,42),UiStyle.MOSS,shade.queue_free)
+	bulk_text(card,"要分解的品階",Rect2(30,76,500,26),17,UiStyle.TEXT_SOFT)
+	var have := [0,0,0,0,0,0]
+	for uid in bag.gear:
+		if not bag.in_use(uid): have[bag.gear[uid].q] += 1
+	for g in bag.reserve: have[g.q] += 1
+	for q in 6:
+		var on: bool = q in bulk.q
+		var tier := bulk_button(card,("✓ " if on else "")+tr(GameData.TIER_NAMES[q])+"   %d"%have[q],Rect2(30+q%3*236,106+q/3*58,228,50),UiStyle.PAPER.lerp(UiStyle.tier_color(q),0.55) if on else Color("#fffaf0"),func():
+			if q in bulk.q: bulk.q.erase(q)
+			else: bulk.q.append(q)
+			fill_bulk(shade,false))
+		if not on: tier.add_theme_color_override("font_color",UiStyle.TEXT_SOFT)
+	bulk_text(card,"留下來不分解",Rect2(30,232,500,26),17,UiStyle.TEXT_SOFT)
+	for row in [["better","比身上好的裝備"],["special","精煉過、插了卡或有特殊效果的裝備"]]:
+		var key: String = row[0]
+		bulk_button(card,("✓ " if bulk[key] else "")+tr(row[1]),Rect2(30 if key=="better" else 266,262,228 if key=="better" else 464,50),UiStyle.STICKER if bulk[key] else Color("#fffaf0"),func():
+			bulk[key] = not bulk[key]
+			fill_bulk(shade,false),16)
+	var list := bag.junk(job,bulk.q,bulk.better,bulk.special)
+	var total: int = list.gear.size()+list.reserve.size()
+	bulk_text(card,tr("分解 %d 件　（背包 %d、暫存 %d）")%[total,list.gear.size(),list.reserve.size()],Rect2(30,328,700,32),20)
+	bulk_text(card,tr("得到 %d 金幣、%d 顆精煉石。穿戴中的不會動，插著的卡片會退還。")%[list.gold,list.stones],Rect2(30,362,700,48),16,UiStyle.TEXT_SOFT)
+	var go := bulk_button(card,tr("再按一次，分解 %d 件")%total if sure else "分解",Rect2(30,420,700,52),Color("#ff9981") if sure else UiStyle.AMBER,func():
+		if not sure:
+			fill_bulk(shade,true)
+			return
+		store.gold += bag.dismantle_all(list)
+		selected = ""
+		page = 0
+		commit(tr("已分解 %d 件　＋%d 金幣　＋%d 精煉石")%[total,list.gold,list.stones]),20)
+	go.disabled = total==0
 
 
 func effects() -> void:

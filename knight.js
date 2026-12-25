@@ -31,10 +31,10 @@ Object.assign(SKILLS, {
   ironhoof: { name: '鐵蹄', school: '衝鋒流', role: '主攻', icon: 'icon_knight_s20.webp', desc: `移動時撞到的敵人受到 ${BASE_DMG.ironhoof} 傷害並被擊退，同一個敵人每 ${BASE_CD.ironhoof} 秒最多一次`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, knock: 0.2 } },
   gallop: { name: '疾馳', school: '衝鋒流', role: '輔助', needs: 'ironhoof', icon: 'icon_knight_s21.webp', desc: '移動速度 +10%', farLabel: '移動速度', ups: { far: 0.02 } },
   chargeM: { name: '衝鋒精通', school: '衝鋒流', role: '強化', needs: 'ironhoof', icon: 'icon_knight_s22.webp', desc: '持續移動 2 秒以上時，鐵蹄傷害 +40%', ups: { dmg: 0.1 } },
-  trample: { name: '踐踏', school: '衝鋒流', role: '奧義', needs: 'ironhoof', icon: 'icon_knight_s23.webp', desc: '持續移動 3 秒後，下一次撞擊變成範圍傷害（半徑 90），並讓命中的敵人定身 1 秒', ups: { dmg: 0.2 } },
+  trample: { name: '踐踏', school: '衝鋒流', role: '奧義', needs: 'ironhoof', icon: 'icon_knight_s23.webp', desc: '持續移動 3 秒後，下一次撞擊變成範圍傷害（半徑 90），並讓命中的敵人定身 1 秒（頭目不會被定身）', ups: { dmg: 0.2 } },
   // ---- 鐵城守將（三轉）專屬 ----
   spikering: { name: '鋼棘陣', school: '天棘流', role: '主攻', job3: true, icon: 'icon_knight_t3a.webp', desc: `每 ${BASE_CD.spikering} 秒從腳下向四周刺出一圈鋼棘（半徑 ${KN_SPIKE_R}），造成最大生命 ${Math.round(KN_SPIKE * 100)}% 的傷害並擊退敵人`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 } },
-  fallhammer: { name: '隕鎚', school: '天震流', role: '主攻', job3: true, icon: 'icon_knight_t3b.webp', desc: `每 ${BASE_CD.fallhammer} 秒高高躍起，砸向敵人最密集的地方（躍起時無敵），落地時對半徑 130 造成 ${BASE_DMG.fallhammer} 傷害並定身 1 秒`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 } },
+  fallhammer: { name: '隕鎚', school: '天震流', role: '主攻', job3: true, icon: 'icon_knight_t3b.webp', desc: `每 ${BASE_CD.fallhammer} 秒高高躍起，砸向敵人最密集的地方（躍起時無敵），落地時對半徑 130 造成 ${BASE_DMG.fallhammer} 傷害並定身 1 秒（頭目不會被定身）`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 } },
   ironwall: { name: '鐵壁陣', school: '天馳流', role: '輔助', job3: true, icon: 'icon_knight_t3c.webp', desc: `每 ${BASE_CD.ironwall} 秒展開跟著自己的陣 ${KN_WALL_TIME} 秒（半徑 ${KN_WALL_R}）：裡面的敵人緩速 30%，自己受到的傷害減少 15%`, ups: { cdr: 0.06, area: 0.1, dur: 0.5 } },
 });
 PASSIVES.ironheart = { name: '鐵心', tag: '鐵城守將被動', job3: true, cls: 'knight', icon: 'icon_passive_knight.webp', desc: '爆擊率 +3%、爆擊傷害 +10%', unit: v => `爆擊率 +${pct(0.03 * v)}、爆擊傷害 +${pct(0.10 * v)}`, maxed: () => G.st.crit >= 0.6 && G.st.critDmg >= 4 };
@@ -285,19 +285,16 @@ CLS_HOOK.knight = {
     }
     // ---- 通用輔助技 ----
     if ((s = S.aegis)) {
-      s.cd -= dt;
       const v = AEGIS_BASE + s.b.shield;
       if (s.cd <= 0 && P.extraShield < v) { P.extraShield = v; s.cd = cooldown('aegis'); SFX.play('bash'); addRing(P.x, P.y, 14, 64, 0.45, '#c8d8ee', 7, true); addParts(P.x, P.y - 20, 10, '#e8f0fa', 180, 0.5, 4); }
     }
     if ((s = S.breath)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.hp < st.maxHp * 0.92) {
         const v = st.maxHp * (BREATH_BASE + s.b.heal); knHeal(v); s.cd = cooldown('breath'); SFX.play('heal');
         G.nums.push({ x: P.x, y: P.y - 70, text: '+' + Math.round(v), t: 0, own: true }); addRing(P.x, P.y, 10, 50, 0.5, '#8fe08a', 6, true); addParts(P.x, P.y - 10, 12, '#b8f2a8', 140, 0.7, 4);
       }
     }
     if ((s = S.daunt)) {
-      s.cd -= dt;
       if (s.cd <= 0) {
         const r = 160 * st.area * (1 + s.b.area); let any = false;
         for (const o of G.enemies) { if (o.dead || Math.hypot(o.x - P.x, o.y - P.y) > r + o.r) continue; stunEnemy(o, DAUNT_STUN); o.vuln = Math.max(o.vulnT > 0 && o.vuln ? o.vuln : 0, DAUNT_VULN + s.b.vuln); o.vulnT = 4; any = true; }
@@ -305,7 +302,6 @@ CLS_HOOK.knight = {
       }
     }
     if ((s = S.stride)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.moving) { G.buffs.gale = Math.max(G.buffs.gale, 3 + s.b.dur); s.cd = cooldown('stride'); SFX.play('dash'); addParts(P.x, P.y, 10, '#dde8f6', 220, 0.4, 4); recalc(); }
     }
   },

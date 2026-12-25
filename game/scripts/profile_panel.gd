@@ -7,9 +7,10 @@ const PAPER := Color("#f5eed0")
 const INK := Color("#282018")
 const GREEN := Color("#406d2d")
 const MUTED := Color("#73634d")
-const NO_SAVE := "還沒有角色。舊版的進度請按「讀取舊版」，有備份檔請按「匯入 JSON」。"
-const NO_LEGACY := "這裡找不到舊版存檔。如果有匯出備份，請按「匯入 JSON」。"
+const NO_SAVE := "還沒有角色。換電腦請在原本的電腦按「匯出進度」，再到這裡按「匯入進度」。舊版的進度請按「讀取舊版」。"
+const NO_LEGACY := "這裡找不到舊版存檔。如果有匯出備份，請按「匯入進度」。"
 const HINT := "點空位建立角色，再點已選角色直接開始。"
+const EXPORTED := "已匯出。把檔案帶到另一台電腦，在這個畫面按「匯入進度」。"
 const COUNT := 9
 var files: Array[String] = []
 var selected := 0
@@ -109,9 +110,9 @@ func render() -> void:
 	line(board,"角色選擇",Rect2(22,0,198,56),23,Color.WHITE)
 	line(board,"最多 9 個角色，進度各自分開存",Rect2(225,0,332,56),15,PAPER)
 	var x := 562
-	for option in [["匯入 JSON",choose],["讀取舊版",read_local],["還原備份",restore_backups]]:
-		button(option[0],Rect2(x,7,162,40),option[1]).add_theme_font_size_override("font_size",15)
-		x += 169
+	for option in [["匯出進度",export_all],["匯入進度",choose],["讀取舊版",read_local],["還原備份",restore_backups]]:
+		button(option[0],Rect2(x,7,124,40),option[1]).add_theme_font_size_override("font_size",15)
+		x += 128
 	cards.clear()
 	for i in COUNT:
 		var index := selected/COUNT*COUNT+i
@@ -260,7 +261,41 @@ func ask_delete() -> void:
 	refresh()
 
 
+func export_all() -> void:
+	scan()
+	var text := SaveTransfer.bundle(files)
+	# 舊存檔剛補上編號，使用中的角色要重新讀一次。
+	if store.has_save(): store.load_file()
+	if text=="":
+		status.text = "還沒有角色可以匯出"
+		return
+	var date := Time.get_date_dict_from_system()
+	var file_name := "rpg-survivors-%04d%02d%02d.json"%[date.year,date.month,date.day]
+	if OS.has_feature("web"):
+		JavaScriptBridge.download_buffer(text.to_utf8_buffer(),file_name,"application/json")
+		status.text = EXPORTED
+		return
+	var picker := FileDialog.new()
+	picker.file_mode = FileDialog.FILE_MODE_SAVE_FILE
+	picker.access = FileDialog.ACCESS_FILESYSTEM
+	picker.use_native_dialog = true
+	picker.add_filter("*.json","JSON")
+	picker.current_file = file_name
+	picker.file_selected.connect(func(path: String):
+		status.text = EXPORTED if SaveTransfer.write(path if path.ends_with(".json") else path+".json",text) else "存檔失敗")
+	picker.visibility_changed.connect(func(): if not picker.visible: picker.queue_free())
+	add_child(picker)
+	picker.popup_centered_ratio(0.75)
+
+
 func import_text(text: String) -> void:
+	if SaveTransfer.is_bundle(text):
+		var done := SaveTransfer.install(text)
+		if store.has_save(): store.load_file()
+		if done.is_empty(): refresh("讀取失敗")
+		elif done.added+done.updated==0: refresh("這些角色已經是最新的進度")
+		else: refresh(tr("新增 %d 個角色，更新 %d 個角色，請點選角色")%[done.added,done.updated])
+		return
 	var paths := LegacySave.install(text)
 	var message := "匯入失敗，請選擇舊版匯出的備份" if paths.is_empty() else "已匯入 %d 個角色，請點選角色"%paths.size()
 	refresh(message)

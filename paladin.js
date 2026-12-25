@@ -31,7 +31,7 @@ Object.assign(SKILLS, {
   holyland: { name: '神聖領域', school: '聖域流', role: '奧義', needs: 'sanctum', icon: 'icon_paladin_s23.webp', desc: '聖域改為跟著自己移動', ups: { dmg: 0.1 } },
   // ---- 曙光聖衛（三轉）專屬 ----
   smite: { name: '聖裁', school: '天光流', role: '主攻', job3: true, icon: 'icon_paladin_t3a.webp', desc: `每 ${BASE_CD.smite} 秒，一道光柱落在最近的敵人身上，對半徑 90 內造成 ${BASE_DMG.smite} 傷害；身上有護盾時多落一道`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 } },
-  heavenhammer: { name: '天罰之錘', school: '天罰流', role: '主攻', job3: true, icon: 'icon_paladin_t3b.webp', desc: `每 ${BASE_CD.heavenhammer} 秒投出一把巨大的光錘直線前進，貫穿所有敵人（${BASE_DMG.heavenhammer} 傷害），到盡頭時爆炸（半徑 100，傷害 1.5 倍）`, ups: { dmg: 0.2, cdr: 0.05, count: 1 } },
+  heavenhammer: { name: '天罰之錘', school: '天罰流', role: '主攻', job3: true, icon: 'icon_paladin_t3b.webp', desc: `每 ${BASE_CD.heavenhammer} 秒投出一把巨大的光錘直線前進，貫穿途中的敵人（${BASE_DMG.heavenhammer} 傷害），到盡頭時爆炸（半徑 100，傷害 1.5 倍）`, ups: { dmg: 0.2, cdr: 0.05, count: 1 } },
   dawnaegis: { name: '曙光庇護', school: '天佑流', role: '輔助', job3: true, icon: 'icon_paladin_t3c.webp', desc: `每 ${BASE_CD.dawnaegis} 秒展開跟著自己的光域 ${PL_AEGIS_TIME} 秒（半徑 ${PL_AEGIS_R}）：裡面的敵人緩速 30%，自己每秒回復 1% 最大生命`, ups: { cdr: 0.06, area: 0.1, dur: 0.5 } },
 });
 PASSIVES.holyheart = { name: '聖心', tag: '曙光聖衛被動', job3: true, cls: 'paladin', icon: 'icon_passive_paladin.webp', desc: '爆擊率 +3%、爆擊傷害 +10%', unit: v => `爆擊率 +${pct(0.03 * v)}、爆擊傷害 +${pct(0.10 * v)}`, maxed: () => G.st.crit >= 0.6 && G.st.critDmg >= 4 };
@@ -208,7 +208,7 @@ CLS_HOOK.paladin = {
       if (plShielded()) {
         const others = G.enemies.filter(o => o !== e && !o.dead && !o.under && Math.hypot(o.x - P.x, o.y - P.y) < 420);
         const o2 = others.length ? others[Math.floor(Math.random() * others.length)] : e;
-        plPillar(o2.x, o2.y, r, BASE_DMG.smite, 'smite', ex);
+        hitFresh('smite'); plPillar(o2.x, o2.y, r, BASE_DMG.smite, 'smite', ex);
       }
       SFX.play('smite'); shake(2); s.cd = cooldown('smite');
     }
@@ -223,19 +223,16 @@ CLS_HOOK.paladin = {
     }
     // ---- 通用輔助技 ----
     if ((s = S.aegis)) {
-      s.cd -= dt;
       const v = AEGIS_BASE + s.b.shield;
       if (s.cd <= 0 && P.extraShield < v) { P.extraShield = v; s.cd = cooldown('aegis'); SFX.play('holy'); addRing(P.x, P.y, 14, 64, 0.45, '#ffe08a', 7, true); addParts(P.x, P.y - 20, 10, '#fff3c4', 180, 0.5, 4); }
     }
     if ((s = S.breath)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.hp < st.maxHp * 0.92) {
         const v = st.maxHp * (BREATH_BASE + s.b.heal); plHeal(v); s.cd = cooldown('breath'); SFX.play('heal');
         G.nums.push({ x: P.x, y: P.y - 70, text: '+' + Math.round(v), t: 0, own: true }); addRing(P.x, P.y, 10, 50, 0.5, '#8fe08a', 6, true); addParts(P.x, P.y - 10, 12, '#b8f2a8', 140, 0.7, 4);
       }
     }
     if ((s = S.daunt)) {
-      s.cd -= dt;
       if (s.cd <= 0) {
         const r = 160 * st.area * (1 + s.b.area); let any = false;
         for (const o of G.enemies) { if (o.dead || Math.hypot(o.x - P.x, o.y - P.y) > r + o.r) continue; stunEnemy(o, DAUNT_STUN); o.vuln = Math.max(o.vulnT > 0 && o.vuln ? o.vuln : 0, DAUNT_VULN + s.b.vuln); o.vulnT = 4; any = true; }
@@ -243,7 +240,6 @@ CLS_HOOK.paladin = {
       }
     }
     if ((s = S.stride)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.moving) { G.buffs.gale = Math.max(G.buffs.gale, 3 + s.b.dur); s.cd = cooldown('stride'); SFX.play('dash'); addParts(P.x, P.y, 10, '#fff0b0', 220, 0.4, 4); recalc(); }
     }
   },
@@ -359,7 +355,7 @@ CLS_HOOK.paladin = {
         b.hit.add(o); hitEnemy(o, BASE_DMG.heavenhammer, 'heavenhammer', false, plExtra('heavenhammer'));
       }
       if (b.left <= 0) {
-        b.done = true; const r = 100 * st.area;
+        b.done = true; const r = 100 * st.area; hitFresh('heavenhammer');
         plRing(b.x, b.y + 20, r, BASE_DMG.heavenhammer * 1.5, 'heavenhammer', plExtra('heavenhammer'));
         addRing(b.x, b.y + 20, 10, r, 0.35, '#ffe08a', 10); addParts(b.x, b.y, 16, '#fff3c4', 320, 0.45, 5); SFX.play('holynova'); shake(3);
       }

@@ -14,10 +14,10 @@ const EN_RAIL_LIFE = 6, EN_RAIL_GAP = 1.5, EN_FIELD_TIME = 5, EN_FIELD_R = 200;
 
 Object.assign(SKILLS, {
   // ---- 砲塔流 ----
-  mgturret: { name: '機槍塔', school: '砲塔流', role: '主攻', icon: 'icon_engineer_s00.webp', desc: `每 ${BASE_CD.mgturret} 秒在原地架設一座持續 ${EN_MG_LIFE} 秒的機槍塔，每 ${EN_TURRET_GAP} 秒射擊最近的敵人，每發 ${BASE_DMG.mgturret} 傷害`, ups: { dmg: 0.2, cdr: 0.05, dur: 1, crit: 0.05 } },
-  ammo: { name: '彈藥補給', school: '砲塔流', role: '輔助', needs: 'mgturret', icon: 'icon_engineer_s01.webp', desc: '所有砲塔（含職業特性的砲塔）持續時間 +2 秒', ups: { dur: 0.5 } },
-  turretM: { name: '砲塔精通', school: '砲塔流', role: '強化', needs: 'mgturret', icon: 'icon_engineer_s02.webp', desc: '所有砲塔射速 +20%', farLabel: '砲塔射速', ups: { far: 0.04 } },
-  heavygun: { name: '重砲', school: '砲塔流', role: '奧義', needs: 'mgturret', icon: 'icon_engineer_s03.webp', desc: '每第 3 座架設的機槍塔改為重砲塔，每發子彈命中後小範圍爆炸（半徑 45）', ups: { dmg: 0.1 } },
+  mgturret: { name: '機槍塔', school: '砲塔流', role: '主攻', icon: 'icon_engineer_s00.webp', desc: `每 ${BASE_CD.mgturret} 秒在原地架設一座持續 ${EN_MG_LIFE} 秒的機槍塔，每 ${EN_TURRET_GAP} 秒射擊最近的敵人，每發 ${BASE_DMG.mgturret} 傷害；同時最多 3 座`, ups: { dmg: 0.2, cdr: 0.05, dur: 1, crit: 0.05 } },
+  ammo: { name: '彈藥補給', school: '砲塔流', role: '輔助', needs: 'mgturret', icon: 'icon_engineer_s01.webp', desc: '機槍塔與職業特性的砲塔持續時間 +2 秒', ups: { dur: 0.5 } },
+  turretM: { name: '砲塔精通', school: '砲塔流', role: '強化', needs: 'mgturret', icon: 'icon_engineer_s02.webp', desc: '機槍塔與職業特性的砲塔射速 +20%', farLabel: '砲塔射速', ups: { far: 0.04 } },
+  heavygun: { name: '重砲', school: '砲塔流', role: '奧義', needs: 'mgturret', icon: 'icon_engineer_s03.webp', desc: '每第 3 座架設的機槍塔改為重砲塔，每發子彈命中後小範圍爆炸（半徑 45，子彈傷害的 60%）', ups: { dmg: 0.1 } },
   // ---- 炸彈流 ----
   grenade: { name: '榴彈', school: '炸彈流', role: '主攻', icon: 'icon_engineer_s10.webp', desc: `拋向一群敵人，落地爆炸，半徑 ${EN_GRENADE_R}，傷害 ${BASE_DMG.grenade}，冷卻 ${BASE_CD.grenade} 秒`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, crit: 0.05 } },
   mine: { name: '地雷', school: '炸彈流', role: '輔助', needs: 'grenade', icon: 'icon_engineer_s11.webp', desc: `每 ${BASE_CD.mine} 秒在腳下放一枚地雷，敵人踩到時對半徑 ${EN_MINE_R} 造成 ${BASE_DMG.mine} 傷害；最多同時存在 ${EN_MINE_CAP} 枚`, ups: { dmg: 0.2, cdr: 0.06 } },
@@ -123,6 +123,7 @@ function enTurretEnd(t, quiet) {
 function enBoom(x, y, r, base, id, small) {
   if (typeof BattleCanvas !== 'undefined' && id === 'mine') addFx('fx_engineer_1.webp', x, y, r * 2, 0, 0.3, false, 0, 'mine');
   const S = G.skills, ex = enExtra(id), hit = enNear(x, y, r);
+  hitFresh(id);   // 每一顆各算各的名額
   for (const o of hit) { hitEnemy(o, base, id, false, ex); if (!o.dead && id === 'grenade') enVuln(o, 0.03 * tl('bomb', 'specB2')); }
   addRing(x, y, r * 0.2, r, 0.3, '#f08a3a', small ? 6 : 9); addParts(x, y - 8, small ? 6 : 12, '#ffc060', 260, 0.4, small ? 4 : 5);
   SFX.play(small ? 'pop' : 'blast'); if (!small) shake(2);
@@ -235,19 +236,16 @@ CLS_HOOK.engineer = {
     }
     // ---- 通用輔助技 ----
     if ((s = S.aegis)) {
-      s.cd -= dt;
       const v = AEGIS_BASE + s.b.shield;
       if (s.cd <= 0 && P.extraShield < v) { P.extraShield = v; s.cd = cooldown('aegis'); SFX.play('deploy'); addRing(P.x, P.y, 14, 64, 0.45, '#8ad0f8', 7, true); addParts(P.x, P.y - 20, 10, '#d8f0ff', 180, 0.5, 4); }
     }
     if ((s = S.breath)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.hp < st.maxHp * 0.92) {
         const v = st.maxHp * (BREATH_BASE + s.b.heal); enHeal(v); s.cd = cooldown('breath'); SFX.play('heal');
         G.nums.push({ x: P.x, y: P.y - 70, text: '+' + Math.round(v), t: 0, own: true }); addRing(P.x, P.y, 10, 50, 0.5, '#8fe08a', 6, true); addParts(P.x, P.y - 10, 12, '#b8f2a8', 140, 0.7, 4);
       }
     }
     if ((s = S.daunt)) {
-      s.cd -= dt;
       if (s.cd <= 0) {
         const r = 160 * st.area * (1 + s.b.area); let any = false;
         for (const o of G.enemies) { if (o.dead || Math.hypot(o.x - P.x, o.y - P.y) > r + o.r) continue; stunEnemy(o, DAUNT_STUN); o.vuln = Math.max(o.vulnT > 0 && o.vuln ? o.vuln : 0, DAUNT_VULN + s.b.vuln); o.vulnT = 4; any = true; }
@@ -255,7 +253,6 @@ CLS_HOOK.engineer = {
       }
     }
     if ((s = S.stride)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.moving) { G.buffs.gale = Math.max(G.buffs.gale, 3 + s.b.dur); s.cd = cooldown('stride'); SFX.play('dash'); addParts(P.x, P.y, 10, '#d8e8f0', 220, 0.4, 4); recalc(); }
     }
   },

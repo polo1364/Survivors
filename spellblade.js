@@ -84,8 +84,9 @@ function sbHit(e, base, id, kind, k) {
   if (!G.skills[id]) return;
   const st = G.st, p = st.phys;
   if (kind === 'm') st.phys = st.magic;
-  hitEnemy(e, base * (k || 1), id, false, sbExtra(id));
+  const got = hitEnemy(e, base * (k || 1), id, false, sbExtra(id));
   st.phys = p;
+  return got;
 }
 // 交替增傷的幅度（共鳴會再放大）
 function sbAlt() {
@@ -125,10 +126,10 @@ function sbBurst(x, y, k, ratio) {
   const dmg = SB_BURST * (ratio || 1) * (hasUlt('infuse') ? 1 + 0.4 * ultA('infuse') : 1);
   const list = sbNear(x, y, r);
   for (const o of list) {
-    sbHit(o, dmg, 'enchslash', 'm', k);
+    const got = sbHit(o, dmg, 'enchslash', 'm', k);
     if (o.dead) continue;
     sbVuln(o, 0.03 * tl('enchant', 'specB2'));
-    if (S.enchM || elem === 0) sbBurn(o, k);
+    if (got && (S.enchM || elem === 0)) sbBurn(o, k);
     if (elem === 1) sbSlow(o, 0.7, 2);
     if (elem === 2) sbVuln(o, 0.08, 3);
   }
@@ -257,19 +258,16 @@ CLS_HOOK.spellblade = {
     }
     // ---- 通用輔助技 ----
     if ((s = S.aegis)) {
-      s.cd -= dt;
       const v = AEGIS_BASE + s.b.shield;
       if (s.cd <= 0 && P.extraShield < v) { P.extraShield = v; s.cd = cooldown('aegis'); SFX.play('runefield'); addRing(P.x, P.y, 14, 64, 0.45, '#9a8aff', 7, true); addParts(P.x, P.y - 20, 10, '#d0c8ff', 180, 0.5, 4); }
     }
     if ((s = S.breath)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.hp < st.maxHp * 0.92) {
         const v = st.maxHp * (BREATH_BASE + s.b.heal); sbHeal(v); s.cd = cooldown('breath'); SFX.play('heal');
         G.nums.push({ x: P.x, y: P.y - 70, text: '+' + Math.round(v), t: 0, own: true }); addRing(P.x, P.y, 10, 50, 0.5, '#8fe08a', 6, true); addParts(P.x, P.y - 10, 12, '#b8f2a8', 140, 0.7, 4);
       }
     }
     if ((s = S.daunt)) {
-      s.cd -= dt;
       if (s.cd <= 0) {
         const r = 160 * st.area * (1 + s.b.area); let any = false;
         for (const o of G.enemies) { if (o.dead || Math.hypot(o.x - P.x, o.y - P.y) > r + o.r) continue; stunEnemy(o, DAUNT_STUN); o.vuln = Math.max(o.vulnT > 0 && o.vuln ? o.vuln : 0, DAUNT_VULN + s.b.vuln); o.vulnT = 4; any = true; }
@@ -277,7 +275,6 @@ CLS_HOOK.spellblade = {
       }
     }
     if ((s = S.stride)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.moving) { G.buffs.gale = Math.max(G.buffs.gale, 3 + s.b.dur); s.cd = cooldown('stride'); SFX.play('dash'); addParts(P.x, P.y, 10, '#e8dcc0', 220, 0.4, 4); recalc(); }
     }
   },
@@ -294,10 +291,12 @@ CLS_HOOK.spellblade = {
         if (o.dead || o.under || w.hit.has(o) || Math.hypot(o.x - w.x, o.y - 16 - w.y) > 20 + o.r) continue;
         w.hit.add(o);
         if (S.sbwave) {
+          G.hitFree = !!w.all;   // 魔刃精通的那一發：線上的敵人全部打到
           let d = w.dmg * (w.all && hasUlt('sbwaveM') ? 1 + Math.min(1, 0.10 * ultA('sbwaveM') * w.n) : 1);
           w.n++;
           if (S.twinblade) { d *= 0.7 + S.twinblade.b.far; sbHit(o, d, 'sbwave', 'p', w.k); sbHit(o, d, 'sbwave', 'm', w.k); }
           else sbHit(o, d, 'sbwave', w.kind, w.k);
+          G.hitFree = false;
           if (!o.dead) sbVuln(o, 0.03 * tl('mblade', 'specB2'));
           const s = S.sbwave;
           if (s.cd > 0.2 && tl('mblade', 'haste')) s.cd = Math.max(0.2, s.cd - cooldown('sbwave') * 0.01 * tl('mblade', 'haste'));
@@ -323,7 +322,7 @@ CLS_HOOK.spellblade = {
       const b = o.sbBurn;
       if (!b || o.dead) continue;
       b.t -= dt; b.tick -= dt;
-      if (b.tick <= 0) { b.tick += 1; sbHit(o, b.dps, S.enchslash ? 'enchslash' : 'elemstorm', 'm'); }
+      if (b.tick <= 0) { b.tick += 1; G.hitFree = true; sbHit(o, b.dps, S.enchslash ? 'enchslash' : 'elemstorm', 'm'); G.hitFree = false; }   // 燃燒不佔命中名額
       if (b.t <= 0) o.sbBurn = null;
     }
     // 地劍：先在地上亮起符文，0.3 秒後刺出來
@@ -341,7 +340,7 @@ CLS_HOOK.spellblade = {
       w.stay -= dt;
       if (w.tomb) {
         w.sec -= dt;
-        if (w.sec <= 0 && w.stay > 0) { w.sec += 1; for (const o of sbNear(w.x, w.y, sbSwordR())) sbHit(o, SB_TOMB, 'risesword', 'm', w.k); }
+        if (w.sec <= 0 && w.stay > 0) { w.sec += 1; G.hitKey = 'risesword:tomb'; for (const o of sbNear(w.x, w.y, sbSwordR())) sbHit(o, SB_TOMB, 'risesword', 'm', w.k); G.hitKey = null; }
         if (w.stay <= 0) {
           sbSwordHit(w, BASE_DMG.risesword * (1 + (S.swordtomb ? S.swordtomb.b.dmg : 0)) * (1 + talentEff('swordtomb')));
           addRing(w.x, w.y, 10, sbSwordR() * 1.1, 0.35, '#c090ff', 8); addParts(w.x, w.y - 10, 10, '#e0d0ff', 260, 0.4, 4); SFX.play('elemburst');
@@ -357,7 +356,7 @@ CLS_HOOK.spellblade = {
       if (hit) c.tick += 0.5;
       if (hit || hasUlt('scar')) for (const o of sbNear(c.x, c.y, c.r)) {
         if (hasUlt('scar')) sbVuln(o, 0.12 * ultA('scar'), 0.6);
-        if (hit && S.scar) sbHit(o, SB_SCAR * (1 + talentEff('scar')), 'risesword', 'm', c.k);
+        if (hit && S.scar) { G.hitKey = 'risesword:scar'; sbHit(o, SB_SCAR * (1 + talentEff('scar')), 'risesword', 'm', c.k); G.hitKey = null; }
       }
     }
     G.sbscars = G.sbscars.filter(c => c.t < c.dur);
@@ -369,9 +368,9 @@ CLS_HOOK.spellblade = {
         sm.tick += 0.3;
         const el = sm.i++ % 3;
         for (const o of sbNear(P.x, P.y, sm.r)) {
-          sbHit(o, BASE_DMG.elemstorm, 'elemstorm', 'm', sm.k);
+          const got = sbHit(o, BASE_DMG.elemstorm, 'elemstorm', 'm', sm.k);
           if (o.dead) continue;
-          if (el === 0) sbBurn(o, sm.k, 3); else if (el === 1) sbSlow(o, 0.7, 1.5); else sbVuln(o, 0.05, 2);
+          if (el === 0) { if (got) sbBurn(o, sm.k, 3); } else if (el === 1) sbSlow(o, 0.7, 1.5); else sbVuln(o, 0.05, 2);
         }
         addRing(P.x, P.y, sm.r * 0.3, sm.r, 0.28, SB_ELEM[el], 5, true);
       }

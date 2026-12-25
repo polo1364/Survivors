@@ -20,6 +20,9 @@ const dicts=[{},{}], missing=new Set();
     const args=Array.from(k.matchAll(/\{(\d+)\}/g),m=>m[1]);
     (tips[k[0]]??=[]).push(['^'+pattern+'$',v,args]);
   }
+  // Card lines that name other cards or stats: the runtime translates the captured words too.
+  for(const k of ['之後可以抽到：{0}','搭配已有的「{0}」','合計：{0}','{0}的終極技'])
+    (tips[k[0]==='{'?'*':k[0]]??=[]).push(['^'+k.replace('{0}','(.+)')+'$',source[k],['0']]);
   dicts[i].__tips=tips;
 });
 for (const file of fs.readdirSync(path.join(root,'scripts')).filter(f=>f.endsWith('.gd') && f!=='locale_text.gd')) {

@@ -235,19 +235,16 @@ CLS_HOOK.berserker = {
     }
     // ---- 通用輔助技 ----
     if ((s = S.aegis)) {
-      s.cd -= dt;
       const v = AEGIS_BASE + s.b.shield;
       if (s.cd <= 0 && P.extraShield < v) { P.extraShield = v; s.cd = cooldown('aegis'); SFX.play('holy'); addRing(P.x, P.y, 14, 64, 0.45, '#ff9a6a', 7, true); addParts(P.x, P.y - 20, 10, '#ffd2b8', 180, 0.5, 4); }
     }
     if ((s = S.breath)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.hp < st.maxHp * 0.92) {
         const v = st.maxHp * (BREATH_BASE + s.b.heal); P.hp = Math.min(st.maxHp, P.hp + v); s.cd = cooldown('breath'); SFX.play('heal');
         G.nums.push({ x: P.x, y: P.y - 70, text: '+' + Math.round(v), t: 0, own: true }); addRing(P.x, P.y, 10, 50, 0.5, '#8fe08a', 6, true); addParts(P.x, P.y - 10, 12, '#b8f2a8', 140, 0.7, 4);
       }
     }
     if ((s = S.daunt)) {
-      s.cd -= dt;
       if (s.cd <= 0) {
         const r = 160 * st.area * (1 + s.b.area); let any = false;
         for (const o of G.enemies) { if (o.dead || Math.hypot(o.x - P.x, o.y - P.y) > r + o.r) continue; stunEnemy(o, DAUNT_STUN); o.vuln = Math.max(o.vulnT > 0 && o.vuln ? o.vuln : 0, DAUNT_VULN + s.b.vuln); o.vulnT = 4; any = true; }
@@ -255,7 +252,6 @@ CLS_HOOK.berserker = {
       }
     }
     if ((s = S.stride)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.moving) { G.buffs.gale = Math.max(G.buffs.gale, 3 + s.b.dur); s.cd = cooldown('stride'); SFX.play('dash'); addParts(P.x, P.y, 10, '#ffc8a0', 220, 0.4, 4); recalc(); }
     }
   },
@@ -295,8 +291,9 @@ CLS_HOOK.berserker = {
       c.t += dt; c.tick -= dt;
       if (c.tick <= 0) {
         c.tick += 0.5;
-        const co = Math.cos(c.ang), si = Math.sin(c.ang);
+        const co = Math.cos(c.ang), si = Math.sin(c.ang); G.hitKey = 'quakeslash:cleft';
         for (const o of G.enemies) { if (o.dead || o.under) continue; const dx = o.x - c.x, dy = o.y - c.y, al = dx * co + dy * si, side = Math.abs(-dx * si + dy * co); if (al > -o.r && al < c.len + o.r && side < c.w / 2 + o.r) hitEnemy(o, c.base, 'quakeslash', false, bzExtra('quakeslash')); }
+        G.hitKey = null;
       }
     }
     G.bzclefts = G.bzclefts.filter(c => c.t < c.dur);

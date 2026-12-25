@@ -20,7 +20,7 @@ func sentence(value: String) -> String:
 	var first := value.left(1)
 	if not tip_patterns.has(first):
 		var matches := []
-		for row in tip_templates.get(first,[]):
+		for row in tip_templates.get(first,[])+tip_templates.get("*",[]):
 			matches.append([RegEx.create_from_string(row[0]),row[1],row[2]])
 		tip_patterns[first] = matches
 	for pattern in tip_patterns[first]:
@@ -28,9 +28,18 @@ func sentence(value: String) -> String:
 		if result:
 			var message: String = pattern[1]
 			for i in pattern[2].size():
-				message = message.replace("{"+pattern[2][i]+"}",result.get_string(i+1))
+				message = message.replace("{"+pattern[2][i]+"}",spoken(result.get_string(i+1)))
 			return message
 	return ""
+
+
+## 句子裡夾的卡名或數值名稱，用「、」分開時逐個翻。
+func spoken(value: String) -> String:
+	if not han.search(value): return value
+	var parts := PackedStringArray()
+	for part in value.split("、"): parts.append(String(TranslationServer.translate(part)))
+	return (", " if lang=="en" else "、").join(parts)
+
 
 var han := RegEx.create_from_string("[一-龥]+")
 var stage := RegEx.create_from_string("第 ([0-9]+(?:(?: 至 |、)[0-9]+)*) 關")

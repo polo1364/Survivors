@@ -24,12 +24,12 @@ Object.assign(SKILLS, {
   pblade: { name: '毒刃', school: '毒刃流', role: '主攻', icon: 'icon_pblade.webp', desc: `對身前扇形造成 ${BASE_DMG.pblade} 傷害，並讓敵人中毒 ${AS_PSN_TIME} 秒：每 0.5 秒受 ${BASE_DMG.poison} 傷害；冷卻 ${BASE_CD.pblade} 秒`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, burn: 0.2 } },
   miasma: { name: '毒霧', school: '毒刃流', role: '輔助', needs: 'pblade', icon: 'icon_miasma.webp', desc: `中毒的敵人死亡時，在原地留下 3 秒的毒霧（半徑 60），裡面的敵人每 0.5 秒受 ${BASE_DMG.miasma} 傷害`, ups: { burn: 0.2, dur: 0.5, area: 0.1 } },
   venomM: { name: '毒刃精通', school: '毒刃流', role: '強化', needs: 'pblade', icon: 'icon_venom_mastery.webp', desc: '中毒可以疊加到 2 層（每層各算一次傷害）', ups: { burn: 0.1 } },
-  toxic: { name: '劇毒', school: '毒刃流', role: '奧義', needs: 'pblade', icon: 'icon_toxic.webp', desc: '中毒的傷害在持續期間每秒增加 20%', ups: { dmg: 0.05 } },
+  toxic: { name: '劇毒', school: '毒刃流', role: '奧義', needs: 'pblade', icon: 'icon_toxic.webp', desc: '中毒的傷害在持續期間每秒增加 20%（重新中毒時重算）', ups: { dmg: 0.05 } },
   // ---- 殘影流 ----
   shade: { name: '殘影', school: '殘影流', role: '主攻', icon: 'icon_shade.webp', desc: `每移動 ${AS_SHADE_DIST} 的距離留下一個殘影，1 秒後殘影突刺最近的敵人（距離 ${AS_SHADE_RANGE} 內），造成 ${BASE_DMG.shade} 傷害`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, crit: 0.05 } },
   dashstep: { name: '疾走', school: '殘影流', role: '輔助', needs: 'shade', icon: 'icon_dashstep.webp', desc: '移動速度 +10%', farLabel: '移動速度', ups: { far: 0.02 } },
   shadeM: { name: '殘影精通', school: '殘影流', role: '強化', needs: 'shade', icon: 'icon_shade_mastery.webp', desc: '殘影有 25% 機率突刺兩次', farLabel: '突刺兩次的機率', ups: { far: 0.05 } },
-  clone: { name: '影分身', school: '殘影流', role: '奧義', needs: 'shade', icon: 'icon_clone.webp', desc: '殘影突刺後不消失，多停留 3 秒，每秒再突刺一次', ups: { dur: 0.5, dmg: 0.1 } },
+  clone: { name: '影分身', school: '殘影流', role: '奧義', needs: 'shade', icon: 'icon_clone.webp', desc: '殘影突刺後不消失，多停留 3 秒，每秒再突刺一次', ups: { dur: 1, dmg: 0.1 } },
   // ---- 幽夜行者（三轉）專屬：影葬（天殺流）、毒牙亂舞（天毒流）放主動欄；夜幕（天影流）放輔助欄 ----
   shadowbury: { name: '影葬', school: '天殺流', role: '主攻', job3: true, icon: 'icon_shadowbury.webp', desc: `每 ${BASE_CD.shadowbury} 秒瞬間依序斬過附近 5 個敵人，每一刀必定爆擊，造成 ${BASE_DMG.shadowbury} 傷害`, ups: { dmg: 0.2, cdr: 0.05, count: 1 } },
   fangdance: { name: '毒牙亂舞', school: '天毒流', role: '主攻', job3: true, icon: 'icon_fangdance.webp', desc: `每 ${BASE_CD.fangdance} 秒向四周射出一圈 12 把毒刃，每把造成 ${BASE_DMG.fangdance} 傷害、可以穿透 2 個敵人，命中的敵人中毒且層數直接疊滿`, ups: { dmg: 0.2, cdr: 0.05, count: 2 } },
@@ -219,9 +219,9 @@ CLS_HOOK.assassin = {
           if (first && s.ult) G.asechoes.push({ t: 0.25, x: cur.x, y: cur.y, fx, fy });   // 連影
           first = false; anyKill = anyKill || killed; fx = cur.x; fy = cur.y;
           if (!(killed && chain < maxChain && Math.random() < chance)) break;
-          chain++; cur = asNear(fx, fy, range, seen);
+          chain++; cur = asNear(fx, fy, range, seen); hitFresh('ambush');   // 再出手是新的一刀，名額重算
         }
-        for (let i = 0; i < more; i++) { const o = asNear(P.x, P.y, range, seen); if (!o) break; seen.add(o); asAmbushHit(o, 1, P.x, P.y); }
+        for (let i = 0; i < more; i++) { const o = asNear(P.x, P.y, range, seen); if (!o) break; seen.add(o); hitFresh('ambush'); asAmbushHit(o, 1, P.x, P.y); }
         SFX.play('ambush'); s.cd = cooldown('ambush'); P.atkT = 0; P.facing = e.x < P.x ? -1 : 1;
         if (anyKill && Math.random() < 0.12 * tl('kill', 'specA2')) s.cd = Math.min(s.cd, 0.05);   // 獵首
       }
@@ -238,8 +238,7 @@ CLS_HOOK.assassin = {
           if (d > o.r && angleDiff(Math.atan2(dy, dx), ang) > Math.PI / 3 + Math.asin(Math.min(1, o.r / d))) continue;
           hits++;
           if (s.ult && o.psnT > 0) hitEnemy(o, o.psnDps * (o.psn || 1) * (o.psnT / 0.5) * 0.3 * ultA('pblade'), 'pblade', false, extra);   // 潰毒
-          asHit(o, BASE_DMG.pblade, 'pblade', false, extra);
-          asPoison(o, false);
+          if (asHit(o, BASE_DMG.pblade, 'pblade', false, extra)) asPoison(o, false);   // 真的被打中的才中毒
         }
         addFx('fx_slash.webp', P.x + Math.cos(ang) * r * 0.5, P.y - 18 + Math.sin(ang) * r * 0.5, r * 1.5, ang, 0.2);
         addParts(P.x + Math.cos(ang) * r * 0.6, P.y - 18 + Math.sin(ang) * r * 0.6, 8, '#8fd94a', 160, 0.4, 4);
@@ -269,19 +268,16 @@ CLS_HOOK.assassin = {
     }
     // ---- 通用輔助技（和劍士共用同一套做法） ----
     if ((s = S.aegis)) {   // 影幕
-      s.cd -= dt;
       const v = AEGIS_BASE + s.b.shield;
       if (s.cd <= 0 && P.extraShield < v) { P.extraShield = v; s.cd = cooldown('aegis'); SFX.play('veil'); addRing(P.x, P.y, 14, 64, 0.45, '#7a6ab0', 7, true); addParts(P.x, P.y - 20, 10, '#b9a8e6', 180, 0.5, 4); }
     }
     if ((s = S.breath)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.hp < st.maxHp * 0.92) {
         const v = st.maxHp * (BREATH_BASE + s.b.heal); P.hp = Math.min(st.maxHp, P.hp + v); s.cd = cooldown('breath'); SFX.play('heal');
         G.nums.push({ x: P.x, y: P.y - 70, text: '+' + Math.round(v), t: 0, own: true }); addRing(P.x, P.y, 10, 50, 0.5, '#8fe08a', 6, true); addParts(P.x, P.y - 10, 12, '#b8f2a8', 140, 0.7, 4);
       }
     }
     if ((s = S.daunt)) {
-      s.cd -= dt;
       if (s.cd <= 0) {
         const r = 160 * st.area * (1 + s.b.area); let any = false;
         for (const o of G.enemies) {
@@ -292,7 +288,6 @@ CLS_HOOK.assassin = {
       }
     }
     if ((s = S.stride)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.moving) { G.buffs.gale = Math.max(G.buffs.gale, 3 + s.b.dur); s.cd = cooldown('stride'); SFX.play('dash'); addParts(P.x, P.y, 10, '#a8f0e0', 220, 0.4, 4); recalc(); }
     }
   },
@@ -331,7 +326,7 @@ CLS_HOOK.assassin = {
       if (e.psnTick <= 0) {
         e.psnTick += 0.5;
         const id = G.skills[e.psnId] ? e.psnId : S.pblade ? 'pblade' : S.fangdance ? 'fangdance' : null;
-        if (id) hitEnemy(e, e.psnDps * (e.psn || 1) * (tox ? 1 + (0.20 + tox.b.dmg) * (1 + talentEff('toxic')) * e.psnAge : 1), id, false, asExtra(id));
+        if (id) { G.hitFree = true; hitEnemy(e, e.psnDps * (e.psn || 1) * (tox ? 1 + (0.20 + tox.b.dmg) * (1 + talentEff('toxic')) * e.psnAge : 1), id, false, asExtra(id)); G.hitFree = false; }   // 毒傷不佔命中名額
       }
       if (e.psnT <= 0) e.psn = 0;
     }
@@ -355,7 +350,7 @@ CLS_HOOK.assassin = {
         if (e.dead || e.under || a.hit.has(e)) continue;
         if (Math.hypot(e.x - a.x, e.y - a.y) > a.w + e.r + 4) continue;
         a.hit.add(e);
-        asHit(e, BASE_DMG.fangdance, 'fangdance', false, a.extra); asPoison(e, true);
+        if (asHit(e, BASE_DMG.fangdance, 'fangdance', false, a.extra)) asPoison(e, true);
         if (a.pierce <= 0) { a.left = 0; break; }
         a.pierce--;
       }

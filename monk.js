@@ -126,7 +126,9 @@ function mkShoot(ang, kind) {
   const P = G.P, S = G.skills, s = S.qiball;
   const range = MK_QI_RANGE * (1 + s.b.range) * (1 + 0.06 * tl('qi', 'expand'));
   if (kind === 'beam') {
+    G.hitFree = true;   // 貫穿到底：線上的敵人全部打到
     const hit = mkLine(P.x, P.y - 20, ang, range * 1.3, 40, BASE_DMG.qiball * 3 * (1 + S.qicannon.b.dmg), 'qiball', mkExtra('qiball'));
+    G.hitFree = false;
     for (const o of hit) mkVuln(o, 0.03 * tl('qi', 'specB2'));
     G.mkbeams.push({ x: P.x, y: P.y - 20, ang, len: range * 1.3, t: 0, dur: 0.3 });
     SFX.play('beam'); shake(2);
@@ -275,19 +277,16 @@ CLS_HOOK.monk = {
     }
     // ---- 通用輔助技 ----
     if ((s = S.aegis)) {
-      s.cd -= dt;
       const v = AEGIS_BASE + s.b.shield;
       if (s.cd <= 0 && P.extraShield < v) { P.extraShield = v; s.cd = cooldown('aegis'); SFX.play('holy'); addRing(P.x, P.y, 14, 64, 0.45, '#ffc86a', 7, true); addParts(P.x, P.y - 20, 10, '#ffe8b8', 180, 0.5, 4); }
     }
     if ((s = S.breath)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.hp < st.maxHp * 0.92) {
         const v = st.maxHp * (BREATH_BASE + s.b.heal); mkHeal(v); s.cd = cooldown('breath'); SFX.play('heal');
         G.nums.push({ x: P.x, y: P.y - 70, text: '+' + Math.round(v), t: 0, own: true }); addRing(P.x, P.y, 10, 50, 0.5, '#8fe08a', 6, true); addParts(P.x, P.y - 10, 12, '#b8f2a8', 140, 0.7, 4);
       }
     }
     if ((s = S.daunt)) {
-      s.cd -= dt;
       if (s.cd <= 0) {
         const r = 160 * st.area * (1 + s.b.area); let any = false;
         for (const o of G.enemies) { if (o.dead || Math.hypot(o.x - P.x, o.y - P.y) > r + o.r) continue; stunEnemy(o, DAUNT_STUN); o.vuln = Math.max(o.vulnT > 0 && o.vuln ? o.vuln : 0, DAUNT_VULN + s.b.vuln); o.vulnT = 4; any = true; }
@@ -295,7 +294,6 @@ CLS_HOOK.monk = {
       }
     }
     if ((s = S.stride)) {
-      s.cd -= dt;
       if (s.cd <= 0 && P.moving) { G.buffs.gale = Math.max(G.buffs.gale, 3 + s.b.dur); s.cd = cooldown('stride'); SFX.play('dash'); addParts(P.x, P.y, 10, '#ffd8a0', 220, 0.4, 4); recalc(); }
     }
   },
@@ -304,7 +302,7 @@ CLS_HOOK.monk = {
     // 百裂：每 8 秒進入 2 秒的爆發
     if (S.hundred) {
       if (G.mkBurstT > 0) { if ((G.mkBurstT -= dt) <= 0) { G.mkBurstT = 0; recalc(); } }
-      else if ((G.mkBurstCd -= dt) <= 0) { G.mkBurstCd = 8; G.mkBurstT = (2 + S.hundred.b.dur) * (1 + talentEff('hundred')); recalc(); addRing(P.x, P.y, 14, 70, 0.4, '#ff7a4a', 6, true); G.nums.push({ x: P.x, y: P.y - 80, text: '百裂', color: '#ff9a6a', t: 0, loot: true }); }
+      if ((G.mkBurstCd -= dt) <= 0) { G.mkBurstCd = 8; G.mkBurstT = (2 + S.hundred.b.dur) * (1 + talentEff('hundred')); recalc(); addRing(P.x, P.y, 14, 70, 0.4, '#ff7a4a', 6, true); G.nums.push({ x: P.x, y: P.y - 80, text: '百裂', color: '#ff9a6a', t: 0, loot: true }); }
     }
     // 熱身：連續出拳 3 秒後攻擊速度 +15%，停手 2 秒歸零
     if (hasUlt('comboM')) {
@@ -336,7 +334,7 @@ CLS_HOOK.monk = {
       b.x += Math.cos(b.ang) * sp; b.y += Math.sin(b.ang) * sp; b.left -= sp;
       for (const o of G.enemies) {
         if (o.dead || o.under || b.hit.has(o) || Math.hypot(o.x - b.x, o.y - 14 - b.y) > b.r + o.r) continue;
-        b.hit.add(o); hitEnemy(o, b.dmg, 'qiball', false, mkExtra('qiball')); mkVuln(o, 0.03 * tl('qi', 'specB2'));
+        b.hit.add(o); G.hitFree = b.big; hitEnemy(o, b.dmg, 'qiball', false, mkExtra('qiball')); G.hitFree = false; mkVuln(o, 0.03 * tl('qi', 'specB2'));
         if (S.qiM) {
           const r = 50 * st.area * (1 + S.qiM.b.area) * (b.big ? 1.5 : 1);
           for (const q of G.enemies) {
