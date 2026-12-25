@@ -6185,7 +6185,7 @@ function drawCombatEffects(P){for (const f of G.fx) {ctx.effectFrame=Math.min(11
 const RUN_FIELDS = ['afxReborn', 'spReborn', 'reborn', 'fzGold', 't', 't0', 'kills', 'tal', 'perm', 'rerolls', 'branchGot', 'banishes', 'dmgTotal', 'dmgB', 'dmgBi', 'bossT', 'lastHeal',
   'gear', 'loot', 'got', 'pet', 'gold', 'items', 'chestOpens', 'buffs', 'windKills', 'whirlHits', 'skills', 'passives', 'pending',
   'spawnT', 'eliteNext', 'scheduleIdx', 'bossOut', 'diff', 'sign', 'starT', 'starN', 'starGems', 'starUsed', 'gems', 'drops', 'golds', 'chests', 'frostT', 'lsT', 'lsLeft', 'hazardT'];
-const RUN_HERO = ['x', 'y', 'facing', 'dirX', 'dirY', 'level', 'exp', 'hp', 'shield', 'extraShield', 'job', 'charged', 'willT', 'lastCounter'];
+const RUN_HERO = ['x', 'y', 'facing', 'dirX', 'dirY', 'level', 'exp', 'hp', 'shield', 'extraShield', 'shell', 'job', 'charged', 'willT', 'lastCounter'];
 function snapshotRun() {
   const P = G.P, r1 = v => Math.round(v * 10) / 10;
   const s = { v: 1, at: Date.now(), stage: G.stage || 0, P: {}, attrs: P.attrs, dead: P.dead, won: G.won };
@@ -6287,7 +6287,7 @@ const STARS = {
   milkyway: { name: '銀河', glyph: '河', group: 's', color: '#5a6ab8', base: 0.40, step: 0.10, text: v => `拾取範圍 +${pct(v)}；每撿 60 顆經驗，放出一道星河打周圍所有敵人`, short: v => '+' + pct(v),
     trial: { goal: 'gems', n: 120, text: '3 分鐘內撿到 120 顆經驗', ground: 'ground_star_milkyway.webp', base: '#3c4658' },
     pts: [[5, 86], [24, 66], [40, 56], [56, 42], [76, 30], [95, 12], [30, 44], [66, 56]], lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5]], big: 3 },
-  pleiades: { name: '昴宿星團', glyph: '昴', group: 's', color: '#4a9ad0', base: 5, step: 2, text: v => `七顆小星繞著你轉，碰到的敵人受到 ${v} 點傷害`, short: v => v + ' 傷害',
+  pleiades: { name: '昴宿星團', glyph: '昴', group: 's', color: '#4a9ad0', base: 3, step: 1, text: v => `七顆小星繞著你轉，碰到的敵人受到 ${v} 點傷害`, short: v => v + ' 傷害',
     trial: { goal: 'move', still: 6, text: '不能停下腳步：站著不動累計超過 6 秒就失敗，撐滿 3 分鐘', ground: 'ground_star_pleiades.webp', base: '#2f4a4a' },
     pts: [[30, 40], [45, 28], [60, 34], [56, 52], [40, 56], [72, 56], [82, 72]], lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0], [3, 5], [5, 6]], big: 3 },
   sirius: { name: '天狼星', glyph: '狼', group: 's', color: '#2f8a8a', base: 0.50, step: 0.25, text: v => `出戰寵物的加成 +${pct(v)}（沒帶寵物就沒有效果）`, short: v => '+' + pct(v),
@@ -6363,7 +6363,7 @@ function starAfterHit(e, d) {
   if (id === 'gemini' && Math.random() < starVal()) {
     const x = d.v * 0.5; e.hp -= x; G.dmgTotal += x; G.skills.basic.dealt += x;
     G.nums.push({ x: e.x + rand(-10, 10), y: e.y - e.h * 0.95, v: Math.round(x), t: 0 });
-  } else if (id === 'scorpio') { e.psn = (e.psn || 0) + d.v * starVal(); e.psnN = 6; }
+  } else if (id === 'scorpio') { e.starPsn = (e.starPsn || 0) + d.v * starVal(); e.starPsnN = 6; }
 }
 function starHurtMult() {
   if (!G.sign) return 1;
@@ -6415,8 +6415,8 @@ function starTick(dt) {
     if (G.starT >= 0.5) {
       G.starT -= 0.5;
       for (const e of [...G.enemies]) {
-        if (e.dead || !e.psn || !e.psnN) continue;
-        const x = e.psn / e.psnN; e.psn -= x; e.psnN--; e.hp -= x; G.dmgTotal += x; G.skills.basic.dealt += x;
+        if (e.dead || !e.starPsn || !e.starPsnN) continue;
+        const x = e.starPsn / e.starPsnN; e.starPsn -= x; e.starPsnN--; e.hp -= x; G.dmgTotal += x; G.skills.basic.dealt += x;
         if (e.hp <= 0) killEnemy(e, true);
       }
     }
@@ -13699,6 +13699,9 @@ function begin(request){
     // Only replace cached bonuses if migration removed an incompatible hand item.
     if(run.rebuildGear){
       const gear=gearBonus();
+      // 天狼星的加成直接加在裝備裡，重算時要補回來。
+      const pet=run.sign?.id==='sirius'&&SAVE.pets?.[run.pet]&&PETS[run.pet];
+      if(pet)gear.stats[pet.stat]=(gear.stats[pet.stat]||0)+petValue(run.pet)*starValue('sirius',run.sign.tier);
       const attrs=Object.fromEntries(Object.keys(BASE_ATTRS).map(k=>[k,jobBaseAttr(k)+(SAVE.alloc[k]||0)+(gear.attrs[k]||0)]));
       restoreRun({...run,gear,attrs});
     }else restoreRun(run);
@@ -13967,7 +13970,7 @@ if(typeof module!=='undefined' && module.exports){
     buildMap();
     return {cells:Object.fromEntries(mapCells),size:MAP_CELL,props:MAP_PROPS,decals:MAP_DECALS};
   },catalog:{statFormat:STATS,rankPower:RANK_POWER,rollRange:[ROLL_MIN,ROLL_MAX,FINE_ROLL],sets:SAINT_SET,pieces:SAINT_BASES.map(b=>[b.id,b.name,b.cls]),classGear:CLASS_GEAR,twoHand:TWO_HAND,offhandAtk:OFFHAND_ATK,tips:weaponTips,grips:weaponGrips,weaponTypes:WEAPON_TYPE,skillArt:Object.fromEntries(Object.entries(CLS_ORDER).map(([key,order])=>[key,order.saint.map(id=>({id,name:SKILLS[id].name,slot:artSlot(order,id,true),icon:SKILLS[id].icon,role:SKILLS[id].role}))])),stages:STAGES,encounters:STAGES.map(encounterPages),lootPages:STAGES.map(lootPages),
-    petSources:Object.fromEntries(Object.entries(PETS).map(([key,p])=>[key,[p.fromName,!!ENEMIES[p.from]?.rank,PET_EVO_BASE.map((_,e)=>PET_AFF.map((_,i)=>statText(p.stat,p.per*petMult(e,i+1))))]])),
+    petSources:Object.fromEntries(Object.entries(PETS).map(([key,p])=>[key,[p.fromName,!!ENEMIES[p.from]?.rank,PET_EVO_BASE.map((_,e)=>PET_AFF.map((_,i)=>statText(p.stat,p.per*petMult(e,i+1)))),PET_EVO_NAMES[key]]])),
     cardSources:Object.fromEntries(Object.entries(CARDS).map(([key,c])=>[key,[ENEMIES[key]?.name,c.boss?'10%':c.mini?'5%':'0.02% · 精英 2%',STAGES.find(s=>s.mobs.some(m=>m[1]===key)||s.minis.some(m=>m[2]===key)||s.boss[1]===key)?.name,fxLines(c.fx).join(' · ')]])),difficulty:DIFF,rewards:DIFF_TIERS,permanent:Object.fromEntries(Object.entries(PERM).map(([k,v])=>[k,{name:v.name,per:v.per,totals:Array.from({length:11},(_,i)=>v.total(i))}])),rates:PERM_RATE,cost:PERM_COST,dropFrom:PERM_DROP_FROM,starLevel:STAR_LEVEL,stars:Object.fromEntries(STAR_IDS.map(id=>{
     const d=STARS[id];return [id,{name:d.name,desc:d.soon||d.text(starValue(id,0)),trial:d.trial?.text||'',tiers:d.soon?[]:[0,1,2,3,4].map(i=>d.short(starValue(id,i)))}]
   })),bases:Object.fromEntries(Object.entries(BASE_BY_ID).map(([id,b])=>[id,{stat:b.stat,trait:b.trait||"",extra:b.extra||"",attack:b.apower||1,power:b.power||1,cls:b.cls||"",saint:!!b.job3}])),jobs:CLASS_DEF,trees:ADV_BRANCHES,affixes:Object.fromEntries(Object.entries(AFFIX).map(([k,v])=>[k,{...v,desc:v.text(v.v[0]),template:v.text(0.1234567).replace("12.3%","@%").replace("0.1234567","@")}])),cards:CARD_SP,fusions:FUSE}};
