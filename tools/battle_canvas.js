@@ -72,7 +72,7 @@ class BattleCanvas {
     const style=width?this.strokeStyle:this.fillStyle;
     this.output.push(['path',this.m,this.globalAlpha,style,width,path.slice(),this.dash[0]||0,this.shadowBlur,this.shadowColor,this.lineCap==="round"]);
   }
-  stroke(){for(const p of this.paths)this.paint(p,this.lineWidth)}
+  stroke(){if(domainRing){domainRing=false;return}for(const p of this.paths)this.paint(p,this.lineWidth)}
   fill(){for(const p of this.paths)this.paint(p,0)}
   strokeText(t,x,y){this.output.push(['text',x,y,String(t),this.strokeStyle,this.lineWidth,this.globalAlpha,parseInt(this.font.match(/\d+px/)[0])])}
   fillText(t,x,y){this.output.push(['text',x,y,String(t),this.fillStyle,0,this.globalAlpha,parseInt(this.font.match(/\d+px/)[0])])}
@@ -81,10 +81,128 @@ class BattleCanvas {
   // Crop one 192px frame from the approved 4-by-3 atlas.
   canyon(...args){this.stageFrame('canyon_',...args);}
   bearTrap(x,y,frame){
-    this.output.push(['image',this.m,this.globalAlpha,'fx_thief_0.webp',[x-43,y-52,86,86],null,0,'',4,frame]);
+    // Frames 0-4 set the trap, later ones snap it shut.
+    const shut=frame>=6;
+    stand('trap',x,y+18,shut?54:44*Math.min(1,.5+frame/8),{floor:!shut,alpha:shut?(12-frame)/4:1,slot:4});
   }
   skillFrame(file,slot,x,y,size,frame=Math.floor(G.t*18)%12){
+    if(slot===16)return openField(this.m,x,y,size/2.45,this.globalAlpha);
+    if(this.flying(file,slot,x,y,size))return;
+    if(this.single(file,slot,[x-size/2,y-size/2,size,size]))return;
     this.output.push(['image',this.m,this.globalAlpha,file,[x-size/2,y-size/2,size,size],null,0,'',slot,frame]);
+  }
+  // One flying weapon from assets/fields/weapons.png, its tip toward local +x.
+  // trail: 0 none, 1 bits behind it, 2 bits along the arc of a spinning weapon.
+  weapon(name,x,y,size,slot=-1,trail=1,turn=0){
+    this.save();this.translate(x,y);
+    if(turn)this.rotate(turn);
+    const m=this.m;
+    // Faces and hooks stay upright when flying left; a mirrored canvas already is.
+    if(m[0]<-.01&&m[0]*m[3]>m[1]*m[2]&&UPRIGHT.has(name))this.scale(1,-1);
+    this.output.push(['weapon',this.m,this.globalAlpha,WEAPONS.indexOf(name),size,slot,trail,G.t]);
+    this.restore();
+    return true;
+  }
+  // Redraws a projectile picture as a weapon. x, y is the centre, w the size its caller uses.
+  flying(file,slot,x,y,w,h=w){
+    const down=Math.PI/2,at=list=>list?.find(o=>o.x===this.m[4]&&o.y===this.m[5]);
+    switch(file){
+      case 'fx_wave.webp':return this.weapon('wave',x,y,w*.68,slot);
+      case 'fx_skyblade.webp':{
+        const b=G.skyblades.find(o=>Math.abs(o.x-x)<.01&&o.t>=0),size=w*.55;
+        this.weapon('skysword',x,y+h*.43-size/2+6,size,slot,b?.done?0:1,down);
+        if(b?.done)this.output.push(['bits',b.x,b.y,w*.4,(b.t-SKY_FALL)/.4,WEAPONS.indexOf('skysword')]);
+        return true;
+      }
+      case 'fx_bladesaint_2.webp':return this.weapon('katana',x,y,64,slot);
+      case 'fx_berserker_2.webp':{
+        if(w===68)return this.weapon('axe',x,y,98,slot,2);
+        // Spinning axes: two of them circle the hero at the edge of the move.
+        const r=w*.4,cx=this.m[4],cy=this.m[5];
+        for(const half of [0,Math.PI]){
+          const a=G.t*9+half,tail=[];
+          for(let i=1;i<9;i++)tail.push(cx+Math.cos(a-i*.11)*r*1.1,cy+Math.sin(a-i*.11)*r*.8,i<5?4:3);
+          dots(tail,'#c03848',.9);
+          this.output.push(['weapon',turned(cx+Math.cos(a)*r,cy+Math.sin(a)*r*.75,a+.5),1,WEAPONS.indexOf('axe'),92,slot,0,G.t]);
+        }
+        return true;
+      }
+      case 'fx_will.webp':
+        ring(G.P.x,G.P.y-16,48,'#b8c8e0',5,.3);
+        for(let i=0;i<3;i++){const a=G.t*1.6+i*TAU/3;prop('shield',G.P.x+Math.cos(a)*48,G.P.y-16+Math.sin(a)*35,30,{slot})}
+        return true;
+      case 'fx_aura.webp':{
+        const cx=this.m[4],cy=this.m[5],r=w/2;
+        ring(cx,cy,r,'#7cbce4',7,.3,{floor:true});
+        for(let i=0;i<6;i++){const a=i*TAU/6+G.t*.6;prop('flake',cx+Math.cos(a)*r,cy+Math.sin(a)*r*.72,30,{slot,alpha:.95})}
+        return true;
+      }
+      case 'fx_paladin_0.webp':{
+        const cx=this.m[4],cy=this.m[5],k=Math.min(1,this.globalAlpha/.55);
+        prop('holy',cx,cy,w*1.03,{floor:true,alpha:.85*k,slot:G.skills.holyland?12:7});
+        rising(cx,cy,w*.42,9,'#fff0b0',k);
+        return true;
+      }
+      case 'fx_chrono_0.webp':{
+        if(slot===14){const k=Math.floor(G.t*5)%2;return stand('cage',x,y+h*.42,h*(k?.9:.87),{slot}),true}
+        prop('clock',x,y,w/2.45*2.1,{floor:true,alpha:Math.min(.8,this.globalAlpha*1.35),slot});
+        return true;
+      }
+      case 'fx_chrono_2.webp':{
+        const cx=this.m[4],cy=this.m[5],r=w/2.25,list=[];
+        prop('hole',cx,cy+6,r*2*(1+.03*Math.sin(G.t*9)),{floor:true,alpha:.8,slot});
+        for(let i=0;i<14;i++){const a=i*TAU/14+G.t*2.6,d=r*1.25*(1-(G.t*.7+i*.17)%1);list.push(cx+Math.cos(a)*d,cy+Math.sin(a)*d*.6,d>r*.5?4:2)}
+        dots(list,'#a88ce8');
+        return true;
+      }
+      case 'fx_knight_2.webp':return this.weapon('spike',x,y-w*.1,w*1.2,slot,0);
+      case 'fx_paladin_2.webp':{
+        if(w<100)return this.weapon('hammer',x,y,68,slot,2);
+        // The great hammer flies head first instead of tumbling.
+        const b=at(G.plbig),m=this.m;
+        if(b)this.m=[Math.cos(b.ang),Math.sin(b.ang),-Math.sin(b.ang),Math.cos(b.ang),b.x,b.y];
+        this.weapon('bighammer',x,y,118,slot);this.m=m;
+        return true;
+      }
+      case 'fx_pknife.webp':return this.weapon('dagger',x,y,46,slot);
+      case 'fx_monk_1.webp':{
+        const b=at(G.mkballs);
+        if(!b)return this.weapon('orbt',x,y,w*.85,slot,0);
+        if(!tints.has(b))tints.set(b,++tint%2);
+        return this.weapon(b.big||tints.get(b)?'orbt':'orbg',0,0,b.big?82:48,slot);
+      }
+      case 'fx_monk_2.webp':return this.weapon('glove',x,y,56,slot,0);
+      case 'fx_arrow.webp':return slot===7?this.weapon('arrow',x,y,46,slot,0):
+        slot===14?this.weapon('wind',x,y,54,slot):w>80?this.weapon('heavy',x,y,88,slot):this.weapon('arrow',x,y,w>60?62:54,slot);
+      case 'fx_thief_2.webp':return this.weapon('hook',x,y,w*1.3,slot,0);
+      case 'fx_thief_1.webp':
+        this.save();this.translate(x,y);this.scale(w/h,1);this.weapon('coin',0,0,30,slot,0);this.restore();
+        return true;
+      case 'fx_fireball.webp':return this.weapon('fire',x,y,62,slot);
+      case 'fx_chrono_1.webp':return slot!==15&&this.weapon('shard2',x,y,slot===4?56:46,slot);
+      case 'fx_necro_1.webp':return slot===4&&this.weapon('spear',x,y,84,slot);
+      case 'fx_warlock_1.webp':return slot!==15&&this.weapon(w<45?'wisp':'wraith',x,y,w<45?36:w>80?92:62,slot);
+      case 'fx_spellblade_1.webp':{
+        this.output.pop(); // the plain arc behind the old picture
+        return this.weapon(at(G.sbwaves)?.kind==='m'?'teal':'crimson',x,y,60,slot);
+      }
+      case 'fx_engineer_1.webp':return slot===4&&this.weapon('grenade',x,y,w>40?38:26,slot,0,G.t*9);
+      case 'fx_engineer_2.webp':return this.weapon('drone',x,y,46,slot,0);
+    }
+    return false;
+  }
+  // One flying object cut from a group picture, turned to face local +x (spikes stay upright).
+  single(file,slot,r){
+    const cut=SINGLES[heroClass()]?.[file]?.[slot];
+    if(!cut)return false;
+    const [from,frame,box,heading,length,stretch]=cut;
+    const w=stretch?r[2]:length,h=stretch?r[3]:length*box[3]/box[2];
+    const cx=r[0]+r[2]/2,cy=r[1]+r[3]/2;
+    this.save();this.translate(cx,cy);
+    if(heading)this.rotate(-heading*Math.PI/180);
+    this.output.push(['image',this.m,this.globalAlpha,file,[-w/2,-h/2,w,h],null,0,'',from,frame,box]);
+    this.restore();
+    return true;
   }
   trialFx(...args){this.stageFrame('starfx_',...args);}
   heart(...args){this.stageFrame('heart_',...args);}
@@ -166,6 +284,7 @@ class BattleCanvas {
   }
   fallingFire(kind,k,size){
     const slot=kind==='meteor'?10:14;
+    return this.weapon('meteor',0,0,kind==='meteor'?98:68,slot,1,Math.atan2(300,-90));
     this.output.push(['image',this.m,1,'fx_meteor.webp',[-size/2,-size/2,size,size],null,0,'',slot,Math.min(11,Math.floor(k*12))]);
   }
   drawImage(im,...r){
@@ -179,12 +298,73 @@ class BattleCanvas {
     }
     const slot=this.layers?.[im.file];
     if(slot!=null && r.length===4){
+      // Sanctuaries share their picture with the paladin's own field; only that one follows the hero.
+      const aegis=im.file==='fx_paladin_0.webp';
+      const own=!aegis||(G.plAegis&&r[2]===G.plAegis.r*2&&this.m[4]===G.P.x&&this.m[5]===G.P.y);
+      if(slot===16&&own){
+        // The swordsman's field also strokes a plain circle right after its picture.
+        domainRing=im.file==='fx_domain.webp';
+        return openField(this.m,0,0,r[2]/(domainRing?2.08:2),this.globalAlpha,aegis?.4:.5);
+      }
+      if(!im.file.startsWith('icon_')&&this.flying(im.file,slot,r[0]+r[2]/2,r[1]+r[3]/2,r[2],r[3]))return;
+      if(this.single(im.file,slot,r))return;
+      // These pictures are already drawn in perspective and animate by themselves,
+      // so spinning or flattening the whole picture makes the ground look tilted.
+      if(FIELDS.has(im.file)){
+        const size=r[2],m=this.m;
+        this.output.push(['image',[1,0,0,1,m[4],m[5]],this.globalAlpha,im.file,[-size/2,-size*.6,size,size],null,0,'',slot===16?7:slot,this.effectFrame??Math.floor(G.t*18)%12]);
+        return;
+      }
       this.output.push(['image',this.m,this.globalAlpha,im.file,r,null,0,'',slot,im.file.startsWith('icon_')?5:(this.effectFrame??Math.floor(G.t*18)%12)]);
       return;
     }
     this.output.push(['image',this.m,this.globalAlpha,im.file,r,this.crop||null,this.shadowBlur,this.shadowColor]);
   }
 }
+// Cells of assets/fields/weapons.png, in order.
+const WEAPONS='wave skysword katana axe spike warhammer hammer bighammer dagger orbt orbg glove arrow heavy wind hook coin fire meteor shard2 spear shard wraith wisp teal crimson bullet grenade drone bomb'.split(' ');
+const UPRIGHT=new Set(['dagger','orbt','orbg','glove','hook','wraith','wisp']);
+// Chi orbs alternate between teal and amber; each keeps its colour while it flies.
+const tints=new WeakMap();
+let tint=0;
+// Projectiles the shared rules draw as plain lines: hide them there and draw the weapon instead.
+function drawWithWeapons(draw){
+  const kept=[],take=(key,test)=>{
+    const all=G[key];
+    if(!all?.some(test))return [];
+    kept.push([key,all]);G[key]=all.filter(o=>!test(o));
+    return all.filter(test);
+  };
+  const bullets=take('enshots',()=>true),shards=take('ncshots',a=>a.kind==='shard'),bombs=take('encarpet',c=>c.t>=0);
+  try{draw()}finally{for(const [key,all] of kept)G[key]=all}
+  for(const b of bullets)ctx.weapon('bullet',b.x,b.y,b.heavy||b.ap?34:28,-1,1,b.ang);
+  for(const a of shards)ctx.weapon('shard',a.x,a.y-18,34,-1,1,a.ang);
+  for(const c of bombs){
+    ctx.save();ctx.globalAlpha=.35;ctx.strokeStyle='#f08a3a';ctx.lineWidth=3;
+    ctx.beginPath();ctx.ellipse(c.x,c.y,c.r,c.r*.72,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+    ctx.weapon('bomb',c.x,c.y-20-(1-c.t/c.dur)*260,56,-1,1,Math.PI/2);
+  }
+  const lp=G.knLeap;
+  if(lp){const k=Math.min(1,lp.t/lp.dur);ctx.weapon('warhammer',lp.x,lp.y-50-(1-k)**2*260,116,15,1,Math.PI/2)}
+}
+// Third-job fields sit on the ground under every enemy: [x, y, radius, how far it has opened, time].
+let fields=[],domainRing=false;
+function openField(m,x,y,r,alpha,full=.5){
+  fields.push(['field',m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5],r,Math.min(1,alpha/full),G.t]);
+}
+const FIELDS=new Set(['nightveil','miasma','berserker_0','bladesaint_0','engineer_0','knight_0','aura','monk_0','necro_0','paladin_0','starfield','thief_0'].map(f=>'fx_'+f+'.webp'));
+// file -> current slot -> [slot, frame, box in the 192px frame, heading in degrees, length on screen, keep the caller's size]
+const ARROW=[1,4,[68,65,68,22],0,46],KNIFE=[15,5,[119,68,49,19],0,34],HOOK=[14,4,[73,115,70,64],0,34],FIST=[14,5,[8,43,76,46],-26,44];
+const SPIKE=[14,5,[82,32,28,56],0,22];
+const SINGLES={
+  ranger:{'fx_arrow.webp':{1:ARROW,7:[7,4,[98,57,22,71],90,13],10:[10,7,[132,87,49,18],0,42],14:[14,6,[25,141,68,25],11,50]}},
+  assassin:{'fx_pknife.webp':{15:KNIFE}},
+  thief:{'fx_thief_2.webp':{1:[1,10,[96,125,47,47],0,30],14:HOOK},'fx_thief_1.webp':{12:[12,8,[111,84,43,38],0,22,true]}},
+  knight:{'fx_knight_2.webp':{7:SPIKE,13:SPIKE,14:SPIKE}},
+  monk:{'fx_monk_2.webp':{1:FIST,10:FIST,14:FIST}},
+  mage:{'fx_iceshard.webp':{11:[11,6,[70,110,27,37],117,20]}},
+  bladesaint:{'fx_bladesaint_2.webp':{7:[7,2,[38,27,101,26],180,44],14:[14,6,[36,116,47,18],10,40]}}
+};
 let ctx;
 // Long-lived fields and projectiles use legacy world coordinates, but the
 // active upgraded cast supplies the texture. Keep boss/terrain artwork intact.
@@ -557,7 +737,15 @@ function drawTrialFx(P){
   }
 }
 function battleDraw(P){
-  const layers=activeLayers();
+  const layers=activeLayers(),cls=heroClass();
+  fields=[];floor=[];domainRing=false;
+  ctx=new BattleCanvas();
+  ctx.layers=layers;
+  drawMoves(cls,layers);
+  const moves=ctx.output,showMoves=hideMoves(cls);
+  try{return drawLayers(P,layers,moves)}finally{showMoves()}
+}
+function drawLayers(P,layers,moves){
   ctx=new BattleCanvas();
   ctx.layers=layers;
   if(G.trial)trialDraw();
@@ -570,7 +758,7 @@ function battleDraw(P){
   const hero=ctx.output; // world-space effects behind the hero
   ctx=new BattleCanvas();
   ctx.layers=layers;
-  drawCombatEffects(P);
+  drawWithWeapons(()=>drawCombatEffects(P));
   if(G.trial)drawTrialFx(P);
   else if(!G.stage)drawMeadow(P);
   if(G.stage===1&&!G.trial)drawCanyon(P);
@@ -578,5 +766,5 @@ function battleDraw(P){
   if(G.stage===3&&!G.trial)drawCanal(P);
   if(G.stage===4&&!G.trial)drawBone(P);
   if(G.stage===5&&!G.trial)drawHeart(P);
-  return {ground,hero,above:groupDamage(ctx.output),flash:G.flash,shake:G.shake};
+  return {ground:fields.concat(floor,ground),hero,above:moves.concat(groupDamage(ctx.output)),flash:G.flash,shake:G.shake};
 }

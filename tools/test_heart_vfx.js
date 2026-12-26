@@ -28,7 +28,8 @@ function check(){
  for(const e of mobs){e.dead=true;e.deadT=.12}
  images()
  function slots(expected){
-  const have=images().map(o=>o[8])
+  const {above,ground,hero}=battleDraw(G.P)
+  const have=[...ground,...hero,...above].map(o=>o[{image:8,cell:6,weapon:5}[o[0]]])
   for(const slot of expected)if(!have.includes(slot))throw Error('missing '+slot)
  }
  begin({profile:{cls:'engineer',jobLv:75},stage:6})

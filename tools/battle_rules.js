@@ -35,7 +35,7 @@ function bundle(){
     function openCards(list,context){cards=list;cardCtx=context;mode='cards'}
     const battleImages=${JSON.stringify(Object.fromEntries(files.map(f=>[f,dimensions(f)])))};
     `,
-    read('tools/battle_canvas'),read('meta'),read('pdpose'),
+    read('tools/battle_canvas'),read('tools/battle_moves'),read('meta'),read('pdpose'),
     read('town').match(/const STAGES = \[[\s\S]*?\n\];/)[0],
     section("const ASSET =", "const images =").replace("function drawDoll(", "function drawEquipmentDoll("),
     section("function expToNext", "const canvas ="),

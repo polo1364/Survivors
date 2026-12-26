@@ -1,6 +1,11 @@
 class_name BattleEffects
 extends Node2D
 ## World-space draw commands from the shared skill, status and boss logic.
+const FieldFxData = preload("res://scripts/field_fx_data.gd")
+const WeaponFxData = preload("res://scripts/weapon_fx_data.gd")
+const WEAPONS = preload("res://assets/fields/weapons.png")
+# Sheets of the "cell" command, in the order used by tools/battle_moves.js.
+const SHEETS = [preload("res://assets/fields/props.png"),preload("res://assets/fields/slashes.png"),preload("res://assets/fields/blasts.png"),preload("res://assets/fields/beams.png"),preload("res://assets/fields/grounds.png")]
 var commands: Array = []
 const CRIT_SIZE := 30
 var crits := []
@@ -9,6 +14,7 @@ var image_cache := {}
 var curse_marks := {}
 var dense := false
 var sheets := {}
+var field_art := {}
 var hero: Player
 var colors := {}
 var gradients := {}
@@ -60,6 +66,8 @@ func tint(style: String, opacity: float) -> Color:
 
 
 func _ready() -> void:
+	# Pictures are stored larger than drawn; mipmaps keep their edges smooth.
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var shader := Shader.new()
 	shader.code = """shader_type canvas_item;
 varying float height;
@@ -79,14 +87,23 @@ func _draw() -> void:
 	crit_layer.queue_redraw()
 	for op in commands:
 		match op[0]:
-			"image","path":
+			"image","path","weapon","cell":
 				var m: Array = op[1]
 				var tx := Transform2D(Vector2(m[0],m[1]),Vector2(m[2],m[3]),Vector2(m[4],m[5]))
 				if is_zero_approx(tx.determinant()): continue
 				draw_set_transform_matrix(tx)
 				if op[0]=="image": image_command(op)
+				elif op[0]=="weapon": weapon_command(op)
+				elif op[0]=="cell":
+					draw_texture_rect_region(SHEETS[int(op[3])],Rect2(op[4][0],op[4][1],op[4][2],op[4][3]),Rect2(op[5][0],op[5][1],op[5][2],op[5][3]),Color(1,1,1,op[2]))
 				else: path_command(op)
 				draw_set_transform(Vector2.ZERO)
+			"field": field_command(op)
+			"ring": ring_command(op)
+			"dots":
+				var shade := tint(op[2],op[3])
+				for i in range(0,op[1].size(),3): draw_rect(Rect2(op[1][i],op[1][i+1],op[1][i+2],op[1][i+2]),shade)
+			"bits": burst(self,Vector2(op[1],op[2]),WeaponFxData.BITS[int(op[5])],op[4],op[3],14)
 			"curse":
 				var stacks := int(op[3])
 				if not curse_marks.has(stacks):
@@ -137,6 +154,92 @@ func draw_crits() -> void:
 		crit_layer.draw_string(font,at,text,HORIZONTAL_ALIGNMENT_LEFT,-1,CRIT_SIZE,Color(1,1,1,alpha))
 
 
+# Expanding ring in three shades that thins out: x, y, radius, flattening, colour, opacity, width, time 0..1.
+func ring_command(op: Array) -> void:
+	var base := tint(op[5],op[6])
+	var band := clampf(op[7]*0.45,1.5,4.0)
+	var shades := [base.lerp(Color(1,1,1,base.a),0.45),base,Color(base.darkened(0.5),base.a)]
+	var count := 1 if dense else 3 if op[8]<0.4 else 2 if op[8]<0.75 else 1
+	var steps := 72 if op[3]>70 else 40
+	for shade in count:
+		var points := PackedVector2Array()
+		var radius: float = op[3]-shade*band
+		if radius<=band: return
+		for i in steps+1:
+			points.append(Vector2(op[1],op[2])+Vector2.from_angle(TAU*i/steps)*Vector2(radius,radius*op[4]))
+		draw_polyline(points,shades[1 if dense else shade],band+0.6,true)
+
+
+# One flying weapon, tip toward local +x, shedding a few square bits.
+func weapon_command(op: Array) -> void:
+	var cell := int(op[3])
+	var size: float = op[4]
+	var alpha: float = op[2]
+	var shades: Array = WeaponFxData.BITS[cell]
+	var step := int(op[7]*20)
+	for i in range(1,0 if op[6]==0 else 3 if dense else 7):
+		var roll := hash(Vector3i(step-i,i,cell))
+		if roll%7<i*0.45: continue
+		var spread := (roll/7%7-3)*size*0.018
+		var spot := Vector2(-size*0.3-i*size*0.13,spread*(1+i*0.3))
+		if op[6]==2: spot = Vector2.from_angle(-i*0.3)*(size*0.44+spread)
+		var edge := 3.0 if i<4 else 2.0
+		draw_rect(Rect2(spot,Vector2(edge,edge)),Color(shades[0 if i<3 else 1 if i<5 else 2],alpha))
+	var full := size*160.0/144.0
+	draw_texture_rect_region(WEAPONS,Rect2(-full/2,-full/2,full,full),Rect2(cell%8*160,cell/8*160,160,160),Color(1,1,1,alpha))
+
+
+# Square bits thrown out where a flying weapon lands. t runs from 0 to 1.
+static func burst(canvas: CanvasItem, pos: Vector2, shades: Array, t: float, radius: float, count: int) -> void:
+	if t<0 or t>=1: return
+	var edge := maxf(1,roundf(3*(1-t)+1))
+	for i in count:
+		var roll := hash(Vector3i(int(pos.x),int(pos.y),i))
+		var dir := Vector2.from_angle(TAU*i/count+roll%100*0.01)
+		var spot := pos+dir*Vector2(1,0.8)*radius*(1-(1-t)*(1-t))*(0.6+roll/100%50*0.01)+Vector2(0,t*t*8)
+		canvas.draw_rect(Rect2(spot,Vector2(edge,edge)),shades[0 if t<0.3 else 1 if t<0.65 else 2])
+
+
+# Ground field: a pixel ring at the real radius with small props standing on it.
+func field_command(op: Array) -> void:
+	if not hero: return
+	var job := hero.job_index
+	if not field_art.has(job): field_art[job] = load("res://assets/fields/%d.png"%job)
+	var art: Texture2D = field_art[job]
+	var center := Vector2(op[1],op[2])
+	var axes := Vector2(op[3],op[3]*0.72)
+	var opened: float = op[4]
+	var time: float = op[5]
+	if opened<=0: return
+	var steps := maxi(2,int(112*opened))
+	var sweep := fposmod(time*3.6,TAU)
+	for line in FieldFxData.LINES[job]:
+		var points := PackedVector2Array()
+		var shades := PackedColorArray()
+		var base := Color(line[1])
+		for i in steps+1:
+			var angle := TAU*opened*i/steps
+			var spot := Vector2(cos(angle),sin(angle))
+			points.append(center+spot*(axes+Vector2.ONE*float(line[0])))
+			shades.append(base.lerp(Color.WHITE,0.3*maxf(0,1-fposmod(sweep-angle,TAU)/0.6)))
+		draw_polyline_colors(points,shades,1.5)
+	var stamp := func(cell: int, pos: Vector2, size: float, foot: bool, rise: float) -> void:
+		if rise<=0: return
+		var rect := Rect2(pos-Vector2(size/2,size*rise if foot else size/2),Vector2(size,size*rise))
+		draw_texture_rect_region(art,rect,Rect2(cell*192,0,192,192*rise))
+	if opened>=0.9:
+		for i in 4:
+			stamp.call(2+i,center+[Vector2.DOWN,Vector2.UP,Vector2.LEFT,Vector2.RIGHT][i]*axes,96,false,1.0)
+			if job in [2,3,11]:
+				stamp.call(6,center+Vector2(0.4*(1 if i%2 else -1),0.917*(1 if i>1 else -1))*axes,96,false,1.0)
+	for i in 4:
+		var side := Vector2(1 if i%2 else -1,1 if i>1 else -1)
+		# Props come out of the ground one after another.
+		var rise := clampf(opened*1.6-i*0.2,0,1)
+		var bob := roundf(2*sin(time*5+i*1.6)) if job in [6,8,12] and rise>=1 else 0.0
+		stamp.call(0 if i in [0,3] else 1,center+side*Vector2(0.75,0.661)*axes+Vector2(0,14+bob),96,true,rise)
+
+
 func image_command(op: Array) -> void:
 	var file: String = op[3]
 	if not image_cache.has(file) and (file!=file.get_file() or (not file.ends_with(".webp") and file!="meadow_fx.png" and not ((file.begins_with("canyon_") or file.begins_with("lung_") or file.begins_with("canal_") or file.begins_with("bone_") or file.begins_with("heart_") or file.begins_with("starfx_")) and file.ends_with(".png")))): return
@@ -146,6 +249,7 @@ func image_command(op: Array) -> void:
 		if not sheets.has(slot): sheets[slot] = SkillFx.sheet(hero.job_index,slot)
 		var r: Array = op[4]
 		var src := Rect2(frame%4*192,frame/4*192,192,192)
+		if op.size()>10: src = Rect2(src.position+Vector2(op[10][0],op[10][1]),Vector2(op[10][2],op[10][3]))
 		draw_texture_rect_region(sheets[slot],Rect2(r[0],r[1],r[2],r[3]),src,Color(1,1,1,op[2]))
 		return
 	if not image_cache.has(file):

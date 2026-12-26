@@ -95,6 +95,8 @@ for(const [i,cls] of Object.keys(catalog.jobs).entries()){
         for(const layer of [s.visuals.ground,s.visuals.hero,s.visuals.above]){
           for(const op of layer){
             if(op[0]==='image')textures.add(require('./test_texture')(cls,op));
+            if(['cell','weapon','ring','dots','field'].includes(op[0]))
+              assert(op.flat().every(v=>typeof v!=='number'||Number.isFinite(v)),op[0]);
             if(op[0]==='image'||op[0]==='path'){
               assert(op[1].every(Number.isFinite)&&Number.isFinite(op[2]));
               const points=op[0]==='image'?op[4]:op[5];

@@ -242,6 +242,7 @@ function attachAudio(frame){
     frame.weapon=weaponType(findItem(SAVE.equipped.weapon)||{base:CLASS_DEF[SAVE.cls]?.starter});
   }
 }
+const BLASTS=new Set(['skysword','warhammer','fire','meteor','grenade'].map(n=>WEAPONS.indexOf(n)));
 function advance(r){
   sounds.clear();
   castAudio.clear();
@@ -319,12 +320,16 @@ function advance(r){
     banner:bannerT>0?bannerText:'',pet:G.pet?G.petPos:null
   };
   // The generic hit layer must not replay an atlas already drawn at its live position.
-  const drawn=new Set();
+  // Flying weapons still show where they hit; those that explode have their own picture.
+  const drawn=new Set(),flown=new Set();
   for(const layer of [state.visuals.ground,state.visuals.hero,state.visuals.above]){
-    for(const op of layer)if(op[0]==='image'&&op.length>=10&&!op[3].startsWith('icon_'))drawn.add(op[8]);
+    for(const op of layer)if(op[0]==='field')drawn.add(16);
+    else if(op[0]==='weapon'){if(op[5]>=0)drawn.add(op[5]);if(!BLASTS.has(op[3]))flown.add(op[5]);}
+    else if(op[0]==='cell'){if(op[6]>=0)drawn.add(op[6]);if(op[3]===1||op[3]===3)flown.add(op[6]);}
+    else if(op[0]==='image'&&op.length>=10&&!op[3].startsWith('icon_'))drawn.add(op[8]);
   }
   const casting=new Set(impacts.filter(f=>f[6]).map(f=>f[5]));
-  state.fx=impacts.filter(f=>f[9]||(!drawn.has(f[5])&&(f[6]||!casting.has(f[5]))));
+  state.fx=impacts.filter(f=>f[9]||(!f[6]&&flown.has(f[5]))||(!drawn.has(f[5])&&(f[6]||!casting.has(f[5]))));
   // A suppressed duplicate cast still drives the player's attack pose.
   if(state.pose==='idle'||state.pose==='move'){
     state.motion=impacts.filter(f=>f[6]&&!f[9]).map(f=>[f[5],f[2]]);

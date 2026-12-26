@@ -30,18 +30,23 @@ function check(){
  const trap=G.thtraps[0]
  trap.t=.5
  function trapFrame(){
-  return Object.values(battleDraw(G.P)).flat().find(o=>o?.[8]===4&&o[3]==='fx_thief_0.webp')?.[9]
+  // The open trap lies on the ground; the sprung one is drawn above and fades.
+  const {ground,above}=battleDraw(G.P),own=o=>o[0]==='cell'&&o[6]===4
+  return {open:ground.filter(own).length,shut:above.filter(own).map(o=>o[2])}
  }
- if(trapFrame()!==4)throw Error('trap did not stay open')
+ let art=trapFrame()
+ if(art.open!==1||art.shut.length)throw Error('trap did not stay open')
  // 旁邊沒有敵人的陷阱不會白白引爆，放一隻打不死的。
  spawnEnemy('mossball',30,50,false)
  G.enemies.at(-1).hp=G.enemies.at(-1).maxHp=1e9
  thTrapGo(trap,null)
  G.enemies=[]
  G.thtraps=[]
- if(trapFrame()!==6)throw Error('missing trap trigger')
+ art=trapFrame()
+ if(art.open||art.shut[0]!==1)throw Error('missing trap trigger')
  G.fx.find(f=>f.ownerKind==='beartrap').t=.24
- if(trapFrame()!==11)throw Error('trap did not close')
+ art=trapFrame()
+ if(art.open||!(art.shut[0]<.5))throw Error('trap did not close')
  return [...ids]
 }
 new Function('module','require',src.replace('module.exports={dispatch,',check.toString()+';module.exports={check,dispatch,'))(mod,require)

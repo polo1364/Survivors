@@ -42,6 +42,26 @@ function observeArt(state,slots){
   }
   for(const layer of [state.visuals.ground,state.visuals.hero,state.visuals.above]){
     for(const op of layer){
+      if(op[0]==='field'){
+        assert(op.length===6&&op.slice(1).every(Number.isFinite)&&op[3]>0&&op[4]>=0&&op[4]<=1);
+        slots.add(16);
+        continue;
+      }
+      if(op[0]==='cell'){
+        assert(op.length===7&&op[1].every(Number.isFinite)&&op[2]>0&&op[2]<=1&&op[3]>=0&&op[3]<5);
+        assert(op[4].every(Number.isFinite)&&op[5].every(Number.isFinite)&&op[5][2]>0&&op[5][3]>0&&op[6]<=16);
+        if(op[6]>=0)slots.add(op[6]);
+        continue;
+      }
+      if(op[0]==='ring'||op[0]==='dots'){
+        assert(op.flat().every(v=>typeof v!=='number'||Number.isFinite(v)));
+        continue;
+      }
+      if(op[0]==='weapon'){
+        assert(op.length===8&&op[1].every(Number.isFinite)&&op[3]>=0&&op[3]<30&&op[4]>0&&op[5]<=16);
+        if(op[5]>=0)slots.add(op[5]);
+        continue;
+      }
       if(op[0]!=='image'||op.length<10||op[3].startsWith('icon_'))continue;
       assert(Number.isInteger(op[8])&&op[8]>=0&&op[8]<=16);
       assert(Number.isInteger(op[9])&&op[9]>=0&&op[9]<12);

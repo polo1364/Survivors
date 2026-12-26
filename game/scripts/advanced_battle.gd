@@ -774,24 +774,15 @@ func draw_hits() -> void:
 		var pos := player.position-Vector2(0,22) if cast else point(o)
 		var size := clampf(o[3],40,460)
 		var age := clampf(o[2],0,1)
-		if cast:
-			var mode: String = SkillFx.info(job,slot).mode
-			var learned: bool = o.size()>9 and o[9]
-			if not learned and mode in ["melee","travel","target"] and player.anim.action=="attack":
-				pos = player.attack_origin(job==0 and slot==7)
-				var release := 5 if player.model.kind=="bow" else 3 if player.model.kind=="gun" else 4
-				var n := HeroMotion.index("attack",player.anim.time)
-				size *= 0.45+0.35*(1.0-absf(n-release)/5.0)
-			else:
-				size *= 0.8
-				if mode=="area" and not learned: pos = player.position
-			if crowded: size *= 0.82
-		elif crowded:
-			size *= 0.73
+		if cast: size *= 0.8*(0.82 if crowded else 1.0)
+		elif crowded: size *= 0.73
 		var alpha := 0.74 if crowded else 0.92
-		# These moves already draw at their actual world position in battleDraw.
-		# Keep the learn preview, but never replay a projectile on the caster or every victim.
-		if (job==0 and slot in [1,2,7,15] or job==9 and slot in [1,7,10,14]) and not (cast and o.size()>9 and o[9]):
+		# Moves draw themselves at their real position (BattleEffects). Only the preview of a freshly
+		# learned skill replays its picture; hits throw a few square bits.
+		if not (cast and o.size()>9 and o[9]):
+			if not cast: BattleEffects.burst(hits,pos,[hue.lerp(Color.WHITE,0.7),hue,hue.darkened(0.45)],age*1.6,28,4 if crowded else 9)
+			elif SkillFx.info(job,slot).mode=="self": BattleEffects.burst(hits,pos,[hue.lerp(Color.WHITE,0.7),hue,hue.darkened(0.45)],age,46,10)
 			continue
-		SkillFx.frame(hits,sheets[slot],hue,age,pos,size,o[4],Color(1,1,1,alpha))
+		# Fields open on the ground by themselves (BattleEffects.field_command).
+		if slot!=16: SkillFx.frame(hits,sheets[slot],hue,age,pos,size,o[4],Color(1,1,1,alpha))
 		SkillFx.particles(hits,pos,hue,age*SkillFx.LIFE,not cast,0.8,2 if crowded else 8)
