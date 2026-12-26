@@ -105,7 +105,7 @@ static func gear_lines(g: Dictionary, base: Dictionary, offhand: bool) -> Array:
 	var rules := Advancement.data
 	var mult: float = (1+0.2*(g.stage-1))*LootData.MULT[g.q]
 	var rank: float = rules.rankPower[int(g.rank)-1]
-	var value: float = rules.statFormat[base.stat].base*base.power*base.attack*rank*mult*g.roll*(1+g.plus*0.05)
+	var value: float = rules.statFormat[base.stat].base*base.power*base.attack*ClassSets.power(g)*rank*mult*g.roll*(1+g.plus*0.05)
 	if offhand and base.stat=="atk": value *= rules.offhandAtk
 	var result := [stat_hint(base.stat,value)]
 	if base.stat=="atk": result.append("每 1 點攻擊力   所有傷害 +0.25%")
@@ -116,7 +116,7 @@ static func gear_lines(g: Dictionary, base: Dictionary, offhand: bool) -> Array:
 		if line.p>=rules.rollRange[2]: roll = " · ★ %d%%"%roundi(line.p*100)
 		if line.k.begins_with("attr:"): result.append(stat_hint(line.k,line.v,roll))
 		else: lines.append([line.k,line.v,roll])
-	if base.trait!="": lines.append([base.trait,rules.statFormat[base.trait].base*0.4*mult*rank," · 特性"])
+	if base.trait!="": lines.append([base.trait,rules.statFormat[base.trait].base*0.4*mult*rank*ClassSets.power(g)," · 特性"])
 	if base.extra!="": lines.append([base.extra,rules.statFormat[base.extra].base*0.6*mult," · 專屬"])
 	for i in lines.size():
 		var hits := floori(float(g.plus)/lines.size())+int(int(g.plus)%lines.size()>i)
@@ -173,6 +173,19 @@ static func gear_hint(b: Button, g: Dictionary, offhand := false) -> void:
 			body.append(" · ".join(pieces))
 			for bonus in rules.sets: body.append(("✓ " if count>=bonus[0] else "")+"%d 件   "%bonus[0]+bonus[2])
 			body.append("第 5、6 關掉落 · 12%")
+		elif base.get("set","")!="":
+			var own := ClassSets.of(g)
+			var stages := {}
+			if own.cls==Advancement.cls(job): stages = ClassSets.worn(save,job)
+			var names := PackedStringArray()
+			for piece in own.pieces:
+				if not stages.has(piece[0]): names.append(b.tr(piece[1]))
+			body.append("◆ "+b.tr(own.name)+" · %d / %d"%[stages.size(),own.pieces.size()])
+			if not names.is_empty(): body.append(b.tr("還沒穿")+" · "+"、".join(names))
+			var factor := ClassSets.strength(stages.values() if not stages.is_empty() else [g.stage],save.job_level(LegacyIds.JOBS[own.cls][0]))
+			for effect: Array in own.effects:
+				body.append(("✓ " if stages.size()>=effect[0] else "")+b.tr("%d 件")%effect[0]+"   "+b.tr(effect[1])+" · "+ClassSets.effect_text(effect,factor))
+			body.append("打越後面的關卡、職業等級越高，套裝效果越強")
 		elif slot in ["武器","盾牌"]:
 			var jobs := PackedStringArray()
 			for rule in rules.classGear.values():

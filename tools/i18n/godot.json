@@ -4986,5 +4986,1121 @@
   "連殺 {0} / {1}": [
     "Multikills {0} / {1}",
     "連続撃破 {0} / {1}"
+  ],
+  "蝕刻等級": [
+    "Etching Level",
+    "刻印レベル"
+  ],
+  "首次通過「%s」！額外獲得金幣 %s、精煉石 %d 顆": [
+    "First clear on %s! Bonus: %s Gold and %d Refining Stones",
+    "「%s」を初クリア！ ボーナス：ゴールド %s、精錬石 %d 個"
+  ],
+  "首次通關獎勵": [
+    "First clear",
+    "初回クリア報酬"
+  ],
+  "已領取": [
+    "Claimed",
+    "受取済み"
+  ],
+  "最高：%s": [
+    "Best: %s",
+    "最高：%s"
+  ],
+  "生存": [
+    "Survival",
+    "生存"
+  ],
+  "收集": [
+    "Collecting",
+    "収集"
+  ],
+  "出戰次數": [
+    "Runs",
+    "出撃回数"
+  ],
+  "★ 最適合這個職業　　☆ 也適合": [
+    "★ Best for this class    ☆ Also good",
+    "★ この職業に最適　　☆ こちらもおすすめ"
+  ],
+  "每升 1 級：屬性點 +2": [
+    "Each level: +2 stat points",
+    "1レベルごと：能力ポイント +2"
+  ],
+  "每升 1 級：天賦點 +1": [
+    "Each level: +1 talent point",
+    "1レベルごと：才能ポイント +1"
+  ],
+  "職業等級滿 75 後開始累積": [
+    "Starts at Class Level 75",
+    "職業レベル75から始まります"
+  ],
+  "每升 1 級：掉落率 +0.25%，金幣與拾取範圍 +0.5%": [
+    "Each level: Drop Rate +0.25%, Gold and Pickup Range +0.5%",
+    "1レベルごと：ドロップ率 +0.25%、ゴールドと拾得範囲 +0.5%"
+  ],
+  "還有 %d 點可以分配": [
+    "%d stat points to spend",
+    "残り %d ポイント"
+  ],
+  "屬性點已全部分配": [
+    "All stat points spent",
+    "能力ポイントは配分済み"
+  ],
+  "職業 %d + 配點 %d + 裝備 %d": [
+    "Class %d + Added %d + Gear %d",
+    "職業 %d + 配分 %d + 装備 %d"
+  ],
+  "花 %d 點": [
+    "Cost %d",
+    "消費 %d"
+  ],
+  "職業等級滿 75 之後，職業經驗會改為累積蝕刻等級。每一級給一點掉落率、金幣和拾取範圍，加成到 100 級為止。之後每升一級領金幣和精煉石，每 10 級再送一件自己選部位的傳說裝備。": [
+    "At Class Level 75, class EXP goes into your Etching Level instead. Each level adds a little Drop Rate, Gold and Pickup Range. The bonuses stop growing at level 100. After that, every level gives Gold and Refining Stones, and every 10 levels gives a Legendary item for a slot you choose.",
+    "職業レベルが75になると、職業経験値は刻印レベルに加わります。1レベルごとにドロップ率、ゴールド、拾得範囲が少しずつ上がり、効果は100レベルまで伸びます。その後は1レベルごとにゴールドと精錬石、10レベルごとに部位を選べる伝説装備を1つもらえます。"
+  ],
+  "加成已滿": [
+    "Bonuses maxed",
+    "効果は上限"
+  ],
+  "下一級：金幣 %s、精煉石 %d": [
+    "Next level: %s Gold, %d Refining Stones",
+    "次のレベル：ゴールド %s、精錬石 %d"
+  ],
+  "傳說裝備：Lv %d": [
+    "Legendary gear: Lv %d",
+    "伝説装備：Lv %d"
+  ],
+  "領取傳說裝備 ×%d": [
+    "Claim Legendary ×%d",
+    "伝説装備を受け取る ×%d"
+  ],
+  "選擇傳說裝備的部位": [
+    "Choose a slot for your Legendary item",
+    "伝説装備の部位を選択"
+  ],
+  "背包滿了，先整理再來領": [
+    "Your bag is full. Make room first",
+    "バッグがいっぱいです。先に整理してください"
+  ],
+  "會拿到這個職業能用的裝備，詞條隨機": [
+    "Always fits this class. Stats are random",
+    "この職業で使える装備です。追加効果はランダム"
+  ],
+  "已放進背包": [
+    "Added to your bag",
+    "バッグに入れました"
+  ],
+  "蝕刻升級獎勵：金幣 %s、精煉石 %d 顆": [
+    "Etching reward: %s Gold, %d Refining Stones",
+    "刻印レベル報酬：ゴールド %s、精錬石 %d個"
+  ],
+  "傳說裝備 %d 件，到數值頁領取": [
+    "%d Legendary to claim on Stats",
+    "伝説装備 %d個（ステータスで受け取り）"
+  ],
+  "獅心套裝": [
+    "Lionheart Set",
+    "獅子心セット"
+  ],
+  "獅心劍": [
+    "Lionheart Sword",
+    "獅子心の剣"
+  ],
+  "獅心盾": [
+    "Lionheart Shield",
+    "獅子心の盾"
+  ],
+  "獅心冠": [
+    "Lionheart Crown",
+    "獅子心の冠"
+  ],
+  "獅心護目鏡": [
+    "Lionheart Goggles",
+    "獅子心のゴーグル"
+  ],
+  "獅心面甲": [
+    "Lionheart Faceguard",
+    "獅子心の面甲"
+  ],
+  "獅心鎧": [
+    "Lionheart Plate",
+    "獅子心の鎧"
+  ],
+  "獅心披風": [
+    "Lionheart Cloak",
+    "獅子心のマント"
+  ],
+  "獅心戰靴": [
+    "Lionheart Greaves",
+    "獅子心の戦靴"
+  ],
+  "獅心臂環": [
+    "Lionheart Armlet",
+    "獅子心の腕輪"
+  ],
+  "獅心勳章": [
+    "Lionheart Medal",
+    "獅子心の勲章"
+  ],
+  "霜月套裝": [
+    "Frostmoon Set",
+    "霜月セット"
+  ],
+  "霜月太刀": [
+    "Frostmoon Blade",
+    "霜月の太刀"
+  ],
+  "霜月額帶": [
+    "Frostmoon Headband",
+    "霜月の鉢巻"
+  ],
+  "霜月髮飾": [
+    "Frostmoon Hairpin",
+    "霜月の髪飾り"
+  ],
+  "霜月面罩": [
+    "Frostmoon Mask",
+    "霜月の覆面"
+  ],
+  "霜月武服": [
+    "Frostmoon Garb",
+    "霜月の武服"
+  ],
+  "霜月斗篷": [
+    "Frostmoon Cape",
+    "霜月の外套"
+  ],
+  "霜月輕靴": [
+    "Frostmoon Boots",
+    "霜月の軽靴"
+  ],
+  "霜月手環": [
+    "Frostmoon Bracelet",
+    "霜月のブレスレット"
+  ],
+  "霜月戒指": [
+    "Frostmoon Ring",
+    "霜月の指輪"
+  ],
+  "獅子之力": [
+    "Lion's Might",
+    "獅子の力"
+  ],
+  "王者氣勢": [
+    "King's Presence",
+    "王者の気迫"
+  ],
+  "獅王劍影": [
+    "Lion King's Blade",
+    "獅子王の剣影"
+  ],
+  "月下疾步": [
+    "Moonlit Haste",
+    "月下の疾走"
+  ],
+  "冷月無聲": [
+    "Silent Moon",
+    "静寂の冷月"
+  ],
+  "霜月斬": [
+    "Frostmoon Slash",
+    "霜月斬"
+  ],
+  "所有傷害 +{0}%": [
+    "All damage +{0}%",
+    "全ダメージ +{0}%"
+  ],
+  "技能範圍 +{0}%、爆擊率 +{1}%": [
+    "Skill area +{0}%, crit chance +{1}%",
+    "スキル範囲 +{0}%、クリティカル率 +{1}%"
+  ],
+  "每施放 8 次技能，劍影橫掃身邊所有敵人，造成普攻 {0}% 的傷害": [
+    "Every 8 skill casts, a blade sweeps all nearby enemies for {0}% of basic attack damage",
+    "スキルを8回使うたび、剣影が周囲の敵すべてに通常攻撃の{0}%のダメージ"
+  ],
+  "攻擊速度 +{0}%": [
+    "Attack speed +{0}%",
+    "攻撃速度 +{0}%"
+  ],
+  "職業特性疊滿攻擊速度時，爆擊傷害 +{0}%": [
+    "While your class trait is at full attack speed stacks, crit damage +{0}%",
+    "職業特性の攻撃速度が最大のとき、クリティカルダメージ +{0}%"
+  ],
+  "每命中 15 次，斬出一道貫穿全場的月光，造成普攻 {0}% 的傷害": [
+    "Every 15 hits, a moonlight slash cuts across the field for {0}% of basic attack damage",
+    "15回命中するたび、戦場を貫く月光が通常攻撃の{0}%のダメージ"
+  ],
+  "%d 件": [
+    "%d pieces",
+    "%d個"
+  ],
+  "打越後面的關卡、職業等級越高，套裝效果越強": [
+    "Set effects grow with stage and class level",
+    "ステージと職業レベルが高いほどセット効果が強くなる"
+  ],
+  "還沒穿": [
+    "Not worn",
+    "未装備"
+  ],
+  "擲到": [
+    "roll",
+    "ロール"
+  ],
+  "山之硬殼": [
+    "Mountain Shell",
+    "山の殻"
+  ],
+  "以石還石": [
+    "Stone for Stone",
+    "石返し"
+  ],
+  "磐石震波": [
+    "Bedrock Shockwave",
+    "磐石の震波"
+  ],
+  "晨光護佑": [
+    "Dawn's Blessing",
+    "暁の加護"
+  ],
+  "破曉之怒": [
+    "Wrath of Dawn",
+    "夜明けの怒り"
+  ],
+  "晨曦重生": [
+    "Daybreak Renewal",
+    "暁光の再生"
+  ],
+  "狼之體魄": [
+    "Wolf's Vigor",
+    "狼の体躯"
+  ],
+  "嗜血本能": [
+    "Bloodlust Instinct",
+    "血の本能"
+  ],
+  "血狼狂怒": [
+    "Bloodwolf Fury",
+    "血狼の狂怒"
+  ],
+  "虎步生風": [
+    "Tiger Step",
+    "虎の疾歩"
+  ],
+  "連環虎擊": [
+    "Tiger Combo",
+    "虎の連撃"
+  ],
+  "雷虎一擊": [
+    "Thunder Tiger Strike",
+    "雷虎の一撃"
+  ],
+  "防禦 +{0}%": [
+    "DEF +{0}%",
+    "防御 +{0}%"
+  ],
+  "反彈傷害 +{0}%": [
+    "Reflected damage +{0}%",
+    "反射ダメージ +{0}%"
+  ],
+  "每受傷 6 次，放出震波，造成最大生命 {0}% 的傷害": [
+    "Every 6 times you are hit, a shockwave deals {0}% of your max HP",
+    "6回被弾するたび、震波が最大HPの{0}%のダメージ"
+  ],
+  "護盾 +{0}%": [
+    "Shield +{0}%",
+    "シールド +{0}%"
+  ],
+  "身上有護盾時，所有傷害 +{0}%": [
+    "All damage +{0}% while shielded",
+    "シールドがある間、全ダメージ +{0}%"
+  ],
+  "每 4 秒放出聖光，對周圍造成普攻 {0}% 的傷害；護盾被打破時立刻回復 {1}% 的護盾，冷卻 20 秒": [
+    "Every 4s, a burst of holy light deals {0}% of basic attack damage around you; when your shield breaks, instantly restore {1}% of it (20s cooldown)",
+    "4秒ごとに聖なる光を放ち、周囲に通常攻撃の{0}%のダメージ。シールドが壊れた時、すぐに{1}%回復（クールダウン20秒）"
+  ],
+  "最大生命 +{0}%": [
+    "Max HP +{0}%",
+    "最大HP +{0}%"
+  ],
+  "所有傷害 +{0}%；生命低於一半時，吸血 +{1}%": [
+    "All damage +{0}%; lifesteal +{1}% while below half HP",
+    "全ダメージ +{0}%。HPが半分未満の間、吸血 +{1}%"
+  ],
+  "每擊殺 20 隻敵人，或生命低於 40% 時，狂怒 8 秒，傷害 +{0}%，冷卻 16 秒": [
+    "After every 20 kills, or below 40% HP, enter a fury for 8s: damage +{0}% (16s cooldown)",
+    "敵を20体倒すたび、またはHPが40%未満になると8秒間狂怒、ダメージ +{0}%（クールダウン16秒）"
+  ],
+  "護盾 +{0}%、所有傷害 +{1}%": [
+    "Shield +{0}%, all damage +{1}%",
+    "シールド +{0}%、全ダメージ +{1}%"
+  ],
+  "最大生命 +{0}%、所有傷害 +{1}%": [
+    "Max HP +{0}%, all damage +{1}%",
+    "最大HP +{0}%、全ダメージ +{1}%"
+  ],
+  "每 {0} 秒，畫面上所有被詛咒的敵人立刻受到「剩餘詛咒傷害總和」的 {1}%（詛咒不會因此消失）": [
+    "Every {0}s, all cursed enemies on screen instantly take {1}% of their total remaining curse damage (the curse is not consumed)",
+    "{0}秒ごとに、画面上の呪われた敵すべてが残りの呪いダメージ合計の{1}%を即座に受ける（呪いは消えない）"
+  ],
+  "連續命中會提高傷害，最多 +{0}%，2 秒沒命中就重來": [
+    "Consecutive hits raise damage up to +{0}%; resets after 2s without a hit",
+    "連続命中でダメージ上昇、最大 +{0}%（2秒命中しないと戻る）"
+  ],
+  "每命中 30 次，下一招範圍 +{0}%、傷害 +{1}%": [
+    "Every 30 hits, your next skill gains area +{0}% and damage +{1}%",
+    "30回命中するたび、次のスキルの範囲 +{0}%、ダメージ +{1}%"
+  ],
+  "磐石長槍": [
+    "Bedrock Lance",
+    "磐石の長槍"
+  ],
+  "磐石巨盾": [
+    "Bedrock Greatshield",
+    "磐石の大盾"
+  ],
+  "磐石盔": [
+    "Bedrock Helm",
+    "磐石の兜"
+  ],
+  "磐石目鏡": [
+    "Bedrock Goggles",
+    "磐石のゴーグル"
+  ],
+  "磐石面甲": [
+    "Bedrock Faceguard",
+    "磐石の面甲"
+  ],
+  "磐石重鎧": [
+    "Bedrock Mail",
+    "磐石の重鎧"
+  ],
+  "磐石披風": [
+    "Bedrock Cape",
+    "磐石のマント"
+  ],
+  "磐石鐵靴": [
+    "Bedrock Greaves",
+    "磐石の鉄靴"
+  ],
+  "磐石護符": [
+    "Bedrock Amulet",
+    "磐石の護符"
+  ],
+  "磐石戒指": [
+    "Bedrock Ring",
+    "磐石の指輪"
+  ],
+  "晨曦戰錘": [
+    "Daybreak Hammer",
+    "暁光の戦鎚"
+  ],
+  "晨曦聖盾": [
+    "Daybreak Shield",
+    "暁光の聖盾"
+  ],
+  "晨曦頭冠": [
+    "Daybreak Hood",
+    "暁光の頭巾"
+  ],
+  "晨曦單鏡": [
+    "Daybreak Monocle",
+    "暁光の片眼鏡"
+  ],
+  "晨曦面紗": [
+    "Daybreak Veil",
+    "暁光の面紗"
+  ],
+  "晨曦聖衣": [
+    "Daybreak Vestment",
+    "暁光の聖衣"
+  ],
+  "晨曦披肩": [
+    "Daybreak Mantle",
+    "暁光の肩掛け"
+  ],
+  "晨曦長靴": [
+    "Daybreak Boots",
+    "暁光の長靴"
+  ],
+  "晨曦聖徽": [
+    "Daybreak Emblem",
+    "暁光の聖徽"
+  ],
+  "晨曦項鍊": [
+    "Daybreak Necklace",
+    "暁光の首飾り"
+  ],
+  "血狼戰斧": [
+    "Bloodwolf Axe",
+    "血狼の戦斧"
+  ],
+  "血狼頭帶": [
+    "Bloodwolf Headband",
+    "血狼の鉢巻"
+  ],
+  "血狼眼罩": [
+    "Bloodwolf Eyepatch",
+    "血狼の眼帯"
+  ],
+  "血狼獠牙": [
+    "Bloodwolf Fangs",
+    "血狼の牙"
+  ],
+  "血狼皮甲": [
+    "Bloodwolf Hide",
+    "血狼の革鎧"
+  ],
+  "血狼毛披風": [
+    "Bloodwolf Fur Cloak",
+    "血狼の毛皮マント"
+  ],
+  "血狼獵靴": [
+    "Bloodwolf Boots",
+    "血狼の狩靴"
+  ],
+  "血狼牙鍊": [
+    "Bloodwolf Necklace",
+    "血狼の牙の首飾り"
+  ],
+  "血狼血玉": [
+    "Bloodwolf Jade",
+    "血狼の血玉"
+  ],
+  "雷虎拳套": [
+    "Thunder Tiger Knuckles",
+    "雷虎の拳甲"
+  ],
+  "雷虎額帶": [
+    "Thunder Tiger Headband",
+    "雷虎の鉢巻"
+  ],
+  "雷虎目飾": [
+    "Thunder Tiger Eyepiece",
+    "雷虎の目飾り"
+  ],
+  "雷虎面具": [
+    "Thunder Tiger Mask",
+    "雷虎の仮面"
+  ],
+  "雷虎武服": [
+    "Thunder Tiger Garb",
+    "雷虎の武服"
+  ],
+  "雷虎圍巾": [
+    "Thunder Tiger Scarf",
+    "雷虎の襟巻"
+  ],
+  "雷虎輕靴": [
+    "Thunder Tiger Boots",
+    "雷虎の軽靴"
+  ],
+  "雷虎護符": [
+    "Thunder Tiger Charm",
+    "雷虎の護符"
+  ],
+  "雷虎墜飾": [
+    "Thunder Tiger Pendant",
+    "雷虎のペンダント"
+  ],
+  "磐石套裝": [
+    "Bedrock Set",
+    "磐石セット"
+  ],
+  "晨曦套裝": [
+    "Daybreak Set",
+    "暁光セット"
+  ],
+  "血狼套裝": [
+    "Bloodwolf Set",
+    "血狼セット"
+  ],
+  "雷虎套裝": [
+    "Thunder Tiger Set",
+    "雷虎セット"
+  ],
+  "蛛影殺機": [
+    "Lurking Spider",
+    "忍び寄る影蜘蛛"
+  ],
+  "毒牙初噬": [
+    "First Bite",
+    "毒牙の初撃"
+  ],
+  "蛛影分身": [
+    "Spider Shades",
+    "影蜘蛛の分身"
+  ],
+  "招財金狐": [
+    "Lucky Fox",
+    "招福の金狐"
+  ],
+  "見錢眼開": [
+    "Gold Fever",
+    "金貨の誘惑"
+  ],
+  "金幣雨": [
+    "Gold Rain",
+    "金貨の雨"
+  ],
+  "鷹之銳目": [
+    "Hawk's Eye",
+    "鷹の鋭眼"
+  ],
+  "乘風而行": [
+    "Ride the Wind",
+    "風に乗って"
+  ],
+  "蒼鷹追獵": [
+    "Hawk Hunt",
+    "蒼鷹の追撃"
+  ],
+  "精密齒輪": [
+    "Precision Gears",
+    "精密歯車"
+  ],
+  "高速運轉": [
+    "High Gear",
+    "高速回転"
+  ],
+  "全速過載": [
+    "Full Overdrive",
+    "全速過負荷"
+  ],
+  "爆擊傷害 +{0}%": [
+    "Crit damage +{0}%",
+    "クリティカルダメージ +{0}%"
+  ],
+  "對滿血的敵人傷害 +{0}%": [
+    "Damage to full-HP enemies +{0}%",
+    "HP満タンの敵へのダメージ +{0}%"
+  ],
+  "擊殺時 20% 機率留下影分身，攻擊 3 秒，每下造成普攻 {0}% 的傷害": [
+    "Kills have a 20% chance to leave a shade that attacks for 3s, each hit dealing {0}% of basic attack damage",
+    "撃破時20%の確率で分身を残し3秒間攻撃、1発ごとに通常攻撃の{0}%のダメージ"
+  ],
+  "撿到的金幣 +{0}%": [
+    "Gold picked up +{0}%",
+    "拾うゴールド +{0}%"
+  ],
+  "撿金幣會提高傷害，最多 +{0}%，5 秒沒撿到就重來": [
+    "Picking up Gold raises damage up to +{0}%; resets after 5s without any",
+    "ゴールドを拾うとダメージ上昇、最大 +{0}%（5秒拾わないと戻る）"
+  ],
+  "擊殺時 5% 機率爆出金幣雨，造成普攻 {0}% 的傷害": [
+    "Kills have a 5% chance to burst into a gold rain for {0}% of basic attack damage",
+    "撃破時5%の確率で金貨の雨、通常攻撃の{0}%のダメージ"
+  ],
+  "移動中傷害 +{0}%": [
+    "Damage while moving +{0}%",
+    "移動中のダメージ +{0}%"
+  ],
+  "每攻擊 6 次，多射 3 支追蹤箭，每支造成普攻 {0}% 的傷害": [
+    "Every 6 attacks, fire 3 homing arrows, each dealing {0}% of basic attack damage",
+    "6回攻撃するたび追尾矢を3本発射、1本ごとに通常攻撃の{0}%のダメージ"
+  ],
+  "砲塔和浮游砲傷害 +{0}%": [
+    "Turret and drone damage +{0}%",
+    "タレットとドローンのダメージ +{0}%"
+  ],
+  "砲塔攻擊速度 +{0}%": [
+    "Turret attack speed +{0}%",
+    "タレットの攻撃速度 +{0}%"
+  ],
+  "每 20 秒，砲塔和浮游砲加速 5 秒，攻擊速度 +{0}%": [
+    "Every 20s, turrets and drones speed up for 5s: attack speed +{0}%",
+    "20秒ごとにタレットとドローンが5秒間加速、攻撃速度 +{0}%"
+  ],
+  "影蛛之牙": [
+    "Shadow Spider Fang",
+    "影蜘蛛の牙"
+  ],
+  "影蛛毒刺": [
+    "Shadow Spider Sting",
+    "影蜘蛛の毒針"
+  ],
+  "影蛛兜帽": [
+    "Shadow Spider Hood",
+    "影蜘蛛の頭巾"
+  ],
+  "影蛛之眼": [
+    "Shadow Spider Eye",
+    "影蜘蛛の眼"
+  ],
+  "影蛛面罩": [
+    "Shadow Spider Mask",
+    "影蜘蛛の覆面"
+  ],
+  "影蛛夜衣": [
+    "Shadow Spider Garb",
+    "影蜘蛛の夜衣"
+  ],
+  "影蛛斗篷": [
+    "Shadow Spider Cloak",
+    "影蜘蛛の外套"
+  ],
+  "影蛛軟靴": [
+    "Shadow Spider Boots",
+    "影蜘蛛の軟靴"
+  ],
+  "影蛛手環": [
+    "Shadow Spider Bracelet",
+    "影蜘蛛の腕輪"
+  ],
+  "影蛛墜飾": [
+    "Shadow Spider Pendant",
+    "影蜘蛛のペンダント"
+  ],
+  "金狐鉤刃": [
+    "Golden Fox Hookblade",
+    "金狐の鉤刃"
+  ],
+  "金狐短鐮": [
+    "Golden Fox Sickle",
+    "金狐の短鎌"
+  ],
+  "金狐帽": [
+    "Golden Fox Cap",
+    "金狐の帽子"
+  ],
+  "金狐耳墜": [
+    "Golden Fox Earring",
+    "金狐の耳飾り"
+  ],
+  "金狐草莖": [
+    "Golden Fox Straw",
+    "金狐の草の茎"
+  ],
+  "金狐背心": [
+    "Golden Fox Vest",
+    "金狐のベスト"
+  ],
+  "金狐圍巾": [
+    "Golden Fox Scarf",
+    "金狐の襟巻"
+  ],
+  "金狐快靴": [
+    "Golden Fox Boots",
+    "金狐の快靴"
+  ],
+  "金狐項鍊": [
+    "Golden Fox Necklace",
+    "金狐の首飾り"
+  ],
+  "金狐懷錶": [
+    "Golden Fox Watch",
+    "金狐の懐中時計"
+  ],
+  "蒼鷹長弓": [
+    "Sky Hawk Longbow",
+    "蒼鷹の長弓"
+  ],
+  "蒼鷹羽冠": [
+    "Sky Hawk Crest",
+    "蒼鷹の羽冠"
+  ],
+  "蒼鷹之眼": [
+    "Sky Hawk Eye",
+    "蒼鷹の眼"
+  ],
+  "蒼鷹羽哨": [
+    "Sky Hawk Whistle",
+    "蒼鷹の羽笛"
+  ],
+  "蒼鷹獵裝": [
+    "Sky Hawk Vest",
+    "蒼鷹の狩装"
+  ],
+  "蒼鷹羽披風": [
+    "Sky Hawk Cape",
+    "蒼鷹の羽マント"
+  ],
+  "蒼鷹獵靴": [
+    "Sky Hawk Boots",
+    "蒼鷹の狩靴"
+  ],
+  "蒼鷹墜飾": [
+    "Sky Hawk Pendant",
+    "蒼鷹のペンダント"
+  ],
+  "蒼鷹護符": [
+    "Sky Hawk Charm",
+    "蒼鷹の護符"
+  ],
+  "齒輪手槍": [
+    "Clockwork Pistol",
+    "歯車の拳銃"
+  ],
+  "齒輪頭盔": [
+    "Clockwork Helm",
+    "歯車の兜"
+  ],
+  "齒輪護目鏡": [
+    "Clockwork Goggles",
+    "歯車のゴーグル"
+  ],
+  "齒輪面罩": [
+    "Clockwork Mask",
+    "歯車のマスク"
+  ],
+  "齒輪工裝": [
+    "Clockwork Work Coat",
+    "歯車の作業服"
+  ],
+  "齒輪披肩": [
+    "Clockwork Cape",
+    "歯車の肩掛け"
+  ],
+  "齒輪工靴": [
+    "Clockwork Boots",
+    "歯車の作業靴"
+  ],
+  "齒輪懷錶": [
+    "Clockwork Watch",
+    "歯車の懐中時計"
+  ],
+  "齒輪徽章": [
+    "Clockwork Badge",
+    "歯車の徽章"
+  ],
+  "影蛛套裝": [
+    "Shadow Spider Set",
+    "影蜘蛛セット"
+  ],
+  "金狐套裝": [
+    "Golden Fox Set",
+    "金狐セット"
+  ],
+  "蒼鷹套裝": [
+    "Sky Hawk Set",
+    "蒼鷹セット"
+  ],
+  "齒輪套裝": [
+    "Clockwork Set",
+    "歯車セット"
+  ],
+  "星火燎原": [
+    "Spreading Starfire",
+    "燎原の星火"
+  ],
+  "星界擴張": [
+    "Astral Reach",
+    "星界拡張"
+  ],
+  "隕星天降": [
+    "Falling Star",
+    "隕星落下"
+  ],
+  "光陰似箭": [
+    "Time Flies",
+    "光陰矢の如し"
+  ],
+  "時光侵蝕": [
+    "Erosion of Time",
+    "時の侵食"
+  ],
+  "沙漏停擺": [
+    "Stopped Hourglass",
+    "止まる砂時計"
+  ],
+  "不朽之軀": [
+    "Undying Body",
+    "不朽の身体"
+  ],
+  "亡者號令": [
+    "Command the Dead",
+    "亡者への号令"
+  ],
+  "骨王降臨": [
+    "Bone King Rises",
+    "骸骨王降臨"
+  ],
+  "鴉羽纏身": [
+    "Clinging Feathers",
+    "まとう鴉羽"
+  ],
+  "不祥之兆": [
+    "Ill Omen",
+    "不吉の兆し"
+  ],
+  "夜鴉哀鳴": [
+    "Raven's Wail",
+    "夜鴉の哀歌"
+  ],
+  "雙星輝映": [
+    "Twin Radiance",
+    "双星の輝き"
+  ],
+  "交相輝映": [
+    "Alternating Light",
+    "交わる輝き"
+  ],
+  "雙星爆裂": [
+    "Twin Star Burst",
+    "双星爆裂"
+  ],
+  "魔法傷害 +{0}%": [
+    "Magic damage +{0}%",
+    "魔法ダメージ +{0}%"
+  ],
+  "技能範圍 +{0}%": [
+    "Skill area +{0}%",
+    "スキル範囲 +{0}%"
+  ],
+  "每施放 10 次技能，召喚一顆流星，造成普攻 {0}% 的傷害": [
+    "Every 10 skill casts, call down a meteor for {0}% of basic attack damage",
+    "スキルを10回使うたび流星を落とし、通常攻撃の{0}%のダメージ"
+  ],
+  "吟唱速度 +{0}%": [
+    "Cast speed +{0}%",
+    "詠唱速度 +{0}%"
+  ],
+  "對被緩速或停住的敵人傷害 +{0}%": [
+    "Damage to slowed or stopped enemies +{0}%",
+    "減速中か停止中の敵へのダメージ +{0}%"
+  ],
+  "每 25 秒，讓周圍的敵人停住 2 秒，並造成普攻 {0}% 的傷害": [
+    "Every 25s, stop nearby enemies for 2s and deal {0}% of basic attack damage",
+    "25秒ごとに周囲の敵を2秒間止め、通常攻撃の{0}%のダメージ"
+  ],
+  "僕從傷害 +{0}%": [
+    "Minion damage +{0}%",
+    "しもべのダメージ +{0}%"
+  ],
+  "每擊殺 40 隻敵人，召喚骨王戰鬥 10 秒，每下造成普攻 {0}% 的傷害": [
+    "Every 40 kills, summon the Bone King for 10s, each hit dealing {0}% of basic attack damage",
+    "敵を40体倒すたび骸骨王を10秒間召喚、1発ごとに通常攻撃の{0}%のダメージ"
+  ],
+  "詛咒和毒沼的傷害 +{0}%": [
+    "Curse and mire damage +{0}%",
+    "呪いと毒沼のダメージ +{0}%"
+  ],
+  "攻擊時有 {0}% 機率讓敵人中詛咒": [
+    "Attacks have a {0}% chance to curse enemies",
+    "攻撃時{0}%の確率で敵を呪う"
+  ],
+  "被詛咒的敵人死亡時爆炸，造成普攻 {0}% 的傷害": [
+    "Cursed enemies explode on death for {0}% of basic attack damage",
+    "呪われた敵は倒れると爆発、通常攻撃の{0}%のダメージ"
+  ],
+  "物理和魔法傷害 +{0}%": [
+    "Physical and magic damage +{0}%",
+    "物理と魔法のダメージ +{0}%"
+  ],
+  "物理和魔法輪流出招時，傷害再 +{0}%": [
+    "Alternating physical and magic attacks deal another +{0}% damage",
+    "物理と魔法を交互に使うとダメージがさらに +{0}%"
+  ],
+  "每輪流出招 8 次，引發一次爆炸，造成普攻 {0}% 的傷害": [
+    "Every 8 alternations, trigger an explosion for {0}% of basic attack damage",
+    "交互に8回使うたび爆発し、通常攻撃の{0}%のダメージ"
+  ],
+  "星焰法杖": [
+    "Starfire Wand",
+    "星炎の杖"
+  ],
+  "星焰星盾": [
+    "Starfire Ward",
+    "星炎の星盾"
+  ],
+  "星焰尖帽": [
+    "Starfire Hat",
+    "星炎のとんがり帽子"
+  ],
+  "星焰單鏡": [
+    "Starfire Monocle",
+    "星炎の片眼鏡"
+  ],
+  "星焰髮飾": [
+    "Starfire Hairpin",
+    "星炎の髪飾り"
+  ],
+  "星焰長袍": [
+    "Starfire Robe",
+    "星炎のローブ"
+  ],
+  "星焰披肩": [
+    "Starfire Mantle",
+    "星炎の肩掛け"
+  ],
+  "星焰涼鞋": [
+    "Starfire Sandals",
+    "星炎のサンダル"
+  ],
+  "星焰戒指": [
+    "Starfire Ring",
+    "星炎の指輪"
+  ],
+  "星焰護符": [
+    "Starfire Charm",
+    "星炎の護符"
+  ],
+  "沙漏之書": [
+    "Hourglass Tome",
+    "砂時計の書"
+  ],
+  "沙漏時盾": [
+    "Hourglass Ward",
+    "砂時計の時盾"
+  ],
+  "沙漏兜帽": [
+    "Hourglass Hood",
+    "砂時計の頭巾"
+  ],
+  "沙漏目鏡": [
+    "Hourglass Goggles",
+    "砂時計のゴーグル"
+  ],
+  "沙漏面紗": [
+    "Hourglass Veil",
+    "砂時計の面紗"
+  ],
+  "沙漏法衣": [
+    "Hourglass Vestment",
+    "砂時計の法衣"
+  ],
+  "沙漏斗篷": [
+    "Hourglass Cloak",
+    "砂時計の外套"
+  ],
+  "沙漏布鞋": [
+    "Hourglass Shoes",
+    "砂時計の布靴"
+  ],
+  "沙漏懷錶": [
+    "Hourglass Watch",
+    "砂時計の懐中時計"
+  ],
+  "沙漏戒指": [
+    "Hourglass Ring",
+    "砂時計の指輪"
+  ],
+  "骨王鐮刀": [
+    "Bone King Scythe",
+    "骸骨王の大鎌"
+  ],
+  "骨王兜帽": [
+    "Bone King Hood",
+    "骸骨王の頭巾"
+  ],
+  "骨王之眼": [
+    "Bone King Eye",
+    "骸骨王の眼"
+  ],
+  "骨王顎甲": [
+    "Bone King Jaw",
+    "骸骨王の顎当て"
+  ],
+  "骨王祭袍": [
+    "Bone King Robe",
+    "骸骨王の祭服"
+  ],
+  "骨王披風": [
+    "Bone King Cloak",
+    "骸骨王のマント"
+  ],
+  "骨王長靴": [
+    "Bone King Boots",
+    "骸骨王の長靴"
+  ],
+  "骨王項鍊": [
+    "Bone King Necklace",
+    "骸骨王の首飾り"
+  ],
+  "骨王血玉": [
+    "Bone King Bloodstone",
+    "骸骨王の血玉"
+  ],
+  "夜鴉咒符": [
+    "Night Raven Talisman",
+    "夜鴉の呪符"
+  ],
+  "夜鴉尖帽": [
+    "Night Raven Hat",
+    "夜鴉のとんがり帽子"
+  ],
+  "夜鴉羽飾": [
+    "Night Raven Plume",
+    "夜鴉の羽飾り"
+  ],
+  "夜鴉面具": [
+    "Night Raven Mask",
+    "夜鴉の仮面"
+  ],
+  "夜鴉長袍": [
+    "Night Raven Robe",
+    "夜鴉のローブ"
+  ],
+  "夜鴉羽衣": [
+    "Night Raven Feather Cloak",
+    "夜鴉の羽衣"
+  ],
+  "夜鴉軟靴": [
+    "Night Raven Boots",
+    "夜鴉の軟靴"
+  ],
+  "夜鴉香囊": [
+    "Night Raven Sachet",
+    "夜鴉の香袋"
+  ],
+  "夜鴉手環": [
+    "Night Raven Bracelet",
+    "夜鴉の腕輪"
+  ],
+  "雙星魔劍": [
+    "Twin Star Blade",
+    "双星の魔剣"
+  ],
+  "雙星額帶": [
+    "Twin Star Headband",
+    "双星の額当て"
+  ],
+  "雙星耳墜": [
+    "Twin Star Earring",
+    "双星の耳飾り"
+  ],
+  "雙星面甲": [
+    "Twin Star Faceguard",
+    "双星の面甲"
+  ],
+  "雙星戰鎧": [
+    "Twin Star Armor",
+    "双星の戦鎧"
+  ],
+  "雙星披風": [
+    "Twin Star Cape",
+    "双星のマント"
+  ],
+  "雙星戰靴": [
+    "Twin Star Boots",
+    "双星の戦靴"
+  ],
+  "雙星戒指": [
+    "Twin Star Ring",
+    "双星の指輪"
+  ],
+  "雙星護符": [
+    "Twin Star Charm",
+    "双星の護符"
+  ],
+  "星焰套裝": [
+    "Starfire Set",
+    "星炎セット"
+  ],
+  "沙漏套裝": [
+    "Hourglass Set",
+    "砂時計セット"
+  ],
+  "骨王套裝": [
+    "Bone King Set",
+    "骸骨王セット"
+  ],
+  "夜鴉套裝": [
+    "Night Raven Set",
+    "夜鴉セット"
+  ],
+  "雙星套裝": [
+    "Twin Star Set",
+    "双星セット"
   ]
 }

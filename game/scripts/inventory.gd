@@ -145,7 +145,7 @@ func fits(job: String, g: Dictionary, slot: String) -> bool:
 	var cls := Advancement.cls(job)
 	var rule: Dictionary = Advancement.data.classGear[cls]
 	var base: Dictionary = Advancement.data.bases.get(g.get("legacy_base",""),{})
-	if base.get("saint",false) and base.cls!=cls: return false
+	if base.get("cls","") not in ["",cls]: return false
 	var origin: String = LootData.BASE[g.id].slot
 	if slot=="武器": return origin==slot and weapon_type(g) in rule.weapons
 	if slot=="盾牌":
@@ -250,6 +250,8 @@ func junk(job: String, qualities: Array, keep_better: bool, keep_special: bool, 
 
 
 func _is_junk(g: Dictionary, qualities: Array, keep_special: bool) -> bool:
+	# 職業套裝太稀有，大量分解一律留下。
+	if not ClassSets.of(g).is_empty(): return false
 	return g.q in qualities and not (keep_special and (g.plus>0 or not g.cards.is_empty() or not g.get("afx",[]).is_empty()))
 
 

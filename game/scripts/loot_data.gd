@@ -178,6 +178,8 @@ static func base_name(g: Dictionary) -> String:
 static func score(g: Dictionary) -> int:
 	var value: float = 10*g.stage*MULT[g.q]*g.get("roll",1.0)*[1.0,1.15,1.3][int(g.get("rank",1))-1]+2*g.plus+5*g.cards.size()
 	if g.has("legacy_base"): value += 10*g.stage*MULT[g.q]*g.roll*[1.0,1.15,1.3][int(g.rank)-1]*(Advancement.data.bases[g.legacy_base].power-1)
+	# 分數不隨等級變動，用滿級的倍率算。
+	value *= ClassSets.power(g,75)
 	for line in g.get("legacy_lines",[]): value += 1+3*line.get("p",0)
 	for a in g.get("afx",[]): value += 4+6*a.p+(12 if a.has("fz") else 0)
 	return roundi(value)
@@ -233,7 +235,7 @@ static func describe(values: Dictionary) -> String:
 		for item in RunItems.DATA.values():
 			if item.stat!=key: continue
 			var flat: bool = key in ["max_hp","hp_regen","defense","magic_defense","shield"]
-			var value := String.num(values[key]*(1 if flat else 100),3)
+			var value := String.num(values[key]*(1 if flat else 100),2 if flat else 1)
 			parts.append(item.label+" +"+value+("" if flat else "%"))
 			break
 	return "　".join(parts)

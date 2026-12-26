@@ -2363,7 +2363,7 @@
   "沒有選檔案": "No file selected",
   "沒有附加詞條（品階越高、詞條越多；起始裝備一條都沒有）": "No extra affixes (higher rarity means more affixes; starting gear has none)",
   "沒聲音": "no sound",
-  "沙漏懷錶": "Hourglass Pocket Watch",
+  "沙漏懷錶": "Hourglass Watch",
   "河": "MW",
   "沼澤蔓生": "Spreading Mire",
   "沼痕": "Mire Mark",
@@ -4696,6 +4696,100 @@
         ]
       ],
       [
+        "^每施放 8 次技能，劍影橫掃身邊所有敵人，造成普攻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)% 的傷害$",
+        "Every 8 skill casts, a blade sweeps all nearby enemies for {0}% of basic attack damage",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每命中 15 次，斬出一道貫穿全場的月光，造成普攻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)% 的傷害$",
+        "Every 15 hits, a moonlight slash cuts across the field for {0}% of basic attack damage",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每受傷 6 次，放出震波，造成最大生命 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)% 的傷害$",
+        "Every 6 times you are hit, a shockwave deals {0}% of your max HP",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每 4 秒放出聖光，對周圍造成普攻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)% 的傷害；護盾被打破時立刻回復 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)% 的護盾，冷卻 20 秒$",
+        "Every 4s, a burst of holy light deals {0}% of basic attack damage around you; when your shield breaks, instantly restore {1}% of it (20s cooldown)",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每擊殺 20 隻敵人，或生命低於 40% 時，狂怒 8 秒，傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%，冷卻 16 秒$",
+        "After every 20 kills, or below 40% HP, enter a fury for 8s: damage +{0}% (16s cooldown)",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒，畫面上所有被詛咒的敵人立刻受到「剩餘詛咒傷害總和」的 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)%（詛咒不會因此消失）$",
+        "Every {0}s, all cursed enemies on screen instantly take {1}% of their total remaining curse damage (the curse is not consumed)",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每命中 30 次，下一招範圍 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%、傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "Every 30 hits, your next skill gains area +{0}% and damage +{1}%",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^每攻擊 6 次，多射 3 支追蹤箭，每支造成普攻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)% 的傷害$",
+        "Every 6 attacks, fire 3 homing arrows, each dealing {0}% of basic attack damage",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每 20 秒，砲塔和浮游砲加速 5 秒，攻擊速度 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "Every 20s, turrets and drones speed up for 5s: attack speed +{0}%",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每施放 10 次技能，召喚一顆流星，造成普攻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)% 的傷害$",
+        "Every 10 skill casts, call down a meteor for {0}% of basic attack damage",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每 25 秒，讓周圍的敵人停住 2 秒，並造成普攻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)% 的傷害$",
+        "Every 25s, stop nearby enemies for 2s and deal {0}% of basic attack damage",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每擊殺 40 隻敵人，召喚骨王戰鬥 10 秒，每下造成普攻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)% 的傷害$",
+        "Every 40 kills, summon the Bone King for 10s, each hit dealing {0}% of basic attack damage",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每輪流出招 8 次，引發一次爆炸，造成普攻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)% 的傷害$",
+        "Every 8 alternations, trigger an explosion for {0}% of basic attack damage",
+        [
+          "0"
+        ]
+      ],
+      [
         "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 下觸發一次$",
         "Triggers every {0} hits",
         [
@@ -5744,6 +5838,20 @@
         ]
       ],
       [
+        "^對滿血的敵人傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "Damage to full-HP enemies +{0}%",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^對被緩速或停住的敵人傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "Damage to slowed or stopped enemies +{0}%",
+        [
+          "0"
+        ]
+      ],
+      [
         "^對滿血的敵人傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
         "Damage to full-HP enemies +{0}",
         [
@@ -5915,6 +6023,13 @@
         ]
       ],
       [
+        "^吟唱速度 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "Cast speed +{0}%",
+        [
+          "0"
+        ]
+      ],
+      [
         "^吟唱速度 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
         "Cast Speed +{0}",
         [
@@ -5937,6 +6052,21 @@
         "Shield restored +{0}",
         [
           "0"
+        ]
+      ],
+      [
+        "^護盾 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "Shield +{0}%",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^護盾 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%、所有傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "Shield +{0}%, all damage +{1}%",
+        [
+          "0",
+          "1"
         ]
       ],
       [
@@ -5998,6 +6128,21 @@
       [
         "^最多延長 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) → ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
         "Extends up to {0} → {1}s",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^最大生命 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "Max HP +{0}%",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^最大生命 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%、所有傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "Max HP +{0}%, all damage +{1}%",
         [
           "0",
           "1"
@@ -6077,6 +6222,20 @@
         ]
       ],
       [
+        "^擊殺時 20% 機率留下影分身，攻擊 3 秒，每下造成普攻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)% 的傷害$",
+        "Kills have a 20% chance to leave a shade that attacks for 3s, each hit dealing {0}% of basic attack damage",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^擊殺時 5% 機率爆出金幣雨，造成普攻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)% 的傷害$",
+        "Kills have a 5% chance to burst into a gold rain for {0}% of basic attack damage",
+        [
+          "0"
+        ]
+      ],
+      [
         "^擊倒 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) / ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
         "Defeated {0} / {1}",
         [
@@ -6142,6 +6301,13 @@
         [
           "0",
           "1"
+        ]
+      ],
+      [
+        "^被詛咒的敵人死亡時爆炸，造成普攻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)% 的傷害$",
+        "Cursed enemies explode on death for {0}% of basic attack damage",
+        [
+          "0"
         ]
       ],
       [
@@ -6237,6 +6403,13 @@
         ]
       ],
       [
+        "^連續命中會提高傷害，最多 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%，2 秒沒命中就重來$",
+        "Consecutive hits raise damage up to +{0}%; resets after 2s without a hit",
+        [
+          "0"
+        ]
+      ],
+      [
         "^連殺 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) / ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
         "Chain Kills {0} / {1}",
         [
@@ -6268,6 +6441,466 @@
         [
           "0",
           "1"
+        ]
+      ]
+    ],
+    "所": [
+      [
+        "^所有傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "All damage +{0}%",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^所有傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%；生命低於一半時，吸血 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "All damage +{0}%; lifesteal +{1}% while below half HP",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^所有傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "All Damage +{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^所有傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "All Damage +{0}%",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^所有傷害附帶中毒：3 秒內再造成那一下的 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "All damage poisons: deals another {0} of that hit over 3s",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "技": [
+      [
+        "^技能範圍 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%、爆擊率 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "Skill area +{0}%, crit chance +{1}%",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^技能範圍 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "Skill area +{0}%",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^技能冷卻 -([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Skill cooldown -{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^技能欄 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)/([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Skill Slots {0}/{1}",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^技能欄 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)/([+-]?[0-9]+(?:\\.[0-9]+)?%?)（([+-]?[0-9]+(?:\\.[0-9]+)?%?)）$",
+        "Skill Slots {0}/{1} ({2})",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^技能欄 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)/([+-]?[0-9]+(?:\\.[0-9]+)?%?)（被動）$",
+        "Skill Slots {0}/{1} (Passive)",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^技能範圍 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Skill area +{0}",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "攻": [
+      [
+        "^攻擊速度 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "Attack speed +{0}%",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^攻擊時有 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)% 機率讓敵人中詛咒$",
+        "Attacks have a {0}% chance to curse enemies",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^攻擊與吟唱速度 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Attack and Cast Speed +{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^攻擊速度 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Attack Speed +{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^攻擊速度 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)　防禦 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)　魔法防禦 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)　迴避率 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Attack Speed +{0}　DEF {1}　MDEF {2}　Dodge {3}",
+        [
+          "0",
+          "1",
+          "2",
+          "3"
+        ]
+      ]
+    ],
+    "職": [
+      [
+        "^職業特性疊滿攻擊速度時，爆擊傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "While your class trait is at full attack speed stacks, crit damage +{0}%",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^職業 Lv ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Class Lv {0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^職業基礎 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Class base {0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^職業等級 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 到 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 每級 1 點，共 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點$",
+        "Class Lv {0} to {1}: 1 point per level, {2} in total",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^職業等級達到 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)（目前 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）$",
+        "Reach Class Level {0} (currently {1})",
+        [
+          "0",
+          "1"
+        ]
+      ]
+    ],
+    "防": [
+      [
+        "^防禦 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "DEF +{0}%",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^防禦 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "DEF +{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^防禦 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)、魔法防禦 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "DEF +{0}, MDEF +{1}",
+        [
+          "0",
+          "1"
+        ]
+      ]
+    ],
+    "反": [
+      [
+        "^反彈傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "Reflected damage +{0}%",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "身": [
+      [
+        "^身上有護盾時，所有傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "All damage +{0}% while shielded",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^身上已經有([+-]?[0-9]+(?:\\.[0-9]+)?%?)，要先放棄才能挑戰別的$",
+        "You already carry {0}; give it up before taking on another",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^身邊有敵人時，每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒放出一圈風刃：對半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 的敵人造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害（吃你的傷害加成）並把牠們推開$",
+        "While enemies are nearby, every {0}s release a ring of wind blades: deals {2} damage to enemies within radius {1} (affected by your damage bonuses) and pushes them away",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ]
+    ],
+    "爆": [
+      [
+        "^爆擊傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "Crit damage +{0}%",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^爆擊傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Crit Damage +{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^爆擊時有 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 機率追加一擊，造成那一下傷害的 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "On crit, {0} chance for a follow-up hit dealing {1} of that hit’s damage",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^爆擊率 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Crit Rate +{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^爆擊率 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)、爆擊傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Crit Rate +{0}, Crit Damage +{1}",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^爆炸 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Explosion {0}",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "撿": [
+      [
+        "^撿到的金幣 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "Gold picked up +{0}%",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^撿金幣會提高傷害，最多 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%，5 秒沒撿到就重來$",
+        "Picking up Gold raises damage up to +{0}%; resets after 5s without any",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^撿到的金幣 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Gold picked up +{0}",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "移": [
+      [
+        "^移動中傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "Damage while moving +{0}%",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^移動中受到的傷害 -([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Damage taken while moving -{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^移動中每秒多回復 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 生命$",
+        "Restore {0} extra HP per second while moving",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^移動時撞到的敵人受到 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害並被擊退，同一個敵人每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒最多一次$",
+        "Enemies you bump into while moving take {0} damage and are knocked back; the same enemy at most once per {1}s",
+        [
+          "0",
+          "1"
+        ]
+      ],
+      [
+        "^移動速度 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Move Speed +{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^移動速度 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "Move Speed +{0}%",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^移速 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Move Spd {0}",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "砲": [
+      [
+        "^砲塔和浮游砲傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "Turret and drone damage +{0}%",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^砲塔攻擊速度 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "Turret attack speed +{0}%",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "魔": [
+      [
+        "^魔法傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "Magic damage +{0}%",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^魔劍從隨機 3 個敵人的腳下刺出來，每把對半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 魔法傷害，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Runeblades erupt under 3 random enemies, each dealing {1} Magic Damage in radius {0}, {2}s cooldown",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ],
+      [
+        "^魔法傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Magic Damage +{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^魔法防禦 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "MDEF +{0}",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "僕": [
+      [
+        "^僕從傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "Minion damage +{0}%",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "詛": [
+      [
+        "^詛咒和毒沼的傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "Curse and mire damage +{0}%",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^詛咒的持續時間從 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒延長到 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Curse duration extended from {0}s to {1}s",
+        [
+          "0",
+          "1"
+        ]
+      ]
+    ],
+    "物": [
+      [
+        "^物理和魔法傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "Physical and magic damage +{0}%",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^物理和魔法輪流出招時，傷害再 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
+        "Alternating physical and magic attacks deal another +{0}% damage",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^物理傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Physical Damage +{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^物理傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)　魔法傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)　爆擊率 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)　爆擊傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Physical Damage +{0}　Magic Damage +{1}　Crit Rate {2}　Crit Damage {3}",
+        [
+          "0",
+          "1",
+          "2",
+          "3"
         ]
       ]
     ],
@@ -7690,29 +8323,6 @@
         ]
       ]
     ],
-    "所": [
-      [
-        "^所有傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "All Damage +{0}",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^所有傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
-        "All Damage +{0}%",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^所有傷害附帶中毒：3 秒內再造成那一下的 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "All damage poisons: deals another {0} of that hit over 3s",
-        [
-          "0"
-        ]
-      ]
-    ],
     "手": [
       [
         "^手上的卡片都不能插在([+-]?[0-9]+(?:\\.[0-9]+)?%?)上。$",
@@ -7735,47 +8345,6 @@
       [
         "^打開寶箱！（花了 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 金幣）$",
         "Chest opened! (Cost {0} Gold)",
-        [
-          "0"
-        ]
-      ]
-    ],
-    "技": [
-      [
-        "^技能冷卻 -([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Skill cooldown -{0}",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^技能欄 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)/([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Skill Slots {0}/{1}",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^技能欄 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)/([+-]?[0-9]+(?:\\.[0-9]+)?%?)（([+-]?[0-9]+(?:\\.[0-9]+)?%?)）$",
-        "Skill Slots {0}/{1} ({2})",
-        [
-          "0",
-          "1",
-          "2"
-        ]
-      ],
-      [
-        "^技能欄 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)/([+-]?[0-9]+(?:\\.[0-9]+)?%?)（被動）$",
-        "Skill Slots {0}/{1} (Passive)",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^技能範圍 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Skill area +{0}",
         [
           "0"
         ]
@@ -7940,41 +8509,6 @@
         "Pairs with your \"{0}\"",
         [
           "0"
-        ]
-      ]
-    ],
-    "撿": [
-      [
-        "^撿到的金幣 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Gold picked up +{0}",
-        [
-          "0"
-        ]
-      ]
-    ],
-    "攻": [
-      [
-        "^攻擊與吟唱速度 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Attack and Cast Speed +{0}",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^攻擊速度 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Attack Speed +{0}",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^攻擊速度 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)　防禦 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)　魔法防禦 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)　迴避率 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Attack Speed +{0}　DEF {1}　MDEF {2}　Dodge {3}",
-        [
-          "0",
-          "1",
-          "2",
-          "3"
         ]
       ]
     ],
@@ -8338,64 +8872,6 @@
         ]
       ]
     ],
-    "爆": [
-      [
-        "^爆擊傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Crit Damage +{0}",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^爆擊時有 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 機率追加一擊，造成那一下傷害的 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "On crit, {0} chance for a follow-up hit dealing {1} of that hit’s damage",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^爆擊率 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Crit Rate +{0}",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^爆擊率 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)、爆擊傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Crit Rate +{0}, Crit Damage +{1}",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^爆炸 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Explosion {0}",
-        [
-          "0"
-        ]
-      ]
-    ],
-    "物": [
-      [
-        "^物理傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Physical Damage +{0}",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^物理傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)　魔法傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)　爆擊率 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)　爆擊傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Physical Damage +{0}　Magic Damage +{1}　Crit Rate {2}　Crit Damage {3}",
-        [
-          "0",
-          "1",
-          "2",
-          "3"
-        ]
-      ]
-    ],
     "狂": [
       [
         "^狂暴 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
@@ -8537,51 +9013,6 @@
         [
           "0",
           "1"
-        ]
-      ]
-    ],
-    "移": [
-      [
-        "^移動中受到的傷害 -([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Damage taken while moving -{0}",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^移動中每秒多回復 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 生命$",
-        "Restore {0} extra HP per second while moving",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^移動時撞到的敵人受到 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害並被擊退，同一個敵人每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒最多一次$",
-        "Enemies you bump into while moving take {0} damage and are knocked back; the same enemy at most once per {1}s",
-        [
-          "0",
-          "1"
-        ]
-      ],
-      [
-        "^移動速度 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Move Speed +{0}",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^移動速度 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
-        "Move Speed +{0}%",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^移速 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Move Spd {0}",
-        [
-          "0"
         ]
       ]
     ],
@@ -8796,39 +9227,6 @@
         ]
       ]
     ],
-    "職": [
-      [
-        "^職業 Lv ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Class Lv {0}",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^職業基礎 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Class base {0}",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^職業等級 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 到 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 每級 1 點，共 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點$",
-        "Class Lv {0} to {1}: 1 point per level, {2} in total",
-        [
-          "0",
-          "1",
-          "2"
-        ]
-      ],
-      [
-        "^職業等級達到 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)（目前 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）$",
-        "Reach Class Level {0} (currently {1})",
-        [
-          "0",
-          "1"
-        ]
-      ]
-    ],
     "背": [
       [
         "^背包 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) / ([+-]?[0-9]+(?:\\.[0-9]+)?%?)。雙擊物品可以直接穿上或卸下。$",
@@ -8953,16 +9351,6 @@
         ]
       ]
     ],
-    "詛": [
-      [
-        "^詛咒的持續時間從 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒延長到 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
-        "Curse duration extended from {0}s to {1}s",
-        [
-          "0",
-          "1"
-        ]
-      ]
-    ],
     "販": [
       [
         "^販賣 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 件　\\+([+-]?[0-9]+(?:\\.[0-9]+)?%?) 金幣$",
@@ -8970,24 +9358,6 @@
         [
           "0",
           "1"
-        ]
-      ]
-    ],
-    "身": [
-      [
-        "^身上已經有([+-]?[0-9]+(?:\\.[0-9]+)?%?)，要先放棄才能挑戰別的$",
-        "You already carry {0}; give it up before taking on another",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^身邊有敵人時，每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒放出一圈風刃：對半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 的敵人造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害（吃你的傷害加成）並把牠們推開$",
-        "While enemies are nearby, every {0}s release a ring of wind blades: deals {2} damage to enemies within radius {1} (affected by your damage bonuses) and pushes them away",
-        [
-          "0",
-          "1",
-          "2"
         ]
       ]
     ],
@@ -9181,23 +9551,6 @@
         ]
       ]
     ],
-    "防": [
-      [
-        "^防禦 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "DEF +{0}",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^防禦 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)、魔法防禦 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "DEF +{0}, MDEF +{1}",
-        [
-          "0",
-          "1"
-        ]
-      ]
-    ],
     "震": [
       [
         "^震腳後留下持續 2 秒的震波區域，區域內每 0\\.5 秒 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害$",
@@ -9211,31 +9564,6 @@
       [
         "^音效：([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
         "Sound: {0}",
-        [
-          "0"
-        ]
-      ]
-    ],
-    "魔": [
-      [
-        "^魔劍從隨機 3 個敵人的腳下刺出來，每把對半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 魔法傷害，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
-        "Runeblades erupt under 3 random enemies, each dealing {1} Magic Damage in radius {0}, {2}s cooldown",
-        [
-          "0",
-          "1",
-          "2"
-        ]
-      ],
-      [
-        "^魔法傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Magic Damage +{0}",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^魔法防禦 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "MDEF +{0}",
         [
           "0"
         ]
@@ -9335,17 +9663,40 @@
   "轉職後可投入 %d 點": "%d points after class change",
   "轉職後才能投入": "Change class first",
   "前往天賦": "Go to talents",
-  "用滑鼠點": "Click",
-  "與": "and",
-  "配點": "Allocate",
+  "蝕刻等級": "Etching Level",
+  "職業等級滿 75 之後，職業經驗會改為累積蝕刻等級。每一級給一點掉落率、金幣和拾取範圍，加成到 100 級為止。之後每升一級領金幣和精煉石，每 10 級再送一件自己選部位的傳說裝備。": "At Class Level 75, class EXP goes into your Etching Level instead. Each level adds a little Drop Rate, Gold and Pickup Range. The bonuses stop growing at level 100. After that, every level gives Gold and Refining Stones, and every 10 levels gives a Legendary item for a slot you choose.",
+  "每": "Every",
+  "出戰次數": "Runs",
+  "返回": "Back",
+  "生存": "Survival",
+  "閃避率": "Evasion",
+  "收集": "Collecting",
   "這個職業的主推薦": "Primary attribute",
   "這個職業的推薦": "Recommended attribute",
   "下一點": "Next",
-  "每": "Every",
+  "★ 最適合這個職業　　☆ 也適合": "★ Best for this class    ☆ Also good",
   "外觀": "Appearance",
-  "閃避率": "Evasion",
+  "每升 1 級：屬性點 +2": "Each level: +2 stat points",
+  "級": "level",
   "屬性點": "Stat points",
-  "共": "Total",
+  "每升 1 級：天賦點 +1": "Each level: +1 talent point",
+  "天賦點": "Talent points",
+  "職業等級滿 75 後開始累積": "Starts at Class Level 75",
+  "每升 1 級：掉落率 +0.25%，金幣與拾取範圍 +0.5%": "Each level: Drop Rate +0.25%, Gold and Pickup Range +0.5%",
+  "加成已滿": "Bonuses maxed",
+  "下一級：金幣 %s、精煉石 %d": "Next level: %s Gold, %d Refining Stones",
+  "傳說裝備：Lv %d": "Legendary gear: Lv %d",
+  "領取傳說裝備 ×%d": "Claim Legendary ×%d",
+  "還有 %d 點可以分配": "%d stat points to spend",
+  "屬性點已全部分配": "All stat points spent",
+  "職業 %d + 配點 %d + 裝備 %d": "Class %d + Added %d + Gear %d",
+  "配點": "Allocate",
+  "花 %d 點": "Cost %d",
+  "選擇傳說裝備的部位": "Choose a slot for your Legendary item",
+  "背包滿了，先整理再來領": "Your bag is full. Make room first",
+  "會拿到這個職業能用的裝備，詞條隨機": "Always fits this class. Stats are random",
+  "已放進背包": "Added to your bag",
+  "經驗": "EXP",
   "音效：關": "Sound off",
   "首領還有": "Boss in",
   "小頭目還有": "Mini-boss in",
@@ -9423,7 +9774,6 @@
   "站姿": "Idle",
   "技能特效": "Skill FX",
   "遠征圖鑑": "Field Guide",
-  "返回": "Back",
   "城鎮按 J 選職業，職業 Lv 20 後按 R 轉職": "In town: J to pick a class, R to change class from Class Lv 20",
   "城鎮按": "In town press",
   "選職業": "Class",
@@ -9649,7 +9999,6 @@
   "暫存": "Reserve",
   "件": "items",
   "本局道具": "Run items",
-  "天賦點": "Talent points",
   "穿戴部位": "Slots",
   "可插入的卡片": "Available cards",
   "種": "types",
@@ -9677,7 +10026,6 @@
   "穿戴至飾品": "Equip slot",
   "卡槽": "Sockets",
   "失敗退": "Failure loses",
-  "級": "level",
   "最低保留": "Minimum",
   "精煉已滿": "Max refine",
   "所有職業卸下後才能分解": "Unequip on all classes first",
@@ -9923,6 +10271,7 @@
   "命中的敵人易傷": "Hits inflict vulnerability",
   "額外向兩側各多射一箭": "Extra arrow on each side",
   "秒向四周射出一圈箭": "s fire a ring of arrows",
+  "共": "Total",
   "支": "arrows",
   "以上時": "or more",
   "貫穿箭的爆擊率": "Piercing arrow crit",
@@ -10072,6 +10421,147 @@
   "二轉特性": "Advanced trait",
   "可以投入": "Available",
   "天賦點不足": "No points left",
+  "獅心劍": "Lionheart Sword",
+  "獅心盾": "Lionheart Shield",
+  "獅心冠": "Lionheart Crown",
+  "獅心護目鏡": "Lionheart Goggles",
+  "獅心面甲": "Lionheart Faceguard",
+  "獅心鎧": "Lionheart Plate",
+  "獅心披風": "Lionheart Cloak",
+  "獅心戰靴": "Lionheart Greaves",
+  "獅心臂環": "Lionheart Armlet",
+  "獅心勳章": "Lionheart Medal",
+  "霜月太刀": "Frostmoon Blade",
+  "霜月額帶": "Frostmoon Headband",
+  "霜月髮飾": "Frostmoon Hairpin",
+  "霜月面罩": "Frostmoon Mask",
+  "霜月武服": "Frostmoon Garb",
+  "霜月斗篷": "Frostmoon Cape",
+  "霜月輕靴": "Frostmoon Boots",
+  "霜月手環": "Frostmoon Bracelet",
+  "霜月戒指": "Frostmoon Ring",
+  "磐石長槍": "Bedrock Lance",
+  "磐石巨盾": "Bedrock Greatshield",
+  "磐石盔": "Bedrock Helm",
+  "磐石目鏡": "Bedrock Goggles",
+  "磐石面甲": "Bedrock Faceguard",
+  "磐石重鎧": "Bedrock Mail",
+  "磐石披風": "Bedrock Cape",
+  "磐石鐵靴": "Bedrock Greaves",
+  "磐石護符": "Bedrock Amulet",
+  "磐石戒指": "Bedrock Ring",
+  "晨曦戰錘": "Daybreak Hammer",
+  "晨曦聖盾": "Daybreak Shield",
+  "晨曦頭冠": "Daybreak Hood",
+  "晨曦單鏡": "Daybreak Monocle",
+  "晨曦面紗": "Daybreak Veil",
+  "晨曦聖衣": "Daybreak Vestment",
+  "晨曦披肩": "Daybreak Mantle",
+  "晨曦長靴": "Daybreak Boots",
+  "晨曦聖徽": "Daybreak Emblem",
+  "晨曦項鍊": "Daybreak Necklace",
+  "血狼戰斧": "Bloodwolf Axe",
+  "血狼頭帶": "Bloodwolf Headband",
+  "血狼眼罩": "Bloodwolf Eyepatch",
+  "血狼獠牙": "Bloodwolf Fangs",
+  "血狼皮甲": "Bloodwolf Hide",
+  "血狼毛披風": "Bloodwolf Fur Cloak",
+  "血狼獵靴": "Bloodwolf Boots",
+  "血狼牙鍊": "Bloodwolf Necklace",
+  "血狼血玉": "Bloodwolf Jade",
+  "雷虎拳套": "Thunder Tiger Knuckles",
+  "雷虎額帶": "Thunder Tiger Headband",
+  "雷虎目飾": "Thunder Tiger Eyepiece",
+  "雷虎面具": "Thunder Tiger Mask",
+  "雷虎武服": "Thunder Tiger Garb",
+  "雷虎圍巾": "Thunder Tiger Scarf",
+  "雷虎輕靴": "Thunder Tiger Boots",
+  "雷虎護符": "Thunder Tiger Charm",
+  "雷虎墜飾": "Thunder Tiger Pendant",
+  "影蛛之牙": "Shadow Spider Fang",
+  "影蛛毒刺": "Shadow Spider Sting",
+  "影蛛兜帽": "Shadow Spider Hood",
+  "影蛛之眼": "Shadow Spider Eye",
+  "影蛛面罩": "Shadow Spider Mask",
+  "影蛛夜衣": "Shadow Spider Garb",
+  "影蛛斗篷": "Shadow Spider Cloak",
+  "影蛛軟靴": "Shadow Spider Boots",
+  "影蛛手環": "Shadow Spider Bracelet",
+  "影蛛墜飾": "Shadow Spider Pendant",
+  "金狐鉤刃": "Golden Fox Hookblade",
+  "金狐短鐮": "Golden Fox Sickle",
+  "金狐帽": "Golden Fox Cap",
+  "金狐耳墜": "Golden Fox Earring",
+  "金狐草莖": "Golden Fox Straw",
+  "金狐背心": "Golden Fox Vest",
+  "金狐圍巾": "Golden Fox Scarf",
+  "金狐快靴": "Golden Fox Boots",
+  "金狐項鍊": "Golden Fox Necklace",
+  "金狐懷錶": "Golden Fox Watch",
+  "蒼鷹長弓": "Sky Hawk Longbow",
+  "蒼鷹羽冠": "Sky Hawk Crest",
+  "蒼鷹之眼": "Sky Hawk Eye",
+  "蒼鷹羽哨": "Sky Hawk Whistle",
+  "蒼鷹獵裝": "Sky Hawk Vest",
+  "蒼鷹羽披風": "Sky Hawk Cape",
+  "蒼鷹獵靴": "Sky Hawk Boots",
+  "蒼鷹墜飾": "Sky Hawk Pendant",
+  "蒼鷹護符": "Sky Hawk Charm",
+  "齒輪手槍": "Clockwork Pistol",
+  "齒輪頭盔": "Clockwork Helm",
+  "齒輪護目鏡": "Clockwork Goggles",
+  "齒輪面罩": "Clockwork Mask",
+  "齒輪工裝": "Clockwork Work Coat",
+  "齒輪披肩": "Clockwork Cape",
+  "齒輪工靴": "Clockwork Boots",
+  "齒輪懷錶": "Clockwork Watch",
+  "齒輪徽章": "Clockwork Badge",
+  "星焰法杖": "Starfire Wand",
+  "星焰星盾": "Starfire Ward",
+  "星焰尖帽": "Starfire Hat",
+  "星焰單鏡": "Starfire Monocle",
+  "星焰髮飾": "Starfire Hairpin",
+  "星焰長袍": "Starfire Robe",
+  "星焰披肩": "Starfire Mantle",
+  "星焰涼鞋": "Starfire Sandals",
+  "星焰戒指": "Starfire Ring",
+  "星焰護符": "Starfire Charm",
+  "沙漏之書": "Hourglass Tome",
+  "沙漏時盾": "Hourglass Ward",
+  "沙漏兜帽": "Hourglass Hood",
+  "沙漏目鏡": "Hourglass Goggles",
+  "沙漏面紗": "Hourglass Veil",
+  "沙漏法衣": "Hourglass Vestment",
+  "沙漏斗篷": "Hourglass Cloak",
+  "沙漏布鞋": "Hourglass Shoes",
+  "沙漏戒指": "Hourglass Ring",
+  "骨王鐮刀": "Bone King Scythe",
+  "骨王兜帽": "Bone King Hood",
+  "骨王之眼": "Bone King Eye",
+  "骨王顎甲": "Bone King Jaw",
+  "骨王祭袍": "Bone King Robe",
+  "骨王披風": "Bone King Cloak",
+  "骨王長靴": "Bone King Boots",
+  "骨王項鍊": "Bone King Necklace",
+  "骨王血玉": "Bone King Bloodstone",
+  "夜鴉咒符": "Night Raven Talisman",
+  "夜鴉尖帽": "Night Raven Hat",
+  "夜鴉羽飾": "Night Raven Plume",
+  "夜鴉面具": "Night Raven Mask",
+  "夜鴉長袍": "Night Raven Robe",
+  "夜鴉羽衣": "Night Raven Feather Cloak",
+  "夜鴉軟靴": "Night Raven Boots",
+  "夜鴉香囊": "Night Raven Sachet",
+  "夜鴉手環": "Night Raven Bracelet",
+  "雙星魔劍": "Twin Star Blade",
+  "雙星額帶": "Twin Star Headband",
+  "雙星耳墜": "Twin Star Earring",
+  "雙星面甲": "Twin Star Faceguard",
+  "雙星戰鎧": "Twin Star Armor",
+  "雙星披風": "Twin Star Cape",
+  "雙星戰靴": "Twin Star Boots",
+  "雙星戒指": "Twin Star Ring",
+  "雙星護符": "Twin Star Charm",
   "低階": "Low",
   "中階": "Mid",
   "高階": "High",
@@ -10150,8 +10640,10 @@
   "找不到備份": "No backups found",
   "已經綁定%s，下一局開始生效": "%s is now bound and takes effect from your next run",
   "再挑戰一次": "Try again",
+  "首次通過「%s」！額外獲得金幣 %s、精煉石 %d 顆": "First clear on %s! Bonus: %s Gold and %d Refining Stones",
+  "蝕刻升級獎勵：金幣 %s、精煉石 %d 顆": "Etching reward: %s Gold, %d Refining Stones",
+  "傳說裝備 %d 件，到數值頁領取": "%d Legendary to claim on Stats",
   "獲得獎勵": "Rewards",
-  "經驗": "EXP",
   "技能傷害佔比": "Skill Damage Share",
   "這一場沒有造成傷害": "No damage dealt this run",
   "帶回的戰利品": "Loot Brought Back",
@@ -10236,9 +10728,11 @@
   "和": "Talk to ",
   "說話": "Talk",
   "選擇寵物": "Choose pet",
+  "最高：%s": "Best: %s",
   "可出發": "Ready",
   "通關前一關解鎖": "Clear the previous stage",
   "建議裝備分數 %d，你有 %d": "Suggested Gear Score %d, yours %d",
+  "已領取": "Claimed",
   "再加 %.2f 點到「%s」，經驗變成 ×%.2f": "%.2f more to reach %s: EXP ×%.2f",
   "已經是最高的獎勵": "Highest reward reached",
   "或方向鍵移動": "or arrows to move",
@@ -10255,6 +10749,7 @@
   "小頭目與頭目": "Bosses",
   "可能掉的寵物蛋": "Pet Eggs that can drop",
   "掉落": "Drops",
+  "首次通關獎勵": "First clear",
   "出發（空白鍵）": "Depart (Space)",
   "空白鍵或點一下繼續": "Tap to continue",
   "繁體中文": "繁體中文",
@@ -10262,7 +10757,11 @@
   "點擊": "Tap",
   "精英": "Elite",
   "每局只能帶一隻寵物。寵物不攻擊，也不會受傷。": "Bring one pet per run. It neither attacks nor takes damage.",
+  "擲到": "roll",
   "第 5、6 關掉落 · 12%": "Drops in Stages 5 and 6 · 12%",
+  "還沒穿": "Not worn",
+  "%d 件": "%d pieces",
+  "打越後面的關卡、職業等級越高，套裝效果越強": "Set effects grow with stage and class level",
   "選這張": "Pick",
   "輔助技「戰吼」「疾步」的冷卻 −5%": "Support skills \"War Cry\", \"Quick Step\": cooldown −5%",
   "被動卡「疾步」「迅捷」「擴張」「見切」的效果 +6%": "Passive cards \"Quick Step\", \"Swiftness\", \"Expand\", \"Evade\": effect +6%",
@@ -10343,6 +10842,8 @@
   "輔助技「魔紋護體」「調息」的冷卻 −5%": "Support skills \"Rune Ward\", \"Steady Breath\": cooldown −5%",
   "被動卡「鋒銳」「魔劍修練」「破甲」「磁石」的效果 +8%": "Passive cards \"Sharpness\", \"Spellblade Training\", \"Armor Break\", \"Lodestone\": effect +8%",
   "被動卡「鋒銳」「擴張」「汲時」的效果 +8%": "Passive cards \"Sharpness\", \"Expand\", \"Time Siphon\": effect +8%",
+  "用滑鼠點": "Click",
+  "與": "and",
   "自動二轉": "Auto promotion",
   "飛鏢": "Darts",
   "落劍": "Bladefall",
@@ -10533,5 +11034,65 @@
   "昴宿星團的試煉": "Pleiades trial",
   "天狼星的試煉": "Sirius trial",
   "南十字的試煉": "Southern Cross trial",
-  "北極星的試煉": "Polaris trial"
+  "北極星的試煉": "Polaris trial",
+  "獅心套裝": "Lionheart Set",
+  "霜月套裝": "Frostmoon Set",
+  "獅子之力": "Lion's Might",
+  "王者氣勢": "King's Presence",
+  "獅王劍影": "Lion King's Blade",
+  "月下疾步": "Moonlit Haste",
+  "冷月無聲": "Silent Moon",
+  "霜月斬": "Frostmoon Slash",
+  "山之硬殼": "Mountain Shell",
+  "以石還石": "Stone for Stone",
+  "磐石震波": "Bedrock Shockwave",
+  "晨光護佑": "Dawn's Blessing",
+  "破曉之怒": "Wrath of Dawn",
+  "晨曦重生": "Daybreak Renewal",
+  "狼之體魄": "Wolf's Vigor",
+  "嗜血本能": "Bloodlust Instinct",
+  "血狼狂怒": "Bloodwolf Fury",
+  "虎步生風": "Tiger Step",
+  "連環虎擊": "Tiger Combo",
+  "雷虎一擊": "Thunder Tiger Strike",
+  "磐石套裝": "Bedrock Set",
+  "晨曦套裝": "Daybreak Set",
+  "血狼套裝": "Bloodwolf Set",
+  "雷虎套裝": "Thunder Tiger Set",
+  "蛛影殺機": "Lurking Spider",
+  "毒牙初噬": "First Bite",
+  "蛛影分身": "Spider Shades",
+  "招財金狐": "Lucky Fox",
+  "見錢眼開": "Gold Fever",
+  "金幣雨": "Gold Rain",
+  "鷹之銳目": "Hawk's Eye",
+  "乘風而行": "Ride the Wind",
+  "蒼鷹追獵": "Hawk Hunt",
+  "精密齒輪": "Precision Gears",
+  "高速運轉": "High Gear",
+  "全速過載": "Full Overdrive",
+  "影蛛套裝": "Shadow Spider Set",
+  "金狐套裝": "Golden Fox Set",
+  "蒼鷹套裝": "Sky Hawk Set",
+  "齒輪套裝": "Clockwork Set",
+  "星火燎原": "Spreading Starfire",
+  "星界擴張": "Astral Reach",
+  "隕星天降": "Falling Star",
+  "光陰似箭": "Time Flies",
+  "時光侵蝕": "Erosion of Time",
+  "沙漏停擺": "Stopped Hourglass",
+  "不朽之軀": "Undying Body",
+  "亡者號令": "Command the Dead",
+  "骨王降臨": "Bone King Rises",
+  "鴉羽纏身": "Clinging Feathers",
+  "不祥之兆": "Ill Omen",
+  "夜鴉哀鳴": "Raven's Wail",
+  "雙星輝映": "Twin Radiance",
+  "交相輝映": "Alternating Light",
+  "雙星爆裂": "Twin Star Burst",
+  "星焰套裝": "Starfire Set",
+  "沙漏套裝": "Hourglass Set",
+  "骨王套裝": "Bone King Set",
+  "夜鴉套裝": "Night Raven Set",
+  "雙星套裝": "Twin Star Set"
 }

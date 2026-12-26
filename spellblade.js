@@ -11,8 +11,9 @@ Object.assign(BASE_CD, cdAdj({ sbwave: 1.2, enchslash: 1.4, risesword: 2.2, auro
 // 2026-12-04 平衡：全系統套用、敵人 ×1.5 的測試裡魔劍士 26／48 勝（全職業平均 35.6），輸的多半是被打死。
 // 傷害約 +7%（普攻 11→12、魔刃波 16→17、附魔斬 13→14、地劍 14→15、極光斬 30→32），最大生命 +8%（寫在 stats 裡）。
 // 先試過傷害 +14%：144 場平均 39.3／48，比平均還高，所以砍半。
-Object.assign(BASE_DMG, { sbwave: 17, enchslash: 14, risesword: 15, aurora: 32, elemstorm: 8 });
-const SB_BASIC = 12, SB_RANGE = 120, SB_WAVE_RANGE = 400, SB_SLASH_R = 130, SB_SLASH_FAN = 0.85, SB_BURST_R = 60, SB_BURST = 8, SB_BURN = 4;
+Object.assign(BASE_DMG, { sbwave: 25, enchslash: 20, risesword: 21, aurora: 46, elemstorm: 12 });
+// 2026-12-26 滿級沒穿套裝時輸出倒數第二 → 魔刃波 17→25、附魔斬 14→20、元素爆發 8→11、地劍 15→21、極光斬 32→46、元素風暴 8→12、普攻 12→14；套裝相對調低。
+const SB_BASIC = 14, SB_RANGE = 120, SB_WAVE_RANGE = 400, SB_SLASH_R = 130, SB_SLASH_FAN = 0.85, SB_BURST_R = 60, SB_BURST = 11, SB_BURN = 4;
 const SB_RISE_RANGE = 420, SB_RISE_R = 50, SB_SCAR = 4, SB_TOMB = 4, SB_ALT = [0.15, 0.15, 0.25], SB_ALT_TIME = 4;
 const SB_FIELD_TIME = 5, SB_FIELD_R = 200, SB_STORM_R = 170, SB_COL = { p: '#ff9a4a', m: '#7ab0ff' }, SB_ELEM = ['#ff8a3a', '#8ad8ff', '#f0e060'];
 

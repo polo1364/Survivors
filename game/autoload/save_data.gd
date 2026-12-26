@@ -17,6 +17,8 @@ const ATTR_POINTS_PER_LEVEL := 2
 ## 結算經驗的算法：每擊殺一隻、每存活一分鐘各給多少。
 const EXP_PER_KILL := 0.2
 const EXP_PER_MINUTE := 20.0
+## 蝕刻的加成到這一級為止，之後只有等級繼續往上。
+const ETCH_BONUS_CAP := 100
 
 var pending_trial := "" # Session only. Trial rewards never enter the expedition save.
 var legacy := {}
@@ -41,6 +43,13 @@ var total_kills := 0
 var inventory := Inventory.new()
 var gold := 0
 var best_time := 0.0
+## 職業 id → {關卡編號（字串）: 通過的最高難度，0 是平常}。這項紀錄加入前的通關只留在 cleared_stages。
+var records := {}
+## 職業滿級後多出來的職業經驗換成蝕刻等級，整個角色共用。
+var etch := 0
+var etch_exp := 0.0
+## 還沒領的自選部位傳說裝備。
+var etch_gear := 0
 ## 換電腦搬進度用，見 SaveTransfer。
 var uid := ""
 var mark := ""
@@ -121,6 +130,10 @@ func reset() -> void:
 	total_kills = 0
 	gold = 0
 	best_time = 0.0
+	records = {}
+	etch = 0
+	etch_exp = 0.0
+	etch_gear = 0
 	uid = ""
 	mark = ""
 	synced = ""
@@ -139,6 +152,38 @@ static func job_exp_needed(level: int) -> float:
 ## 一局結束時依表現給多少經驗（基礎經驗與職業經驗數量相同）。
 static func run_exp(kills: int, seconds: float) -> float:
 	return kills * EXP_PER_KILL + seconds / 60.0 * EXP_PER_MINUTE
+
+
+## 蝕刻從 level 升到下一級需要多少職業經驗。
+static func etch_exp_needed(level: int) -> float:
+	return 3000.0 + 100.0 * mini(level, ETCH_BONUS_CAP)
+
+
+## 蝕刻的加成。只給收集方面的能力，不給傷害，職業之間的強弱才不會被拉開。
+static func etch_bonus(level: int) -> Dictionary:
+	var steps := clampi(level, 0, ETCH_BONUS_CAP)
+	return {"drop": steps * 0.0025, "gold": steps * 0.005, "pickup": steps * 0.005}
+
+
+## 加成到頂以後，升到這一級的獎勵；每 10 級多一件自選部位的傳說裝備。
+static func etch_reward(level: int) -> Dictionary:
+	if level <= ETCH_BONUS_CAP: return {"gold": 0, "stones": 0, "gear": 0}
+	if level % 10 == 5: return {"gold": 5000, "stones": 15, "gear": 0}
+	return {"gold": 2000, "stones": 5, "gear": 1 if level % 10 == 0 else 0}
+
+
+## 某個職業在某一關通過的最高難度；沒有紀錄是 -1。
+func best_tier(job: String, stage: int) -> int:
+	return int(records.get(job, {}).get(str(stage), -1))
+
+
+## 第一次通過第 tier 級難度的獎勵。跳著打也會補上中間還沒領的。
+func first_clear_reward(job: String, stage: int, tier: int) -> Dictionary:
+	var reward := {"gold": 0, "stones": 0}
+	for step in range(best_tier(job, stage) + 1, tier + 1):
+		reward.gold += 200 * (step + 1)
+		reward.stones += step + 1
+	return reward
 
 
 func job_level(job: String) -> int:
@@ -276,20 +321,20 @@ func reset_talents(job: String) -> void:
 	save_file()
 
 
-## 把經驗加上去並處理升級。回傳 [新的等級, 剩下的經驗]。滿級之後經驗不再累積。
+## 把經驗加上去並處理升級。回傳 [新的等級, 剩下的經驗, 用不到的經驗]。滿級之後經驗不再累積，多的放在第三格。
 static func _gain(level: int, current: float, amount: float, per_level: float, cap := MAX_LEVEL) -> Array:
 	current += amount
 	while level < cap and current >= per_level * level:
 		current -= per_level * level
 		level += 1
 	if level >= cap:
-		current = 0.0
-	return [level, current]
+		return [level, 0.0, current]
+	return [level, current, 0.0]
 
 
 ## 結算一局：加經驗、記錄通關與統計，然後存檔。
 ## 回傳這次結算的內容，給結算畫面顯示。
-func settle_run(job: String, kills: int, seconds: float, stage: int, cleared: bool, unspent: int = 0, drops: Array = [], exp_rate := 1.0) -> Dictionary:
+func settle_run(job: String, kills: int, seconds: float, stage: int, cleared: bool, unspent: int = 0, drops: Array = [], exp_rate := 1.0, tier := 0) -> Dictionary:
 	var gained := run_exp(kills, seconds)*exp_rate
 	gained = roundf(gained)
 	var gold_gained := maxi(0, unspent) + maxi(0, floori(seconds / 60.0)) * 20 + (300 if cleared else 0)
@@ -312,7 +357,30 @@ func settle_run(job: String, kills: int, seconds: float, stage: int, cleared: bo
 	base_exp = base_after[1]
 	var job_after := _gain(job_level(job), job_exp(job), gained, job_exp_needed(1))
 	jobs[job] = {"level": job_after[0], "exp": job_after[1]}
+	var prize := {"gold": 0, "stones": 0, "gear": 0}
+	result["etch_before"] = etch
+	result["etch_exp"] = job_after[2]
+	etch_exp += job_after[2]
+	while etch_exp >= etch_exp_needed(etch):
+		etch_exp -= etch_exp_needed(etch)
+		etch += 1
+		var step := etch_reward(etch)
+		for key: String in step: prize[key] += step[key]
+	result["etch_after"] = etch
+	if prize.gold > 0:
+		gold += prize.gold
+		inventory.stones["通用"] = inventory.stones.get("通用", 0) + prize.stones
+		etch_gear += prize.gear
+		result.etch_reward = prize
+	result["etch_progress"] = [etch_exp, etch_exp_needed(etch)]
 
+	if cleared and tier > best_tier(job, stage):
+		var reward := first_clear_reward(job, stage, tier)
+		gold += reward.gold
+		inventory.stones["通用"] = inventory.stones.get("通用", 0) + reward.stones
+		reward.tier = tier
+		result.record = reward
+		records.get_or_add(job, {})[str(stage)] = tier
 	if cleared and not cleared_stages.has(stage):
 		cleared_stages.append(stage)
 	total_runs += 1
@@ -327,6 +395,26 @@ func settle_run(job: String, kills: int, seconds: float, stage: int, cleared: bo
 		result.pet = {"name":LootData.pet_name(pet,inventory.evolution.get(pet,0)),"bond":floori(seconds/60.0),"before":pet_before,"after":inventory.pet_level(pet)}
 	result.saved = save_file()
 	return result
+
+
+## 用掉一次領取機會，換一件指定部位的傳說裝備放進背包。沒領成就回傳空的，次數不會少。
+func claim_etch_gear(slot: String) -> Dictionary:
+	if etch_gear <= 0 or inventory.gear.size() >= Inventory.CAP: return {}
+	var request := Advancement.request(self)
+	request.prize = Advancement.SLOTS[LootData.SLOTS.find(slot)].replace("acc1", "acc")
+	for i in 5: request.profile["cleared" if i == 0 else "cleared" + str(i + 1)] = stage_open(i + 2)
+	var link := BattleLink.new()
+	var item: Variant = link.exchange(request).get("item")
+	link.close()
+	if not item is Dictionary or not LegacyIds.GEAR.has(item.get("base")): return {}
+	var g := LegacySave.equipment(item)
+	inventory.receive_gear(g)
+	etch_gear -= 1
+	if save_file(): return g
+	inventory.gear.erase(str(inventory.serial))
+	inventory.serial -= 1
+	etch_gear += 1
+	return {}
 
 
 func to_dict() -> Dictionary:
@@ -345,6 +433,10 @@ func to_dict() -> Dictionary:
 		"total_kills": total_kills,
 		"gold": gold,
 		"best_time": best_time,
+		"records": records,
+		"etch": etch,
+		"etch_exp": etch_exp,
+		"etch_gear": etch_gear,
 		"uid": uid,
 		"mark": mark,
 		"synced": synced,
@@ -389,6 +481,17 @@ func from_dict(data: Dictionary) -> void:
 	total_kills = int(data.get("total_kills", 0))
 	gold = maxi(0, int(data.get("gold", 0)))
 	best_time = float(data.get("best_time", 0.0))
+	var saved_records: Variant = data.get("records")
+	if saved_records is Dictionary:
+		for job in saved_records:
+			if not Jobs.IDS.has(job) or not saved_records[job] is Dictionary: continue
+			for number in StageData.TITLES.size():
+				var tier: Variant = saved_records[job].get(str(number + 1))
+				if tier is float or tier is int:
+					records.get_or_add(job, {})[str(number + 1)] = clampi(int(tier), 0, Advancement.data.rewards.size() - 1)
+	etch = LegacySave.number(data.get("etch"))
+	etch_gear = LegacySave.number(data.get("etch_gear"))
+	etch_exp = clampf(LegacySave.number(data.get("etch_exp")), 0.0, etch_exp_needed(etch) - 1)
 	uid = str(data.get("uid", ""))
 	mark = str(data.get("mark", ""))
 	synced = str(data.get("synced", ""))

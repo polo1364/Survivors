@@ -203,7 +203,9 @@ func _apply_outside_progress() -> void:
 	player.stats.add_bonus({"phys_damage":perm.get("attack",0)*0.03,"magic_damage":perm.get("attack",0)*0.03,
 		"max_hp_percent":perm.get("hp",0)*0.04,"move_speed":perm.get("speed",0)*0.015,"pickup_range":perm.get("pickup",0)*0.08})
 	rerolls = [0,1,2,3,3,4,4,5,5,6,7][clampi(perm.get("reroll",0),0,10)]
-	fortune = perm.get("fortune",0)*0.08
+	var etched := SaveStore.etch_bonus(save.etch)
+	player.stats.add_bonus({"drop_rate":etched.drop,"pickup_range":etched.pickup})
+	fortune = perm.get("fortune",0)*0.08+etched.gold
 	if save.inventory.active!="":
 		companion = Sprite2D.new()
 		companion.texture = LootData.icon({"type":"pet","id":save.inventory.active})

@@ -333,17 +333,17 @@ func _test_panels() -> void:
 	await _press_key(KEY_C)
 	var attr_panel: AttrPanel = town._panels["character"]
 	_check("按 C 打開角色畫面", town.panel_open == "character" and attr_panel.visible)
-	_check("畫面寫出等級與剩餘的屬性點", attr_panel.summary_text().contains("基礎等級 Lv 6") and attr_panel.summary_text().contains("職業等級 Lv 12") and attr_panel._points.text == "屬性點　剩 20　／　共 20", attr_panel._points.text)
-	_check("六項屬性各有一列，寫出職業本身的值與投入的點數", attr_panel._rows.size() == 6 and (attr_panel._rows["strength"]["base"].text + "　" + attr_panel._rows["strength"]["invested"].text) == "9　+0", (attr_panel._rows["strength"]["base"].text + "　" + attr_panel._rows["strength"]["invested"].text))
+	_check("畫面寫出等級與剩餘的屬性點", attr_panel._levels["基礎等級"].level.text == "Lv 6" and attr_panel._levels["職業等級"].level.text == "Lv 12" and attr_panel._points.text == "還有 20 點可以分配", attr_panel._points.text)
+	_check("六項屬性各有一列，寫出職業本身的值與投入的點數", attr_panel._rows.size() == 6 and attr_panel._rows["strength"]["parts"].text == "職業 9 + 配點 0 + 裝備 0" and attr_panel._rows["strength"]["total"].text == "9", attr_panel._rows["strength"]["parts"].text)
 	_check("推薦的屬性標星號：力量主推薦、體質推薦，其他沒有", attr_panel._rows.keys().map(func(a: String) -> String: return attr_panel._rows[a]["star"].text) == ["★","☆","","","",""], attr_panel._advice.text)
 	for id: String in Jobs.IDS: _check(id+" 有主推薦與推薦", AttrPanel.recommend(id).values().has(1) and AttrPanel.recommend(id).values().has(2))
 	_check("還沒投入時減號不能按", (attr_panel._rows["strength"]["minus"] as Button).disabled and not (attr_panel._rows["strength"]["plus"] as Button).disabled)
 	for i in 10:
 		(attr_panel._rows["strength"]["plus"] as Button).pressed.emit()
-	_check("按 10 次力量的加號：投入 10 點，剩 10 點", live.allocated(JOB, "strength") == 10 and attr_panel._points.text == "屬性點　剩 10　／　共 20" and (attr_panel._rows["strength"]["base"].text + "　" + attr_panel._rows["strength"]["invested"].text) == "9　+10")
-	_check("畫面寫出下一點要花 2 點", (attr_panel._rows["strength"]["cost"] as Label).text == "下一點 2", (attr_panel._rows["strength"]["cost"] as Label).text)
+	_check("按 10 次力量的加號：投入 10 點，剩 10 點", live.allocated(JOB, "strength") == 10 and attr_panel._points.text == "還有 10 點可以分配" and attr_panel._rows["strength"]["total"].text == "19")
+	_check("畫面寫出下一點要花 2 點", (attr_panel._rows["strength"]["cost"] as Label).text == "花 2 點", (attr_panel._rows["strength"]["cost"] as Label).text)
 	(attr_panel._rows["strength"]["minus"] as Button).pressed.emit()
-	_check("按減號拿回一點", live.allocated(JOB, "strength") == 9 and attr_panel._points.text.contains("剩 11"))
+	_check("按減號拿回一點", live.allocated(JOB, "strength") == 9 and attr_panel._points.text.contains("還有 11 點"))
 	for i in 11:
 		(attr_panel._rows["luck"]["plus"] as Button).pressed.emit()
 	_check("剩 1 點時，要花 2 點的那一項不能按，只要 1 點的還可以", live.attr_points_left(JOB) == 1 and live.allocated(JOB, "luck") == 10 and (attr_panel._rows["luck"]["plus"] as Button).disabled and not (attr_panel._rows["spirit"]["plus"] as Button).disabled)
@@ -351,7 +351,7 @@ func _test_panels() -> void:
 	_check("點數用完時所有加號都不能按", live.attr_points_left(JOB) == 0 and (attr_panel._rows["luck"]["plus"] as Button).disabled and (attr_panel._rows["spirit"]["plus"] as Button).disabled, "剩 %d" % live.attr_points_left(JOB))
 	await _maybe_screenshot("1_attr_panel")
 	attr_panel.reset()
-	_check("重置配點：點數全部退回", live.attr_points_left(JOB) == 20 and (attr_panel._rows["luck"]["base"].text + "　" + attr_panel._rows["luck"]["invested"].text) == "5　+0")
+	_check("重置配點：點數全部退回", live.attr_points_left(JOB) == 20 and attr_panel._rows["luck"]["total"].text == "5")
 	await _press_key(KEY_C)
 	_check("再按 C 關閉", town.panel_open == "" and not attr_panel.visible)
 

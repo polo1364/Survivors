@@ -476,7 +476,7 @@ func finish() -> void:
 		if LegacyIds.PETS.has(id): drops.append({"type":"egg","id":LegacyIds.PETS[id]})
 	if state.got.stones>0: drops.append({"type":"stone","id":"通用","count":int(state.got.stones)})
 	save.legacy.erase("run")
-	var summary := save.settle_run(save.selected_job,int(state.kills),state.t,int(state.stage),state.won,int(state.gold),drops,state.expRate)
+	var summary := save.settle_run(save.selected_job,int(state.kills),state.t,int(state.stage),state.won,int(state.gold),drops,state.expRate,int(state.get("tier",0)))
 	if not summary.saved:
 		display("存檔失敗",["重試"],[retry_save])
 		return

@@ -209,6 +209,8 @@ var _tier_buttons: Array[Button] = []
 var _next_tier := UiStyle.label("",16,UiStyle.TEXT_SOFT)
 ## 掉落、裝備、經驗三個倍率。
 var _rates := {}
+## 用目前的難度通關，第一次能多拿什麼。
+var _first_clear := UiStyle.label("",17,UiStyle.MOSS_DARK)
 var _difficulty := {}
 var _route: Control
 var _speech_text: Label
@@ -582,7 +584,8 @@ func select_destination(step: int) -> void:
 		var chosen := i==destination_index
 		var color := UiStyle.STICKER if chosen else Color("#fffaf0") if unlocked else Color("#c9c3b4")
 		row.add_theme_stylebox_override("panel",UiStyle.box(color,12,5 if chosen else 3,UiStyle.INK,5 if chosen else 2))
-		var status := "已通關" if store.cleared_stages.has(i+1) else "可出發" if unlocked else "通關前一關解鎖"
+		var best := store.best_tier(store.selected_job,i+1)
+		var status := tr("最高：%s")%tr(Advancement.data.rewards[best].name) if best>=0 else "已通關" if store.cleared_stages.has(i+1) else "可出發" if unlocked else "通關前一關解鎖"
 		(row.find_child("Number",true,false) as Label).text = str(i+1)
 		(row.find_child("StageName",true,false) as Label).text = tr(StageData.TITLES[i])
 		(row.find_child("StageNote",true,false) as Label).text = "Lv %s   %s"%[StageData.LEVELS[i],tr(status)] if unlocked else tr(status)
@@ -673,7 +676,12 @@ func show_reward() -> void:
 	var now := tier_index()
 	var rewards: Array = Advancement.data.rewards
 	_tier_name.text = tr("難度")+"  "+tr(rewards[now].name)
-	for i in _tier_buttons.size(): UiStyle.tint_button(_tier_buttons[i],UiStyle.AMBER if i==now else Color("#fffaf0"))
+	var store: SaveStore = get_node("/root/SaveData")
+	var best := store.best_tier(store.selected_job,destination_index+1)
+	# 綠色是已經通過的難度。
+	for i in _tier_buttons.size(): UiStyle.tint_button(_tier_buttons[i],UiStyle.AMBER if i==now else Color("#d3eab6") if i<=best else Color("#fffaf0"))
+	var prize := store.first_clear_reward(store.selected_job,destination_index+1,now)
+	_first_clear.text = tr("金幣")+" +%d\n"%prize.gold+tr("精煉石")+" +%d"%prize.stones if now>best else tr("已領取")
 	if now+1<rewards.size():
 		var next: Dictionary = rewards[now+1]
 		_next_tier.text = tr("再加 %.2f 點到「%s」，經驗變成 ×%.2f")%[next.need-points,tr(next.name),next.exp]
@@ -901,14 +909,22 @@ func _build_hud() -> void:
 	page.button("闔上手札（Esc）",Rect2(22,610,200,54),close_dialog)
 	n = 0
 	for rate in [["drop","掉落"],["equip","裝備"],["exp","經驗"]]:
-		page.caption(rate[1],Rect2(322+n*158,603,150,22),15,UiStyle.TEXT_SOFT)
+		page.caption(rate[1],Rect2(322+n*112,603,108,22),15,UiStyle.TEXT_SOFT)
 		var figure := UiStyle.label("",28,UiStyle.MOSS_DARK)
-		figure.position = Vector2(322+n*158,624)
-		figure.size = Vector2(150,42)
+		figure.position = Vector2(322+n*112,624)
+		figure.size = Vector2(108,42)
 		figure.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_route.add_child(figure)
 		_rates[rate[0]] = figure
 		n += 1
+	page.caption("首次通關獎勵",Rect2(662,603,154,22),15,UiStyle.TEXT_SOFT)
+	_first_clear.position = Vector2(662,624)
+	_first_clear.size = Vector2(154,46)
+	_first_clear.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_first_clear.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_first_clear.add_theme_constant_override("line_spacing",-3)
+	_first_clear.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_route.add_child(_first_clear)
 	var go := page.button("出發（空白鍵）",Rect2(824,608,274,58),func(): depart(destination_index),true)
 	go.add_theme_font_size_override("font_size",24)
 
@@ -1007,17 +1023,6 @@ func _build_hud() -> void:
 	picker.chosen.connect(select_job)
 	picker.closed.connect(close_panel)
 	_panels["jobs"] = picker
-	for id in ["character"]:
-		var back := UiStyle.button("返回",18,UiStyle.AMBER,Vector2(132,54))
-		back.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-		back.offset_left = -160
-		back.offset_right = -28
-		back.offset_top = -82
-		back.offset_bottom = -28
-		back.pressed.connect(close_panel)
-		var corner := SafeArea.new()
-		_panels[id].add_child(corner)
-		corner.add_child(back)
 
 
 func select_job(index: int) -> void:

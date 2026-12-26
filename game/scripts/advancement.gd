@@ -21,7 +21,7 @@ static func blocked(save: SaveStore, g: Dictionary) -> String:
 	var base: Dictionary = data.bases.get(g.get("legacy_base",""),{})
 	var slot: String = LootData.BASE[g.id].slot
 	var rule: Dictionary = data.classGear[name]
-	var fits: bool = not (base.get("saint",false) and base.cls!=name)
+	var fits: bool = base.get("cls","") in ["",name]
 	if slot=="武器": fits = fits and Inventory.weapon_type(g) in rule.weapons
 	elif slot=="盾牌": fits = fits and rule.shield
 	if not fits: return "這個職業不能用"
@@ -148,7 +148,14 @@ static func request(save: SaveStore) -> Dictionary:
 		var stat: Variant = LegacyIds.STAT.find_key(key)
 		if stat!=null: extra.stats[stat] = bonuses[key]
 		elif key in GameData.ATTRS: extra.attrs[key] = bonuses[key]
-	return {"trial":save.pending_trial,"profile":profile,"run":save.legacy.get("run"),"extra":extra,"stage":save.destination}
+	# 蝕刻：拾取範圍與金幣換算成永久強化的階數，一起進戰鬥。
+	var etched := SaveStore.etch_bonus(save.etch)
+	extra.stats.drop = extra.stats.get("drop",0.0)+etched.drop
+	profile.perm = profile.perm.duplicate()
+	profile.perm.pickup = float(profile.perm.get("pickup",0))+etched.pickup/0.08
+	profile.perm.fortune = float(profile.perm.get("fortune",0))+etched.gold/0.08
+	return {"trial":save.pending_trial,"profile":profile,"run":save.legacy.get("run"),"extra":extra,"stage":save.destination,
+		"sets":ClassSets.owned(save)}
 
 static func roll_affixes(g: Dictionary, rng: RandomNumberGenerator) -> void:
 	var slot: String = LootData.BASE[g.id].slot

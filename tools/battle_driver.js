@@ -68,10 +68,12 @@ function animateCasts(step){
   const ids=['basic',...order.skills.filter((id,i)=>i%4!==3&&G.skills[id]),...order.saint];
   const before=ids.map(id=>G.skills[id]?.cd||0);
   update(step);
+  setTick(step);
   for(let i=0;i<ids.length;i++){
     const id=ids[i],sk=G.skills[id];
     if(!sk||sk.castT!==undefined||!(sk.cd>0))continue;
     if(sk.cd>before[i]||before[i]===CAST_HOLD){
+      setAttack();if(id!=='basic')setCast();
       const slot=resolvedSlot(order,id);
       pulse(slot,id==='basic'?76:slot>=14?175:132);
     }
@@ -84,6 +86,7 @@ hitEnemy = function(e,base,id,...args){
     const order=clsOrder();
     const slot=resolvedSlot(order,id);
     impact(e.x,e.y-15,slot);
+    setStrike(e);
   }
   return result;
 };
@@ -108,7 +111,7 @@ function begin(request){
   d.perm=Object.assign({},defaultSave().perm,d.perm);
   d.alloc=Object.assign({},defaultSave().alloc,d.alloc);
   SAVE=Object.assign(defaultSave(),d);
-  extra=request.extra||{};impacts=[];
+  extra=request.extra||{};setOwned=request.sets||null;impacts=[];
   nextStage=request.stage-1;
   mode='play';scene='run';cards=[];cardCtx='level';lastSave=-10;
   if(request.run){
@@ -210,6 +213,10 @@ function journal(){
   const skills=Object.keys(G.skills).filter(id=>G.skills[id].dealt>0)
     .sort((a,b)=>G.skills[b].dealt-G.skills[a].dealt).slice(0,7)
     .map(id=>[SKILLS[id]?.name||id,G.skills[id].dealt/Math.max(1,G.dmgTotal)]);
+  if(G.csetDealt>0){
+    skills.push([CLASS_SETS[G.gear.cset.id].effects[2][1],G.csetDealt/Math.max(1,G.dmgTotal)]);
+    skills.sort((a,b)=>b[1]-a[1]);
+  }
   barIds=['basic',...activeOrder(),...supportOrder(),...enhOrder()].filter(id=>G.skills[id]);
   const bar=barIds.map(id=>[cardSlot({id}),SKILLS[id]?.icon||'',G.skills[id].level,...skillTip(id)]);
   for(const [id,p] of Object.entries(G.passives)) bar.push([-1,PASSIVES[id]?.icon||'',p.level,...passiveTip(id)]);
@@ -247,6 +254,14 @@ function advance(r){
     SAVE=Object.assign(defaultSave(),r.profile);
     const {list,per}=shopStock();
     return {period:per.id,tier:shopTier(),items:list.map(it=>({item:it,price:buyPrice(it)})),stone:STONE_PRICE};
+  }
+  if(r.prize){   // 蝕刻獎勵：指定部位、目前職業能用的傳說裝備
+    SAVE=Object.assign(defaultSave(),r.profile);
+    if(!EQUIP_BASES.some(b=>b.type===r.prize&&weaponOk({base:b.id}))) return {};
+    let item;
+    do item=rollEquip(Q.length-1); while(BASE_BY_ID[item.base].type!==r.prize||!weaponOk(item));
+    item.tier=shopTier(); item.rank=Math.min(rollRank(item.tier),jobTier()+1);
+    return {item};
   }
   if(r.profile) begin(r);
   if(mode==='cards'){
@@ -345,7 +360,7 @@ function advance(r){
     return state;
   }
   if(mode==='over'){
-    state.got=G.got;state.expRate=G.rw.exp;
+    state.got=G.got;state.expRate=G.rw.exp;state.tier=G.rw.tier;
   }else if(G.t-lastSave>=3 || r.action || r.save || mode==='cards'){
     lastSave=G.t;state.run=snapshotRun();
     if(mode==='cards')state.run.pendingCards=cards;
@@ -388,11 +403,11 @@ if(typeof module!=='undefined' && module.exports){
   module.exports={dispatch,preview,artSlot,terrain:()=>{
     buildMap();
     return {cells:Object.fromEntries(mapCells),size:MAP_CELL,props:MAP_PROPS,decals:MAP_DECALS};
-  },catalog:{statFormat:STATS,rankPower:RANK_POWER,rollRange:[ROLL_MIN,ROLL_MAX,FINE_ROLL],sets:SAINT_SET,pieces:SAINT_BASES.map(b=>[b.id,b.name,b.cls]),classGear:CLASS_GEAR,twoHand:TWO_HAND,offhandAtk:OFFHAND_ATK,tips:weaponTips,grips:weaponGrips,weaponTypes:WEAPON_TYPE,skillArt:Object.fromEntries(Object.entries(CLS_ORDER).map(([key,order])=>[key,order.saint.map(id=>({id,name:SKILLS[id].name,slot:artSlot(order,id,true),icon:SKILLS[id].icon,role:SKILLS[id].role}))])),stages:STAGES,encounters:STAGES.map(encounterPages),lootPages:STAGES.map(lootPages),
+  },catalog:{classSets:CLASS_SETS,statFormat:STATS,rankPower:RANK_POWER,rollRange:[ROLL_MIN,ROLL_MAX,FINE_ROLL],sets:SAINT_SET,pieces:SAINT_BASES.map(b=>[b.id,b.name,b.cls]),classGear:CLASS_GEAR,twoHand:TWO_HAND,offhandAtk:OFFHAND_ATK,tips:weaponTips,grips:weaponGrips,weaponTypes:WEAPON_TYPE,skillArt:Object.fromEntries(Object.entries(CLS_ORDER).map(([key,order])=>[key,order.saint.map(id=>({id,name:SKILLS[id].name,slot:artSlot(order,id,true),icon:SKILLS[id].icon,role:SKILLS[id].role}))])),stages:STAGES,encounters:STAGES.map(encounterPages),lootPages:STAGES.map(lootPages),
     petSources:Object.fromEntries(Object.entries(PETS).map(([key,p])=>[key,[p.fromName,!!ENEMIES[p.from]?.rank,PET_EVO_BASE.map((_,e)=>PET_AFF.map((_,i)=>statText(p.stat,p.per*petMult(e,i+1)))),PET_EVO_NAMES[key]]])),
     cardSources:Object.fromEntries(Object.entries(CARDS).map(([key,c])=>[key,[ENEMIES[key]?.name,c.boss?'10%':c.mini?'5%':'0.02% · 精英 2%',STAGES.find(s=>s.mobs.some(m=>m[1]===key)||s.minis.some(m=>m[2]===key)||s.boss[1]===key)?.name,fxLines(c.fx).join(' · ')]])),difficulty:DIFF,rewards:DIFF_TIERS,permanent:Object.fromEntries(Object.entries(PERM).map(([k,v])=>[k,{name:v.name,per:v.per,totals:Array.from({length:11},(_,i)=>v.total(i))}])),rates:PERM_RATE,cost:PERM_COST,dropFrom:PERM_DROP_FROM,starLevel:STAR_LEVEL,stars:Object.fromEntries(STAR_IDS.map(id=>{
     const d=STARS[id];return [id,{name:d.name,desc:d.soon||d.text(starValue(id,0)),trial:d.trial?.text||'',tiers:d.soon?[]:[0,1,2,3,4].map(i=>d.short(starValue(id,i)))}]
-  })),bases:Object.fromEntries(Object.entries(BASE_BY_ID).map(([id,b])=>[id,{stat:b.stat,trait:b.trait||"",extra:b.extra||"",attack:b.apower||1,power:b.power||1,cls:b.cls||"",saint:!!b.job3}])),jobs:CLASS_DEF,trees:ADV_BRANCHES,affixes:Object.fromEntries(Object.entries(AFFIX).map(([k,v])=>[k,{...v,desc:v.text(v.v[0]),template:v.text(0.1234567).replace("12.3%","@%").replace("0.1234567","@")}])),cards:CARD_SP,fusions:FUSE}};
+  })),bases:Object.fromEntries(Object.entries(BASE_BY_ID).map(([id,b])=>[id,{stat:b.stat,trait:b.trait||"",extra:b.extra||"",attack:b.apower||1,power:b.power||1,cls:b.cls||"",set:b.set||"",saint:!!b.job3}])),jobs:CLASS_DEF,trees:ADV_BRANCHES,affixes:Object.fromEntries(Object.entries(AFFIX).map(([k,v])=>[k,{...v,desc:v.text(v.v[0]),template:v.text(0.1234567).replace("12.3%","@%").replace("0.1234567","@")}])),cards:CARD_SP,fusions:FUSE}};
   if(require.main===module) require('node:readline').createInterface({input:process.stdin}).on('line',s=>{
     const data=Buffer.from(dispatch(s)), size=Buffer.alloc(4);
     size.writeUInt32LE(data.length);

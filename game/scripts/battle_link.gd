@@ -35,7 +35,7 @@ func exchange(request: Dictionary) -> Dictionary:
 		response = str(page.rpgBattle(message))
 	else:
 		if worker.is_empty():
-			if request.has("profile") and not request.has("shop") and not standby.is_empty() and OS.is_process_running(standby.pid):
+			if request.has("profile") and not request.has("shop") and not request.has("prize") and not standby.is_empty() and OS.is_process_running(standby.pid):
 				worker = standby
 				standby = {}
 			else:

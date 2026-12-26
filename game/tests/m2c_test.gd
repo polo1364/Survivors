@@ -447,8 +447,8 @@ func _test_town() -> void:
 	# --- 右上角的按鈕與面板 ---
 	_check("右上角有角色、天賦、選單三顆按鈕", town._buttons.has("character") and town._buttons.has("talent") and town._buttons.has("menu"))
 	await _press_key(KEY_C)
-	_check("按 C 打開角色面板，寫出地圖外的等級與點數", town.panel_open == "character" and town._panels["character"].visible and town._panels["character"].summary_text().contains("基礎等級") and town._panels["character"]._points.text.contains("屬性點"), town._panels["character"].summary_text().replace("\n", "／"))
-	_check("剛才過關的那一局已經算進去了", town._panels["character"].summary_text().contains("已通關") and town._panels["character"].summary_text().contains("出戰 1 次"))
+	_check("按 C 打開角色面板，寫出地圖外的等級與點數", town.panel_open == "character" and town._panels["character"].visible and town._panels["character"]._levels["基礎等級"].level.text == "Lv %d" % root.get_node("SaveData").base_level and town._panels["character"]._points.text.contains("分配"), town._panels["character"]._points.text)
+	_check("剛才過關的那一局已經算進去了", root.get_node("SaveData").cleared_stages == [1] and town._panels["character"]._values["出戰次數"].text == "1")
 	await _maybe_screenshot("9_character_panel")
 	var panel_position := player.position
 	Input.action_press("move_left")

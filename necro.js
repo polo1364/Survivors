@@ -409,7 +409,9 @@ CLS_HOOK.necro = {
     if (mr) {
       const k = Math.min(1, mr.t / 0.15) * Math.min(1, (1.05 - mr.t) / 0.15), n = Math.max(4, Math.round(mr.h / 46));
       for (let i = 0; i < n; i++) { const yy = mr.y - mr.h / 2 + (i + 0.5) * mr.h / n; drawMin(mr.x - mr.dir * (i % 2) * 26, yy + 20, mr.dir, 62, 0.9 * k); }
-      ctx.save(); ctx.globalAlpha = 0.25 * k; ctx.fillStyle = '#bfe8a8'; ctx.fillRect(mr.x - mr.dir * 120, mr.y - mr.h / 2, mr.dir * 120, mr.h); ctx.restore();
+      ctx.save(); ctx.globalAlpha = 0.22 * k; ctx.fillStyle = '#bfe8a8';   // 每個騎兵拖一條漸細的尾跡
+      for (let i = 0; i < n; i++) { const tx = mr.x - mr.dir * (i % 2) * 26, ty = mr.y - mr.h / 2 + (i + 0.5) * mr.h / n + 2; for (const [len, r] of [[70, 11], [120, 6]]) { ctx.beginPath(); ctx.moveTo(tx, ty - r); ctx.lineTo(tx - mr.dir * len, ty); ctx.lineTo(tx, ty + r); ctx.closePath(); ctx.fill(); } }
+      ctx.restore();
     }
     // 飛行物
     for (const a of G.ncshots) {

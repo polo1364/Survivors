@@ -18,7 +18,8 @@ func go() -> void:
 	var gear := []
 	for i in 20: gear.append({"type":"gear","id":"iron_sword","legacy_base":"saint_blade","rank":1,"q":4,"stage":1,"roll":1.0,"plus":0,"prefix":"","lines":[],"cards":[]})
 	var loot := {"gear":20,"card":0,"egg":0,"stone":7,"gold":200,"overflow":3,"names":[]}
-	var summary := {"gold":123456,"exp":98765.0,"loot":loot,"base_before":9,"base_after":10,"job_before":9,"job_after":10,"attr_points_gained":3,"talent_points_gained":1}
+	var summary := {"gold":123456,"exp":98765.0,"loot":loot,"base_before":9,"base_after":10,"job_before":9,"job_after":10,"attr_points_gained":3,"talent_points_gained":1,
+		"etch_exp":900.0,"etch_before":0,"etch_after":1,"etch_progress":[12345.0,13000.0],"etch_reward":{"gold":22000,"stones":60,"gear":1},"record":{"gold":11000,"stones":55,"tier":9},"pet":{"name":"小苔蘚球","bond":12,"before":1,"after":2}}
 	battle.journal.data.skills = []
 	for i in 7: battle.journal.data.skills.append(["普攻",1/7.0])
 	battle.state.merge({"t":3725.0,"kills":12345.0},true)

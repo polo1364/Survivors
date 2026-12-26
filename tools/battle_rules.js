@@ -63,7 +63,7 @@ function bundle(){
     'function lootPages(st){const tipCard=o=>[o.title,[o.sub,...o.lines,"◆ "+o.rowsTitle,...o.rows.map(r=>clean(r.text.replace("</b>","   ")))].join("\\n")];',
     read('town').match(/const lootCard = [\s\S]*?const lootTips = \{[\s\S]*?\n  \};/)[0],
     'return Object.values(lootTips)}',
-    read('tools/battle_driver'), '})();'
+    read('tools/class_sets'),read('tools/battle_driver'), '})();'
   ];
   return rules.join('\n');
 }

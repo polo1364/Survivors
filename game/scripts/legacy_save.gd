@@ -219,7 +219,8 @@ static func gear_stats(g: Dictionary, offhand := false) -> Dictionary:
 	var stat: String = "atk" if weapon else item[2]
 	var rank: float = [1.0,1.15,1.3][int(g.rank)-1]
 	var mult: float = (1+0.2*(g.stage-1))*LootData.MULT[g.q]*rank
-	var factor := (1.3 if saint else 1.0)*(0.8 if has_trait else 1.0)
+	var power := ClassSets.power(g)
+	var factor := power*(1.3 if saint else 1.0)*(0.8 if has_trait else 1.0)
 	if offhand and weapon: factor *= Advancement.data.offhandAtk
 	if g.legacy_base in ["oak_staff","crystal_staff","star_staff"]: factor *= 1.25
 	var result := {}
@@ -229,7 +230,7 @@ static func gear_stats(g: Dictionary, offhand := false) -> Dictionary:
 	for line in g.legacy_lines:
 		if line.k.begins_with("attr:"): add_stat(result,line.k,line.v)
 		else: lines.append(line)
-	if has_trait: lines.append({"k":item[2],"v":LegacyIds.VALUES[item[2]]*0.4*mult})
+	if has_trait: lines.append({"k":item[2],"v":LegacyIds.VALUES[item[2]]*0.4*mult*power})
 	if saint: lines.append({"k":item[3],"v":LegacyIds.VALUES[item[3]]*0.6*mult})
 	for i in lines.size():
 		var hits := floori(float(g.plus)/lines.size())+int(g.plus%lines.size()>i)

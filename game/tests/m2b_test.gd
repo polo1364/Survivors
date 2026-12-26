@@ -264,15 +264,15 @@ func test_save() -> void:
 	main.cleared = true
 	main._settle()
 	main._settle()
-	check(save.gold == 345 and main.settlement.gold == 345, "結算僅一次，含餘額、兩分鐘及過關金幣")
+	check(save.gold == 545 and main.settlement.gold == 345 and main.settlement.record.gold == 200, "結算僅一次，含餘額、兩分鐘及過關金幣")
 	var reloaded := SaveStore.new()
 	reloaded.path = SaveStore.TEST_SAVE_PATH
-	check(reloaded.load_file() and reloaded.gold == 345, "重新讀取金幣")
+	check(reloaded.load_file() and reloaded.gold == 545, "重新讀取金幣")
 	reloaded.free()
 	main.restart()
 	await scene_changed
 	check(current_scene.items.gold == 0 and current_scene.items.tiers.is_empty() and current_scene.items.cost() == 10, "重開重設局內金幣、道具與費用")
-	check(save.gold == 345 and current_scene.player.guard_shield == 0.0, "重開保留局外金幣、清除藥劑")
+	check(save.gold == 545 and current_scene.player.guard_shield == 0.0, "重開保留局外金幣、清除藥劑")
 	save.reset()
 	check(save.gold == 0, "新遊戲金幣歸零")
 

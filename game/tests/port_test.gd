@@ -42,7 +42,7 @@ func run() -> void:
 	var save := SaveStore.new()
 	save.from_dict(slots["0"])
 	var bag := save.inventory
-	check(bag.gear.size()==165 and bag.cards.size()==54 and bag.pets.size()==24,"inventory")
+	check(bag.gear.size()==200 and bag.reserve.size()==LegacyIds.GEAR.size()-200 and bag.cards.size()==54 and bag.pets.size()==24,"inventory")
 	check(bag.active=="heart_blight" and bag.pet_factor(bag.active)==6,"pet evolution")
 	check(save.cleared_stages.size()==6 and save.gold==740 and save.total_kills==400,"stats")
 	check(save.selected_job=="sword_saint" and save.job_level("sword_saint")==13,"class")
@@ -64,7 +64,7 @@ func run() -> void:
 	check(files.size()==9,"write")
 	if files.size()==9:
 		save.path = files[0]
-		check(save.load_file() and save.inventory.gear.size()==165,"load")
+		check(save.load_file() and save.inventory.gear.size()==200 and save.inventory.reserve.size()==LegacyIds.GEAR.size()-200,"load")
 		save.gold = 2
 		save.save_file()
 		check(LegacySave.install(text,dir)==files and save.load_file() and save.gold==2,"no overwrite")

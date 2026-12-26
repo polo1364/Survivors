@@ -21,14 +21,14 @@ func setup(battle: Node, outcome: String, summary: Dictionary, drops: Array) -> 
 	page.add_theme_constant_override("separation",0)
 	add_child(page)
 	var star: Dictionary = Advancement.data.stars.get(state.get("trial",""),{})
-	page.add_child(header(outcome,state,tr(battle.stage.title if star.is_empty() else star.name)))
+	page.add_child(header(outcome,state,tr(battle.stage.title if star.is_empty() else star.name),summary.get("record",{}),summary.get("etch_reward",{})))
 	var margin := MarginContainer.new()
 	for side in ["left","right"]: margin.add_theme_constant_override("margin_"+side,24)
 	margin.add_theme_constant_override("margin_top",16)
-	margin.add_theme_constant_override("margin_bottom",18)
+	margin.add_theme_constant_override("margin_bottom",12)
 	page.add_child(margin)
 	var body := VBoxContainer.new()
-	body.add_theme_constant_override("separation",14)
+	body.add_theme_constant_override("separation",9)
 	margin.add_child(body)
 
 	if not star.is_empty():
@@ -65,12 +65,12 @@ func setup(battle: Node, outcome: String, summary: Dictionary, drops: Array) -> 
 		actions.add_child(again)
 
 
-func header(outcome: String, state: Dictionary, place: String) -> Control:
+func header(outcome: String, state: Dictionary, place: String, record: Dictionary, etched: Dictionary) -> Control:
 	var band := PanelContainer.new()
 	var style := UiStyle.box(UiStyle.MOSS_DARK if state.won else Color("#3b3348"),12,0)
 	style.corner_radius_bottom_left = 0
 	style.corner_radius_bottom_right = 0
-	style.set_content_margin_all(12)
+	style.set_content_margin_all(10)
 	band.add_theme_stylebox_override("panel",style)
 	var lines := VBoxContainer.new()
 	lines.add_theme_constant_override("separation",0)
@@ -81,6 +81,16 @@ func header(outcome: String, state: Dictionary, place: String) -> Control:
 	var detail := UiStyle.label("%s   ·   %s   Lv %d"%[place,tr(state.title),state.level],16,UiStyle.PAPER)
 	detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lines.add_child(detail)
+	if not record.is_empty():
+		var first := UiStyle.label(tr("首次通過「%s」！額外獲得金幣 %s、精煉石 %d 顆")%[tr(Advancement.data.rewards[record.tier].name),grouped(record.gold),record.stones],17,UiStyle.STICKER)
+		first.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lines.add_child(first)
+	if not etched.is_empty():
+		var prize := UiStyle.label(tr("蝕刻升級獎勵：金幣 %s、精煉石 %d 顆")%[grouped(etched.gold),etched.stones],17,UiStyle.STICKER)
+		if etched.gear>0: prize.text += " · "+tr("傳說裝備 %d 件，到數值頁領取")%etched.gear
+		prize.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		prize.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lines.add_child(prize)
 	return band
 
 
@@ -120,11 +130,15 @@ func rewards(summary: Dictionary) -> Control:
 	var box := section("獲得獎勵")
 	box.add_child(line("金幣","+%s"%grouped(summary.gold),GOLD_TEXT))
 	box.add_child(line("經驗","+%s"%grouped(summary.exp),GOLD_TEXT))
-	for entry in [["基礎等級","base"],["職業等級","job"]]:
+	# 職業滿級後，經驗改進蝕刻等級，這一行就換成蝕刻。
+	var etched: bool = summary.get("etch_exp",0.0)>0 and summary.job_after==summary.job_before
+	for entry in [["基礎等級","base"],["蝕刻等級","etch"] if etched else ["職業等級","job"]]:
 		var before := int(summary[entry[1]+"_before"])
 		var after := int(summary[entry[1]+"_after"])
 		var grew := after>before
-		box.add_child(line(entry[0],"Lv %d → %d"%[before,after] if grew else "Lv %d"%after,GOLD_TEXT if grew else UiStyle.INK))
+		var now := "Lv %d"%after
+		if entry[1]=="etch": now += "　%s / %s"%[grouped(summary.etch_progress[0]),grouped(summary.etch_progress[1])]
+		box.add_child(line(entry[0],"Lv %d → %d"%[before,after] if grew else now,GOLD_TEXT if grew else UiStyle.INK))
 	for entry in [["屬性點","attr_points_gained"],["天賦點","talent_points_gained"]]:
 		if summary[entry[1]]>0: box.add_child(line(entry[0],"+%d"%summary[entry[1]],GOLD_TEXT))
 	if summary.has("pet"):

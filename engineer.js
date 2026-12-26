@@ -5,7 +5,8 @@
 // 砲塔分三種：'auto'（職業特性，傷害算在普攻）、'mg'（機槍塔卡）、'rail'（軌道砲）。彈藥補給、砲塔精通對 auto 和 mg 都有效。
 
 Object.assign(BASE_CD, cdAdj({ mgturret: 8, grenade: 2.2, mine: 4, drone: 0.6, railgun: 9, carpet: 8, forcefield: 16 }));
-Object.assign(BASE_DMG, { mgturret: 8,grenade: 23, mine: 35, drone: 11, railgun: 35, carpet: 30 });
+Object.assign(BASE_DMG, { mgturret: 5, grenade: 18, mine: 30, drone: 10, railgun: 16, carpet: 16 });
+// 2026-12-26 滿級實測輸出是狂戰士的 10 倍，前期只算中上 → 主要調低三轉的軌道砲 35→16、地毯轟炸 30→16；機槍塔 8→5、手榴彈 23→18、地雷 35→30、浮游砲 11→10。
 // 2026-12-02 機器人第一輪：25/48（第 4、5 關各 2/8）→ 普攻 9→10、機槍塔 4→6、地雷 25→30、浮游砲 6→9、自動砲塔 3/3/4→4/4/5。第二輪：39/48（第 1 關 7/8、第 6 關 5/8），在其他職業 35～42 的範圍內，定案。
 // 2026-12-06 修掉機槍塔多一座的 bug 後重測只剩 31/48（全職業最低，其他 35～46）→ 普攻 10→12、機槍塔 6→7、手榴彈 20→23、地雷 30→35、浮游砲 9→11、磁軌砲 30→35、地毯轟炸 26→30。重測 144 場平均 35/48，還在最低那一群 → 機槍塔再 7→8、自動砲塔 4/4/5→5/5/6。
 const EN_BASIC = 12, EN_RANGE = 360, EN_AUTO_CD = 10, EN_AUTO_LIFE = 8, EN_AUTO_DMG = [5, 5, 6], EN_AUTO_CAP = [1, 2, 2], EN_TURRET_GAP = 0.3, EN_TURRET_RANGE = 300, EN_MG_LIFE = 10;

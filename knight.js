@@ -9,12 +9,13 @@
 Object.assign(BASE_CD, cdAdj({ thornmail: 0.5, taunt: 8, earthquake: 3.5, ironhoof: 1, spikering: 5, fallhammer: 7, ironwall: 16 }));
 // 2026-12-02 機器人第一輪：35/48（第 1 關 2/8、第 6 關 6/8），和劍士（35）同一個範圍，定案。
 // 2026-12-04 全職業測試每 48 局只過 8 關 → 普攻 13→15、震地 27→30、鐵蹄 12→14、落錘 40→44。
-Object.assign(BASE_DMG, { earthquake: 30, ironhoof: 14, fallhammer: 44 });
+Object.assign(BASE_DMG, { earthquake: 48, ironhoof: 24, fallhammer: 80 });
+// 2026-12-26 滿級沒穿套裝時輸出全職業最低 → 普攻 15→19、大地震擊 30→48、鐵蹄 14→24、隕鎚 44→80、荊棘甲 3%→6%、鋼棘陣 8%→16%、怒刺 15%→25%。
 // 2026-12-04：加了一成多傷害後過關數沒變（每 48 局 8.5 關，第 5 關 16 局全滅），坦克卻撐不住 → 職業特性補上最大生命與防禦。
 const KN_HP = [1.10, 1.15, 1.25], KN_DEF = [6, 9, 12];   // 重騎士、壁壘騎士、鐵城守將（原本只有三轉 +10% 生命）
-const KN_BASIC = 15, KN_RANGE = 110, KN_THORN = 0.03, KN_THORN_R = 34, KN_TAUNT_R = 220, KN_QUAKE_R = 160, KN_HOOF_R = 30;
-const KN_REFLECT = [0.05, 0.06, 0.08], KN_REFLECT_R = 110, KN_SPITE_STEP = 0.2, KN_SPITE = 0.15, KN_SPITE_R = 150;
-const KN_SPIKE = 0.08, KN_SPIKE_R = 140, KN_WALL_TIME = 5, KN_WALL_R = 200;
+const KN_BASIC = 19, KN_RANGE = 110, KN_THORN = 0.06, KN_THORN_R = 34, KN_TAUNT_R = 220, KN_QUAKE_R = 160, KN_HOOF_R = 30;
+const KN_REFLECT = [0.05, 0.06, 0.08], KN_REFLECT_R = 110, KN_SPITE_STEP = 0.2, KN_SPITE = 0.25, KN_SPITE_R = 150;
+const KN_SPIKE = 0.16, KN_SPIKE_R = 140, KN_WALL_TIME = 5, KN_WALL_R = 200;
 
 Object.assign(SKILLS, {
   // ---- 荊棘流 ----

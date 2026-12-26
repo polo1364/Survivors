@@ -75,6 +75,10 @@ func run() -> void:
 			var spear := LegacySave.equipment({"base":"spear","q":0})
 			var mace := LegacySave.equipment({"base":"mace","q":0})
 			var main := spear if base=="bastion_lance_shield" else mace if base=="dawn_hammer_shield" else sword
+			# 套裝的盾只有該職業能裝，配同一套的武器。
+			for set_data: Dictionary in Advancement.data.classSets.values():
+				if set_data.pieces.any(func(piece: Array): return piece[0]==base):
+					main = LegacySave.equipment({"base":set_data.pieces[0][0],"q":0})
 			list.append([main if guard else item,item if guard else {}])
 	for pair in [["dagger","stiletto"],["shuriken","sickle"],["dagger","shuriken"]]:
 		list.append([LegacySave.equipment({"base":pair[0],"q":0}),LegacySave.equipment({"base":pair[1],"rank":3,"q":0})])
@@ -115,4 +119,4 @@ func run() -> void:
 		f.store_string(JSON.stringify(records))
 		f.close()
 	print(weapons.size()," weapons / ",shields.size()," guards / ",checks," poses / ",errors," errors")
-	quit(1 if errors or weapons.size()!=Advancement.data.grips.size() or shields.size()!=21 else 0)
+	quit(1 if errors or weapons.size()!=Advancement.data.grips.size() or shields.size()!=26 else 0)

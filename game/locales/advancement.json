@@ -1,4 +1,1478 @@
 {
+  "classSets": {
+    "lion": {
+      "name": "獅心套裝",
+      "cls": "swordsman",
+      "pieces": [
+        [
+          "lion_sword",
+          "獅心劍",
+          "weapon",
+          "atk",
+          null,
+          "iron_sword"
+        ],
+        [
+          "lion_shield",
+          "獅心盾",
+          "shield",
+          "shield",
+          null,
+          "round_shield"
+        ],
+        [
+          "lion_crown",
+          "獅心冠",
+          "head1",
+          "maxHp"
+        ],
+        [
+          "lion_goggles",
+          "獅心護目鏡",
+          "head2",
+          "crit"
+        ],
+        [
+          "lion_jaw",
+          "獅心面甲",
+          "head3",
+          "def"
+        ],
+        [
+          "lion_plate",
+          "獅心鎧",
+          "armor",
+          "def"
+        ],
+        [
+          "lion_cloak",
+          "獅心披風",
+          "cloak",
+          "maxHp"
+        ],
+        [
+          "lion_boots",
+          "獅心戰靴",
+          "shoes",
+          "speed"
+        ],
+        [
+          "lion_band",
+          "獅心臂環",
+          "acc",
+          "dmg"
+        ],
+        [
+          "lion_medal",
+          "獅心勳章",
+          "acc",
+          "critDmg"
+        ]
+      ],
+      "effects": [
+        [
+          3,
+          "獅子之力",
+          "所有傷害 +@%",
+          [
+            10
+          ],
+          {
+            "dmg": 0.1
+          }
+        ],
+        [
+          6,
+          "王者氣勢",
+          "技能範圍 +@%、爆擊率 +@%",
+          [
+            15,
+            8
+          ],
+          {
+            "crit": 0.08
+          },
+          {
+            "area": 0.15
+          }
+        ],
+        [
+          10,
+          "獅王劍影",
+          "每施放 8 次技能，劍影橫掃身邊所有敵人，造成普攻 @% 的傷害",
+          [
+            250
+          ],
+          {}
+        ]
+      ]
+    },
+    "frost": {
+      "name": "霜月套裝",
+      "cls": "bladesaint",
+      "pieces": [
+        [
+          "frost_katana",
+          "霜月太刀",
+          "weapon",
+          "atk",
+          "crit",
+          "odachi"
+        ],
+        [
+          "frost_band",
+          "霜月額帶",
+          "head1",
+          "critDmg"
+        ],
+        [
+          "frost_pin",
+          "霜月髮飾",
+          "head2",
+          "crit"
+        ],
+        [
+          "frost_mask",
+          "霜月面罩",
+          "head3",
+          "dodge"
+        ],
+        [
+          "frost_coat",
+          "霜月武服",
+          "armor",
+          "maxHp"
+        ],
+        [
+          "frost_cape",
+          "霜月斗篷",
+          "cloak",
+          "def"
+        ],
+        [
+          "frost_boots",
+          "霜月輕靴",
+          "shoes",
+          "speed"
+        ],
+        [
+          "frost_bracelet",
+          "霜月手環",
+          "acc",
+          "haste"
+        ],
+        [
+          "frost_ring",
+          "霜月戒指",
+          "acc",
+          "crit"
+        ]
+      ],
+      "effects": [
+        [
+          3,
+          "月下疾步",
+          "攻擊速度 +@%",
+          [
+            8
+          ],
+          {
+            "atkSpeed": 0.08
+          }
+        ],
+        [
+          6,
+          "冷月無聲",
+          "職業特性疊滿攻擊速度時，爆擊傷害 +@%",
+          [
+            30
+          ],
+          {}
+        ],
+        [
+          9,
+          "霜月斬",
+          "每命中 15 次，斬出一道貫穿全場的月光，造成普攻 @% 的傷害",
+          [
+            300
+          ],
+          {}
+        ]
+      ]
+    },
+    "rock": {
+      "name": "磐石套裝",
+      "cls": "knight",
+      "pieces": [
+        [
+          "rock_lance",
+          "磐石長槍",
+          "weapon",
+          "atk",
+          "def",
+          "spear"
+        ],
+        [
+          "rock_shield",
+          "磐石巨盾",
+          "shield",
+          "shield",
+          null,
+          "tower_shield"
+        ],
+        [
+          "rock_helm",
+          "磐石盔",
+          "head1",
+          "maxHp"
+        ],
+        [
+          "rock_goggles",
+          "磐石目鏡",
+          "head2",
+          "def"
+        ],
+        [
+          "rock_jaw",
+          "磐石面甲",
+          "head3",
+          "def"
+        ],
+        [
+          "rock_mail",
+          "磐石重鎧",
+          "armor",
+          "def"
+        ],
+        [
+          "rock_cape",
+          "磐石披風",
+          "cloak",
+          "maxHp"
+        ],
+        [
+          "rock_greaves",
+          "磐石鐵靴",
+          "shoes",
+          "def"
+        ],
+        [
+          "rock_amulet",
+          "磐石護符",
+          "acc",
+          "def"
+        ],
+        [
+          "rock_ring",
+          "磐石戒指",
+          "acc",
+          "maxHp"
+        ]
+      ],
+      "effects": [
+        [
+          3,
+          "山之硬殼",
+          "防禦 +@%",
+          [
+            15
+          ],
+          {},
+          {
+            "def": 0.15
+          }
+        ],
+        [
+          6,
+          "以石還石",
+          "反彈傷害 +@%",
+          [
+            40
+          ],
+          {}
+        ],
+        [
+          10,
+          "磐石震波",
+          "每受傷 6 次，放出震波，造成最大生命 @% 的傷害",
+          [
+            35
+          ],
+          {}
+        ]
+      ]
+    },
+    "dawn": {
+      "name": "晨曦套裝",
+      "cls": "paladin",
+      "pieces": [
+        [
+          "daybreak_hammer",
+          "晨曦戰錘",
+          "weapon",
+          "atk",
+          "crit",
+          "mace"
+        ],
+        [
+          "daybreak_shield",
+          "晨曦聖盾",
+          "shield",
+          "shield",
+          null,
+          "holy_shield"
+        ],
+        [
+          "daybreak_hood",
+          "晨曦頭冠",
+          "head1",
+          "maxHp"
+        ],
+        [
+          "daybreak_monocle",
+          "晨曦單鏡",
+          "head2",
+          "crit"
+        ],
+        [
+          "daybreak_mask",
+          "晨曦面紗",
+          "head3",
+          "mdef"
+        ],
+        [
+          "daybreak_robe",
+          "晨曦聖衣",
+          "armor",
+          "def"
+        ],
+        [
+          "daybreak_mantle",
+          "晨曦披肩",
+          "cloak",
+          "shield"
+        ],
+        [
+          "daybreak_boots",
+          "晨曦長靴",
+          "shoes",
+          "speed"
+        ],
+        [
+          "daybreak_medal",
+          "晨曦聖徽",
+          "acc",
+          "dmg"
+        ],
+        [
+          "daybreak_charm",
+          "晨曦項鍊",
+          "acc",
+          "shield"
+        ]
+      ],
+      "effects": [
+        [
+          3,
+          "晨光護佑",
+          "護盾 +@%、所有傷害 +@%",
+          [
+            15,
+            10
+          ],
+          {
+            "dmg": 0.1
+          },
+          {
+            "shieldMax": 0.15
+          }
+        ],
+        [
+          6,
+          "破曉之怒",
+          "身上有護盾時，所有傷害 +@%",
+          [
+            30
+          ],
+          {}
+        ],
+        [
+          10,
+          "晨曦重生",
+          "每 4 秒放出聖光，對周圍造成普攻 @% 的傷害；護盾被打破時立刻回復 @% 的護盾，冷卻 20 秒",
+          [
+            300,
+            50
+          ],
+          {}
+        ]
+      ]
+    },
+    "wolf": {
+      "name": "血狼套裝",
+      "cls": "berserker",
+      "pieces": [
+        [
+          "wolf_axe",
+          "血狼戰斧",
+          "weapon",
+          "atk",
+          "lifesteal",
+          "battle_axe"
+        ],
+        [
+          "wolf_band",
+          "血狼頭帶",
+          "head1",
+          "critDmg"
+        ],
+        [
+          "wolf_goggles",
+          "血狼眼罩",
+          "head2",
+          "crit"
+        ],
+        [
+          "wolf_fang",
+          "血狼獠牙",
+          "head3",
+          "lifesteal"
+        ],
+        [
+          "wolf_hide",
+          "血狼皮甲",
+          "armor",
+          "maxHp"
+        ],
+        [
+          "wolf_cloak",
+          "血狼毛披風",
+          "cloak",
+          "maxHp"
+        ],
+        [
+          "wolf_boots",
+          "血狼獵靴",
+          "shoes",
+          "speed"
+        ],
+        [
+          "wolf_necklace",
+          "血狼牙鍊",
+          "acc",
+          "critDmg"
+        ],
+        [
+          "wolf_jade",
+          "血狼血玉",
+          "acc",
+          "dmg"
+        ]
+      ],
+      "effects": [
+        [
+          3,
+          "狼之體魄",
+          "最大生命 +@%、所有傷害 +@%",
+          [
+            10,
+            10
+          ],
+          {
+            "dmg": 0.1
+          },
+          {
+            "maxHp": 0.1
+          }
+        ],
+        [
+          6,
+          "嗜血本能",
+          "所有傷害 +@%；生命低於一半時，吸血 +@%",
+          [
+            20,
+            4
+          ],
+          {
+            "dmg": 0.2
+          }
+        ],
+        [
+          9,
+          "血狼狂怒",
+          "每擊殺 20 隻敵人，或生命低於 40% 時，狂怒 8 秒，傷害 +@%，冷卻 16 秒",
+          [
+            70
+          ],
+          {}
+        ]
+      ]
+    },
+    "tiger": {
+      "name": "雷虎套裝",
+      "cls": "monk",
+      "pieces": [
+        [
+          "tiger_fist",
+          "雷虎拳套",
+          "weapon",
+          "atk",
+          "haste",
+          "knuckle"
+        ],
+        [
+          "tiger_band",
+          "雷虎額帶",
+          "head1",
+          "critDmg"
+        ],
+        [
+          "tiger_monocle",
+          "雷虎目飾",
+          "head2",
+          "crit"
+        ],
+        [
+          "tiger_mask",
+          "雷虎面具",
+          "head3",
+          "dodge"
+        ],
+        [
+          "tiger_vest",
+          "雷虎武服",
+          "armor",
+          "maxHp"
+        ],
+        [
+          "tiger_scarf",
+          "雷虎圍巾",
+          "cloak",
+          "dodge"
+        ],
+        [
+          "tiger_boots",
+          "雷虎輕靴",
+          "shoes",
+          "speed"
+        ],
+        [
+          "tiger_charm",
+          "雷虎護符",
+          "acc",
+          "haste"
+        ],
+        [
+          "tiger_pendant",
+          "雷虎墜飾",
+          "acc",
+          "crit"
+        ]
+      ],
+      "effects": [
+        [
+          3,
+          "虎步生風",
+          "攻擊速度 +@%",
+          [
+            8
+          ],
+          {
+            "atkSpeed": 0.08
+          }
+        ],
+        [
+          6,
+          "連環虎擊",
+          "連續命中會提高傷害，最多 +@%，2 秒沒命中就重來",
+          [
+            20
+          ],
+          {}
+        ],
+        [
+          9,
+          "雷虎一擊",
+          "每命中 30 次，下一招範圍 +@%、傷害 +@%",
+          [
+            100,
+            150
+          ],
+          {}
+        ]
+      ]
+    },
+    "spider": {
+      "name": "影蛛套裝",
+      "cls": "assassin",
+      "pieces": [
+        [
+          "spider_fang",
+          "影蛛之牙",
+          "weapon",
+          "atk",
+          "crit",
+          "dagger"
+        ],
+        [
+          "spider_sting",
+          "影蛛毒刺",
+          "weapon",
+          "atk",
+          "haste",
+          "stiletto"
+        ],
+        [
+          "spider_hood",
+          "影蛛兜帽",
+          "head1",
+          "critDmg"
+        ],
+        [
+          "spider_eye",
+          "影蛛之眼",
+          "head2",
+          "crit"
+        ],
+        [
+          "spider_mask",
+          "影蛛面罩",
+          "head3",
+          "dodge"
+        ],
+        [
+          "spider_garb",
+          "影蛛夜衣",
+          "armor",
+          "dodge"
+        ],
+        [
+          "spider_cloak",
+          "影蛛斗篷",
+          "cloak",
+          "dodge"
+        ],
+        [
+          "spider_boots",
+          "影蛛軟靴",
+          "shoes",
+          "speed"
+        ],
+        [
+          "spider_bracelet",
+          "影蛛手環",
+          "acc",
+          "critDmg"
+        ],
+        [
+          "spider_pendant",
+          "影蛛墜飾",
+          "acc",
+          "crit"
+        ]
+      ],
+      "effects": [
+        [
+          3,
+          "蛛影殺機",
+          "爆擊傷害 +@%",
+          [
+            20
+          ],
+          {
+            "critDmg": 0.2
+          }
+        ],
+        [
+          6,
+          "毒牙初噬",
+          "對滿血的敵人傷害 +@%",
+          [
+            35
+          ],
+          {}
+        ],
+        [
+          10,
+          "蛛影分身",
+          "擊殺時 20% 機率留下影分身，攻擊 3 秒，每下造成普攻 @% 的傷害",
+          [
+            200
+          ],
+          {}
+        ]
+      ]
+    },
+    "fox": {
+      "name": "金狐套裝",
+      "cls": "thief",
+      "pieces": [
+        [
+          "fox_hook",
+          "金狐鉤刃",
+          "weapon",
+          "atk",
+          "crit",
+          "shuriken"
+        ],
+        [
+          "fox_sickle",
+          "金狐短鐮",
+          "weapon",
+          "atk",
+          "haste",
+          "sickle"
+        ],
+        [
+          "fox_cap",
+          "金狐帽",
+          "head1",
+          "crit"
+        ],
+        [
+          "fox_earring",
+          "金狐耳墜",
+          "head2",
+          "crit"
+        ],
+        [
+          "fox_straw",
+          "金狐草莖",
+          "head3",
+          "speed"
+        ],
+        [
+          "fox_vest",
+          "金狐背心",
+          "armor",
+          "dodge"
+        ],
+        [
+          "fox_scarf",
+          "金狐圍巾",
+          "cloak",
+          "dodge"
+        ],
+        [
+          "fox_boots",
+          "金狐快靴",
+          "shoes",
+          "speed"
+        ],
+        [
+          "fox_necklace",
+          "金狐項鍊",
+          "acc",
+          "drop"
+        ],
+        [
+          "fox_watch",
+          "金狐懷錶",
+          "acc",
+          "dmg"
+        ]
+      ],
+      "effects": [
+        [
+          3,
+          "招財金狐",
+          "撿到的金幣 +@%",
+          [
+            15
+          ],
+          {},
+          {
+            "gold": 0.15
+          }
+        ],
+        [
+          6,
+          "見錢眼開",
+          "撿金幣會提高傷害，最多 +@%，5 秒沒撿到就重來",
+          [
+            35
+          ],
+          {}
+        ],
+        [
+          10,
+          "金幣雨",
+          "擊殺時 5% 機率爆出金幣雨，造成普攻 @% 的傷害",
+          [
+            400
+          ],
+          {}
+        ]
+      ]
+    },
+    "hawk": {
+      "name": "蒼鷹套裝",
+      "cls": "ranger",
+      "pieces": [
+        [
+          "hawk_bow",
+          "蒼鷹長弓",
+          "weapon",
+          "atk",
+          "critDmg",
+          "longbow"
+        ],
+        [
+          "hawk_crest",
+          "蒼鷹羽冠",
+          "head1",
+          "crit"
+        ],
+        [
+          "hawk_eye",
+          "蒼鷹之眼",
+          "head2",
+          "crit"
+        ],
+        [
+          "hawk_whistle",
+          "蒼鷹羽哨",
+          "head3",
+          "speed"
+        ],
+        [
+          "hawk_vest",
+          "蒼鷹獵裝",
+          "armor",
+          "maxHp"
+        ],
+        [
+          "hawk_cape",
+          "蒼鷹羽披風",
+          "cloak",
+          "dodge"
+        ],
+        [
+          "hawk_boots",
+          "蒼鷹獵靴",
+          "shoes",
+          "speed"
+        ],
+        [
+          "hawk_pendant",
+          "蒼鷹墜飾",
+          "acc",
+          "critDmg"
+        ],
+        [
+          "hawk_charm",
+          "蒼鷹護符",
+          "acc",
+          "haste"
+        ]
+      ],
+      "effects": [
+        [
+          3,
+          "鷹之銳目",
+          "所有傷害 +@%",
+          [
+            10
+          ],
+          {
+            "dmg": 0.1
+          }
+        ],
+        [
+          6,
+          "乘風而行",
+          "移動中傷害 +@%",
+          [
+            12
+          ],
+          {}
+        ],
+        [
+          9,
+          "蒼鷹追獵",
+          "每攻擊 6 次，多射 3 支追蹤箭，每支造成普攻 @% 的傷害",
+          [
+            120
+          ],
+          {}
+        ]
+      ]
+    },
+    "gear": {
+      "name": "齒輪套裝",
+      "cls": "engineer",
+      "pieces": [
+        [
+          "gear_gun",
+          "齒輪手槍",
+          "weapon",
+          "atk",
+          "haste",
+          "gun"
+        ],
+        [
+          "gear_helm",
+          "齒輪頭盔",
+          "head1",
+          "maxHp"
+        ],
+        [
+          "gear_goggles",
+          "齒輪護目鏡",
+          "head2",
+          "crit"
+        ],
+        [
+          "gear_mask",
+          "齒輪面罩",
+          "head3",
+          "def"
+        ],
+        [
+          "gear_coat",
+          "齒輪工裝",
+          "armor",
+          "maxHp"
+        ],
+        [
+          "gear_cape",
+          "齒輪披肩",
+          "cloak",
+          "def"
+        ],
+        [
+          "gear_boots",
+          "齒輪工靴",
+          "shoes",
+          "speed"
+        ],
+        [
+          "gear_watch",
+          "齒輪懷錶",
+          "acc",
+          "haste"
+        ],
+        [
+          "gear_badge",
+          "齒輪徽章",
+          "acc",
+          "dmg"
+        ]
+      ],
+      "effects": [
+        [
+          3,
+          "精密齒輪",
+          "砲塔和浮游砲傷害 +@%",
+          [
+            15
+          ],
+          {}
+        ],
+        [
+          6,
+          "高速運轉",
+          "砲塔攻擊速度 +@%",
+          [
+            15
+          ],
+          {}
+        ],
+        [
+          9,
+          "全速過載",
+          "每 20 秒，砲塔和浮游砲加速 5 秒，攻擊速度 +@%",
+          [
+            60
+          ],
+          {}
+        ]
+      ]
+    },
+    "nova": {
+      "name": "星焰套裝",
+      "cls": "mage",
+      "pieces": [
+        [
+          "nova_wand",
+          "星焰法杖",
+          "weapon",
+          "atk",
+          "haste",
+          "scepter"
+        ],
+        [
+          "nova_ward",
+          "星焰星盾",
+          "shield",
+          "shield",
+          null,
+          "crystal_ward"
+        ],
+        [
+          "nova_hat",
+          "星焰尖帽",
+          "head1",
+          "maxHp"
+        ],
+        [
+          "nova_monocle",
+          "星焰單鏡",
+          "head2",
+          "crit"
+        ],
+        [
+          "nova_pin",
+          "星焰髮飾",
+          "head3",
+          "critDmg"
+        ],
+        [
+          "nova_robe",
+          "星焰長袍",
+          "armor",
+          "maxHp"
+        ],
+        [
+          "nova_mantle",
+          "星焰披肩",
+          "cloak",
+          "mdef"
+        ],
+        [
+          "nova_sandals",
+          "星焰涼鞋",
+          "shoes",
+          "speed"
+        ],
+        [
+          "nova_ring",
+          "星焰戒指",
+          "acc",
+          "haste"
+        ],
+        [
+          "nova_charm",
+          "星焰護符",
+          "acc",
+          "critDmg"
+        ]
+      ],
+      "effects": [
+        [
+          3,
+          "星火燎原",
+          "魔法傷害 +@%",
+          [
+            10
+          ],
+          {
+            "magic": 0.1
+          }
+        ],
+        [
+          6,
+          "星界擴張",
+          "技能範圍 +@%",
+          [
+            10
+          ],
+          {},
+          {
+            "area": 0.1
+          }
+        ],
+        [
+          10,
+          "隕星天降",
+          "每施放 10 次技能，召喚一顆流星，造成普攻 @% 的傷害",
+          [
+            400
+          ],
+          {}
+        ]
+      ]
+    },
+    "sands": {
+      "name": "沙漏套裝",
+      "cls": "chrono",
+      "pieces": [
+        [
+          "sands_tome",
+          "沙漏之書",
+          "weapon",
+          "atk",
+          "haste",
+          "tome"
+        ],
+        [
+          "sands_ward",
+          "沙漏時盾",
+          "shield",
+          "shield",
+          null,
+          "rune_shield"
+        ],
+        [
+          "sands_hood",
+          "沙漏兜帽",
+          "head1",
+          "haste"
+        ],
+        [
+          "sands_goggles",
+          "沙漏目鏡",
+          "head2",
+          "crit"
+        ],
+        [
+          "sands_mask",
+          "沙漏面紗",
+          "head3",
+          "dodge"
+        ],
+        [
+          "sands_robe",
+          "沙漏法衣",
+          "armor",
+          "maxHp"
+        ],
+        [
+          "sands_cloak",
+          "沙漏斗篷",
+          "cloak",
+          "def"
+        ],
+        [
+          "sands_shoes",
+          "沙漏布鞋",
+          "shoes",
+          "speed"
+        ],
+        [
+          "sands_watch",
+          "沙漏懷錶",
+          "acc",
+          "haste"
+        ],
+        [
+          "sands_ring",
+          "沙漏戒指",
+          "acc",
+          "dmg"
+        ]
+      ],
+      "effects": [
+        [
+          3,
+          "光陰似箭",
+          "吟唱速度 +@%",
+          [
+            8
+          ],
+          {
+            "cast": 0.08
+          }
+        ],
+        [
+          6,
+          "時光侵蝕",
+          "對被緩速或停住的敵人傷害 +@%",
+          [
+            18
+          ],
+          {}
+        ],
+        [
+          10,
+          "沙漏停擺",
+          "每 25 秒，讓周圍的敵人停住 2 秒，並造成普攻 @% 的傷害",
+          [
+            400
+          ],
+          {}
+        ]
+      ]
+    },
+    "skull": {
+      "name": "骨王套裝",
+      "cls": "necro",
+      "pieces": [
+        [
+          "skull_scythe",
+          "骨王鐮刀",
+          "weapon",
+          "atk",
+          "critDmg",
+          "bone_scythe"
+        ],
+        [
+          "skull_hood",
+          "骨王兜帽",
+          "head1",
+          "maxHp"
+        ],
+        [
+          "skull_monocle",
+          "骨王之眼",
+          "head2",
+          "crit"
+        ],
+        [
+          "skull_jaw",
+          "骨王顎甲",
+          "head3",
+          "def"
+        ],
+        [
+          "skull_robe",
+          "骨王祭袍",
+          "armor",
+          "maxHp"
+        ],
+        [
+          "skull_cloak",
+          "骨王披風",
+          "cloak",
+          "def"
+        ],
+        [
+          "skull_boots",
+          "骨王長靴",
+          "shoes",
+          "speed"
+        ],
+        [
+          "skull_necklace",
+          "骨王項鍊",
+          "acc",
+          "dmg"
+        ],
+        [
+          "skull_jade",
+          "骨王血玉",
+          "acc",
+          "haste"
+        ]
+      ],
+      "effects": [
+        [
+          3,
+          "不朽之軀",
+          "最大生命 +@%",
+          [
+            10
+          ],
+          {},
+          {
+            "maxHp": 0.1
+          }
+        ],
+        [
+          6,
+          "亡者號令",
+          "僕從傷害 +@%",
+          [
+            30
+          ],
+          {}
+        ],
+        [
+          9,
+          "骨王降臨",
+          "每擊殺 40 隻敵人，召喚骨王戰鬥 10 秒，每下造成普攻 @% 的傷害",
+          [
+            300
+          ],
+          {}
+        ]
+      ]
+    },
+    "crow": {
+      "name": "夜鴉套裝",
+      "cls": "warlock",
+      "pieces": [
+        [
+          "crow_talisman",
+          "夜鴉咒符",
+          "weapon",
+          "atk",
+          "haste",
+          "talisman"
+        ],
+        [
+          "crow_hat",
+          "夜鴉尖帽",
+          "head1",
+          "critDmg"
+        ],
+        [
+          "crow_pin",
+          "夜鴉羽飾",
+          "head2",
+          "crit"
+        ],
+        [
+          "crow_mask",
+          "夜鴉面具",
+          "head3",
+          "dodge"
+        ],
+        [
+          "crow_robe",
+          "夜鴉長袍",
+          "armor",
+          "def"
+        ],
+        [
+          "crow_cape",
+          "夜鴉羽衣",
+          "cloak",
+          "maxHp"
+        ],
+        [
+          "crow_boots",
+          "夜鴉軟靴",
+          "shoes",
+          "speed"
+        ],
+        [
+          "crow_sachet",
+          "夜鴉香囊",
+          "acc",
+          "haste"
+        ],
+        [
+          "crow_bracelet",
+          "夜鴉手環",
+          "acc",
+          "dmg"
+        ]
+      ],
+      "effects": [
+        [
+          3,
+          "鴉羽纏身",
+          "詛咒和毒沼的傷害 +@%",
+          [
+            12
+          ],
+          {}
+        ],
+        [
+          6,
+          "不祥之兆",
+          "攻擊時有 @% 機率讓敵人中詛咒",
+          [
+            6
+          ],
+          {}
+        ],
+        [
+          9,
+          "夜鴉哀鳴",
+          "被詛咒的敵人死亡時爆炸，造成普攻 @% 的傷害",
+          [
+            60
+          ],
+          {}
+        ]
+      ]
+    },
+    "gemini": {
+      "name": "雙星套裝",
+      "cls": "spellblade",
+      "pieces": [
+        [
+          "gemini_blade",
+          "雙星魔劍",
+          "weapon",
+          "atk",
+          "crit",
+          "runeblade"
+        ],
+        [
+          "gemini_band",
+          "雙星額帶",
+          "head1",
+          "critDmg"
+        ],
+        [
+          "gemini_earring",
+          "雙星耳墜",
+          "head2",
+          "crit"
+        ],
+        [
+          "gemini_jaw",
+          "雙星面甲",
+          "head3",
+          "def"
+        ],
+        [
+          "gemini_armor",
+          "雙星戰鎧",
+          "armor",
+          "maxHp"
+        ],
+        [
+          "gemini_cape",
+          "雙星披風",
+          "cloak",
+          "def"
+        ],
+        [
+          "gemini_boots",
+          "雙星戰靴",
+          "shoes",
+          "speed"
+        ],
+        [
+          "gemini_ring",
+          "雙星戒指",
+          "acc",
+          "dmg"
+        ],
+        [
+          "gemini_charm",
+          "雙星護符",
+          "acc",
+          "haste"
+        ]
+      ],
+      "effects": [
+        [
+          3,
+          "雙星輝映",
+          "物理和魔法傷害 +@%",
+          [
+            8
+          ],
+          {
+            "dmg": 0.08
+          }
+        ],
+        [
+          6,
+          "交相輝映",
+          "物理和魔法輪流出招時，傷害再 +@%",
+          [
+            10
+          ],
+          {}
+        ],
+        [
+          9,
+          "雙星爆裂",
+          "每輪流出招 8 次，引發一次爆炸，造成普攻 @% 的傷害",
+          [
+            220
+          ],
+          {}
+        ]
+      ]
+    }
+  },
   "statFormat": {
     "phys": {
       "label": "物理傷害",
@@ -1121,6 +2595,74 @@
     "wand_3": [
       127,
       16
+    ],
+    "lion_sword": [
+      127,
+      11
+    ],
+    "frost_katana": [
+      115,
+      11
+    ],
+    "daybreak_hammer": [
+      179,
+      17
+    ],
+    "wolf_axe": [
+      149,
+      12
+    ],
+    "tiger_fist": [
+      139,
+      11
+    ],
+    "spider_fang": [
+      132,
+      11
+    ],
+    "spider_sting": [
+      123,
+      11
+    ],
+    "fox_sickle": [
+      202,
+      76
+    ],
+    "gear_gun": [
+      245,
+      99
+    ],
+    "nova_wand": [
+      123,
+      11
+    ],
+    "sands_tome": [
+      130,
+      22
+    ],
+    "skull_scythe": [
+      189,
+      176
+    ],
+    "crow_talisman": [
+      123,
+      12
+    ],
+    "gemini_blade": [
+      125,
+      11
+    ],
+    "rock_lance": [
+      127,
+      6
+    ],
+    "fox_hook": [
+      150,
+      10
+    ],
+    "hawk_bow": [
+      100,
+      10
     ]
   },
   "grips": {
@@ -1984,6 +3526,125 @@
       -90,
       0.29218310000000003,
       236
+    ],
+    "lion_sword": [
+      125,
+      201,
+      -90,
+      0.418985,
+      236
+    ],
+    "frost_katana": [
+      128,
+      205,
+      -90,
+      0.451524,
+      236
+    ],
+    "daybreak_hammer": [
+      123,
+      192,
+      -90,
+      0.338351,
+      236
+    ],
+    "wolf_axe": [
+      109,
+      188,
+      -90,
+      0.426891,
+      236
+    ],
+    "tiger_fist": [
+      122,
+      172,
+      -90,
+      0.166014,
+      236
+    ],
+    "spider_fang": [
+      126,
+      205,
+      -90,
+      0.241885,
+      236
+    ],
+    "spider_sting": [
+      123,
+      205,
+      -90,
+      0.241885,
+      236
+    ],
+    "fox_sickle": [
+      88,
+      192,
+      -90,
+      0.244877,
+      236
+    ],
+    "gear_gun": [
+      50,
+      144,
+      0,
+      0.324983,
+      239
+    ],
+    "nova_wand": [
+      130,
+      192,
+      -90,
+      0.292183,
+      236
+    ],
+    "sands_tome": [
+      75,
+      177,
+      -90,
+      0.191057,
+      236
+    ],
+    "skull_scythe": [
+      111,
+      188,
+      -90,
+      0.41108,
+      236
+    ],
+    "crow_talisman": [
+      122,
+      168,
+      -90,
+      0.216006,
+      236
+    ],
+    "gemini_blade": [
+      126,
+      205,
+      -90,
+      0.374905,
+      236
+    ],
+    "rock_lance": [
+      126,
+      192,
+      -90,
+      0.664549,
+      243
+    ],
+    "fox_hook": [
+      128,
+      192,
+      -90,
+      0.233747,
+      236
+    ],
+    "hawk_bow": [
+      156,
+      128,
+      -90,
+      0.433215,
+      236
     ]
   },
   "weaponTypes": {
@@ -2037,7 +3698,24 @@
     "bone_scythe": "scythe",
     "prayer_beads": "talisman",
     "rune_rapier": "runeblade",
-    "revolver": "gun"
+    "revolver": "gun",
+    "lion_sword": "sword",
+    "frost_katana": "katana",
+    "rock_lance": "spear",
+    "daybreak_hammer": "mace",
+    "wolf_axe": "axe",
+    "tiger_fist": "knuckle",
+    "spider_fang": "dagger",
+    "spider_sting": "dagger",
+    "fox_hook": "throwing",
+    "fox_sickle": "throwing",
+    "hawk_bow": "bow",
+    "gear_gun": "gun",
+    "nova_wand": "wand",
+    "sands_tome": "tome",
+    "skull_scythe": "scythe",
+    "crow_talisman": "talisman",
+    "gemini_blade": "runeblade"
   },
   "skillArt": {
     "swordsman": [
@@ -4662,6 +6340,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "oak_staff": {
@@ -4671,6 +6350,7 @@
       "attack": 1.25,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "wand": {
@@ -4680,6 +6360,7 @@
       "attack": 0.8,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "dagger": {
@@ -4689,6 +6370,7 @@
       "attack": 0.8,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "bow": {
@@ -4698,6 +6380,7 @@
       "attack": 0.8,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "mace": {
@@ -4707,6 +6390,7 @@
       "attack": 0.8,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "katana": {
@@ -4716,6 +6400,7 @@
       "attack": 0.8,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "battle_axe": {
@@ -4725,6 +6410,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "greatsword": {
@@ -4734,6 +6420,7 @@
       "attack": 0.8,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "spear": {
@@ -4743,6 +6430,7 @@
       "attack": 0.8,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "katar": {
@@ -4752,6 +6440,7 @@
       "attack": 0.8,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "knuckle": {
@@ -4761,6 +6450,7 @@
       "attack": 0.8,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "shuriken": {
@@ -4770,6 +6460,7 @@
       "attack": 0.8,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "tome": {
@@ -4779,6 +6470,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "scythe": {
@@ -4788,6 +6480,7 @@
       "attack": 0.8,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "talisman": {
@@ -4797,6 +6490,7 @@
       "attack": 0.8,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "runeblade": {
@@ -4806,6 +6500,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "gun": {
@@ -4815,6 +6510,7 @@
       "attack": 0.8,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "scimitar": {
@@ -4824,6 +6520,7 @@
       "attack": 0.8,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "stiletto": {
@@ -4833,6 +6530,7 @@
       "attack": 0.8,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "morningstar": {
@@ -4842,6 +6540,7 @@
       "attack": 0.8,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "crystal_staff": {
@@ -4851,6 +6550,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "scepter": {
@@ -4860,6 +6560,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "longbow": {
@@ -4869,6 +6570,7 @@
       "attack": 0.8,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "odachi": {
@@ -4878,6 +6580,7 @@
       "attack": 0.8,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "halberd": {
@@ -4887,6 +6590,7 @@
       "attack": 0.8,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "sawblade": {
@@ -4896,6 +6600,7 @@
       "attack": 0.8,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "trident": {
@@ -4905,6 +6610,7 @@
       "attack": 0.8,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "claw": {
@@ -4914,6 +6620,7 @@
       "attack": 0.8,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "cestus": {
@@ -4923,6 +6630,7 @@
       "attack": 0.8,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "sickle": {
@@ -4932,6 +6640,7 @@
       "attack": 0.8,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "grimoire": {
@@ -4941,6 +6650,7 @@
       "attack": 0.8,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "bone_scythe": {
@@ -4950,6 +6660,7 @@
       "attack": 0.8,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "prayer_beads": {
@@ -4959,6 +6670,7 @@
       "attack": 0.8,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "rune_rapier": {
@@ -4968,6 +6680,7 @@
       "attack": 0.8,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "revolver": {
@@ -4977,6 +6690,7 @@
       "attack": 0.8,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "round_shield": {
@@ -4986,6 +6700,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "rune_shield": {
@@ -4995,6 +6710,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "holy_shield": {
@@ -5004,6 +6720,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "tower_shield": {
@@ -5013,6 +6730,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "buckler": {
@@ -5022,6 +6740,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "spiked_shield": {
@@ -5031,6 +6750,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "helm": {
@@ -5040,6 +6760,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "wizard_hat": {
@@ -5049,6 +6770,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "feather_hat": {
@@ -5058,6 +6780,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "goggles": {
@@ -5067,6 +6790,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "earring": {
@@ -5076,6 +6800,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "mask": {
@@ -5085,6 +6810,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "fang_mask": {
@@ -5094,6 +6820,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "chainmail": {
@@ -5103,6 +6830,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "silk_robe": {
@@ -5112,6 +6840,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "leather": {
@@ -5121,6 +6850,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "plate_armor": {
@@ -5130,6 +6860,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "thick_cloak": {
@@ -5139,6 +6870,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "night_cloak": {
@@ -5148,6 +6880,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "mage_mantle": {
@@ -5157,6 +6890,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "swift_boots": {
@@ -5166,6 +6900,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "travel_boots": {
@@ -5175,6 +6910,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "iron_greaves": {
@@ -5184,6 +6920,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "cloth_shoes": {
@@ -5193,6 +6930,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "ruby_ring": {
@@ -5202,6 +6940,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "clover_necklace": {
@@ -5211,6 +6950,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "hero_badge": {
@@ -5220,6 +6960,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "war_band": {
@@ -5229,6 +6970,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "swift_charm": {
@@ -5238,6 +6980,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "guard_amulet": {
@@ -5247,6 +6990,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "eagle_pendant": {
@@ -5256,6 +7000,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "fang_necklace": {
@@ -5265,6 +7010,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "hourglass_watch": {
@@ -5274,6 +7020,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "moonstone_ring": {
@@ -5283,6 +7030,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "shadow_bracelet": {
@@ -5292,6 +7040,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "blood_jade": {
@@ -5301,6 +7050,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "crystal_ward": {
@@ -5310,6 +7060,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "herb_sachet": {
@@ -5319,6 +7070,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "leather_cap": {
@@ -5328,6 +7080,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "headband": {
@@ -5337,6 +7090,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "hood": {
@@ -5346,6 +7100,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "monocle": {
@@ -5355,6 +7110,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "hairpin": {
@@ -5364,6 +7120,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "straw": {
@@ -5373,6 +7130,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "iron_jaw": {
@@ -5382,6 +7140,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "travel_coat": {
@@ -5391,6 +7150,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "hunter_vest": {
@@ -5400,6 +7160,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "vestment": {
@@ -5409,6 +7170,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "feather_cape": {
@@ -5418,6 +7180,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "guard_cape": {
@@ -5427,6 +7190,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "wool_scarf": {
@@ -5436,6 +7200,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "soft_boots": {
@@ -5445,6 +7210,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "sandals": {
@@ -5454,6 +7220,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "hunter_boots": {
@@ -5463,6 +7230,7 @@
       "attack": 1,
       "power": 1,
       "cls": "",
+      "set": "",
       "saint": false
     },
     "saint_blade": {
@@ -5472,6 +7240,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "swordsman",
+      "set": "",
       "saint": true
     },
     "saint_aegis": {
@@ -5481,6 +7250,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "swordsman",
+      "set": "",
       "saint": true
     },
     "saint_crown": {
@@ -5490,6 +7260,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "swordsman",
+      "set": "",
       "saint": true
     },
     "saint_plate": {
@@ -5499,6 +7270,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "swordsman",
+      "set": "",
       "saint": true
     },
     "saint_mantle": {
@@ -5508,6 +7280,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "swordsman",
+      "set": "",
       "saint": true
     },
     "sky_bow": {
@@ -5517,6 +7290,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "ranger",
+      "set": "",
       "saint": true
     },
     "sky_circlet": {
@@ -5526,6 +7300,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "ranger",
+      "set": "",
       "saint": true
     },
     "sky_coat": {
@@ -5535,6 +7310,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "ranger",
+      "set": "",
       "saint": true
     },
     "sky_cape": {
@@ -5544,6 +7320,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "ranger",
+      "set": "",
       "saint": true
     },
     "sky_boots": {
@@ -5553,6 +7330,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "ranger",
+      "set": "",
       "saint": true
     },
     "star_staff": {
@@ -5562,6 +7340,7 @@
       "attack": 1.25,
       "power": 1.3,
       "cls": "mage",
+      "set": "",
       "saint": true
     },
     "star_crown": {
@@ -5571,6 +7350,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "mage",
+      "set": "",
       "saint": true
     },
     "star_robe": {
@@ -5580,6 +7360,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "mage",
+      "set": "",
       "saint": true
     },
     "star_mantle": {
@@ -5589,6 +7370,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "mage",
+      "set": "",
       "saint": true
     },
     "star_shoes": {
@@ -5598,6 +7380,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "mage",
+      "set": "",
       "saint": true
     },
     "umbra_fang": {
@@ -5607,6 +7390,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "assassin",
+      "set": "",
       "saint": true
     },
     "umbra_mask": {
@@ -5616,6 +7400,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "assassin",
+      "set": "",
       "saint": true
     },
     "umbra_garb": {
@@ -5625,6 +7410,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "assassin",
+      "set": "",
       "saint": true
     },
     "umbra_cape": {
@@ -5634,6 +7420,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "assassin",
+      "set": "",
       "saint": true
     },
     "umbra_boots": {
@@ -5643,6 +7430,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "assassin",
+      "set": "",
       "saint": true
     },
     "void_katana": {
@@ -5652,6 +7440,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "bladesaint",
+      "set": "",
       "saint": true
     },
     "void_katana_head1": {
@@ -5661,6 +7450,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "bladesaint",
+      "set": "",
       "saint": true
     },
     "void_katana_armor": {
@@ -5670,6 +7460,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "bladesaint",
+      "set": "",
       "saint": true
     },
     "void_katana_cloak": {
@@ -5679,6 +7470,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "bladesaint",
+      "set": "",
       "saint": true
     },
     "void_katana_shoes": {
@@ -5688,6 +7480,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "bladesaint",
+      "set": "",
       "saint": true
     },
     "epoch_tome": {
@@ -5697,6 +7490,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "chrono",
+      "set": "",
       "saint": true
     },
     "epoch_tome_head1": {
@@ -5706,6 +7500,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "chrono",
+      "set": "",
       "saint": true
     },
     "epoch_tome_armor": {
@@ -5715,6 +7510,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "chrono",
+      "set": "",
       "saint": true
     },
     "epoch_tome_cloak": {
@@ -5724,6 +7520,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "chrono",
+      "set": "",
       "saint": true
     },
     "epoch_tome_shoes": {
@@ -5733,6 +7530,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "chrono",
+      "set": "",
       "saint": true
     },
     "rift_axe": {
@@ -5742,6 +7540,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "berserker",
+      "set": "",
       "saint": true
     },
     "rift_axe_head1": {
@@ -5751,6 +7550,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "berserker",
+      "set": "",
       "saint": true
     },
     "rift_axe_armor": {
@@ -5760,6 +7560,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "berserker",
+      "set": "",
       "saint": true
     },
     "rift_axe_cloak": {
@@ -5769,6 +7570,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "berserker",
+      "set": "",
       "saint": true
     },
     "rift_axe_shoes": {
@@ -5778,6 +7580,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "berserker",
+      "set": "",
       "saint": true
     },
     "nether_scythe": {
@@ -5787,6 +7590,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "necro",
+      "set": "",
       "saint": true
     },
     "nether_scythe_head1": {
@@ -5796,6 +7600,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "necro",
+      "set": "",
       "saint": true
     },
     "nether_scythe_armor": {
@@ -5805,6 +7610,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "necro",
+      "set": "",
       "saint": true
     },
     "nether_scythe_cloak": {
@@ -5814,6 +7620,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "necro",
+      "set": "",
       "saint": true
     },
     "nether_scythe_shoes": {
@@ -5823,6 +7630,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "necro",
+      "set": "",
       "saint": true
     },
     "dawn_hammer": {
@@ -5832,6 +7640,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "paladin",
+      "set": "",
       "saint": true
     },
     "dawn_hammer_shield": {
@@ -5841,6 +7650,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "paladin",
+      "set": "",
       "saint": true
     },
     "dawn_hammer_head1": {
@@ -5850,6 +7660,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "paladin",
+      "set": "",
       "saint": true
     },
     "dawn_hammer_armor": {
@@ -5859,6 +7670,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "paladin",
+      "set": "",
       "saint": true
     },
     "dawn_hammer_cloak": {
@@ -5868,6 +7680,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "paladin",
+      "set": "",
       "saint": true
     },
     "vajra_knuckle": {
@@ -5877,6 +7690,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "monk",
+      "set": "",
       "saint": true
     },
     "vajra_knuckle_head1": {
@@ -5886,6 +7700,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "monk",
+      "set": "",
       "saint": true
     },
     "vajra_knuckle_armor": {
@@ -5895,6 +7710,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "monk",
+      "set": "",
       "saint": true
     },
     "vajra_knuckle_cloak": {
@@ -5904,6 +7720,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "monk",
+      "set": "",
       "saint": true
     },
     "vajra_knuckle_shoes": {
@@ -5913,6 +7730,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "monk",
+      "set": "",
       "saint": true
     },
     "bastion_lance": {
@@ -5922,6 +7740,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "knight",
+      "set": "",
       "saint": true
     },
     "bastion_lance_shield": {
@@ -5931,6 +7750,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "knight",
+      "set": "",
       "saint": true
     },
     "bastion_lance_head1": {
@@ -5940,6 +7760,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "knight",
+      "set": "",
       "saint": true
     },
     "bastion_lance_armor": {
@@ -5949,6 +7770,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "knight",
+      "set": "",
       "saint": true
     },
     "bastion_lance_cloak": {
@@ -5958,6 +7780,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "knight",
+      "set": "",
       "saint": true
     },
     "doom_talisman": {
@@ -5967,6 +7790,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "warlock",
+      "set": "",
       "saint": true
     },
     "doom_talisman_head1": {
@@ -5976,6 +7800,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "warlock",
+      "set": "",
       "saint": true
     },
     "doom_talisman_armor": {
@@ -5985,6 +7810,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "warlock",
+      "set": "",
       "saint": true
     },
     "doom_talisman_cloak": {
@@ -5994,6 +7820,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "warlock",
+      "set": "",
       "saint": true
     },
     "doom_talisman_shoes": {
@@ -6003,6 +7830,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "warlock",
+      "set": "",
       "saint": true
     },
     "star_hook": {
@@ -6012,6 +7840,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "thief",
+      "set": "",
       "saint": true
     },
     "star_hook_head1": {
@@ -6021,6 +7850,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "thief",
+      "set": "",
       "saint": true
     },
     "star_hook_armor": {
@@ -6030,6 +7860,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "thief",
+      "set": "",
       "saint": true
     },
     "star_hook_cloak": {
@@ -6039,6 +7870,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "thief",
+      "set": "",
       "saint": true
     },
     "star_hook_shoes": {
@@ -6048,6 +7880,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "thief",
+      "set": "",
       "saint": true
     },
     "abyss_runeblade": {
@@ -6057,6 +7890,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "spellblade",
+      "set": "",
       "saint": true
     },
     "abyss_runeblade_head1": {
@@ -6066,6 +7900,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "spellblade",
+      "set": "",
       "saint": true
     },
     "abyss_runeblade_armor": {
@@ -6075,6 +7910,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "spellblade",
+      "set": "",
       "saint": true
     },
     "abyss_runeblade_cloak": {
@@ -6084,6 +7920,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "spellblade",
+      "set": "",
       "saint": true
     },
     "abyss_runeblade_shoes": {
@@ -6093,6 +7930,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "spellblade",
+      "set": "",
       "saint": true
     },
     "astral_gun": {
@@ -6102,6 +7940,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "engineer",
+      "set": "",
       "saint": true
     },
     "astral_gun_head1": {
@@ -6111,6 +7950,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "engineer",
+      "set": "",
       "saint": true
     },
     "astral_gun_armor": {
@@ -6120,6 +7960,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "engineer",
+      "set": "",
       "saint": true
     },
     "astral_gun_cloak": {
@@ -6129,6 +7970,7 @@
       "attack": 1,
       "power": 1.3,
       "cls": "engineer",
+      "set": "",
       "saint": true
     },
     "astral_gun_shoes": {
@@ -6138,7 +7980,1428 @@
       "attack": 1,
       "power": 1.3,
       "cls": "engineer",
+      "set": "",
       "saint": true
+    },
+    "lion_sword": {
+      "stat": "atk",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "swordsman",
+      "set": "lion",
+      "saint": false
+    },
+    "lion_shield": {
+      "stat": "shield",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "swordsman",
+      "set": "lion",
+      "saint": false
+    },
+    "lion_crown": {
+      "stat": "maxHp",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "swordsman",
+      "set": "lion",
+      "saint": false
+    },
+    "lion_goggles": {
+      "stat": "crit",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "swordsman",
+      "set": "lion",
+      "saint": false
+    },
+    "lion_jaw": {
+      "stat": "def",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "swordsman",
+      "set": "lion",
+      "saint": false
+    },
+    "lion_plate": {
+      "stat": "def",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "swordsman",
+      "set": "lion",
+      "saint": false
+    },
+    "lion_cloak": {
+      "stat": "maxHp",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "swordsman",
+      "set": "lion",
+      "saint": false
+    },
+    "lion_boots": {
+      "stat": "speed",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "swordsman",
+      "set": "lion",
+      "saint": false
+    },
+    "lion_band": {
+      "stat": "dmg",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "swordsman",
+      "set": "lion",
+      "saint": false
+    },
+    "lion_medal": {
+      "stat": "critDmg",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "swordsman",
+      "set": "lion",
+      "saint": false
+    },
+    "frost_katana": {
+      "stat": "atk",
+      "trait": "crit",
+      "extra": "",
+      "attack": 0.8,
+      "power": 1,
+      "cls": "bladesaint",
+      "set": "frost",
+      "saint": false
+    },
+    "frost_band": {
+      "stat": "critDmg",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "bladesaint",
+      "set": "frost",
+      "saint": false
+    },
+    "frost_pin": {
+      "stat": "crit",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "bladesaint",
+      "set": "frost",
+      "saint": false
+    },
+    "frost_mask": {
+      "stat": "dodge",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "bladesaint",
+      "set": "frost",
+      "saint": false
+    },
+    "frost_coat": {
+      "stat": "maxHp",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "bladesaint",
+      "set": "frost",
+      "saint": false
+    },
+    "frost_cape": {
+      "stat": "def",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "bladesaint",
+      "set": "frost",
+      "saint": false
+    },
+    "frost_boots": {
+      "stat": "speed",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "bladesaint",
+      "set": "frost",
+      "saint": false
+    },
+    "frost_bracelet": {
+      "stat": "haste",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "bladesaint",
+      "set": "frost",
+      "saint": false
+    },
+    "frost_ring": {
+      "stat": "crit",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "bladesaint",
+      "set": "frost",
+      "saint": false
+    },
+    "rock_lance": {
+      "stat": "atk",
+      "trait": "def",
+      "extra": "",
+      "attack": 0.8,
+      "power": 1,
+      "cls": "knight",
+      "set": "rock",
+      "saint": false
+    },
+    "rock_shield": {
+      "stat": "shield",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "knight",
+      "set": "rock",
+      "saint": false
+    },
+    "rock_helm": {
+      "stat": "maxHp",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "knight",
+      "set": "rock",
+      "saint": false
+    },
+    "rock_goggles": {
+      "stat": "def",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "knight",
+      "set": "rock",
+      "saint": false
+    },
+    "rock_jaw": {
+      "stat": "def",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "knight",
+      "set": "rock",
+      "saint": false
+    },
+    "rock_mail": {
+      "stat": "def",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "knight",
+      "set": "rock",
+      "saint": false
+    },
+    "rock_cape": {
+      "stat": "maxHp",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "knight",
+      "set": "rock",
+      "saint": false
+    },
+    "rock_greaves": {
+      "stat": "def",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "knight",
+      "set": "rock",
+      "saint": false
+    },
+    "rock_amulet": {
+      "stat": "def",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "knight",
+      "set": "rock",
+      "saint": false
+    },
+    "rock_ring": {
+      "stat": "maxHp",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "knight",
+      "set": "rock",
+      "saint": false
+    },
+    "daybreak_hammer": {
+      "stat": "atk",
+      "trait": "crit",
+      "extra": "",
+      "attack": 0.8,
+      "power": 1,
+      "cls": "paladin",
+      "set": "dawn",
+      "saint": false
+    },
+    "daybreak_shield": {
+      "stat": "shield",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "paladin",
+      "set": "dawn",
+      "saint": false
+    },
+    "daybreak_hood": {
+      "stat": "maxHp",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "paladin",
+      "set": "dawn",
+      "saint": false
+    },
+    "daybreak_monocle": {
+      "stat": "crit",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "paladin",
+      "set": "dawn",
+      "saint": false
+    },
+    "daybreak_mask": {
+      "stat": "mdef",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "paladin",
+      "set": "dawn",
+      "saint": false
+    },
+    "daybreak_robe": {
+      "stat": "def",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "paladin",
+      "set": "dawn",
+      "saint": false
+    },
+    "daybreak_mantle": {
+      "stat": "shield",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "paladin",
+      "set": "dawn",
+      "saint": false
+    },
+    "daybreak_boots": {
+      "stat": "speed",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "paladin",
+      "set": "dawn",
+      "saint": false
+    },
+    "daybreak_medal": {
+      "stat": "dmg",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "paladin",
+      "set": "dawn",
+      "saint": false
+    },
+    "daybreak_charm": {
+      "stat": "shield",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "paladin",
+      "set": "dawn",
+      "saint": false
+    },
+    "wolf_axe": {
+      "stat": "atk",
+      "trait": "lifesteal",
+      "extra": "",
+      "attack": 0.8,
+      "power": 1,
+      "cls": "berserker",
+      "set": "wolf",
+      "saint": false
+    },
+    "wolf_band": {
+      "stat": "critDmg",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "berserker",
+      "set": "wolf",
+      "saint": false
+    },
+    "wolf_goggles": {
+      "stat": "crit",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "berserker",
+      "set": "wolf",
+      "saint": false
+    },
+    "wolf_fang": {
+      "stat": "lifesteal",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "berserker",
+      "set": "wolf",
+      "saint": false
+    },
+    "wolf_hide": {
+      "stat": "maxHp",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "berserker",
+      "set": "wolf",
+      "saint": false
+    },
+    "wolf_cloak": {
+      "stat": "maxHp",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "berserker",
+      "set": "wolf",
+      "saint": false
+    },
+    "wolf_boots": {
+      "stat": "speed",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "berserker",
+      "set": "wolf",
+      "saint": false
+    },
+    "wolf_necklace": {
+      "stat": "critDmg",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "berserker",
+      "set": "wolf",
+      "saint": false
+    },
+    "wolf_jade": {
+      "stat": "dmg",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "berserker",
+      "set": "wolf",
+      "saint": false
+    },
+    "tiger_fist": {
+      "stat": "atk",
+      "trait": "haste",
+      "extra": "",
+      "attack": 0.8,
+      "power": 1,
+      "cls": "monk",
+      "set": "tiger",
+      "saint": false
+    },
+    "tiger_band": {
+      "stat": "critDmg",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "monk",
+      "set": "tiger",
+      "saint": false
+    },
+    "tiger_monocle": {
+      "stat": "crit",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "monk",
+      "set": "tiger",
+      "saint": false
+    },
+    "tiger_mask": {
+      "stat": "dodge",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "monk",
+      "set": "tiger",
+      "saint": false
+    },
+    "tiger_vest": {
+      "stat": "maxHp",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "monk",
+      "set": "tiger",
+      "saint": false
+    },
+    "tiger_scarf": {
+      "stat": "dodge",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "monk",
+      "set": "tiger",
+      "saint": false
+    },
+    "tiger_boots": {
+      "stat": "speed",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "monk",
+      "set": "tiger",
+      "saint": false
+    },
+    "tiger_charm": {
+      "stat": "haste",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "monk",
+      "set": "tiger",
+      "saint": false
+    },
+    "tiger_pendant": {
+      "stat": "crit",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "monk",
+      "set": "tiger",
+      "saint": false
+    },
+    "spider_fang": {
+      "stat": "atk",
+      "trait": "crit",
+      "extra": "",
+      "attack": 0.8,
+      "power": 1,
+      "cls": "assassin",
+      "set": "spider",
+      "saint": false
+    },
+    "spider_sting": {
+      "stat": "atk",
+      "trait": "haste",
+      "extra": "",
+      "attack": 0.8,
+      "power": 1,
+      "cls": "assassin",
+      "set": "spider",
+      "saint": false
+    },
+    "spider_hood": {
+      "stat": "critDmg",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "assassin",
+      "set": "spider",
+      "saint": false
+    },
+    "spider_eye": {
+      "stat": "crit",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "assassin",
+      "set": "spider",
+      "saint": false
+    },
+    "spider_mask": {
+      "stat": "dodge",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "assassin",
+      "set": "spider",
+      "saint": false
+    },
+    "spider_garb": {
+      "stat": "dodge",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "assassin",
+      "set": "spider",
+      "saint": false
+    },
+    "spider_cloak": {
+      "stat": "dodge",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "assassin",
+      "set": "spider",
+      "saint": false
+    },
+    "spider_boots": {
+      "stat": "speed",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "assassin",
+      "set": "spider",
+      "saint": false
+    },
+    "spider_bracelet": {
+      "stat": "critDmg",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "assassin",
+      "set": "spider",
+      "saint": false
+    },
+    "spider_pendant": {
+      "stat": "crit",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "assassin",
+      "set": "spider",
+      "saint": false
+    },
+    "fox_hook": {
+      "stat": "atk",
+      "trait": "crit",
+      "extra": "",
+      "attack": 0.8,
+      "power": 1,
+      "cls": "thief",
+      "set": "fox",
+      "saint": false
+    },
+    "fox_sickle": {
+      "stat": "atk",
+      "trait": "haste",
+      "extra": "",
+      "attack": 0.8,
+      "power": 1,
+      "cls": "thief",
+      "set": "fox",
+      "saint": false
+    },
+    "fox_cap": {
+      "stat": "crit",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "thief",
+      "set": "fox",
+      "saint": false
+    },
+    "fox_earring": {
+      "stat": "crit",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "thief",
+      "set": "fox",
+      "saint": false
+    },
+    "fox_straw": {
+      "stat": "speed",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "thief",
+      "set": "fox",
+      "saint": false
+    },
+    "fox_vest": {
+      "stat": "dodge",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "thief",
+      "set": "fox",
+      "saint": false
+    },
+    "fox_scarf": {
+      "stat": "dodge",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "thief",
+      "set": "fox",
+      "saint": false
+    },
+    "fox_boots": {
+      "stat": "speed",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "thief",
+      "set": "fox",
+      "saint": false
+    },
+    "fox_necklace": {
+      "stat": "drop",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "thief",
+      "set": "fox",
+      "saint": false
+    },
+    "fox_watch": {
+      "stat": "dmg",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "thief",
+      "set": "fox",
+      "saint": false
+    },
+    "hawk_bow": {
+      "stat": "atk",
+      "trait": "critDmg",
+      "extra": "",
+      "attack": 0.8,
+      "power": 1,
+      "cls": "ranger",
+      "set": "hawk",
+      "saint": false
+    },
+    "hawk_crest": {
+      "stat": "crit",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "ranger",
+      "set": "hawk",
+      "saint": false
+    },
+    "hawk_eye": {
+      "stat": "crit",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "ranger",
+      "set": "hawk",
+      "saint": false
+    },
+    "hawk_whistle": {
+      "stat": "speed",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "ranger",
+      "set": "hawk",
+      "saint": false
+    },
+    "hawk_vest": {
+      "stat": "maxHp",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "ranger",
+      "set": "hawk",
+      "saint": false
+    },
+    "hawk_cape": {
+      "stat": "dodge",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "ranger",
+      "set": "hawk",
+      "saint": false
+    },
+    "hawk_boots": {
+      "stat": "speed",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "ranger",
+      "set": "hawk",
+      "saint": false
+    },
+    "hawk_pendant": {
+      "stat": "critDmg",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "ranger",
+      "set": "hawk",
+      "saint": false
+    },
+    "hawk_charm": {
+      "stat": "haste",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "ranger",
+      "set": "hawk",
+      "saint": false
+    },
+    "gear_gun": {
+      "stat": "atk",
+      "trait": "haste",
+      "extra": "",
+      "attack": 0.8,
+      "power": 1,
+      "cls": "engineer",
+      "set": "gear",
+      "saint": false
+    },
+    "gear_helm": {
+      "stat": "maxHp",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "engineer",
+      "set": "gear",
+      "saint": false
+    },
+    "gear_goggles": {
+      "stat": "crit",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "engineer",
+      "set": "gear",
+      "saint": false
+    },
+    "gear_mask": {
+      "stat": "def",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "engineer",
+      "set": "gear",
+      "saint": false
+    },
+    "gear_coat": {
+      "stat": "maxHp",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "engineer",
+      "set": "gear",
+      "saint": false
+    },
+    "gear_cape": {
+      "stat": "def",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "engineer",
+      "set": "gear",
+      "saint": false
+    },
+    "gear_boots": {
+      "stat": "speed",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "engineer",
+      "set": "gear",
+      "saint": false
+    },
+    "gear_watch": {
+      "stat": "haste",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "engineer",
+      "set": "gear",
+      "saint": false
+    },
+    "gear_badge": {
+      "stat": "dmg",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "engineer",
+      "set": "gear",
+      "saint": false
+    },
+    "nova_wand": {
+      "stat": "atk",
+      "trait": "haste",
+      "extra": "",
+      "attack": 0.8,
+      "power": 1,
+      "cls": "mage",
+      "set": "nova",
+      "saint": false
+    },
+    "nova_ward": {
+      "stat": "shield",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "mage",
+      "set": "nova",
+      "saint": false
+    },
+    "nova_hat": {
+      "stat": "maxHp",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "mage",
+      "set": "nova",
+      "saint": false
+    },
+    "nova_monocle": {
+      "stat": "crit",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "mage",
+      "set": "nova",
+      "saint": false
+    },
+    "nova_pin": {
+      "stat": "critDmg",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "mage",
+      "set": "nova",
+      "saint": false
+    },
+    "nova_robe": {
+      "stat": "maxHp",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "mage",
+      "set": "nova",
+      "saint": false
+    },
+    "nova_mantle": {
+      "stat": "mdef",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "mage",
+      "set": "nova",
+      "saint": false
+    },
+    "nova_sandals": {
+      "stat": "speed",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "mage",
+      "set": "nova",
+      "saint": false
+    },
+    "nova_ring": {
+      "stat": "haste",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "mage",
+      "set": "nova",
+      "saint": false
+    },
+    "nova_charm": {
+      "stat": "critDmg",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "mage",
+      "set": "nova",
+      "saint": false
+    },
+    "sands_tome": {
+      "stat": "atk",
+      "trait": "haste",
+      "extra": "",
+      "attack": 0.8,
+      "power": 1,
+      "cls": "chrono",
+      "set": "sands",
+      "saint": false
+    },
+    "sands_ward": {
+      "stat": "shield",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "chrono",
+      "set": "sands",
+      "saint": false
+    },
+    "sands_hood": {
+      "stat": "haste",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "chrono",
+      "set": "sands",
+      "saint": false
+    },
+    "sands_goggles": {
+      "stat": "crit",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "chrono",
+      "set": "sands",
+      "saint": false
+    },
+    "sands_mask": {
+      "stat": "dodge",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "chrono",
+      "set": "sands",
+      "saint": false
+    },
+    "sands_robe": {
+      "stat": "maxHp",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "chrono",
+      "set": "sands",
+      "saint": false
+    },
+    "sands_cloak": {
+      "stat": "def",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "chrono",
+      "set": "sands",
+      "saint": false
+    },
+    "sands_shoes": {
+      "stat": "speed",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "chrono",
+      "set": "sands",
+      "saint": false
+    },
+    "sands_watch": {
+      "stat": "haste",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "chrono",
+      "set": "sands",
+      "saint": false
+    },
+    "sands_ring": {
+      "stat": "dmg",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "chrono",
+      "set": "sands",
+      "saint": false
+    },
+    "skull_scythe": {
+      "stat": "atk",
+      "trait": "critDmg",
+      "extra": "",
+      "attack": 0.8,
+      "power": 1,
+      "cls": "necro",
+      "set": "skull",
+      "saint": false
+    },
+    "skull_hood": {
+      "stat": "maxHp",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "necro",
+      "set": "skull",
+      "saint": false
+    },
+    "skull_monocle": {
+      "stat": "crit",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "necro",
+      "set": "skull",
+      "saint": false
+    },
+    "skull_jaw": {
+      "stat": "def",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "necro",
+      "set": "skull",
+      "saint": false
+    },
+    "skull_robe": {
+      "stat": "maxHp",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "necro",
+      "set": "skull",
+      "saint": false
+    },
+    "skull_cloak": {
+      "stat": "def",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "necro",
+      "set": "skull",
+      "saint": false
+    },
+    "skull_boots": {
+      "stat": "speed",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "necro",
+      "set": "skull",
+      "saint": false
+    },
+    "skull_necklace": {
+      "stat": "dmg",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "necro",
+      "set": "skull",
+      "saint": false
+    },
+    "skull_jade": {
+      "stat": "haste",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "necro",
+      "set": "skull",
+      "saint": false
+    },
+    "crow_talisman": {
+      "stat": "atk",
+      "trait": "haste",
+      "extra": "",
+      "attack": 0.8,
+      "power": 1,
+      "cls": "warlock",
+      "set": "crow",
+      "saint": false
+    },
+    "crow_hat": {
+      "stat": "critDmg",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "warlock",
+      "set": "crow",
+      "saint": false
+    },
+    "crow_pin": {
+      "stat": "crit",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "warlock",
+      "set": "crow",
+      "saint": false
+    },
+    "crow_mask": {
+      "stat": "dodge",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "warlock",
+      "set": "crow",
+      "saint": false
+    },
+    "crow_robe": {
+      "stat": "def",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "warlock",
+      "set": "crow",
+      "saint": false
+    },
+    "crow_cape": {
+      "stat": "maxHp",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "warlock",
+      "set": "crow",
+      "saint": false
+    },
+    "crow_boots": {
+      "stat": "speed",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "warlock",
+      "set": "crow",
+      "saint": false
+    },
+    "crow_sachet": {
+      "stat": "haste",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "warlock",
+      "set": "crow",
+      "saint": false
+    },
+    "crow_bracelet": {
+      "stat": "dmg",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "warlock",
+      "set": "crow",
+      "saint": false
+    },
+    "gemini_blade": {
+      "stat": "atk",
+      "trait": "crit",
+      "extra": "",
+      "attack": 0.8,
+      "power": 1,
+      "cls": "spellblade",
+      "set": "gemini",
+      "saint": false
+    },
+    "gemini_band": {
+      "stat": "critDmg",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "spellblade",
+      "set": "gemini",
+      "saint": false
+    },
+    "gemini_earring": {
+      "stat": "crit",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "spellblade",
+      "set": "gemini",
+      "saint": false
+    },
+    "gemini_jaw": {
+      "stat": "def",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "spellblade",
+      "set": "gemini",
+      "saint": false
+    },
+    "gemini_armor": {
+      "stat": "maxHp",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "spellblade",
+      "set": "gemini",
+      "saint": false
+    },
+    "gemini_cape": {
+      "stat": "def",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "spellblade",
+      "set": "gemini",
+      "saint": false
+    },
+    "gemini_boots": {
+      "stat": "speed",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "spellblade",
+      "set": "gemini",
+      "saint": false
+    },
+    "gemini_ring": {
+      "stat": "dmg",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "spellblade",
+      "set": "gemini",
+      "saint": false
+    },
+    "gemini_charm": {
+      "stat": "haste",
+      "trait": "",
+      "extra": "",
+      "attack": 1,
+      "power": 1,
+      "cls": "spellblade",
+      "set": "gemini",
+      "saint": false
     }
   },
   "jobs": {

@@ -5,11 +5,13 @@
 // 萬咒巫祝：詛咒傷害再提高、吟唱速度與範圍 +10%、終極技觸發加快 10%。
 // 詛咒：每層每秒 WL_CURSE 傷害，每 0.5 秒結算一次；有「詛咒」卡時傷害算在詛咒卡（吃它的增傷），沒有時算在施加它的那一招。
 
+const WL_ALLCURSE = 0.12;   // 2026-12-26 原本是 1：單局輸出會爆到其他職業的 10 倍以上
 Object.assign(BASE_CD, cdAdj({ curse: 1.5, wraithbolt: 1.8, mire: 6, allcurse: 8, ghostgate: 10, cursefield: 16 }));
 // 2026-12-02 機器人第一輪：35/48（第 1 關 4/8、第 6 關 4/8），和劍士（35）同一個範圍，定案。
 // 2026-12-04 帶後綴的全職業測試：咒術師第 2～6 關 80 局只過 21 關（平均 34），沒後綴時也墊底 → 普攻 11→12、詛咒 8→9、怨靈彈 18→20、泥沼 7→8、鬼門 8→9。
 // 2026-12-24 各流派模擬：瘟疫流三轉輸出是中位數的十幾倍以上 → 詛咒 9→6，詛咒爆炸炸死的敵人不再接著爆炸。
-Object.assign(BASE_DMG, { curse: 6, wraithbolt: 20, mire: 8, ghostgate: 9 });
+Object.assign(BASE_DMG, { curse: 5, wraithbolt: 20, mire: 8, ghostgate: 9 });
+// 2026-12-26 滿級實測仍遠高於其他職業 → 詛咒 6→5。
 const WL_BASIC = 12, WL_RANGE = 330, WL_CURSE_RANGE = 380, WL_CURSE_T = 5, WL_CURSE = BASE_DMG.curse;
 const WL_STACK = [1, 3, 3], WL_SPREAD_R = [140, 200, 220], WL_CURSE_JOB = [0, 0, 0.20], WL_AREA = [0, 0.05, 0.10], WL_CAST = [0, 0, 0.10];
 const WL_BOLT_R = 50, WL_MIRE_R = 100, WL_MIRE_T = 5, WL_FIELD_TIME = 5, WL_FIELD_R = 200;
@@ -31,7 +33,7 @@ Object.assign(SKILLS, {
   mireM: { name: '毒沼精通', school: '毒沼流', role: '強化', needs: 'mire', icon: 'icon_warlock_s22.webp', desc: '毒沼半徑 +25%，並緩速 20%', ups: { area: 0.05 } },
   rotmire: { name: '腐沼', school: '毒沼流', role: '奧義', needs: 'mire', icon: 'icon_warlock_s23.webp', desc: '毒沼的持續時間加倍，最多可同時存在 3 個', ups: { dmg: 0.1 } },
   // ---- 萬咒巫祝（三轉）專屬 ----
-  allcurse: { noCap: true, name: '萬咒', school: '天疫流', role: '主攻', job3: true, icon: 'icon_warlock_t3a.webp', desc: `每 ${BASE_CD.allcurse} 秒，畫面上所有被詛咒的敵人立刻受到一次「剩餘詛咒傷害的總和」（詛咒不會因此消失）`, ups: { dmg: 0.2, cdr: 0.05 } },
+  allcurse: { noCap: true, name: '萬咒', school: '天疫流', role: '主攻', job3: true, icon: 'icon_warlock_t3a.webp', desc: `每 ${BASE_CD.allcurse} 秒，畫面上所有被詛咒的敵人立刻受到「剩餘詛咒傷害總和」的 ${WL_ALLCURSE * 100}%（詛咒不會因此消失）`, ups: { dmg: 0.2, cdr: 0.05 } },
   ghostgate: { name: '鬼門', school: '天怨流', role: '主攻', job3: true, icon: 'icon_warlock_t3b.webp', desc: `每 ${BASE_CD.ghostgate} 秒在身邊開一道鬼門 4 秒，持續湧出追蹤敵人的小怨靈（每個 ${BASE_DMG.ghostgate} 傷害）`, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 } },
   cursefield: { name: '咒域', school: '天穢流', role: '輔助', job3: true, icon: 'icon_warlock_t3c.webp', desc: `每 ${BASE_CD.cursefield} 秒展開跟著自己的領域 ${WL_FIELD_TIME} 秒（半徑 ${WL_FIELD_R}）：裡面的敵人緩速 30%，並每秒被施加一層詛咒`, ups: { cdr: 0.06, area: 0.1, dur: 0.5 } },
 });
@@ -235,7 +237,7 @@ CLS_HOOK.warlock = {
       const list = G.enemies.filter(o => !o.dead && !o.under && wlCursed(o) && Math.hypot(o.x - P.x, o.y - P.y) < 700);
       if (list.length) {
         for (const o of list) { const c = o.wlC; if (!c || o.dead) continue;   // 前一隻的引爆（或雷鳴後綴的跳電）可能已經把這隻打死、詛咒也清掉了
-          const rest = wlTickBase() * 2 * c.n * c.t * (1 + (S.curse ? S.curse.b.dmg : 0)); hitEnemy(o, rest, 'allcurse', false, wlExtra('allcurse')); G.wlpops.push({ x1: o.x, y1: o.y - 60, x2: o.x, y2: o.y, t: 0, burst: true }); addParts(o.x, o.y - 14, 6, '#c070f0', 200, 0.4, 4); }
+          const rest = WL_ALLCURSE * wlTickBase() * 2 * c.n * c.t * (1 + (S.curse ? S.curse.b.dmg : 0)); hitEnemy(o, rest, 'allcurse', false, wlExtra('allcurse')); G.wlpops.push({ x1: o.x, y1: o.y - 60, x2: o.x, y2: o.y, t: 0, burst: true }); addParts(o.x, o.y - 14, 6, '#c070f0', 200, 0.4, 4); }
         SFX.play('hexburst'); shake(2); s.cd = cooldown('allcurse');
       }
     }

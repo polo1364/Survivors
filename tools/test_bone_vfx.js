@@ -33,7 +33,11 @@ function check(){
   return Object.values(battleDraw(G.P)).flat().find(o=>o?.[8]===4&&o[3]==='fx_thief_0.webp')?.[9]
  }
  if(trapFrame()!==4)throw Error('trap did not stay open')
+ // 旁邊沒有敵人的陷阱不會白白引爆，放一隻打不死的。
+ spawnEnemy('mossball',30,50,false)
+ G.enemies.at(-1).hp=G.enemies.at(-1).maxHp=1e9
  thTrapGo(trap,null)
+ G.enemies=[]
  G.thtraps=[]
  if(trapFrame()!==6)throw Error('missing trap trigger')
  G.fx.find(f=>f.ownerKind==='beartrap').t=.24

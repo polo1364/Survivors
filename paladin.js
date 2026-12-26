@@ -8,8 +8,9 @@ Object.assign(BASE_CD, cdAdj({ holyshock: 2.5, judgehammer: 2, sanctum: 8, smite
 // 2026-12-02 機器人第一輪：47/48（劍士 35/48），最低生命平均 64% 太耐打 → 護盾上限 15/20/25%→12/16/20%、聖光衝擊 18→15、審判之錘 15→13。
 // 第二輪：38/48（第 6 關 4/8），和劍士（35）、刺客（42）同一個範圍，定案。
 // 第三輪（全職業同批）：41、44，最高。護盾上限 12/16/20%→10/14/18%、聖光衝擊 15→14：41、43（沒降）；再把聖光衝擊 13、審判之錘 11、聖域 3.5：35、30（降過頭）；取中間 聖光衝擊 13、審判之錘 12、聖域 4：41、40，定案。
-Object.assign(BASE_DMG, { holyshock: 13, judgehammer: 12, sanctum: 4, smite: 30, heavenhammer: 20 });
-const PL_BASIC = 11, PL_RANGE = 90, PL_SHOCK_R = 110, PL_HAMMER_OUT = 300, PL_SANCT_R = 120, PL_SANCT_T = 6;
+Object.assign(BASE_DMG, { holyshock: 18, judgehammer: 17, sanctum: 6, smite: 44, heavenhammer: 32 });
+// 2026-12-26 滿級實測輸出倒數第二 → 聖光衝擊 13→18、審判之錘 12→17、聖域 4→6、聖裁 30→44、天罰之錘 20→32、普攻 11→13。
+const PL_BASIC = 13, PL_RANGE = 90, PL_SHOCK_R = 110, PL_HAMMER_OUT = 300, PL_SANCT_R = 120, PL_SANCT_T = 6;
 const PL_SHIELD = [0.10, 0.14, 0.18], PL_WAIT = 3, PL_BURST = 14, PL_BURST_R = 120;
 const PL_AEGIS_TIME = 5, PL_AEGIS_R = 200;
 

@@ -7,8 +7,9 @@
 Object.assign(BASE_CD, cdAdj({ rageslash: 1.3, axespin: 5, quakeslash: 2.2, bloodrite: 8, throwaxe: 6, warfield: 16 }));
 // 2026-12-02 機器人第一輪：46/48、中期血怒斬佔 6 成、第 6 關血祭與擲斧偏高 → 血怒斬 12→10、血祭 30→24、擲斧 9→8。
 // 第二輪（劍士對照 38/48）：42/48，第 1 關 6/8（劍士 3/8）→ 裂地斬 16→14。第三輪：41/48，和刺客（42）相當，定案。
-Object.assign(BASE_DMG, { rageslash: 12, axespin: 5, quakeslash: 17, bloodrite: 24, throwaxe: 8 });
-const BZ_BASIC = 12, BZ_RANGE = 95, BZ_SLASH_R = 125, BZ_SPIN_T = 3, BZ_SPIN_R = 100, BZ_QUAKE_LEN = 350, BZ_QUAKE_W = 46, BZ_CLEFT = 4;
+Object.assign(BASE_DMG, { rageslash: 22, axespin: 9, quakeslash: 30, bloodrite: 50, throwaxe: 16 });
+// 2026-12-26 滿級實測輸出全職業最低 → 血怒斬 12→22、旋風斧 5→9、裂地斬 17→30、血祭 24→50、擲斧 8→16、普攻 12→15。
+const BZ_BASIC = 15, BZ_RANGE = 95, BZ_SLASH_R = 125, BZ_SPIN_T = 3, BZ_SPIN_R = 100, BZ_QUAKE_LEN = 350, BZ_QUAKE_W = 46, BZ_CLEFT = 4;
 const BZ_LOW = [0.4, 0.5, 0.6], BZ_AREA = [0, 0.05, 0.10];
 const BZ_FIELD_TIME = 5, BZ_FIELD_R = 200, BZ_FIELD_SLOW = 0.7;
 

@@ -76,6 +76,7 @@ const BOW_STRING := {
 	"longbow_2":[[78,15],[75,239]],
 	"bow_3":[[91,14],[90,241]],
 	"longbow_3":[[81,17],[75,240]],
+	"hawk_bow":[[95,17],[96,238]],
 	"sky_bow":[[71,19],[71,240]]
 }
 # Hip x/y, lean, head nod, extended wrist x/y, pull, released wrist x/y.
@@ -131,7 +132,7 @@ func setup(job: int, tier: int, gender: String, bag: Inventory = null, starter :
 			var file := shield_key+("_"+str(rank) if rank>1 and LegacyIds.RANKS.has(shield_key) else "")
 			var path := "res://assets/sprites/guards/"+file+".png"
 			shield = load(path) if ResourceLoader.exists(path) else LootData.icon(g.merged({"type":"gear"}))
-			shield_size = {"buckler":59,"tower_shield":91,"bastion_lance_shield":93,
+			shield_size = {"buckler":59,"tower_shield":91,"rock_shield":91,"bastion_lance_shield":93,
 				"spiked_shield":78,"saint_aegis":82,"dawn_hammer_shield":82}.get(shield_key,74)
 			continue
 		if LootData.BASE[g.id].slot!=LootData.SLOTS[0]: continue
@@ -205,7 +206,7 @@ func part(c: CanvasItem, cell: int, tx: Transform2D, rect: Rect2, dark := false)
 
 func gear(c: CanvasItem, slot: int, tx: Transform2D, rect: Rect2) -> void:
 	if not wear.has(slot): return
-	gripping = items[slot] not in ["claw","cestus"]
+	gripping = items[slot] not in GLOVES
 	wrist_angle = tx.get_rotation()*0.48-0.18
 	if kind in ["gun","knuckle","katar"]: wrist_angle = tx.get_rotation()-(0.0 if kind=="gun" else PI/2)
 	c.draw_set_transform_matrix(base*tx)
@@ -238,7 +239,7 @@ func draw_arrow(c: CanvasItem, palm: Vector2) -> void:
 
 # Wide spearheads need clearance around helmets when the off-hand is braced.
 func wide_guard() -> bool:
-	return shield != null and main_key in ["trident_3","spear_3"]
+	return shield != null and main_key in ["trident_3","spear_3","rock_lance"]
 
 
 func weapon_scale(g: Array) -> float:
@@ -368,6 +369,8 @@ const STRIKES := {
 }
 
 # Front palm in the original artwork, plus the slope of curved handles.
+# Worn over the hand instead of held.
+const GLOVES := ["claw","cestus","tiger_fist"]
 const HANDLE := {
 	"katana":[126,188,0],
 	"greatsword":[127,188,0],
@@ -402,7 +405,10 @@ const HANDLE := {
 	"void_katana":[128,203,0],
 	"rift_axe":[128,174,0],
 	"star_staff":[127,188,0],
-	"nether_scythe":[84,188,0]
+	"nether_scythe":[84,188,0],
+	"frost_katana":[128,205,0],
+	"wolf_axe":[109,188,0],
+	"skull_scythe":[111,188,0]
 }
 
 func held_pose(action: String, n: int, body: Transform2D, head: Transform2D) -> Array:
@@ -436,7 +442,7 @@ func held_frame(c: CanvasItem, action: String, n: int, body: Transform2D, head: 
 	var right := reach_arm(body*Vector2(24,-44),front)
 	part(c,2,right,Rect2(-20,-13,40,73),true)
 	part(c,1,body,Rect2(-39,-64,78,86))
-	var glove: bool = items[0] in ["claw","cestus"]
+	var glove: bool = items[0] in GLOVES
 	if paired:
 		if not glove: weapon(c,0,right*Vector2(3,48),pose[5])
 	else:
@@ -597,7 +603,7 @@ func single_frame(c: CanvasItem, action: String, n: int, body: Transform2D, head
 	elif action=="death":
 		var fall: float = between([0,0.13,0.32,0.53,0.74,0.9,1,0.97],n)
 		high = high.lerp(Vector2(34,10),fall)
-		if shield and main_key in ["spear_3","shuriken_3"]:
+		if shield and main_key in ["spear_3","shuriken_3","rock_lance","fox_hook"]:
 			# Put the wide rear edge beyond the shield as it settles.
 			high.x += between([0,0,0,2,7,15,23,20],n)
 		if not dual and kind=="gun":
