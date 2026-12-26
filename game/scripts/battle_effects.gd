@@ -4,8 +4,8 @@ extends Node2D
 const FieldFxData = preload("res://scripts/field_fx_data.gd")
 const WeaponFxData = preload("res://scripts/weapon_fx_data.gd")
 const WEAPONS = preload("res://assets/fields/weapons.png")
-# Sheets of the "cell" command, in the order used by tools/battle_moves.js.
-const SHEETS = [preload("res://assets/fields/props.png"),preload("res://assets/fields/slashes.png"),preload("res://assets/fields/blasts.png"),preload("res://assets/fields/beams.png"),preload("res://assets/fields/grounds.png")]
+# Sheets of the "cell" command, in the order used by tools/battle_moves.js and tools/battle_mobs.js.
+const SHEETS = [preload("res://assets/fields/props.png"),preload("res://assets/fields/slashes.png"),preload("res://assets/fields/blasts.png"),preload("res://assets/fields/beams.png"),preload("res://assets/fields/grounds.png"),preload("res://assets/fields/mobs.png")]
 var commands: Array = []
 const CRIT_SIZE := 30
 var crits := []

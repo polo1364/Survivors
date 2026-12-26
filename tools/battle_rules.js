@@ -35,7 +35,7 @@ function bundle(){
     function openCards(list,context){cards=list;cardCtx=context;mode='cards'}
     const battleImages=${JSON.stringify(Object.fromEntries(files.map(f=>[f,dimensions(f)])))};
     `,
-    read('tools/battle_canvas'),read('tools/battle_moves'),read('meta'),read('pdpose'),
+    read('tools/battle_canvas'),read('tools/battle_moves'),read('tools/battle_mobs'),read('meta'),read('pdpose'),
     read('town').match(/const STAGES = \[[\s\S]*?\n\];/)[0],
     section("const ASSET =", "const images =").replace("function drawDoll(", "function drawEquipmentDoll("),
     section("function expToNext", "const canvas ="),
@@ -46,7 +46,9 @@ function bundle(){
     section("const SKILL_TIP_COLOR =", "function skTipRow("),
     section("function skillTip(", "function buildSlots("),
     section("function shadow(", "const groundPatterns"),
-    section("function drawTelegraphs()", "let bannerText"),
+    section("function drawTelegraphs()", "let bannerText").replaceAll("rgba(150,190,70,${0.1","rgba(${poolWarn(p)},${0.1").replace("ctx.strokeStyle = 'rgba(150,190,70,.9)'","ctx.strokeStyle = `rgba(${poolWarn(p)},.9)`")
+      .replaceAll("rgba(255,190,60,","rgba(64,160,248,").replaceAll("rgba(255,250,220,","rgba(236,252,255,") // the links between bone pillars burn blue
+      .replace("`rgba(90,190,235,${0.4 + 0.5 * k})`","`rgba(${m.pulse.col?'236,56,72':'90,190,235'},${0.4 + 0.5 * k})`").replace("rgba(255,235,220,${0.5","rgba(255,90,80,${0.5"),
     "function drawHeroEffects(P){"+section("const wim = img('fx_will.webp')","// 某種寵物的蛋").replace("drawCasts(P);","drawCasts({...P,y:P.y-30});"),
     "function drawCombatEffects(P){"+section("for (const f of G.fx) drawFx(f);","if (G.flash > 0) { ctx.setTransform")
       .replace("for (const f of G.fx) drawFx(f);","for (const f of G.fx) {ctx.effectFrame=Math.min(11,Math.floor(12*f.t/f.dur)); drawFx(f);} ctx.effectFrame=null;")+"}",

@@ -327,12 +327,14 @@ func _draw() -> void:
 		# 快爆炸時越來越紅，提醒玩家走開。
 		tint = tint.lerp(Color(1.6, 0.5, 0.4), swell - 1.0)
 	if trial_sprite!="":
-		var pose := "death" if dying else "attack" if anim.action=="attack" else "move"
+		# Their attack sheet has a flare painted on: lean forward in the walking pose instead.
+		var striking := not dying and anim.action=="attack"
+		var pose := "death" if dying else "move"
 		var tex := SpriteLibrary.texture("battle/"+trial_sprite+"_"+pose+".webp")
 		if tex:
-			var frame := mini(anim.frame(),int(tex.get_width()/256)-1)
+			var frame := 1 if striking else mini(anim.frame(),int(tex.get_width()/256)-1)
 			draw_set_transform(Vector2.ZERO,0,Vector2(-1 if facing_left else 1,1))
-			draw_texture_rect_region(tex,Rect2(-62.5,-110.5,125,125),Rect2(frame*256,0,256,256),tint)
+			draw_texture_rect_region(tex,Rect2(-54.5 if striking else -62.5,radius*0.5-101.5,125,125),Rect2(frame*256,0,256,256),tint)
 			draw_set_transform(Vector2.ZERO)
 			return
 	if stage_art:

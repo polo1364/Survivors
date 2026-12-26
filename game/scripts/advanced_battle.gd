@@ -373,10 +373,6 @@ func step(request: Dictionary) -> void:
 					SpriteLibrary.texture(anim.file)
 		prepare_walk_sheet()
 		for file in ["pickup_potion.png"]+["chest","gold","magnet","rage","haste","guard"].map(RunItems.icon): SpriteLibrary.sticker(file)
-		var prefix: String = "starfx_" if state.has("trial") else ["","canyon_","lung_","canal_","bone_","heart_"][stage.number-1]
-		if prefix!="":
-			for file in ResourceLoader.list_directory("res://assets/sprites/battle/"):
-				if file.begins_with(prefix) and file.ends_with(".png"): SpriteLibrary.texture("battle/"+file)
 	if state.has("run"):
 		save.legacy.run = state.run
 		if not save.save_file():

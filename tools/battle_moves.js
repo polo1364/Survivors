@@ -18,12 +18,12 @@ let floor=[]; // pieces lying on the ground, under every enemy
 
 // o: slot, alpha, rot, flip, floor, rise (0..1 out of the ground), grow (0..1 from left to right)
 function prop(name,x,y,size,o={}){
-  const [cell,pw,ph]=PROPS[name],{slot=-1,alpha=1,rot=0,flip,rise=1,grow=1}=o;
+  const [cell,pw,ph,sheet=0]=PROPS[name],{slot=-1,alpha=1,rot=0,flip,rise=1,grow=1}=o;
   if(alpha<=0||rise<=0||grow<=0)return;
   const w=size*pw,h=size*ph;
   const wide=GROUNDS.indexOf(name),px=wide<0?240:416;
   const sx=wide<0?cell%8*256+128-120*pw:wide%2*432+8,sy=wide<0?Math.floor(cell/8)*256+128-120*ph:(wide>>1)*256+128-208*ph;
-  (o.floor?floor:ctx.output).push(['cell',turned(x,y,rot,1,flip?-1:1),Math.min(1,alpha),wide<0?0:4,
+  (o.floor?floor:ctx.output).push(['cell',turned(x,y,rot,1,flip?-1:1),Math.min(1,alpha),wide<0?sheet:4,
     [-w/2,h/2-h*rise,w*grow,h*rise],[sx,sy,px*pw*grow,px*ph*rise],slot]);
 }
 // Stands with its foot at y; mirrored left to right instead of upside down.

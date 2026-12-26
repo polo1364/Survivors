@@ -1,30 +1,39 @@
+const KINDS=['blight_spore','heart_wisp','valve_guard','vein_caster','throb_tumor','blight_tendril','left_heart','right_heart','blight_heart']
 const src=require('./battle_rules')(),mod={exports:{}}
-function check(){
+function check(kinds){
  begin({profile:{cls:'swordsman',jobLv:75},stage:6})
  G.enemies=[];G.t=1
- const mobs=heartKinds.map((kind,i)=>spawnEnemy(kind,0,0,i===2))
- const ids=new Set()
+ const mobs=kinds.map((kind,i)=>spawnEnemy(kind,60,0,i===2))
+ const names=new Map(Object.entries(PROPS).filter(([,p])=>p[3]===5).map(([n,p])=>[p[0],n])),seen=new Set()
  function images(){
   const {above,ground,hero}=battleDraw(G.P)
-  const rows=[...ground,...hero,...above].filter(o=>o[0]==='image')
-  for(const o of rows){
-   if(![...o[1],...o[4]].every(Number.isFinite))throw Error(o[3])
-   if(o[3].startsWith('heart_'))ids.add(o[3].slice(6,-4))
+  const cells=[]
+  for(const o of [...ground,...hero,...above]){
+   if(o[0]==='image'&&/^(heart_|fx_(?!blood|sword))/.test(o[3]))throw Error('old picture '+o[3])
+   if(o[0]!=='cell')continue
+   if(![...o[1],...o[4],...o[5]].every(Number.isFinite))throw Error('cell')
+   if(o[3]!==5)continue
+   const name=names.get(Math.floor(o[5][0]/256)+8*Math.floor(o[5][1]/256))
+   seen.add(name);cells.push([name,o[1]])
   }
-  return rows
+  return cells
  }
  for(const e of mobs){e.hurtT=e.atkT=0;e.contactAt=1}
  mobs[7].state='inhale';mobs[7].stateT=1
+ mobs[8].frenzied=true
  G.beat.on=.2;mobs[4].fuse=.1
  G.shots=[{ring:true},{kind:'blight'},{kind:'blight',ownerKind:'blight_heart'}].map(o=>({...o,x:0,y:0,vx:1,vy:0}))
  G.blasts=[{x:0,y:0,r:70,t:.15,source:'throb_tumor'}]
  G.quakes=[{zones:[{x:0,y:30},{x:140,y:0}],r:110,t:1,delay:3}]
  G.pulses=[{x:0,y:0,r:175,safeAng:1,safe:.7,max:620,col:'blood',t:.6}]
  G.pools=['right_heart','blight_heart'].map(ownerKind=>({ownerKind,img:'fx_blightpool.webp',x:0,y:0,r:80,delay:1,life:5,t:2,a:0}))
- for(const [file,kind] of [['hatch','left_heart'],['hatch','right_heart'],['frenzy'],['heartburst'],['tendrilwhip']])addFx('fx_'+file+'.webp',0,0,175,0,.5,false,0,kind)
+ for(const kind of ['heart_wisp','blight_tendril'])spawnEnemy(kind,0,40)
+ for(const [file,kind] of [['hatch','left_heart'],['hatch','right_heart'],['frenzy'],['heartburst'],['tendrilwhip'],['heartquake']])addFx('fx_'+file+'.webp',0,0,175,0,.5,false,0,kind)
  const rows=images()
- if(rows.filter(o=>o[3]==='heart_m8-safe.png').length!==2)throw Error('safe zones')
- if(Math.abs(rows.find(o=>o[3]==='heart_m6-cast.png')[1][0]-Math.cos(1))>.001)throw Error('gap')
+ if(rows.filter(([n])=>n==='shrine').length!==2)throw Error('safe zones')
+ const gems=rows.filter(([n,m])=>n==='bloodgem'&&Math.abs(Math.hypot(m[4],m[5])-175)<1).map(([,m])=>Math.atan2(m[5],m[4]))
+ if(![.3,1.7].every(a=>gems.some(g=>Math.abs(g-a)<.01)))throw Error('gap')
+ G.quakes=[];images()
  for(const e of mobs){e.dead=true;e.deadT=.12}
  images()
  function slots(expected){
@@ -42,12 +51,10 @@ function check(){
  G.ncpops=[{x:0,y:0,t:.12,r:90}]
  G.ncmarch={x:0,y:0,h:160,t:.35,dir:1}
  slots([1,10,7,14])
- return [...ids]
+ return [...seen]
 }
 new Function('module','require',src.replace('module.exports={dispatch,',check.toString()+';module.exports={check,dispatch,'))(mod,require)
-const ids=mod.exports.check()
-const files=require('node:fs').readdirSync(require('node:path').join(__dirname,'../game/assets/sprites/battle'))
-const expected=files.filter(f=>/^heart_.*\.png$/.test(f)).map(f=>f.slice(6,-4))
-require('node:assert/strict').deepEqual(expected.filter(id=>!ids.includes(id)),['m6-ring','m8-cast'])
-require('node:assert/strict').equal(ids.length,42)
-console.log('42 heart effects verified, 2 formations use individual shots')
+const seen=mod.exports.check(KINDS)
+const expected='fireheart gauntfist hexorb slime tentacle shrine bloodgem icequill eyeheart emberegg bulb bigheart clawP gustI crown'.split(' ')
+require('node:assert/strict').deepEqual(expected.filter(n=>!seen.includes(n)),[])
+console.log(`${expected.length} heart pictures verified, no retired sheet is drawn`)

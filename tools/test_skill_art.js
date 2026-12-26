@@ -48,7 +48,7 @@ function observeArt(state,slots){
         continue;
       }
       if(op[0]==='cell'){
-        assert(op.length===7&&op[1].every(Number.isFinite)&&op[2]>0&&op[2]<=1&&op[3]>=0&&op[3]<5);
+        assert(op.length===7&&op[1].every(Number.isFinite)&&op[2]>0&&op[2]<=1&&op[3]>=0&&op[3]<6);
         assert(op[4].every(Number.isFinite)&&op[5].every(Number.isFinite)&&op[5][2]>0&&op[5][3]>0&&op[6]<=16);
         if(op[6]>=0)slots.add(op[6]);
         continue;
