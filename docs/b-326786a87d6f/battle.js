@@ -477,7 +477,11 @@ function drawLayers(P,layers,moves){
   ctx.layers=layers;
   drawWithWeapons(()=>drawCombatEffects(P));
   drawMobs(P);
-  return {ground:fields.concat(floor,ground),hero,above:moves.concat(groupDamage(ctx.output)),flash:G.flash,shake:G.shake};
+  const above=groupDamage(ctx.output);
+  ctx=new BattleCanvas();
+  ctx.layers=layers;
+  drawWard(P,true);
+  return {ground:fields.concat(floor,ground),hero,above:moves.concat(above),front:ctx.output,flash:G.flash,shake:G.shake};
 }
 
 // Close-range moves, blasts, ground effects and summons drawn from assets/fields/{props,slashes,blasts,beams,grounds}.png.
@@ -4488,6 +4492,14 @@ function addTargetUps() {
   if (targetUpsDone) return; targetUpsDone = true;
   for (const id in SKILLS) { const d = SKILLS[id]; if (d.ups && hitCounted(id) && !hitSingle(id) && d.ups.targets === undefined) d.ups.targets = 1; }
 }
+// 敵人頭上的傷害數字。燃燒、地面這種一下不到 1 點的小傷害，同一隻敵人累積到 1 點才跳一次，不會出現 0。
+const numRest = new WeakMap();
+function hitNum(e, v, crit) {
+  const x = e.x + rand(-6, 6), sum = v + (numRest.get(e) || 0);
+  if (sum < 1) { numRest.set(e, sum); return; }
+  numRest.delete(e);
+  G.nums.push({ x, y: e.y - e.h * 0.7, v: Math.round(sum), crit, t: 0 });
+}
 function hitEnemy(e, base, id, forceCrit, extra) {
   if (e.dead || e.under) return;   // 鑽在地下的打不到
   if (!hitAllowed(e, id)) return;
@@ -4503,7 +4515,7 @@ function hitEnemy(e, base, id, forceCrit, extra) {
   const bi = Math.floor(G.t * 2);
   if (bi !== G.dmgBi) { for (let k = Math.max(G.dmgBi + 1, bi - 9); k <= bi; k++) G.dmgB[k % 10] = 0; G.dmgBi = bi; }
   G.dmgB[bi % 10] += d.v;
-  G.nums.push({ x: e.x + rand(-6, 6), y: e.y - e.h * 0.7, v: Math.round(d.v), crit: d.crit, t: 0 });
+  hitNum(e, d.v, d.crit);
   // 吸血：每秒回復的量不超過最大生命的 10%。
   if (G.st.lifesteal > 0 && G.lsLeft > 0) {
     const heal = Math.min(d.v * G.st.lifesteal, G.lsLeft);
@@ -4532,7 +4544,7 @@ function afxDamage(e, v) {
   const bi = Math.floor(G.t * 2);
   if (bi !== G.dmgBi) { for (let k = Math.max(G.dmgBi + 1, bi - 9); k <= bi; k++) G.dmgB[k % 10] = 0; G.dmgBi = bi; }
   G.dmgB[bi % 10] += v;
-  G.nums.push({ x: e.x + rand(-6, 6), y: e.y - e.h * 0.7, v: Math.round(v), crit: false, t: 0 });
+  hitNum(e, v, false);
   if (e.hp <= 0) killEnemy(e, true);
 }
 // 連擊：每命中 N 次，下一次命中傷害加成。
@@ -4786,7 +4798,7 @@ function hurtPlayer(amount, magic) {
   P.sinceHit = 0; P.hurtT = 0; SFX.play('hurt');
   // 終極技「以牙還牙」：每次受傷都反擊。
   if (hasUlt('counter') && G.t - (P.lastCounter || -9) >= ultTime('counter')) { P.lastCounter = G.t; counterBurst(true); }
-  G.nums.push({ x: P.x, y: P.y - 60, v: Math.round(dmg), t: 0, own: true });
+  G.nums.push({ x: P.x, y: P.y - 60, v: Math.max(1, Math.round(dmg)), t: 0, own: true });
   if (P.extraShield > 0) {
     const used = Math.min(P.extraShield, dmg); P.extraShield -= used; dmg -= used;
     if (P.extraShield <= 0 && P.shield <= 0 && G.skills.counter) counterBurst(hasUlt('counter'));   // 只有臨時護盾時，打破它也算「護盾被打破」
@@ -6901,15 +6913,7 @@ function drawFx(f) {
   ctx.restore();
 }
 
-function drawHeroEffects(P){const wim = img('fx_will.webp');
-  if (P.shield + P.extraShield > 0 && scene === 'run' && G && G.skills.will && ready(wim)) {
-    // 奧義「鋼鐵意志」：有護盾時身邊多一圈緩緩轉動的鋼鐵屏障。
-    ctx.save(); ctx.globalAlpha = 0.9; ctx.translate(P.x, P.y - 16); ctx.scale(1, 0.72); ctx.rotate(P.animT * 0.9);
-    ctx.drawImage(wim, -52, -52, 104, 104); ctx.restore();
-  } else if (P.shield + P.extraShield > 0) {
-    ctx.strokeStyle = 'rgba(160,215,255,.8)'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.ellipse(P.x, P.y - 20, 30, 36, 0, 0, Math.PI * 2); ctx.stroke();
-  }
+function drawHeroEffects(P){drawWard(P,false);
   if (P.charged) {
     ctx.fillStyle = '#ffdb38'; ctx.strokeStyle = '#211a17'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(P.x + 20 * P.facing, P.y - 62, 5 + Math.sin(P.animT * 10) * 1.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -15438,6 +15442,1024 @@ skillTip = function (id) {
   return t;
 };
 
+// 路線天賦樹的資料：節點效果的名稱與說明（中｜英｜日），以及 45 個流派三轉各用哪些節點。
+// 效果本身寫在 battle_talents.js，兩邊靠節點 id 對應；說明由這裡產生，畫面不另外寫一份。
+// 說明裡的 {S}：這棵樹的招式　{C}：放出這一招（光環類是命中、領域類是震盪）　{P}：這個流派的飛行物　{Z}：這個流派留在地面的東西
+const NODE_TEXT = {};
+`
+ring|7:10|環,Ring,環|每次{C}，往四周射出 6 枚{P}|Each {C} fires 6 {P} outward in a ring|{C}のたびに、周囲へ{P}を6つ放つ
+fan|10:6|扇,Fan,扇|每次{C}，再往前方扇形射出 3 枚{P}|Each {C} also fires 3 {P} forward in a fan|{C}のたびに、前方へ扇状に{P}を3つ放つ
+homing|7:14|追,Seeker,追|每次{C}，多放 2 枚會自己追敵人的{P}|Each {C} releases 2 {P} that chase enemies|{C}のたびに、敵を追う{P}を2つ放つ
+back|8:2|返,Rear,返|每次{C}，也往背後射出 2 枚{P}|Each {C} also fires 2 {P} behind you|{C}のたびに、背後へも{P}を2つ放つ
+late|13:11|爆,Delay,爆|每次{C}，敵人的位置過一下會再炸一次|After each {C}, the target spot bursts again a moment later|{C}の少し後、敵のいた場所がもう一度爆発する
+quake|6:7|震,Quake,震|每次{C}，自己腳下也震開一圈|Each {C} also sends a shock out from your feet|{C}のたびに、足元からも衝撃が広がる
+zone|3:11|痕,Trail,痕|每次{C}，在敵人腳下留下{Z}|Each {C} leaves {Z} under the enemy|{C}のたびに、敵の足元に{Z}を残す
+gather|10:8|引,Pull,引|每次{C}，把附近的敵人拉到一起|Each {C} drags nearby enemies together|{C}のたびに、近くの敵を一か所に引き寄せる
+shove|3:3|推,Shove,推|每次{C}，把貼身的敵人推開|Each {C} pushes back enemies close to you|{C}のたびに、近くの敵を押し返す
+dash|1:2|步,Dash,歩|每次{C}，往移動方向衝一小段|Each {C} dashes you a short way in your moving direction|{C}のたびに、移動方向へ短くダッシュする
+guard|4:3|護,Guard,護|每次{C}，得到一層小護罩（3 秒一次）|Each {C} gives you a small barrier (every 3 s)|{C}のたびに、小さなバリアを得る（3秒に1回）
+sweep|9:11|清,Clear,清|每次{C}，打掉身邊的敵方子彈|Each {C} wipes out enemy shots around you|{C}のたびに、周りの敵弾を消す
+orbit|1:8|繞,Orbit,巡|每次{C}，2 枚{P}繞著自己轉一陣子|Each {C} sends 2 {P} circling around you for a while|{C}のたびに、{P}が2つ、しばらく自分の周りを回る
+rain|8:12|雨,Rain,雨|每次{C}，附近 2 個敵人頭上落下爆擊|Each {C} also strikes 2 nearby enemies from above|{C}のたびに、近くの敵2体の頭上に爆撃が落ちる
+third|2:6|烈,Surge,烈|每第 3 次{C}，在敵人身上引發大爆炸|Every 3rd {C} sets off a big explosion on the enemy|3回目ごとの{C}で、敵に大爆発を起こす
+eight|0:11|花,Bloom,華|每第 4 次{C}，朝八個方向射出{P}|Every 4th {C} fires {P} in eight directions|4回目ごとの{C}で、八方向へ{P}を放つ
+lance|7:15|貫,Lance,貫|每第 3 次{C}，射出一枚穿過整排敵人的大{P}|Every 3rd {C} fires a large {P} that passes through a whole line|3回目ごとの{C}で、敵の列を貫く大きな{P}を放つ
+twice|10:3|疊,Echo,再|每第 4 次{C}，馬上再放一次|Every 4th {C} is cast again at once|4回目ごとに、{C}をすぐにもう一度放つ
+gust|5:8|疾,Haste,疾|每次{C}後，跑得更快 2 秒|After each {C} you run faster for 2 s|{C}の後、2秒間足が速くなる
+stun|6:2|暈,Stun,眩|{S}打中的敵人會暈一下|Enemies hit by {S} are stunned briefly|{S}が当たった敵は少しの間気絶する
+slow|9:6|滯,Slow,滞|{S}打中的敵人會變慢|Enemies hit by {S} are slowed|{S}が当たった敵は動きが遅くなる
+vuln|12:8|破,Breach,破|{S}打中的敵人，3 秒內更怕所有攻擊|Enemies hit by {S} take more damage from everything for 3 s|{S}が当たった敵は、3秒間すべての攻撃に弱くなる
+split|7:2|裂,Split,裂|{S}打中後，裂出 2 枚小{P}|{S} splits into 2 small {P} when it hits|{S}が当たると、小さな{P}が2つ飛び散る
+chain|9:7|連,Link,連|{S}打中後，會波及旁邊 2 個敵人|{S} spreads to 2 more enemies beside the one it hits|{S}が当たると、隣の敵2体にも飛び火する
+mark|12:10|印,Mark,印|被{S}打中的敵人會留下印記，再挨 4 下任何攻擊就爆開|{S} marks the enemies it hits; 4 more hits of any kind make the mark explode|{S}が当たった敵に印が付き、どんな攻撃でもあと4回当たると爆発する
+burn|13:6|灼,Sear,灼|{S}打中的敵人，會持續受傷 3 秒|Enemies hit by {S} keep taking damage for 3 s|{S}が当たった敵は、3秒間ダメージを受け続ける
+execute|5:10|決,Finish,決|{S}直接解決快倒下的敵人，頭目除外|{S} instantly finishes enemies who are nearly down, except bosses|倒れかけの敵を{S}が即座に仕留める。ボスは除く
+knock|3:7|退,Knock,退|{S}會把打中的敵人擊退|{S} knocks back the enemies it hits|{S}が当たった敵を吹き飛ばす
+critblast|14:11|炸,Crit Burst,炸|{S}爆擊時，在敵人身上炸開|When {S} crits, it explodes on the enemy|{S}が会心になると、敵の上で爆発する
+critshot|13:10|銳,Crit Shot,鋭|{S}爆擊時，再補一枚追蹤{P}|When {S} crits, another {P} chases an enemy|{S}が会心になると、敵を追う{P}をもう1つ放つ
+kblast|11:9|燼,Ember,燼|被{S}打倒的敵人會爆開|Enemies defeated by {S} explode|{S}で倒した敵が爆発する
+kshot|12:4|魂,Soul,魂|被{S}打倒的敵人，會飛出一枚追蹤{P}|Enemies defeated by {S} release a {P} that chases others|{S}で倒した敵から、他の敵を追う{P}が飛び出す
+kzone|12:9|跡,Mire,跡|被{S}打倒的敵人，在原地留下{Z}|Enemies defeated by {S} leave {Z} behind|{S}で倒した敵が、その場に{Z}を残す
+kheal|2:2|癒,Mend,癒|{S}每打倒 10 個敵人，回復一點生命|Every 10 enemies defeated by {S} heal you a little|{S}で敵を10体倒すたびに、HPが少し回復する
+kfast|10:5|促,Quicken,促|{S}打倒敵人後，下一次會更快|After {S} defeats an enemy, the next one comes sooner|{S}で敵を倒すと、次が早くなる
+kpull|10:12|聚,Collapse,集|被{S}打倒的敵人，會把旁邊的敵人吸過來|Enemies defeated by {S} suck in the ones beside them|{S}で倒した敵が、隣の敵を吸い寄せる
+wide|0:3|廣,Reach,広|{S}的範圍更大|{S} covers a larger area|{S}の範囲が広がる
+far|7:4|遠,Far,遠|{S}打得更遠，也多打 2 個敵人|{S} reaches farther and hits 2 more enemies|{S}がより遠くまで届き、さらに敵2体に当たる
+more|12:11|增,More,増|{S}一次的數量變多|{S} strikes with more at once|{S}の数が増える
+long|10:10|延,Last,延|{S}持續得更久|{S} lasts longer|{S}がより長く続く
+pierce|0:6|穿,Pierce,穿|{S}可以多穿過 1 個敵人|{S} passes through 1 more enemy|{S}がさらに敵を1体貫く
+heavy|3:15|重,Heavy,重|{S}放得比較慢，但每下更重|{S} comes slower but hits harder|{S}は遅くなるが、一撃が重くなる
+quick|2:5|速,Rapid,速|{S}放得更快，但每下比較輕|{S} comes faster but hits lighter|{S}は速くなるが、一撃が軽くなる
+strong|6:14|強,Mighty,強|{S}更痛，但自己跑得慢一點|{S} hits harder, but you move a bit slower|{S}が強くなるが、足が少し遅くなる
+light|6:3|輕,Nimble,軽|{S}比較輕，但自己跑得更快|{S} hits lighter, but you move faster|{S}は軽くなるが、足が速くなる
+storm|9:14|暴,Storm,嵐|奧義：每第 5 次{C}，全場落下 8 發爆擊|Arcana: every 5th {C} calls 8 strikes down across the field|奥義：5回目ごとの{C}で、戦場に8発の爆撃が降る
+giant|6:11|巨,Titan,巨|奧義：每第 4 次{C}，射出一枚貫穿全場的巨大{P}|Arcana: every 4th {C} fires a giant {P} across the whole field|奥義：4回目ごとの{C}で、戦場を貫く巨大な{P}を放つ
+nova|2:14|崩,Nova,崩|奧義：每第 5 次{C}，放出一圈大震波，震暈敵人|Arcana: every 5th {C} releases a huge shockwave that stuns|奥義：5回目ごとの{C}で、敵を気絶させる大きな衝撃波を放つ
+swarm|14:12|群,Swarm,群|奧義：每第 4 次{C}，放出 8 枚追蹤{P}|Arcana: every 4th {C} releases 8 {P} that chase enemies|奥義：4回目ごとの{C}で、敵を追う{P}を8つ放つ
+b_shot|0:4|隨,Follow,随|新招：普攻打中敵人時，跟著放出一枚追蹤{P}|New skill: your basic attack sends out a {P} that chases enemies|新技：通常攻撃が当たると、敵を追う{P}を放つ
+b_blast|13:5|焰,Spark,焔|每第 4 次普攻，在敵人身上炸開|Every 4th basic attack explodes on the enemy|4回目ごとの通常攻撃が、敵の上で爆発する
+b_zone|13:8|刻,Carve,刻|每第 5 次普攻，在地上留下{Z}|Every 5th basic attack leaves {Z} on the ground|5回目ごとの通常攻撃で、地面に{Z}を残す
+b_chain|12:5|傳,Relay,伝|普攻會波及旁邊 2 個敵人|Basic attacks spread to 2 enemies beside the target|通常攻撃が隣の敵2体にも飛び火する
+b_back|1:10|逆,Reverse,逆|普攻也會往背後射出一枚{P}|Basic attacks also fire a {P} behind you|通常攻撃で、背後にも{P}を1つ放つ
+b_gather|3:2|牽,Drag,牽|每第 5 次普攻，把周圍的敵人拉過來|Every 5th basic attack drags nearby enemies in|5回目ごとの通常攻撃で、周囲の敵を引き寄せる
+b_ring|1:7|輪,Wheel,輪|每第 6 次普攻，往四周射出 6 枚{P}|Every 6th basic attack fires 6 {P} all around|6回目ごとの通常攻撃で、周囲へ{P}を6つ放つ
+b_vuln|5:2|弱,Expose,弱|普攻打中的敵人，3 秒內更怕所有攻擊|Enemies hit by basic attacks take more damage from everything for 3 s|通常攻撃が当たった敵は、3秒間すべての攻撃に弱くなる
+b_fast|6:1|催,Tempo,催|每第 4 次普攻，讓所有招式都快一點|Every 4th basic attack brings all your skills a bit closer|4回目ごとの通常攻撃で、全スキルが少し早くなる
+b_stun|4:15|擊,Daze,撃|每第 5 次普攻會把敵人打暈|Every 5th basic attack stuns the enemy|5回目ごとの通常攻撃で、敵を気絶させる
+k_ring|5:15|散,Scatter,散|每打倒 10 個敵人，往四周射出 8 枚{P}|Every 10 enemies defeated fires 8 {P} all around|敵を10体倒すたびに、周囲へ{P}を8つ放つ
+k_quake|2:8|撼,Tremor,撼|每打倒 20 個敵人，放出一圈大震波|Every 20 enemies defeated releases a big shockwave|敵を20体倒すたびに、大きな衝撃波を放つ
+k_guard|4:1|壁,Wall,壁|每打倒 12 個敵人，得到一層小護罩|Every 12 enemies defeated gives you a small barrier|敵を12体倒すたびに、小さなバリアを得る
+k_dash|2:11|獵,Hunt,狩|每打倒 8 個敵人，往移動方向衝一小段|Every 8 enemies defeated dashes you forward|敵を8体倒すたびに、移動方向へ短くダッシュする
+k_heal|2:3|吸,Drain,吸|每打倒 15 個敵人，回復一點生命|Every 15 enemies defeated heals you a little|敵を15体倒すたびに、HPが少し回復する
+k_rain|11:15|落,Fall,落|每打倒 12 個敵人，3 個敵人頭上落下爆擊|Every 12 enemies defeated strikes 3 enemies from above|敵を12体倒すたびに、敵3体の頭上に爆撃が落ちる
+k_fast|10:11|興,Thrill,興|每打倒 10 個敵人，讓所有招式都快一點|Every 10 enemies defeated brings all your skills closer|敵を10体倒すたびに、全スキルが少し早くなる
+k_magnet|8:8|收,Harvest,収|每打倒 40 個敵人，把全場的經驗和金幣吸過來|Every 40 enemies defeated pulls in all EXP and gold on the field|敵を40体倒すたびに、戦場の経験値とゴールドを引き寄せる
+k_zone|5:5|殘,Remnant,残|每打倒 5 個敵人，最後一個在原地留下{Z}|Every 5th enemy defeated leaves {Z} behind|5体目ごとに倒した敵が、その場に{Z}を残す
+h_push|4:2|彈,Repel,弾|受傷時，把周圍的敵人震開（3 秒一次）|When hurt, throw back the enemies around you (every 3 s)|傷を受けると、周囲の敵を弾き飛ばす（3秒に1回）
+h_ring|3:10|棘,Thorn,棘|受傷時，往四周射出 8 枚{P}（3 秒一次）|When hurt, fire 8 {P} all around (every 3 s)|傷を受けると、周囲へ{P}を8つ放つ（3秒に1回）
+h_run|1:11|避,Escape,避|受傷後，跑得更快 2 秒|After being hurt, run faster for 2 s|傷を受けた後、2秒間足が速くなる
+h_zone|12:7|血,Spill,血|受傷時，在腳下留下{Z}（3 秒一次）|When hurt, leave {Z} at your feet (every 3 s)|傷を受けると、足元に{Z}を残す（3秒に1回）
+h_safe|5:9|影,Shade,影|受傷後，1 秒內不會再受傷（8 秒一次）|After being hurt, you cannot be hurt again for 1 s (every 8 s)|傷を受けた後、1秒間はダメージを受けない（8秒に1回）
+h_stun|6:9|嚇,Startle,驚|受傷時，身邊的敵人會暈一下（5 秒一次）|When hurt, enemies close to you are stunned (every 5 s)|傷を受けると、近くの敵が気絶する（5秒に1回）
+crowd|6:10|圍,Besiege,囲|身邊超過 6 個敵人時，每 4 秒震開他們|With more than 6 enemies close, blast them away every 4 s|近くに敵が7体以上いると、4秒ごとに吹き飛ばす
+low|0:9|怒,Fury,怒|生命低於四成時，每 3 秒往四周射出{P}|Below 40% HP, fire {P} all around every 3 s|HPが4割を下回ると、3秒ごとに周囲へ{P}を放つ
+m_zone|2:12|行,Stride,行|移動時，走過的地方留下{Z}|Moving leaves {Z} along your path|移動すると、通った跡に{Z}を残す
+m_shot|7:1|曳,Wake,曳|移動時，不斷往背後射出{P}|While moving, keep firing {P} behind you|移動中、背後へ{P}を放ち続ける
+m_dash|3:9|突,Rush,突|持續移動時，每 5 秒往前衝一段|While moving, dash forward every 5 s|移動し続けると、5秒ごとに前へダッシュする
+m_sweep|4:9|拂,Brush,払|移動時，每 4 秒打掉身邊的敵方子彈|While moving, wipe out enemy shots around you every 4 s|移動中、4秒ごとに周りの敵弾を消す
+m_hunt|7:5|尋,Seek,尋|移動時，每 2 秒放出一枚追蹤{P}|While moving, release a {P} that chases enemies every 2 s|移動中、2秒ごとに敵を追う{P}を放つ
+i_guard|4:10|守,Ward,守|站著不動時，每 3 秒得到一層小護罩|While standing still, gain a small barrier every 3 s|立ち止まっていると、3秒ごとに小さなバリアを得る
+i_field|10:1|靜,Calm,静|站著不動時，周圍的敵人會變慢|While standing still, enemies around you are slowed|立ち止まっていると、周囲の敵が遅くなる
+i_shot|7:3|凝,Focus,凝|站著不動時，每秒射出一枚{P}|While standing still, fire a {P} every second|立ち止まっていると、毎秒{P}を放つ
+i_quake|3:5|踏,Stomp,踏|站著不動時，每 3 秒震出一圈|While standing still, send out a shock every 3 s|立ち止まっていると、3秒ごとに衝撃を広げる
+t_rain|7:12|降,Descend,降|每 6 秒，附近 3 個敵人頭上落下爆擊|Every 6 s, 3 nearby enemies are struck from above|6秒ごとに、近くの敵3体の頭上に爆撃が落ちる
+t_orbit|1:9|旋,Spin,旋|每 8 秒，3 枚{P}繞著自己轉一陣子|Every 8 s, 3 {P} circle around you for a while|8秒ごとに、{P}が3つ、しばらく自分の周りを回る
+t_sweep|4:12|淨,Purge,浄|每 7 秒，打掉身邊的敵方子彈|Every 7 s, wipe out enemy shots around you|7秒ごとに、周りの敵弾を消す
+t_hunt|7:6|狙,Aim,狙|每 4 秒，朝最強壯的敵人射出一枚大{P}|Every 4 s, fire a large {P} at the toughest enemy|4秒ごとに、最も手強い敵へ大きな{P}を放つ
+t_quake|6:12|鳴,Rumble,鳴|每 7 秒，自己腳下震出一圈|Every 7 s, a shock spreads from your feet|7秒ごとに、足元から衝撃が広がる
+t_gather|10:7|渦,Vortex,渦|每 7 秒，把周圍的敵人拉成一團|Every 7 s, drag the enemies around you together|7秒ごとに、周囲の敵を一か所に集める
+u_storm|9:12|劫,Tempest,災|奧義：每 12 秒，全場落下 10 發爆擊|Arcana: every 12 s, 10 strikes fall across the field|奥義：12秒ごとに、戦場へ10発の爆撃が降る
+u_army|5:12|衛,Escort,衛|奧義：3 枚{P}永遠繞著自己轉|Arcana: 3 {P} circle around you forever|奥義：{P}が3つ、ずっと自分の周りを回り続ける
+u_spree|11:2|戮,Rampage,屠|奧義：每打倒 50 個敵人，放出一圈巨大震波，震暈敵人|Arcana: every 50 enemies defeated releases an enormous stunning shockwave|奥義：敵を50体倒すたびに、敵を気絶させる巨大な衝撃波を放つ
+u_time|9:5|凍,Freeze,凍|奧義：每 14 秒，讓周圍的敵人停住 1.5 秒|Arcana: every 14 s, freeze the enemies around you for 1.5 s|奥義：14秒ごとに、周囲の敵を1.5秒止める
+u_echo|10:15|幻,Mirage,幻|奧義：每第 8 次普攻，朝八個方向射出大{P}|Arcana: every 8th basic attack fires large {P} in eight directions|奥義：8回目ごとの通常攻撃で、八方向へ大きな{P}を放つ
+u_blink|1:14|閃,Flash,閃|奧義：每 6 秒往移動方向長衝一段，沿路全部砍到|Arcana: every 6 s, make a long dash that cuts everything on its path|奥義：6秒ごとに移動方向へ長くダッシュし、道中の敵をすべて斬る
+extra|0:12|魄,Undying,魄|奧義：每一局一次，受到致命傷時不會倒下，回復 40% 生命|Arcana: once per run, a fatal blow leaves you standing with 40% HP|奥義：1戦に1回、致命傷を受けても倒れず、HPが40%回復する
+`.trim().split('\n').forEach(l => {
+  const [id, icon, names, ...text] = l.split('|'); NODE_TEXT[id] = { icon: 'fx:' + icon, names: names.split(','), text };
+});
+
+// 每種打法：依序想要的節點，最後面 | 之後是奧義。
+const PATHS = {}, PATH_NAMES = {};
+`
+multi 連發,Barrage,連射 more fan homing split critshot ring back kshot twice eight chain | swarm giant
+blast 爆破,Explosion,爆破 late kblast critblast mark third rain quake wide far chain kpull | storm nova
+ground 地面,Ground,地面 zone long kzone burn slow wide far late rain gather kpull | storm nova
+control 控場,Control,制圧 gather stun slow vuln kpull shove knock zone quake third | nova storm
+hunt 收割,Harvest,刈取り execute kfast vuln kshot critshot mark chain lance burn kheal | giant swarm
+roam 遊走,Roaming,遊撃 dash gust back ring sweep kfast orbit kshot homing kheal | swarm giant
+guard 防守,Defense,防御 guard sweep shove kheal orbit quake knock slow stun ring | nova storm
+heavy 重擊,Heavy blows,重撃 third lance critblast pierce wide far knock vuln stun quake mark | giant nova
+b 普攻強化,Basic attacks,通常攻撃 b_blast b_chain b_back b_vuln b_ring b_fast b_zone b_gather b_stun t_hunt | u_echo u_storm
+k 連殺,Killing spree,連続撃破 k_ring k_fast k_zone k_rain k_quake k_heal k_magnet k_dash k_guard b_vuln | u_spree u_echo
+h 承傷反擊,Taking hits,被弾反撃 h_push h_ring h_stun h_zone h_safe low crowd k_guard k_heal h_run | u_time u_spree
+m 遊走,On the move,遊撃 m_zone m_shot m_dash h_run m_hunt m_sweep k_dash h_safe t_orbit k_magnet | u_blink u_army
+i 站定,Standing firm,不動 i_guard i_shot i_field i_quake t_hunt crowd t_rain h_push t_sweep low | u_army u_time
+t 定時發動,Timed bursts,時限発動 t_rain t_orbit t_gather t_quake t_hunt t_sweep k_rain b_gather b_zone m_hunt | u_storm u_time
+`.trim().split('\n').forEach(l => {
+  const [head, ends] = l.split(' | '), parts = head.split(' '), key = parts.shift(), names = head.match(/^\S+ ([^,]+),([^,]+),(\S+)/);
+  PATH_NAMES[key] = names.slice(1); PATHS[key] = { ids: head.slice(names[0].length + 1).split(' '), ends: ends.split(' ') };
+});
+
+const ART = {   // 飛行物的名字
+  wave: ['劍氣', 'sword waves', '剣気'], arrow: ['箭', 'arrows', '矢'], wind: ['風箭', 'wind arrows', '風の矢'], heavy: ['重箭', 'heavy arrows', '重い矢'], fire: ['火球', 'fireballs', '火球'], shard2: ['冰晶', 'crystals', '結晶'],
+  orbt: ['氣彈', 'energy orbs', '気弾'], orbg: ['光彈', 'light orbs', '光弾'], dagger: ['飛刀', 'knives', '飛刀'], katana: ['飛劍', 'flying swords', '飛剣'], axe: ['飛斧', 'axes', '飛斧'], spear: ['骨矛', 'bone spears', '骨の槍'],
+  shard: ['骨片', 'bone shards', '骨片'], hammer: ['光錘', 'hammers', '光の槌'], glove: ['拳影', 'phantom fists', '拳影'], spike: ['鋼刺', 'steel spikes', '鋼の棘'], wisp: ['小怨靈', 'wisps', '小さな怨霊'], hook: ['鉤刃', 'hooks', '鉤刃'],
+  coin: ['金幣', 'coins', 'コイン'], bullet: ['子彈', 'bullets', '弾丸'], teal: ['魔刃', 'magic blades', '魔刃'], crimson: ['赤刃', 'crimson blades', '赤刃'],
+};
+const FLOOR = {   // 留在地面的東西
+  scar: ['劍痕', 'a cut', '斬り跡'], crack: ['裂痕', 'a crack', '亀裂'], poison: ['毒霧', 'poison mist', '毒霧'], swamp: ['毒沼', 'a poison bog', '毒沼'], holy: ['聖光', 'holy light', '聖なる光'], clock: ['時陣', 'a time ring', '時の陣'],
+  hole: ['裂隙', 'a rift', '裂け目'], frost: ['寒霜', 'frost', '霜'], fire: ['火焰', 'flames', '炎'], tornado: ['小龍捲', 'a small tornado', '小さな竜巻'],
+};
+// 流派：飛行物 爆炸顏色 地面 ｜ 一轉 名字(中/英/日) 左 右 中 ｜ 二轉 … ｜ 三轉 …　中間是二選一的兩個，t1 的左右會各讓一格給輔助技與奧義。
+const SCHOOLS = {};
+`
+whirl tornado:wave teal tornado | - | 風,Gale,風 b m | 嵐,Squall,嵐 ground roam
+wave wave ice scar | - | 劍,Blade,剣 b k | 穹,Heaven,穹 multi heavy
+wall wave holy crack | - | 盾,Shield,盾 h i | 壘,Bastion,塁 control guard
+volley arrow ice scar | 羽,Feather,羽 multi roam | 翎,Quill,翎 b m | 翔,Soar,翔 multi hunt
+snipe heavy ice scar | 弦,String,弦 heavy hunt | 鷹,Eagle,鷹 i b | 穹,Zenith,穹 heavy blast
+rain arrow fire fire | 雨,Shower,雨 ground blast | 雲,Cloud,雲 t k | 星,Star,星 control guard
+fire fire fire fire | 火,Fire,火 blast ground | 炎,Blaze,炎 k t | 陽,Sun,陽 multi blast
+frost shard2 ice frost | 冰,Ice,氷 control guard | 霜,Rime,霜 h i | 雪,Snow,雪 ground control
+bolt orbt violet scar | 雷,Thunder,雷 multi hunt | 電,Volt,電 b m | 霆,Storm,霆 hunt heavy
+kill dagger blood scar | 刺,Stab,刺 hunt roam | 刃,Edge,刃 b k | 殺,Slayer,殺 hunt multi
+venom dagger poison poison | 毒,Venom,毒 ground hunt | 蝕,Blight,蝕 t h | 牙,Fang,牙 multi ground
+shade dagger violet scar | 影,Shadow,影 roam multi | 幻,Phantom,幻 m k | 夜,Night,夜 guard hunt
+rapid katana ice scar | 刃,Blade,刃 multi roam | 疾,Swift,疾 b k | 千,Myriad,千 multi control
+iaido katana blood scar | 居,Draw,居 heavy hunt | 拔,Unsheathe,抜 i b | 斷,Sever,断 heavy ground
+sworddance katana ice scar | 舞,Dance,舞 multi guard | 繚,Whirl,繚 t m | 陣,Array,陣 control roam
+stasis shard2 teal clock | 時,Time,時 control ground | 靜,Hush,静 i t | 止,Halt,止 blast control
+accel shard2 holy clock | 光,Light,光 multi roam | 陰,Moment,陰 b m | 瞬,Instant,瞬 heavy hunt
+rift orbt violet hole | 隙,Rift,隙 blast control | 虛,Void,虚 k h | 淵,Abyss,淵 ground control
+blood axe blood crack | 血,Blood,血 hunt heavy | 赤,Crimson,赤 h k | 祭,Rite,祭 blast guard
+cyclone axe fire tornado | 旋,Spin,旋 roam control | 狂,Mad,狂 m b | 斧,Axe,斧 multi roam
+earth axe earth crack | 岩,Rock,岩 ground heavy | 碎,Crush,砕 t i | 戰,War,戦 control hunt
+undead wisp poison poison | 屍,Corpse,屍 multi blast | 冥,Nether,冥 k t | 軍,Legion,軍 heavy control
+bone spear earth crack | 骨,Bone,骨 heavy multi | 骸,Skeleton,骸 b i | 髓,Marrow,髄 blast ground
+plague shard poison poison | 腐,Rot,腐 blast hunt | 朽,Decay,朽 k h | 葬,Burial,葬 ground guard
+radiant orbg holy holy | 輝,Radiant,輝 guard blast | 耀,Glory,耀 h i | 曜,Dawn,曜 blast control
+verdict hammer holy holy | 鎚,Hammer,鎚 heavy control | 審,Judge,審 b t | 罰,Penance,罰 heavy multi
+sanct orbg holy holy | 聖,Holy,聖 ground guard | 淨,Pure,浄 i k | 佑,Bless,佑 guard control
+fist glove fire crack | 拳,Fist,拳 multi heavy | 迅,Quick,迅 b m | 流,Meteor,流 roam hunt
+qi orbt teal crack | 氣,Qi,気 heavy blast | 真,True,真 t b | 海,Sea,海 ground control
+tremor glove earth crack | 震,Quake,震 control ground | 剛,Adamant,剛 h i | 鬥,Battle,闘 guard heavy
+thorns spike earth crack | 荊,Bramble,荊 guard multi | 鐵,Iron,鉄 h k | 鋼,Steel,鋼 control blast
+seism spike earth crack | 岳,Peak,岳 control heavy | 崩,Crumble,崩 t i | 隕,Impact,隕 blast heavy
+lancer spike ice crack | 騎,Rider,騎 roam heavy | 馳,Gallop,馳 m b | 列,Phalanx,列 guard roam
+hex wisp poison poison | 咒,Curse,呪 hunt ground | 疫,Plague,疫 k t | 疾,Pest,疾 blast hunt
+wraith wisp soul poison | 靈,Spirit,霊 multi hunt | 冤,Grudge,冤 b m | 鬼,Ghost,鬼 multi control
+bog wisp poison swamp | 沼,Bog,沼 ground control | 泥,Mud,泥 h t | 穢,Taint,穢 ground hunt
+hook hook violet scar | 鉤,Hook,鉤 multi roam | 索,Cable,索 b k | 鎖,Shackle,鎖 multi control
+trap dagger fire crack | 陷,Snare,罠 control blast | 詭,Trick,詭 i m | 機,Gadget,機 blast ground
+loot coin holy scar | 金,Gold,金 hunt multi | 賭,Gamble,賭 k b | 煙,Smoke,煙 roam guard
+turret bullet fire fire | 砲,Turret,砲 multi blast | 塞,Fortress,塞 i t | 軌,Rail,軌 heavy hunt
+bomb bullet fire fire | 彈,Bomb,弾 blast ground | 藥,Powder,薬 t h | 轟,Boom,轟 ground heavy
+wing bullet ice scar | 翼,Wing,翼 hunt roam | 僚,Wingman,僚 m b | 力,Force,力 guard multi
+mblade teal violet scar | 魔,Arcane,魔 heavy multi | 雙,Twin,双 b k | 極,Aurora,極 heavy hunt
+enchant crimson fire fire | 元,Element,元 blast ground | 素,Prime,素 t b | 象,Tempest,象 control ground
+gsword katana violet crack | 墓,Tomb,墓 blast control | 塚,Grave,塚 k i | 紋,Rune,紋 guard ground
+`.trim().split('\n').forEach(l => {
+  const [head, ...tiers] = l.split(' | '), [id, art, ramp, floor] = head.split(' ');
+  SCHOOLS[id] = { art: art.split(':').pop(), ramp, floor, tiers: tiers.map(t => { if (t === '-') return null; const [names, left, right] = t.split(' '); return { names: names.split(','), left, right }; }) };
+});
+
+const TREE_POS = [[0, 0], [-1, 1], [1, 1], [-2, 2], [0, 2], [2, 2], [-2, 3], [-1, 3], [1, 3], [2, 3], [-2, 4], [0, 4], [0, 4], [2, 4], [-2, 5], [-1, 5], [1, 5], [2, 5], [-1, 6], [1, 6]];
+const TREE_LEFT = [1, 3, 6, 7, 10, 14, 15], TREE_RIGHT = [2, 5, 8, 9, 13, 16, 17];
+// 排出一棵樹：左右兩邊輪流從各自的打法裡挑，同一個流派別轉用過的盡量不再用。
+// info：{main,sup,ult,saint} 技能 id；can(node) 這一招能不能用這個節點。回傳 20 個節點 id（依 TREE_POS）。
+function layTree(tier, plan, info, can, used) {
+  const out = Array(20), field = tier === 2 && info.field, L = PATHS[plan.left], R = PATHS[plan.right];
+  out[0] = tier === 0 ? 'main' : tier === 1 ? 'b_shot' : 'saint';
+  if (tier === 0) { out[2] = 'sup'; out[18] = 'ult'; }
+  const taken = new Set(out.filter(Boolean)), free = id => !taken.has(id) && can(id);
+  const put = (i, list) => {
+    if (out[i]) return;
+    const id = list.find(k => free(k) && !used.has(k)) || list.find(free);
+    if (!id) throw Error('節點不夠：' + plan.names[0] + ' ' + i);
+    out[i] = id; taken.add(id);
+  };
+  const spare = tier === 1 ? 't_rain b_vuln k_heal m_hunt h_run i_shot t_orbit k_ring b_chain m_zone'.split(' ') : 'mark burn vuln slow orbit kshot homing ring sweep guard kheal gust zone rain chain'.split(' ');
+  put(19, tier === 2 && info.revive ? ['extra'] : R.ends); put(18, L.ends);
+  // 二選一放一對取捨
+  const pair = tier === 1 ? ['i_shot', 'm_hunt'].every(free) && ![plan.left, plan.right].some(p => p === 'i' || p === 'm') ? ['i_shot', 'm_hunt'] : ['b_blast', 'b_ring'].every(free) && ![plan.left, plan.right].includes('b') ? ['b_blast', 'b_ring'] : ['k_guard', 'k_fast']
+    : can('heavy') && !field ? (tier === 0 ? ['heavy', 'quick'] : ['strong', 'light']) : ['strong', 'light'];
+  out[11] = pair[0]; out[12] = pair[1]; pair.forEach(p => taken.add(p));
+  for (let n = 0; n < 7; n++) { put(TREE_LEFT[n], [...L.ids, ...spare]); put(TREE_RIGHT[n], [...R.ids, ...spare]); }
+  put(4, [...(tier === 1 ? ['b_chain', 'k_heal', 't_rain'] : ['chain', 'vuln', 'burn']), ...spare]);
+  out.forEach(id => used.add(id));
+  return out;
+}
+if (typeof module !== 'undefined' && typeof G === 'undefined') module.exports = { NODE_TEXT, PATH_NAMES, PATHS, SCHOOLS, ART, FLOOR, TREE_POS, layTree };
+
+// 天賦效果的小物件：圖在 game/assets/fields/talents.png（畫布上的第 6 張圖集），這裡只管畫面，不影響傷害。
+const TALENT_PROPS = 'gather 1 .66,shove 1 .68,sweep 1 1,guard .69 1,wings 1 .54,watch .78 1,mark .99 1,crack2 .9 1,cleaver .84 1,link 1 .38,heart .88 1,haste 1 .75,boot 1 .74,magnet .94 1,dash 1 .66,icecuff 1 .78,'
+  + 'fire blood soul ice poison holy earth teal violet'.split(' ').map(r => `nova_${r} 1 .99`).join() + ',' + 'fire blood soul ice poison holy earth teal violet'.split(' ').map(r => `comet_${r} .47 1`).join();
+let talentPropsReady = false;
+function talentProps() {
+  if (talentPropsReady) return;
+  talentPropsReady = true;
+  TALENT_PROPS.split(',').forEach((row, i) => { const [name, w, h] = row.split(' '); PROPS['t_' + name] = [i, +w, +h, 6]; });
+}
+// 同一種小物件短時間內只出現一次，最多同時 60 個，畫面才不會亂。
+function show(kind, x, y, size, dur, o = {}) {
+  const T = treeState(), list = T.sprites || (T.sprites = []), seen = T.spriteAt || (T.spriteAt = {});
+  if (list.length >= 60 || (o.gap && G.t - (seen[kind] ?? -99) < o.gap)) return;
+  seen[kind] = G.t; list.push({ kind, x, y, size, dur, t: 0, ...o });
+}
+const onHero = (kind, size, dur, o) => show(kind, 0, 0, size, dur, { on: G.P, ...o });
+function tickSprites(dt) { const T = G.tn; if (T?.sprites) { for (const s of T.sprites) s.t += dt; T.sprites = T.sprites.filter(s => s.t < s.dur); } }
+function drawTalentSprites() {
+  talentProps();
+  const ease = k => 1 - (1 - k) * (1 - k);
+  let marks = 0, cuffs = 0;
+  for (const e of G.enemies) {
+    if (e.dead || e.under) continue;
+    if (e.tnCuff > G.t && cuffs++ < 24) prop('t_icecuff', e.x, e.y - 2, clamp(e.r * 2.8, 40, 72), { alpha: Math.min(0.95, (e.tnCuff - G.t) * 3) });
+    if (e.tnMark && marks++ < 16) prop('t_mark', e.x, e.y - (e.h || e.r * 2) - 14 + Math.sin(G.t * 5 + e.x) * 2, 24);
+  }
+  for (const s of G.tn?.sprites || []) {
+    const k = s.t / s.dur, x = s.x + (s.on ? s.on.x : 0), y = s.y + (s.on ? s.on.y : 0), out = Math.min(1, (1 - k) * 3), pop = Math.min(1, s.t / 0.12);
+    const name = 't_' + s.kind;
+    if (s.kind === 'gather') prop(name, x, y, s.size * (1.1 - 0.75 * ease(k)), { floor: true, alpha: Math.min(1, k * 6) * out });
+    else if (s.kind === 'shove') prop(name, x, y, s.size * (0.3 + 0.7 * ease(k)), { floor: true, alpha: out });
+    else if (s.kind === 'sweep') for (const a of [0, Math.PI]) { const q = a + ease(k) * 5; prop(name, x + Math.cos(q) * s.size * 0.34, y - 14 + Math.sin(q) * s.size * 0.28, s.size * 0.42, { rot: q, alpha: out * 0.95 }); }
+    else if (s.kind === 'dash') prop(name, x, y, s.size, { rot: s.rot, flip: Math.cos(s.rot) < 0, alpha: out * 0.9 });
+    else if (s.kind === 'cleaver') { const d = Math.min(1, s.t / 0.14); prop(name, x, y - (1 - d * d) * 60, s.size, { alpha: Math.min(1, d * 2) * out }); }
+    else if (s.kind === 'link') { const q = Math.floor(s.t * 16) % 2 > 0; prop(name, (s.x + s.x2) / 2, (s.y + s.y2) / 2, s.size, { rot: s.rot, flip: q, alpha: out }); }
+    else if (s.kind.startsWith('nova')) prop(name, x, y, s.size * (0.35 + 0.65 * ease(Math.min(1, k * 1.6))), { floor: true, alpha: Math.min(1, (1 - k) * 1.8) * 0.72 });
+    else if (s.kind.startsWith('comet')) stand(name, x, y - (1 - k) * 170 + 6, s.size, { alpha: Math.min(1, k * 5) });
+    else prop(name, x, y - 8 * ease(k), s.size * (0.6 + 0.4 * pop), { alpha: out });
+  }
+}
+
+// 護盾的畫面：幾片盾板繞著角色轉，血條外剩多少盾就剩幾片；挨打時擋那一邊的盾板會亮，破掉時碎開。只管畫面，不影響數值。
+// 圖在 game/assets/fields/wards.png（第 7 張圖集）：每一列一種顏色，依序是正面、斜面、側面、裂開、腳下光紋、碎裂、火花、閃光；steel 只有前三格換成塔盾。
+const WARD_RAMPS = ['ice', 'holy', 'violet', 'teal', 'blood', 'steel'];
+const WARD_SIZE = [[0.72, 1.0], [0.46, 1.0], [0.34, 1.0], [0.72, 1.0], [1.0, 0.62], [1.0, 1.0], [1.0, 1.0], [1.0, 0.99]];
+const WARD_OF = { swordsman: 'ice', bladesaint: 'teal', berserker: 'blood', knight: 'ice', paladin: 'holy', assassin: 'violet', monk: 'holy', ranger: 'teal', thief: 'violet', mage: 'ice', chrono: 'ice', necro: 'teal', warlock: 'violet', spellblade: 'violet', engineer: 'ice' };
+let wardReady = false;
+function wardProps() {
+  if (wardReady) return; wardReady = true;
+  WARD_RAMPS.forEach((r, row) => WARD_SIZE.forEach(([w, h], i) => { PROPS[`w_${r}_${i}`] = [row * 8 + i, w, h, 7]; }));
+}
+const wardNow = P => P.shield + P.extraShield;
+// 每一格時間更新一次：看盾量變多、變少還是歸零。
+function tickWard(dt) {
+  const P = G.P, W = G.ward || (G.ward = { was: 0, full: 1, born: 9, hit: 9, broke: 9, ang: 0, n: 0 }), now = P.dead ? 0 : wardNow(P);
+  W.born += dt; W.hit += dt; W.broke += dt; W.spin = (W.spin || 0) + dt * 1.5;
+  if (now > 0 && W.was <= 0) { W.born = 0; W.full = now; W.look = G.skills.will && P.shield > 0 ? 'steel' : WARD_OF[heroClass()] || 'ice'; }
+  W.full = Math.max(now, G.st.shieldMax || 0, now > W.was ? now : W.full || 1);
+  if (now > 0 && now < W.was - 0.01) {
+    let near = null, best = 1e9;   // 打過來的方向：最近的敵人那一側
+    for (const e of G.enemies) if (!e.dead) { const q = (e.x - P.x) ** 2 + (e.y - P.y) ** 2; if (q < best) { best = q; near = e; } }
+    if (W.hit > 0.12) { W.hit = 0; W.ang = near ? Math.atan2(near.y - P.y, near.x - P.x) : 0; }
+  }
+  if (now <= 0 && W.was > 0 && !P.dead) W.broke = 0;
+  W.was = now; W.n = now > 0 ? Math.max(1, Math.ceil(now / W.full * 4 - 0.01)) : 0;
+}
+// front=false 畫在角色後面（含腳下光紋），true 畫在角色前面。
+function drawWard(P, front) {
+  const W = G.ward; if (!W || P.dead) return;
+  wardProps();
+  const name = i => `w_${W.look || 'ice'}_${i}`, ease = 1 - (1 - Math.min(1, W.born / 0.3)) ** 3, cy = P.y - 24;
+  if (!front) {
+    const glow = Math.max(1 - W.born / 1.1, 0.8 * (1 - W.hit / 0.5));   // 腳下光紋只在得到護盾和挨打時亮一下
+    if (W.n && glow > 0) prop(name(4), P.x, P.y + 6, 112 * (0.7 + 0.3 * ease), { floor: true, alpha: Math.min(0.85, glow * 1.6) });
+    if (W.broke < 0.4) prop(name(5), P.x, cy, 80 + 80 * (1 - (1 - W.broke / 0.4) ** 2), { alpha: Math.min(1, (0.4 - W.broke) * 5) });
+  }
+  const push = W.hit < 0.22 ? 1 - W.hit / 0.22 : 0;
+  for (let i = 0; i < W.n; i++) {
+    const a = W.spin + i * Math.PI * 2 / W.n, c = Math.cos(a), s = Math.sin(a);
+    if (s >= 0 !== front) continue;
+    let d = a - W.ang; d = Math.abs(Math.atan2(Math.sin(d), Math.cos(d)));
+    const struck = push && d < Math.PI / W.n + 0.1, r = 47 * (1 + 0.9 * (1 - ease)) - (struck ? 7 * push : 0);
+    const side = Math.abs(c), view = side > 0.86 ? 2 : side > 0.45 ? 1 : W.n === 1 && W.look !== 'steel' ? 3 : 0;   // 只剩一片時是裂開的
+    prop(name(view), P.x + c * r, cy + s * r * 0.36 + Math.sin(G.t * 2.4 + i) * 1.5, (front ? 42 : 35) * (struck ? 1 + 0.18 * push : 1), { flip: c < 0, alpha: ease * (front ? 1 : 0.9) });
+    const tw = (G.t * 0.9 + i / W.n) % 1;   // 盾板輪流閃一下
+    if (front && tw < 0.3) prop(name(7), P.x + c * r + 6, cy + s * r * 0.36 - 12, 22 * Math.sin(tw / 0.3 * Math.PI));
+  }
+  if (W.hit < 0.22 && Math.sin(W.ang) >= 0 === front) prop(name(6), P.x + Math.cos(W.ang) * 56, cy + Math.sin(W.ang) * 36, 38 + 26 * W.hit / 0.22, { rot: W.ang, alpha: Math.min(1, (0.22 - W.hit) * 9) });
+}
+const updateBeforeWard = update;
+update = function (dt) { updateBeforeWard(dt); tickWard(dt); };
+
+// 路線天賦樹：每個節點改變技能的打法。目前只有劍士一轉使用，接在 battle_evolve.js 後面執行。
+// 節點的名稱與說明在 game/scripts/talent_trees.gd；這裡只認節點 id，兩邊要一致（tools/test_talents.js 會比對）。
+// 打到一半的舊存檔帶著舊天賦（G.tal 裡沒有這些 id），下面全部不會生效，照舊規則打完那一局。
+const TREE_IDS = {
+  whirl: 'root pull step cry twin dashes shock windwall after chase crywhirl big fast windstep eye blast blades slash hurricane rush'.split(' '),
+  wave: 'root double charge fan pierce giant bounce split scar sunder echo rapid heavy quake chain homing focus execute cross sky'.split(' '),
+  wall: 'root wall dashbash recoil ring push shatter riposte crack stun shieldwall slam jab throw reflect ward aftershock ricochet will collapse'.split(' '),
+};
+// 天賦直接教會的招式：[流派, 節點, 技能]。輔助與奧義不佔技能欄。
+const TREE_TEACH = [['whirl', 'cry', 'cry'], ['whirl', 'hurricane', 'hurricane'], ['wave', 'charge', 'charge'], ['wave', 'cross', 'cross'], ['wall', 'wall', 'wall'], ['wall', 'will', 'will']];
+const TREE_K = 0.45;   // 節點附帶的傷害（爆炸、風刃、餘震…）整體再乘這個，用來調平衡
+const TREE_SOLO = 14, TREE_MIX = 7;   // 一派投入這麼多點：專一獎勵；兩派都投入這麼多點：混合獎勵
+const has = (b, k) => tl(b, k) > 0;
+const treePoints = b => TREE_IDS[b].reduce((n, k) => n + (has(b, k) ? 1 : 0), 0);
+const treeMix = (a, b) => treePoints(a) >= TREE_MIX && treePoints(b) >= TREE_MIX;
+const treeOn = () => !!G && G.treeOn !== undefined ? G.treeOn : false;
+function treeState() { return G.tn || (G.tn = { later: [], shots: [], zones: [], booms: [], orbits: [], burns: [], dash: null, kills: 0, chase: 0, waves: 0, bashes: 0, blocks: 0, chainAt: -9, ripAt: -9, wallAt: -9, wardAt: -9, windT: 0, windR: 0 }); }
+function later(t, run) { treeState().later.push({ at: G.t + t, run }); }
+const farOf = (o, x, y) => Math.hypot(o.x - x, o.y - y);
+// 附帶的傷害不佔這一招「一次最多打幾隻」的名額。
+function freely(run) { const was = G.hitFree; G.hitFree = true; try { return run(); } finally { G.hitFree = was; } }
+function nearestTo(x, y, range, skip) {
+  let best = null, bd = range;
+  for (const e of G.enemies) {
+    if (e.dead || e.under || skip?.has(e)) continue;
+    const d = farOf(e, x, y) - e.r;
+    if (d < bd) { bd = d; best = e; }
+  }
+  return best;
+}
+function pushAway(e, x, y, power) {
+  if (e.rank || e.dead) return;
+  const a = Math.atan2(e.y - y, e.x - x);
+  e.kb = { vx: Math.cos(a) * power / 0.2, vy: Math.sin(a) * power / 0.2, t: 0.2 }; e.pull = null;
+}
+function pullTo(e, x, y, t) { if (!e.rank && !e.dead && !e.kb && e.speed > 0) { e.pull = { x, y, t }; e.tnPull = G.t; } }
+
+// ---- 開局：教會招式，並把改變大小、數量的節點直接加在技能數值上，說明與畫面才會一致 ----
+const newGameBeforeTree = newGame;
+newGame = function () {
+  newGameBeforeTree();
+  G.treeOn = heroClass() === 'swordsman' && Object.keys(TREE_IDS).some(b => treePoints(b) > 0);
+  tuneTree();
+  if (!G.treeOn) return;
+  const S = G.skills;
+  for (const b in TREE_IDS) {
+    if (has(b, 'root') && !S[BRANCHES[b].main]) { S[BRANCHES[b].main] = mkSkill(); G.branchGot[b] = true; }
+    if (treePoints(b) >= 4) (G.tal[b] ||= {}).enhance = 1;   // 投入 4 點起，升級時會出現這一派的強化卡
+  }
+  for (const [b, k, id] of TREE_TEACH) if (has(b, k) && !S[id]) S[id] = mkSkill();
+  if (has('whirl', 'big')) S.whirl.b.area += 0.35;
+  if (has('whirl', 'fast')) S.whirl.b.area -= 0.1;
+  if (has('wave', 'double')) S.wave.b.count += 1;
+  if (has('wave', 'fan')) S.wave.b.count += 1;
+  if (has('wall', 'push')) { S.bash.b.knock += 0.8; S.bash.b.area += 0.2; }
+  if (has('wall', 'slam')) S.bash.b.area += 0.3;
+  recalc();
+};
+const restoreBeforeTree = restoreRun;
+restoreRun = function (s) {
+  restoreBeforeTree(s);
+  G.treeOn = heroClass() === 'swordsman' && Object.keys(TREE_IDS).some(b => treePoints(b) > 0);
+  tuneTree();
+};
+const ownedAllBeforeTree = ownedAll;
+ownedAll = function () { return ownedAllBeforeTree() - (treeOn() ? TREE_TEACH.filter(([b, k, id]) => has(b, k) && G.skills[id]).length : 0) - (G.nodeTaught || []).filter(id => G.skills[id]).length; };
+const statsBeforeTree = computeStatsBase;
+computeStatsBase = function () { const st = statsBeforeTree(); if (has('wall', 'root')) st.shieldMax += 12; return st; };
+const cooldownBeforeTree = cooldown;
+cooldown = function (id) { return cooldownBeforeTree(id) * (treeOn() ? id === 'whirl' && has('whirl', 'big') ? 1.2 : id === 'bash' && has('wall', 'slam') ? 1.25 : id === 'charge' && has('wave', 'giant') ? 0.55 : 1 : 1); };
+// 改變每下輕重的節點直接乘在這一招的基本傷害上，卡片與說明看到的數字才會跟著變。
+const TREE_DMG = { whirl: { big: 1.1, fast: 0.62 }, wave: { double: 0.7, fan: 0.75, rapid: 0.4 }, bash: { slam: 1.35, jab: 0.75 } }, PLAIN_DMG = {};
+function tuneTree() {
+  for (const id in TREE_DMG) {
+    const b = SKILL_BRANCH[id]; PLAIN_DMG[id] ??= BASE_DMG[id]; BASE_DMG[id] = PLAIN_DMG[id];
+    if (treeOn()) for (const k in TREE_DMG[id]) if (has(b, k)) BASE_DMG[id] *= TREE_DMG[id][k];
+  }
+}
+const hitStartBeforeTree = hitStart;
+hitStart = function (id) { return hitStartBeforeTree(id) + (treeOn() ? id === 'wave' ? (has('wave', 'pierce') ? 2 : 0) + (has('wave', 'bounce') ? 1 : 0) : id === 'bash' ? (has('wall', 'push') ? 3 : 0) + (has('wall', 'ring') ? 3 : 0) : 0 : 0); };
+const hitCapBeforeTree = hitCap;
+hitCap = function (id) { return hitCapBeforeTree(id) + (id === 'wave' && treeOn() ? 1 : 0); };
+
+// ---- 共用的零件 ----
+// 以某一點為中心打一圈。
+function treeBoom(x, y, r, k, id, o = {}) {
+  freely(() => { for (const e of [...G.enemies]) if (!e.dead && farOf(e, x, y) <= r + e.r) { hitEnemy(e, o.dmg ?? BASE_DMG[id] * k * TREE_K, id); if (o.stun) stunEnemy(e, o.stun); if (o.push) pushAway(e, x, y, o.push); } });
+  if (!o.big) treeState().booms.push({ x, y, r, t: 0, dur: 0.42, ramp: o.ramp || 'earth', slot: o.slot ?? 7 });
+  if (!o.plain && G.rings.length < 30) addRing(x, y, r * 0.3, r, 0.35, o.color || '#ffb060', 7);
+  if (o.shake) shake(o.shake);
+}
+function treeSpin(r, k) {
+  const P = G.P;
+  freely(() => { for (const e of [...G.enemies]) if (!e.dead && farOf(e, P.x, P.y) <= r + e.r) hitEnemy(e, BASE_DMG.whirl * k * TREE_K, 'whirl'); });
+  addFx('fx_whirl.webp', P.x, P.y, r * 2.15, 0, 0.26, true, -9); SFX.play('whirl');
+}
+// 天賦放出來的飛行物：小劍氣 wave、風刃 blade、盾牌 shield、彈回去的子彈 bolt。
+function treeShot(kind, x, y, ang, o) {
+  const T = treeState();
+  if (T.shots.length >= 90) return;
+  T.shots.push({ kind, x, y, ang, t: 0, speed: 460, left: 240, w: 26, k: 0.4, id: 'wave', max: 1, hit: new Set(), ...o });
+}
+function treeZone(kind, x, y, o) {
+  const T = treeState();
+  if (T.zones.length >= 70) T.zones.shift();
+  T.zones.push({ kind, x, y, r: 40, t: 0, dur: 1.5, tick: 0, every: 0.4, k: 0.15, id: 'whirl', ...o });
+}
+// 多放一道真正的劍氣。
+function treeWave(ang, k, o = {}) {
+  if (!G.skills.wave) return;
+  const P = G.P, s = G.skills.wave, range = 400 * (1 + s.b.range);
+  G.waves.push({ x: P.x, y: P.y, ang, left: range, range, w: 30 * G.st.area, pierce: true, base: BASE_DMG.wave * k * TREE_K, crit: false, extra: 0, hit: new Set(), seen: 0, tree: true, max: hitStart('wave'), turns: has('wave', 'bounce') ? 2 : 0, ...o });
+  SFX.play('wave');
+}
+// 往前衝一小段。rush：千里行，沿路全部砍到。
+function treeDash(ang, dist, o = {}) {
+  const T = treeState(), P = G.P;
+  if (T.dash || P.dead) return;
+  const rush = !o.short && has('whirl', 'rush');
+  if (rush) dist *= 1.8;
+  T.dash = { ang, left: dist, speed: 640, hit: new Set(), at: 0, rush, again: o.again, cut: o.cut };
+  if (has('whirl', 'windstep')) P.invuln = Math.max(P.invuln, dist / 640 + 0.3);
+  SFX.play('dash'); onHero('dash', 84, 0.36, { x: -Math.cos(ang) * 46, y: -24 - Math.sin(ang) * 46, rot: ang });
+}
+function stepDash(again) { const P = G.P; if (P.moving) treeDash(Math.atan2(P.dirY, P.dirX), 85, { again }); }
+function tickDash(dt) {
+  const T = treeState(), P = G.P, d = T.dash;
+  if (!d) return;
+  const go = Math.min(d.left, d.speed * dt);
+  P.x += Math.cos(d.ang) * go; P.y += Math.sin(d.ang) * go; d.left -= go; d.at += go;
+  if (has('whirl', 'after') && d.at >= (d.mark || 0) + 42) { d.mark = d.at; treeZone('blade', P.x, P.y, { r: 48, dur: 1.4, k: 0.2 }); }
+  if (G.skills.whirl && !d.cut && (d.rush || has('whirl', 'slash'))) {
+    const r = d.rush ? 95 * G.st.area : 48;
+    freely(() => { for (const e of [...G.enemies]) if (!e.dead && !d.hit.has(e) && farOf(e, P.x, P.y) <= r + e.r) { d.hit.add(e); hitEnemy(e, BASE_DMG.whirl * (d.rush ? 0.7 : 0.45), 'whirl'); } });
+    if (d.rush && d.at >= (d.fx || 0) + 40) { d.fx = d.at; addFx('fx_whirl.webp', P.x, P.y, r * 2.15, 0, 0.2, true, 9); }
+  }
+  if (d.cut) freely(() => { for (const e of [...G.enemies]) if (!e.dead && !d.hit.has(e) && farOf(e, P.x, P.y) <= 60 + e.r) { d.hit.add(e); hitEnemy(e, d.cut, 'basic'); } });
+  if (d.left <= 0.01) { T.dash = null; if (d.again) later(0.08, () => stepDash(false)); }
+}
+
+// ---- 旋風流 ----
+const whirlAfterBeforeTree = whirlAfter;
+whirlAfter = function (s, r) {
+  whirlAfterBeforeTree(s, r);
+  if (!treeOn()) return;
+  const P = G.P, T = treeState(), long = G.skills.hurricane ? 1 : 0.3, near = G.enemies.filter(e => !e.dead && farOf(e, P.x, P.y) <= r + e.r);
+  if (has('whirl', 'pull')) for (const e of G.enemies) { const d = farOf(e, P.x, P.y); if (d <= r * 1.9 && d > 46) pullTo(e, P.x, P.y, 0.4); }
+  if (has('whirl', 'fast')) later(0.16, () => treeSpin(r, 0.6));
+  if (has('whirl', 'twin')) later(long + 0.02, () => treeSpin(r, 0.4));
+  if (has('whirl', 'windwall')) { T.windT = long + 0.35; T.windR = r + 14; }
+  if (has('whirl', 'eye')) later(long, () => treeZone('tornado', G.P.x, G.P.y, { r: 66 * G.st.area, dur: 2.6, k: 0.16, every: 0.35, pull: true }));
+  if (has('whirl', 'blades')) for (let i = 0; i < 6; i++) treeShot('blade', P.x, P.y, i * Math.PI / 3 + P.animT, { id: 'whirl', k: 0.4, left: r + 130, max: 2 });
+  if (has('whirl', 'step')) later(long + 0.08, () => stepDash(has('whirl', 'dashes')));
+  if (treeMix('whirl', 'wave')) later(long + 0.05, () => { const e = nearest(420); treeWave(e ? Math.atan2(e.y - G.P.y, e.x - G.P.x) : G.P.facing < 0 ? Math.PI : 0, 0.8); });
+  if (treeMix('whirl', 'wall') && near.length >= 3) { P.extraShield = Math.max(P.extraShield, 14); addRing(P.x, P.y, 14, 60, 0.4, '#9fd4ff', 6, true); }
+};
+function treeCry(r) {
+  const P = G.P, list = G.enemies.filter(e => !e.dead && !e.rank && farOf(e, P.x, P.y) <= r + e.r);
+  for (const e of list) e.tnPull = G.t;
+  if (has('whirl', 'shock')) later(0.55, () => { for (const e of list) if (!e.dead) stunEnemy(e, 1.2); addRing(G.P.x, G.P.y, 20, r * 0.7, 0.4, '#ffd860', 7); });
+  if (has('whirl', 'crywhirl') && G.skills.whirl) later(0.6, () => treeSpin(100 * G.st.area * (1 + G.skills.whirl.b.area), 1));
+}
+const killBeforeTree = killEnemy;
+killEnemy = function (e, byPlayer) {
+  const live = !e.dead;
+  killBeforeTree(e, byPlayer);
+  if (!live || !e.dead || !byPlayer || !treeOn()) return;
+  const T = treeState();
+  if (has('whirl', 'blast') && G.skills.whirl && e.tnPull > G.t - 3 && !T.quiet) later(0.06, () => { T.quiet = true; try { treeBoom(e.x, e.y, 74, 0.45, 'whirl', { ramp: 'blood', color: '#ff8a6a', slot: 1 }); } finally { T.quiet = false; } });
+  if (has('whirl', 'chase') && ++T.chase >= 8) { T.chase = 0; later(0.05, () => stepDash(false)); }
+  if (treePoints('whirl') >= TREE_SOLO && G.skills.whirl && ++T.kills >= 20) { T.kills = 0; later(0.05, () => { treeSpin(180 * G.st.area, 1.5); shake(4); }); }
+};
+
+// ---- 劍氣流 ----
+function shapeVolley(fresh) {
+  const T = treeState(), P = G.P, front = fresh.filter(w => w.ang === fresh[0].ang), charged = fresh[0].crit;
+  T.waves++;
+  const sky = has('wave', 'sky') && T.waves % 4 === 0, giant = charged && has('wave', 'giant');
+  let keep = fresh;
+  if (has('wave', 'heavy') && front.length) {   // 正前方的劍氣合成一發
+    const w = front[0], n = front.length;
+    w.x = P.x; w.y = P.y; w.w *= 1.5; w.left *= 1.25; w.base *= (1 + 0.5 * (n - 1)); w.big = true;
+    keep = [w, ...fresh.filter(o => !front.includes(o))];
+  } else if (has('wave', 'fan') && front.length > 1) front.forEach((w, i) => { w.x = P.x; w.y = P.y; w.ang += (i - (front.length - 1) / 2) * 0.2; });
+  const still = has('wave', 'focus') ? Math.min(1, (P.stillT || 0) / 2) : 0;
+  for (const w of keep) {
+    w.tree = true; w.pierce = true; w.seen = 0; w.turns = has('wave', 'bounce') ? 2 : 0;
+    w.max = G.skills.waveM ? 99 : hitStart('wave') + hitMore('wave') + (w.big ? 3 : 0);
+    w.w *= 1 + 0.8 * still; w.base *= 1 + 0.5 * still;
+    if (giant) { w.w *= 1.8; w.max += 6; w.giantCut = true; }
+  }
+  if (sky) { const w = keep[0]; w.left = 900; w.w = Math.max(w.w, 90); w.max = 99; w.turns = 0; w.sky = true; shake(3); }
+  G.waves = G.waves.filter(w => w.tree);
+  if (has('wave', 'rapid')) for (const t of [0.13, 0.26]) later(t, () => { for (const w of keep) G.waves.push({ ...w, x: G.P.x, y: G.P.y, left: w.range, hit: new Set(), seen: 0, sky: false }); SFX.play('wave'); });
+  if (treePoints('wave') >= TREE_SOLO && T.waves % 5 === 0) for (let i = 0; i < 10; i++) treeShot('wave', P.x, P.y, i * Math.PI / 5, { k: 0.7, left: 300, max: 3 });
+}
+const wavesBeforeTree = updateWaves;
+updateWaves = function (dt) {
+  if (!treeOn()) return wavesBeforeTree(dt);
+  const fresh = G.waves.filter(w => !w.tree);
+  if (fresh.length) shapeVolley(fresh);
+  if (has('wave', 'homing')) for (const w of G.waves) if (!w.sky) {
+    const e = nearestTo(w.x, w.y, 190, w.hit);
+    if (e) { let d = Math.atan2(e.y - w.y, e.x - w.x) - w.ang; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) < 1.4) w.ang += clamp(d, -4 * dt, 4 * dt); }
+  }
+  const list = G.waves;
+  wavesBeforeTree(dt);
+  for (const w of list) {
+    if (has('wave', 'scar') && (w.mark === undefined || Math.hypot(w.x - w.mark, w.y - w.markY) >= 78)) { w.mark = w.x; w.markY = w.y; treeZone('scar', w.x, w.y, { r: 30 + w.w * 0.25, dur: 1.6, k: 0.08, every: 0.5, id: 'wave', ang: w.ang }); }
+    if (w.hit.size > w.seen) {
+      const hits = [...w.hit].slice(w.seen), first = w.seen === 0, last = hits.at(-1);
+      w.seen = w.hit.size;
+      if (w.giantCut && has('wave', 'sunder')) for (const e of hits) if (!e.dead) { e.vuln = Math.max(e.vulnT > 0 ? e.vuln : 0, 0.2); e.vulnT = 4; }
+      if (first && has('wave', 'split')) for (const side of [-0.55, 0.55]) treeShot('wave', last.x, last.y, w.ang + side, { k: 0.35, left: 190, max: 2, hit: new Set([last]) });
+      if (w.turns > 0 && w.left > 0) { const e = nearestTo(last.x, last.y, 230, w.hit); if (e) { w.turns--; w.x = last.x; w.y = last.y; w.ang = Math.atan2(e.y - last.y, e.x - last.x); w.left = Math.max(w.left, 240); } }
+      if (w.hit.size >= w.max) w.left = 0;
+    }
+    if (w.left <= 0 && has('wave', 'quake') && !w.ended) { w.ended = true; treeBoom(w.x, w.y, w.giantCut || w.sky ? 105 : 62, w.giantCut || w.sky ? 0.5 : 0.18, 'wave', { ramp: 'ice', color: '#9fd8ff', slot: 4 }); }
+  }
+  G.waves = G.waves.filter(w => w.left > 0);
+};
+const hitBeforeTree = hitEnemy;
+hitEnemy = function (e, base, id, force, extra) {
+  const alive = !e.dead, d = hitBeforeTree(e, base, id, force, extra);
+  if (!d || !alive || !treeOn()) return d;
+  const T = treeState();
+  if (id === 'wave') {
+    if (d.crit && has('wave', 'chain') && G.t - T.chainAt > 0.9) { T.chainAt = G.t; later(0.1, () => { const o = nearest(430); if (o) treeWave(Math.atan2(o.y - G.P.y, o.x - G.P.x), 0.7); }); }
+    if (!e.dead && !e.rank && has('wave', 'execute') && e.hp < e.maxHp * (e.elite ? 0.06 : 0.12)) { G.nums.push({ x: e.x, y: e.y - e.h, text: '處決', color: '#ff9a6a', t: 0, loot: true }); e.hp = 0; killEnemy(e, true); }
+  } else if (id === 'bash' && has('wall', 'stun') && !e.dead) stunEnemy(e, 0.7);
+  return d;
+};
+
+// ---- 鐵壁流 ----
+function treeBash(ang, r) {
+  const P = G.P, T = treeState(), at = { x: P.x + Math.cos(ang) * r * 0.6, y: P.y + Math.sin(ang) * r * 0.6 };
+  T.bashes++;
+  if (has('wall', 'ring')) {
+    freely(() => { for (const e of [...G.enemies]) if (!e.dead && farOf(e, P.x, P.y) <= r + e.r && angleDiff(Math.atan2(e.y - P.y, e.x - P.x), ang) > Math.PI / 4) { hitEnemy(e, BASE_DMG.bash * 0.6, 'bash'); pushAway(e, P.x, P.y, 70); } });
+    T.booms.push({ x: P.x, y: P.y, r: r * 0.9, t: 0, dur: 0.4, ramp: 'earth', slot: 7, wide: true }); addRing(P.x, P.y, 20, r, 0.3, '#e8b860', 8);
+  }
+  if (has('wall', 'dashbash')) later(0.02, () => treeDash(ang, 60, { short: true }));
+  if (has('wall', 'jab')) later(0.2, () => { fanHit(ang, r, 'bash', BASE_DMG.bash * 0.6, 40, 0); treeState().booms.push({ x: G.P.x + Math.cos(ang) * r * 0.6, y: G.P.y + Math.sin(ang) * r * 0.6, r: 46, t: 0, dur: 0.35, ramp: 'holy', slot: 7 }); SFX.play('bash'); });
+  if (has('wall', 'crack')) { treeZone('crack', at.x, at.y, { r: 80, dur: 0.75, k: 0, ang }); later(0.7, () => treeBoom(at.x, at.y, 100, 0.4, 'bash')); }
+  if (has('wall', 'aftershock')) for (const [t, k] of [[0.4, 0.25], [0.8, 0.2]]) later(t, () => treeBoom(G.P.x, G.P.y, 105, k, 'bash', { color: '#e8b860' }));
+  if (has('wall', 'throw')) { const e = nearestTo(P.x, P.y, 420); treeShot('shield', P.x, P.y, e ? Math.atan2(e.y - P.y, e.x - P.x) : ang, { id: 'bash', k: 0.45, left: 330, speed: 520, w: 34, max: 99, turns: has('wall', 'ricochet') ? 4 : 0 }); }
+  if (has('wall', 'collapse') && T.bashes % 3 === 0) later(0.12, () => treeBoom(G.P.x, G.P.y, 230 * G.st.area, 1.1, 'bash', { stun: 1, push: 60, shake: 8, color: '#ffd060' }));
+  if (treeMix('wave', 'wall')) treeWave(ang, 0.9);
+}
+function blocked() {
+  const T = treeState();
+  if (treePoints('wall') >= TREE_SOLO && G.skills.bash && ++T.blocks % 5 === 0) later(0.02, () => treeBoom(G.P.x, G.P.y, 210 * G.st.area, 1.5, 'bash', { push: 90, shake: 6, ramp: 'holy', color: '#ffe58a' }));
+}
+const hurtBeforeTree = hurtPlayer;
+hurtPlayer = function (...a) {
+  const P = G.P, had = P.shield + P.extraShield, r = hurtBeforeTree(...a), now = P.shield + P.extraShield;
+  if (!treeOn() || P.dead || !(had > 0 && now < had) || !G.skills.bash) return r;
+  const T = treeState();
+  blocked();
+  if (has('wall', 'recoil')) treeBoom(P.x, P.y, 78, 0.35, 'bash', { push: 90, ramp: 'holy', color: '#9fd4ff' });
+  if (has('wall', 'riposte') && G.t - T.ripAt > 2.5) { T.ripAt = G.t; const s = G.skills.bash; s.cd = 0; s.pcd = 0; s.castT = undefined; s.castRdy = true; s.firedAt = undefined; }
+  if (now <= 0 && has('wall', 'shatter')) treeBoom(P.x, P.y, 150 * G.st.area, 0.8, 'bash', { push: 60, shake: 5, ramp: 'ice', color: '#bfe8ff' });
+  return r;
+};
+// 子彈：旋風的風牆整圈打掉；盾牌擋下前方的，反射會彈回去。
+function treeGuard(dt) {
+  const P = G.P, T = treeState();
+  if (T.windT > 0) {
+    T.windT -= dt;
+    for (const s of G.shots) if (s.left > 0 && farOf(s, P.x, P.y - 14) <= T.windR) { s.left = 0; addParts(s.x, s.y, 5, '#b9fff0', 160, 0.3, 4); }
+  }
+  if (!has('wall', 'shieldwall') || P.shield + P.extraShield <= 0) return;
+  for (const s of G.shots) {
+    if (G.t - T.wallAt < 0.3) return;
+    if (s.left <= 0 || farOf(s, P.x, P.y - 14) > 54 || (s.x - P.x) * P.facing < -6) continue;
+    s.left = 0; T.wallAt = G.t; blocked(); SFX.play('bash'); addRing(s.x, s.y, 6, 26, 0.25, '#ffe58a', 5);
+    if (has('wall', 'reflect')) { const e = nearestTo(s.x, s.y, 460); treeShot('bolt', s.x, s.y, e ? Math.atan2(e.y - s.y, e.x - s.x) : Math.atan2(-s.vy, -s.vx), { id: 'bash', k: 0.8, left: 480, speed: 560, w: 20, max: 2 }); }
+  }
+}
+
+// ---- 每一步 ----
+// 從畫面特效認出哪一招剛放出去：這幾張圖每次施放剛好加一次。
+const fxBeforeTree = addFx;
+addFx = function (file, x, y, size, rot, ...rest) {
+  fxBeforeTree(file, x, y, size, rot, ...rest);
+  if (!treeOn()) return;
+  if (file === 'fx_bash.webp') later(0, () => treeBash(rot, size / 1.25));
+  else if (file === 'fx_cry.webp') treeCry(size / 2);
+  else if (file === 'fx_slash.webp' && has('wave', 'echo') && G.skills.wave) treeShot('wave', G.P.x, G.P.y, rot, { k: 0.3, left: 260, max: 2 });
+};
+function tickShots(dt) {
+  const T = treeState(), P = G.P;
+  for (const s of T.shots) {
+    s.t += dt;
+    if (s.back) { s.ang = Math.atan2(P.y - s.y, P.x - s.x); s.left = 99; if (farOf(s, P.x, P.y) < 24) { s.left = 0; continue; } }
+    if (s.homing || (s.kind === 'wave' && s.id === 'wave' && has('wave', 'homing'))) { const e = nearestTo(s.x, s.y, 200, s.hit); if (e) { let d = Math.atan2(e.y - s.y, e.x - s.x) - s.ang; d = Math.atan2(Math.sin(d), Math.cos(d)); s.ang += clamp(d, -7 * dt, 7 * dt); } }
+    const go = s.speed * dt;
+    s.x += Math.cos(s.ang) * go; s.y += Math.sin(s.ang) * go; s.left -= go;
+    if (!G.skills[s.id]) { s.left = 0; continue; }
+    for (const e of G.enemies) {
+      if (e.dead || e.under || s.hit.has(e) || farOf(e, s.x, s.y) > s.w / 2 + e.r + 3) continue;
+      s.hit.add(e); freely(() => hitEnemy(e, s.dmg ?? BASE_DMG[s.id] * s.k * TREE_K, s.id));
+      if (s.hit.size >= s.max) { s.left = 0; break; }
+      if (s.turns > 0) { const o = nearestTo(e.x, e.y, 260, s.hit); if (o) { s.turns--; s.ang = Math.atan2(o.y - e.y, o.x - e.x); s.left = 270; } break; }
+    }
+    if (s.kind === 'shield' && s.left <= 0 && !s.back) { s.back = true; s.left = 99; s.turns = 0; s.hit = new Set(); }
+    if (s.t > 4) s.left = 0;
+  }
+  T.shots = T.shots.filter(s => s.left > 0);
+  for (const z of T.zones) {
+    z.t += dt; z.tick -= dt;
+    if (z.k <= 0 || z.tick > 0 || !G.skills[z.id]) continue;
+    z.tick = z.every;
+    freely(() => { for (const e of [...G.enemies]) if (!e.dead && farOf(e, z.x, z.y) <= z.r + e.r) hitEnemy(e, z.dmg ?? BASE_DMG[z.id] * z.k * TREE_K, z.id); });
+    if (z.pull) for (const e of G.enemies) { const d = farOf(e, z.x, z.y); if (d <= z.r * 2 && d > 20) pullTo(e, z.x, z.y, z.every); }
+  }
+  T.zones = T.zones.filter(z => z.t < z.dur);
+  for (const b of T.booms) b.t += dt;
+  T.booms = T.booms.filter(b => b.t < b.dur);
+  tickSprites(dt);
+}
+// 繞著自己轉的飛行物，同一個敵人每 0.5 秒打一次。
+function tickOrbits(dt) {
+  const T = treeState(), P = G.P;
+  for (const o of T.orbits) {
+    o.t += dt;
+    for (let i = 0; i < o.n; i++) {
+      const a = o.t * 3.6 + i * Math.PI * 2 / o.n, x = P.x + Math.cos(a) * o.r, y = P.y - 10 + Math.sin(a) * o.r;
+      for (const e of G.enemies) {
+        if (e.dead || e.under || farOf(e, x, y) > 16 + e.r || G.t - (o.hit.get(e) ?? -9) < 0.5) continue;
+        o.hit.set(e, G.t); freely(() => hitEnemy(e, o.dmg, o.id));
+      }
+    }
+  }
+  T.orbits = T.orbits.filter(o => o.t < o.dur);
+}
+const updateBeforeTree = update;
+update = function (dt) {
+  if (!(treeOn() || nodesOn()) || G.P.dead || G.won) return updateBeforeTree(dt);
+  tickDash(dt);
+  treeGuard(dt);
+  updateBeforeTree(dt);
+  const T = treeState(), P = G.P;
+  if (P.dead) return;
+  // 到時間的才做；做的過程可能再排新的。
+  const due = T.later.filter(o => o.at <= G.t);
+  if (due.length) { T.later = T.later.filter(o => o.at > G.t); withCombos(() => quietly(() => { for (const o of due) o.run(); })); }
+  withCombos(() => { quietly(() => { tickShots(dt); tickOrbits(dt); }); tickNodes(dt); });
+  if (has('wall', 'ward') && P.stillT >= 1 && G.t - T.wardAt >= 2 && nearest(420)) {
+    T.wardAt = G.t; const v = 8 + G.st.maxHp * 0.06;
+    if (P.extraShield < v) { P.extraShield = v; addRing(P.x, P.y, 14, 58, 0.45, '#9fd4ff', 6, true); }
+  }
+};
+
+// ---- 畫面 ----
+const drawMovesBeforeTree = drawMoves;
+drawMoves = function (cls, layers) {
+  drawMovesBeforeTree(cls, layers);
+  const T = G.tn, P = G.P;
+  if (!T || !(treeOn() || nodesOn())) return;
+  for (const z of T.zones) {
+    const a = Math.min(1, z.t / 0.15, (z.dur - z.t) / 0.35);
+    if (z.kind === 'tornado') stand('tornado', z.x + Math.sin(z.t * 8) * 4, z.y + 10, z.r * 1.9, { alpha: a * 0.9, flip: Math.floor(z.t * 8) % 2 > 0, slot: 1 });
+    else if (z.kind === 'blade') whirl('jade', z.x, z.y, z.r, z.t * 7, 0.3, 1, a * 0.45);
+    else if (z.kind === 'scar') slash('blue', z.x, z.y, z.ang, z.r * 1.9, 0.45, { slot: 4, alpha: a * 0.5 });
+    else if (z.kind === 'fire') flames({ x: z.x, y: z.y, r: z.r }, a);
+    else if (z.kind !== 'crack') prop(z.kind, z.x, z.y, z.r * 2.1, { floor: true, alpha: a * 0.75, slot: z.slot ?? -1 });
+    else prop('crack', z.x, z.y, z.r * 2.2, { rot: z.ang, floor: true, grow: Math.min(1, z.t / 0.15), alpha: a, slot: 7 });
+  }
+  for (const b of T.booms) {
+    if (!b.wide) { blast(b.ramp, b.x, b.y - 8, b.r * 1.9, b.t / b.dur, b.slot); continue; }
+    for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + 0.3; blast('earth', b.x + Math.cos(a) * b.r * 0.72, b.y + Math.sin(a) * b.r * 0.5 - 6, 78, b.t / b.dur - (i % 2) * 0.08, b.slot); }
+  }
+  for (const s of T.shots) {
+    if (s.kind === 'shield') prop('shield', s.x, s.y - 14, 46, { rot: s.t * 14, slot: 7 });
+    else if (s.kind === 'blade') slash('jade', s.x, s.y - 12, s.ang, 46, 0.3, { slot: 1 });
+    else if (s.kind === 'bolt') ctx.weapon('orbg', s.x, s.y - 14, 34, 7, 1, s.ang);
+    else ctx.weapon(s.kind, s.x, s.y - 12, s.size || 34, s.id === 'wave' ? 4 : -1, 1, s.ang);
+  }
+  for (const o of T.orbits) for (let i = 0; i < o.n; i++) {
+    const a = o.t * 3.6 + i * TAU / o.n;
+    ctx.weapon(o.kind, P.x + Math.cos(a) * o.r, P.y - 10 + Math.sin(a) * o.r, 32, -1, 1, a + Math.PI / 2);
+  }
+  drawTalentSprites();
+  if (T.windT > 0) ring(P.x, P.y - 8, T.windR, '#74d8cc', 4, 0.6, { alpha: Math.min(1, T.windT * 3) });
+};
+
+// 路線天賦樹的共用引擎：資料在 talent_nodes.js，零件（飛行物、地面、爆炸、衝刺）用 battle_talents.js 的。
+// 點了哪些節點看 G.tal[樹][節點]；劍士一轉的三棵樹是 battle_talents.js 裡的專用版本，不走這裡。
+const NODE_TREES = {};
+const nodeOwner = id => SKILLS[id]?.role === '奧義' && SKILL_BRANCH[id] ? BRANCHES[SKILL_BRANCH[id]].main : id;
+const NODE_REVIVE = new Set(Object.keys(ADV_BRANCHES).filter(id => ADV_BRANCHES[id].nodes.some(n => n.key === 'extra' && n.per.includes('致命傷'))));
+for (const cls in CLASS_DEF) CLASS_DEF[cls].branches.forEach((b, i) => {
+  const order = CLS_ORDER[cls], used = new Set();
+  SCHOOLS[b].tiers.forEach((plan, tier) => {
+    if (!plan) return;
+    const skill = [BRANCHES[b].main, 'basic', order.saint.find(id => SKILLS[id].school === ADV_BRANCHES[b + '3'].name)][tier], ups = SKILLS[skill]?.ups || {}, field = tier === 2 && SKILLS[skill].role === '輔助';
+    const cast = tier !== 1 && !field && castable(skill) && !['thornmail', 'ironhoof', 'drone', 'shade'].includes(skill);
+    const can = n => n === 'wide' ? 'area' in ups : n === 'far' ? 'range' in ups && !('area' in ups) : n === 'slow' ? skill !== 'domain' : n === 'stun' ? skill !== 'beartrap' : n === 'knock' ? skill !== 'ironhoof' : n === 'more' ? 'count' in ups : n === 'long' ? 'dur' in ups : n === 'pierce' ? 'pierce' in ups
+      : n === 'twice' ? cast && !EVO_ONCE.has(skill) : n === 'critblast' || n === 'critshot' ? skill !== 'thornmail' && skill !== 'spikering' : n === 'heavy' || n === 'quick' || n === 'kfast' ? cast : true;
+    const id = b + (tier ? tier + 1 : '');
+    NODE_TREES[id] = { id, cls, branch: b, tier, plan, skill, field, cast, sup: order.skills[i * 4 + 1], ult: order.skills[i * 4 + 3],
+      nodes: layTree(tier, plan, { field, revive: NODE_REVIVE.has(id) }, can, used) };
+  });
+});
+// 每棵樹附帶傷害的倍率，模擬後調整。
+const NODE_POWER = { wall: 0.7, whirl: 1.34, iaido: 0.56, seism: 0.5, thorns: 1.94, wave: 2.16, blood: 1.32, rapid: 2.2, cyclone: 0.87, earth: 0.75, lancer: 1.54, radiant: 1.75, verdict: 1.43, sanct: 1.15, sworddance: 1.89, kill: 0.5, venom: 0.7, qi: 0.5, fist: 2.19, tremor: 0.85, snipe: 1.02, shade: 0.5, fire: 1.58, rain: 1.29, frost: 2.2, trap: 1.13, volley: 1.41, bolt: 0.58, stasis: 1.29, loot: 0.59, hook: 0.75, accel: 1.6, rift: 0.94, plague: 2.2, undead: 0.5, bone: 2.08, hex: 1.54, enchant: 0.82, bog: 0.58, mblade: 1.46, turret: 0.5, gsword: 0.53, bomb: 1.21, wraith: 0.5, wing: 0.83, thorns2: 2.2, thorns3: 2.2, whirl2: 1.3, whirl3: 1.3, wall2: 2.2, wall3: 2.2, blood2: 1.21, blood3: 1.21, radiant2: 2.2, radiant3: 2.2, cyclone2: 1.82, cyclone3: 1.82, sanct2: 2.2, sanct3: 2.2, rapid2: 0.59, rapid3: 0.59, verdict2: 1.65, verdict3: 1.65, iaido2: 0.5, iaido3: 0.5, seism2: 2.2, seism3: 2.15, wave2: 1.44, wave3: 1.44, kill2: 0.5, kill3: 0.5, lancer2: 2.8, lancer3: 2.8, earth2: 2.2, earth3: 2.2, sworddance2: 2.2, sworddance3: 2.2, qi2: 1.02, qi3: 1.02, venom2: 1.18, venom3: 1.18, tremor2: 2.2, tremor3: 2.2, shade2: 0.5, shade3: 0.5, stasis2: 1.86, stasis3: 1.86, rain2: 0.75, rain3: 0.75, snipe2: 0.5, snipe3: 0.5, fire2: 0.5, fire3: 0.5, bolt2: 0.5, bolt3: 0.5, frost2: 1.1, frost3: 1.1, fist2: 1.5, fist3: 1.5, trap2: 0.77, trap3: 0.77, hook2: 1.08, hook3: 1.08, volley2: 0.5, volley3: 0.5, loot2: 2.2, loot3: 2.2, accel2: 1.19, accel3: 1.19, rift2: 2.2, rift3: 2.2, plague2: 1.97, plague3: 1.97, bone2: 1.36, bone3: 1.36, hex2: 0.5, hex3: 0.5, undead2: 0.5, undead3: 0.5, mblade2: 0.91, mblade3: 0.91, bog2: 1.93, bog3: 1.93, enchant2: 1.01, enchant3: 1.01, gsword2: 0.5, gsword3: 0.5, wraith2: 0.5, wraith3: 0.5, turret2: 0.5, turret3: 0.5, bomb2: 0.81, bomb3: 0.81, wing2: 0.93, wing3: 0.93 };
+// 少數招式本身就比別人強或弱太多，點了它的樹再乘這個。
+const NODE_SKILL = { wave: 1.5, seism: 0.75, kill: 0.63, qi: 0.68, shade: 0.27, undead: 0.79, wraith: 0.83, frost: 1.17, plague: 1.36, thorns: 1.16, wall3: 1.5, seism3: 1.36, kill3: 0.47, lancer3: 2, tremor3: 1.5, rain3: 0.86, shade3: 0.25, volley3: 0.4, bolt3: 0.43, undead3: 0.4, hex3: 0.75, wraith3: 0.64, turret3: 0.73, gsword3: 0.53, sworddance3: 1.18, snipe3: 0.42, snipe: 0.85, lancer: 1.5 };
+const NODE_UNIT = 6;
+const MIX_POWER = 1.5;   // 混合兩派時點不到底，附帶傷害補一些，才不會輸給專一
+
+const SOLO_AT = [TREE_SOLO, 18, 16], MIX_AT = [TREE_MIX, 10, 9];   // 每一轉：專一與混合獎勵要的點數
+const nodesOn = () => !!(G && G.nd && G.nd.length);
+function quietly(run) { const was = G.tnHit; G.tnHit = true; try { return run(); } finally { G.tnHit = was; } }
+const treeCount = id => NODE_TREES[id] ? NODE_TREES[id].nodes.filter(n => tl(id, n)).length : TREE_IDS[id] ? treePoints(id) : 0;
+function setupNodes() {
+  G.nd = []; G.nodeTaught = [];
+  for (const id in NODE_TREES) {
+    const t = NODE_TREES[id];
+    if (t.cls !== heroClass() || G.P.job < t.tier || !treeCount(id)) continue;
+    const cd = t.tier === 1 ? 2 : t.field ? 1 : t.cast ? BASE_CD[t.skill] : 2, sc = SCHOOLS[t.branch];
+    const set = new Set(t.nodes.filter(n => tl(id, n)));
+    G.nd.push({ t, set, U: NODE_UNIT * Math.pow(cd, 0.8) * (NODE_POWER[id] || 1), art: sc.art, ramp: sc.ramp, floor: sc.floor, n: {}, at: {}, until: -1 });
+    if (t.tier === 0) { if (set.has('sup')) G.nodeTaught.push(t.sup); if (set.has('ult')) G.nodeTaught.push(t.ult); if (treeCount(id) >= 4) G.tal[t.branch].enhance = 1; }
+    if (t.tier === 2 && set.has('saint')) G.nodeTaught.push(t.skill);
+  }
+  G.ndSolo = {}; G.ndMix = [];
+  for (let tier = 0; tier < 3; tier++) {
+    const list = G.nd.filter(d => d.t.tier === tier);
+    for (const d of list) if (treeCount(d.t.id) >= SOLO_AT[tier]) d.solo = true;
+    list.forEach((a, i) => list.slice(i + 1).forEach(b => { if (treeCount(a.t.id) >= MIX_AT[tier] && treeCount(b.t.id) >= MIX_AT[tier]) a.mix = (a.mix || []).concat(b); }));
+  }
+  for (const d of G.nd) if (d.mix || G.nd.some(o => o.mix?.includes(d))) d.U *= MIX_POWER;
+  tuneNodes();
+}
+// 換取捨的節點乘在這一招的基本傷害上，卡片上的數字會跟著變；沒有基本傷害的招在命中時乘。
+const NODE_DMG = { heavy: 1.4, quick: 0.72, strong: 1.25, light: 0.85 };
+const NOT_BASE = new Set(['curse', 'allcurse', 'thornmail', 'spikering']);   // 這幾招的傷害不看 BASE_DMG
+function tuneNodes() {
+  tuneTree();
+  for (const d of G.nd) {
+    const id = d.t.skill; d.mult = d.t.tier === 1 ? 1 : NODE_SKILL[d.t.id] || 1;
+    for (const k in NODE_DMG) if (d.set.has(k)) d.mult *= NODE_DMG[k];
+    if (!(id in BASE_DMG) || NOT_BASE.has(id)) continue;
+    PLAIN_DMG[id] ??= BASE_DMG[id]; BASE_DMG[id] = PLAIN_DMG[id] * d.mult; d.mult = 1;
+  }
+}
+const tuneTreeOnly = tuneTree;
+tuneTree = function () { for (const id in PLAIN_DMG) BASE_DMG[id] = PLAIN_DMG[id]; tuneTreeOnly(); };
+const newGameBeforeNodes = newGame;
+newGame = function () {
+  newGameBeforeNodes(); setupNodes();
+  if (!nodesOn()) return;
+  const S = G.skills, teach = id => { if (!S[id]) S[id] = mkSkill(); };
+  for (const { t, set } of G.nd) {
+    if (t.tier === 0) { if (set.has('main')) { teach(t.skill); G.branchGot[t.branch] = true; } if (set.has('sup')) teach(t.sup); if (set.has('ult')) teach(t.ult); }
+    if (t.tier === 2 && set.has('saint')) teach(t.skill);
+    const b = S[t.skill]?.b, ups = SKILLS[t.skill]?.ups;
+    if (!b || !ups) continue;
+    if (set.has('wide')) b.area += 0.25;
+    if (set.has('far')) { b.range += 0.3; b.targets = (b.targets || 0) + 2; }
+    if (set.has('more')) b.count += EVO_COUNT[t.skill] || 1;
+    if (set.has('long')) b.dur += t.field ? 2 : ({ mire: 2, sanctum: 2, tempest: 1.2 })[t.skill] ?? 1;
+    if (set.has('pierce')) b.pierce += 1;
+  }
+  recalc();
+};
+const restoreBeforeNodes = restoreRun;
+restoreRun = function (s) { restoreBeforeNodes(s); setupNodes(); if (nodesOn()) { const hp = G.P.hp; G.st = computeStats(); G.P.hp = Math.min(hp, G.st.maxHp); } };
+const statsBeforeNodes = computeStatsBase;
+computeStatsBase = function () { const st = statsBeforeNodes(); for (const d of G.nd || []) st.speed *= d.set.has('strong') ? 0.92 : d.set.has('light') ? 1.1 : 1; return st; };
+const cooldownBeforeNodes = cooldown;
+cooldown = function (id) { let v = cooldownBeforeNodes(id); for (const d of G.nd || []) if (d.t.skill === id && d.t.tier !== 1) v *= d.set.has('heavy') ? 1.3 : d.set.has('quick') ? 0.75 : 1; return v; };
+
+// ---- 零件 ----
+const every = (d, key, n) => { d.n[key] = (d.n[key] || 0) + 1; return d.n[key] % n === 0; };
+const ready2 = (d, key, sec) => { if (G.t - (d.at[key] ?? -99) < sec) return false; d.at[key] = G.t; return true; };
+const aimAt = e => e ? Math.atan2(e.y - G.P.y, e.x - G.P.x) : Math.atan2(G.P.dirY || 0, G.P.dirX || G.P.facing || 1);
+function nShot(d, x, y, ang, k, o = {}) { treeShot(d.art, x, y, ang, { id: d.t.skill, dmg: d.U * k, left: 340, w: 26, max: 1, ...o }); }
+const chaser = (d, x, y, k, o) => nShot(d, x, y, Math.random() * Math.PI * 2, k, { homing: true, left: 620, ...o });
+const circle = (d, n, k, o) => { for (let i = 0; i < n; i++) nShot(d, G.P.x, G.P.y, i * Math.PI * 2 / n + 0.2, k, { left: 260, ...o }); };
+// 大範圍的爆炸用整張爆發圖，小的用原本的爆炸。
+const nBoom = (d, x, y, r, k, o = {}) => { treeBoom(x, y, r, 0, d.t.skill, { ramp: d.ramp, dmg: d.U * k, slot: -1, plain: true, big: r >= 150, ...o }); if (r >= 150) show('nova_' + d.ramp, x, y, Math.min(340, r * 1.35), 0.42); };
+const nZone = (d, x, y, o = {}) => treeZone(d.floor, x, y, { id: d.t.skill, r: 52, dur: 2.4, k: 1, dmg: d.U * 0.11, every: 0.4, ang: Math.random() * 3, ...o });
+function strikes(d, n, k) {
+  const near = shuffled(G.enemies.filter(e => !e.dead && !e.under && farOf(e, G.P.x, G.P.y) < 440)).slice(0, n);
+  near.forEach((e, i) => later(0.05 + i * 0.07, () => { const { x, y } = e; show('comet_' + d.ramp, x, y, 58, 0.2); later(0.2, () => nBoom(d, x, y, 62, k)); }));
+}
+function pullAll(x, y, r) { for (const e of G.enemies) { const dd = farOf(e, x, y); if (dd < r && dd > 40) pullTo(e, x, y, 0.45); } show('gather', x, y, r * 1.7, 0.4); }
+function shoveAll(r, power) { for (const e of G.enemies) if (!e.dead && farOf(e, G.P.x, G.P.y) < r + e.r) pushAway(e, G.P.x, G.P.y, power); show('shove', G.P.x, G.P.y, r * 2.3, 0.38); }
+function clearShots(r) { let n = 0; for (const s of G.shots) if (s.left > 0 && farOf(s, G.P.x, G.P.y) <= r) { s.left = 0; n++; addParts(s.x, s.y, 5, '#d8f6ff', 160, 0.3, 4); } if (n) onHero('sweep', r * 1.5, 0.35); }
+function barrier() { const P = G.P, v = 6 + G.st.maxHp * 0.05; if (P.extraShield < v) { P.extraShield = v; onHero('guard', 36, 0.7, { x: 34, y: -34, gap: 1 }); } }
+function mend(k) { const P = G.P, v = G.st.maxHp * k; if (P.hp >= G.st.maxHp) return; P.hp = Math.min(G.st.maxHp, P.hp + v); onHero('heart', 26, 0.7, { x: -30, y: -78, gap: 0.8 }); G.nums.push({ x: P.x, y: P.y - 50, text: '+' + Math.max(1, Math.round(v)), color: '#7fe08a', t: 0, loot: true }); }
+function sprint() { onHero('boot', 32, 0.7, { x: -36, y: -8, gap: 1.5 }); G.buffs.gale = Math.max(G.buffs.gale, 2); recalc(); }
+function hasten(sec) { onHero('haste', 40, 0.7, { y: -104, gap: 1 }); for (const id in G.skills) if (castable(id) && G.skills[id].cd > 0.1) G.skills[id].cd -= Math.min(sec, G.skills[id].cd * 0.3); }
+function spinAround(d, n, dur, k) { treeState().orbits.push({ kind: d.art, id: d.t.skill, n, dur, r: 78, t: 0, dmg: d.U * k, hit: new Map() }); }
+const weaken = e => { if (!e.dead) { if (!(e.vulnT > 0)) show('crack2', e.x, e.y - (e.h || e.r * 2) - 10, 28, 0.6, { gap: 0.12 }); e.vuln = Math.max(e.vulnT > 0 && e.vuln ? e.vuln : 0, 0.15); e.vulnT = Math.max(e.vulnT || 0, 3); } };
+function spread(d, e, k) {
+  const near = G.enemies.filter(o => o !== e && !o.dead && !o.under && farOf(o, e.x, e.y) < 130).sort((a, b) => farOf(a, e.x, e.y) - farOf(b, e.x, e.y)).slice(0, 2);
+  for (const o of near) { hitFree(o, d.U * k, d.t.skill); show('link', e.x, e.y - 16, farOf(o, e.x, e.y) + 20, 0.32, { x2: o.x, y2: o.y - 16, rot: Math.atan2(o.y - e.y, o.x - e.x) }); treeState().booms.push({ x: o.x, y: o.y, r: 24, t: 0, dur: 0.28, ramp: d.ramp, slot: -1 }); }
+}
+const hitFree = (e, v, id) => freely(() => hitEnemy(e, v, id));
+
+// ---- 每次放出這一招 ----
+const ON_CAST = {
+  ring: d => circle(d, 6, 0.3),
+  fan: (d, e, a) => { for (const k of [-0.35, 0, 0.35]) nShot(d, G.P.x, G.P.y, a + k, 0.34); },
+  homing: d => { for (let i = 0; i < 2; i++) chaser(d, G.P.x, G.P.y, 0.42); },
+  back: (d, e, a) => { for (const k of [-0.2, 0.2]) nShot(d, G.P.x, G.P.y, a + Math.PI + k, 0.45, { max: 2 }); },
+  late: (d, e) => { if (e) { const { x, y } = e; later(0.6, () => nBoom(d, x, y, 80, 0.3)); } },
+  quake: d => nBoom(d, G.P.x, G.P.y, 92, 0.25),
+  zone: (d, e) => e && nZone(d, e.x, e.y),
+  gather: (d, e) => pullAll(e ? e.x : G.P.x, e ? e.y : G.P.y, 170),
+  shove: d => ready2(d, 'shove', 1) && shoveAll(95, 70),
+  dash: d => ready2(d, 'dash', 2) && G.P.moving && treeDash(aimAt(null), 80),
+  guard: d => ready2(d, 'guard', 3) && barrier(),
+  sweep: d => clearShots(120),
+  orbit: d => ready2(d, 'orbit', 3) && spinAround(d, 2, 2.6, 0.22),
+  rain: d => strikes(d, 2, 0.2),
+  third: (d, e) => e && every(d, 'third', 3) && nBoom(d, e.x, e.y, 112, 0.75, { shake: 3 }),
+  eight: d => every(d, 'eight', 4) && circle(d, 8, 0.7, { max: 2, left: 320 }),
+  lance: (d, e, a) => every(d, 'lance', 3) && nShot(d, G.P.x, G.P.y, a, 0.8, { max: 12, left: 620, w: 44, size: 60, speed: 620 }),
+  twice: d => { const s = G.skills[d.t.skill]; if (every(d, 'twice', 4)) { s.cd = s.pcd = 0.12; s.castRdy = true; s.firedAt = undefined; } },
+  gust: d => sprint(),
+  storm: d => every(d, 'storm', 5) && strikes(d, 8, 0.5),
+  giant: (d, e, a) => every(d, 'giant', 4) && nShot(d, G.P.x, G.P.y, a, 1.6, { max: 40, left: 950, w: 80, size: 104, speed: 560 }),
+  nova: d => every(d, 'nova', 5) && nBoom(d, G.P.x, G.P.y, 220, 1.5, { stun: 1, shake: 6 }),
+  swarm: d => { if (every(d, 'swarm', 4)) for (let i = 0; i < 8; i++) chaser(d, G.P.x, G.P.y, 0.42); },
+};
+function castNodes(d) {
+  quietly(() => {
+    const e = nearest(560), a = aimAt(e);
+    for (const k in ON_CAST) if (d.set.has(k)) ON_CAST[k](d, e, a);
+    for (const b of d.mix || []) if (ready2(d, 'mix' + b.t.id, 1)) chaser(b, G.P.x, G.P.y, 0.5);
+  });
+}
+// ---- 打中、爆擊、打倒 ----
+const icd = (e, key, sec) => { const m = e.tnAt || (e.tnAt = {}); if (G.t - (m[key] ?? -99) < sec) return false; m[key] = G.t; return true; };
+const ON_HIT = {
+  stun: (d, e) => icd(e, 'stun', 4) && stunEnemy(e, 0.6),
+  slow: (d, e) => { e.slowK = Math.min(e.slowT > 0 && e.slowK ? e.slowK : 1, 0.7); e.slowT = Math.max(e.slowT || 0, 1.5); e.tnCuff = G.t + 1.5; },
+  vuln: (d, e) => weaken(e),
+  split: (d, e) => { if (ready2(d, 'split', 0.4)) for (const k of [-0.6, 0.6]) nShot(d, e.x, e.y, aimAt(e) + k, 0.25, { left: 170, hit: new Set([e]) }); },
+  chain: (d, e) => ready2(d, 'chain', 0.4) && spread(d, e, 0.25),
+  mark: (d, e) => { if (!e.tnMark) { e.tnMark = { d, n: 0 }; addParts(e.x, e.y - e.h, 4, '#ffd860', 80, 0.4, 4); } },   // 倒數寫在 countMark
+  burn: (d, e) => { if (icd(e, 'burn' + d.t.id, 1)) { const T = treeState(); T.burns = T.burns.filter(b => b.e !== e || b.d !== d); if (T.burns.length < 90) T.burns.push({ e, d, t: 0, tick: 0.5 }); } },
+  execute: (d, e) => { if (!e.dead && !e.rank && e.hp < e.maxHp * (e.elite ? 0.06 : 0.12)) { G.nums.push({ x: e.x, y: e.y - e.h, text: '處決', color: '#ff9a6a', t: 0, loot: true }); show('cleaver', e.x, e.y - e.h * 0.8, 58, 0.45, { gap: 0.1 }); e.hp = 0; killEnemy(e, true); } },
+  knock: (d, e) => icd(e, 'knock', 1.5) && pushAway(e, G.P.x, G.P.y, 60),
+};
+const ON_CRIT = {
+  critblast: (d, e) => ready2(d, 'critblast', 0.5) && nBoom(d, e.x, e.y, 66, 0.35),
+  critshot: (d, e) => ready2(d, 'critshot', 0.5) && chaser(d, e.x, e.y, 0.45, { hit: new Set([e]) }),
+};
+const ON_KILL = {
+  kblast: (d, e) => ready2(d, 'kblast', 0.15) && nBoom(d, e.x, e.y, 70, 0.3),
+  kshot: (d, e) => ready2(d, 'kshot', 0.3) && chaser(d, e.x, e.y, 0.42),
+  kzone: (d, e) => ready2(d, 'kzone', 0.6) && nZone(d, e.x, e.y),
+  kheal: d => every(d, 'kheal', 10) && mend(0.02),
+  kfast: d => { const s = G.skills[d.t.skill]; if (s && ready2(d, 'kfast', 0.4)) later(0.02, () => { if (s.cd > 0.1) s.cd -= Math.min(0.4, s.cd * 0.15); }); },
+  kpull: (d, e) => ready2(d, 'kpull', 0.6) && pullAll(e.x, e.y, 110),
+};
+// ---- 普攻 ----
+const ON_BASIC = {
+  b_shot: (d, e) => ready2(d, 'b_shot', 1.5) && chaser(d, G.P.x, G.P.y, 0.5),
+  b_vuln: (d, e) => weaken(e),
+  b_chain: (d, e) => ready2(d, 'b_chain', 0.6) && spread(d, e, 0.3),
+};
+const ON_SWING = {
+  b_blast: (d, e) => every(d, 'b_blast', 4) && nBoom(d, e.x, e.y, 78, 0.7),
+  b_zone: (d, e) => every(d, 'b_zone', 5) && nZone(d, e.x, e.y),
+  b_back: (d, e) => nShot(d, G.P.x, G.P.y, aimAt(e) + Math.PI, 0.35, { max: 2 }),
+  b_gather: (d, e) => every(d, 'b_gather', 5) && pullAll(G.P.x, G.P.y, 190),
+  b_ring: d => every(d, 'b_ring', 6) && circle(d, 6, 0.45),
+  b_fast: d => every(d, 'b_fast', 4) && hasten(0.3),
+  b_stun: (d, e) => every(d, 'b_stun', 5) && stunEnemy(e, 1),
+  u_echo: d => every(d, 'u_echo', 8) && circle(d, 8, 1, { max: 4, left: 360, w: 40, size: 54 }),
+};
+const nodesFor = id => (G.nd || []).filter(d => d.t.skill === id && d.t.tier !== 1);
+const hitBeforeNodes = hitEnemy;
+hitEnemy = function (e, base, id, force, extra) {
+  if (!nodesOn() || G.tnHit) return hitBeforeNodes(e, base, id, force, extra);
+  const own = nodeOwner(id), mine = nodesFor(own), alive = !e.dead;
+  for (const d of mine) base *= d.mult;
+  const res = hitBeforeNodes(e, base, id, force, extra);
+  if (res && alive) nodeHit(mine, e, id, res.crit);
+  return res;
+};
+// 重騎士的反傷不走 hitEnemy，一樣算打中。
+const rawBeforeNodes = knRaw;
+knRaw = function (e, v, id, extra) {
+  if (!nodesOn() || G.tnHit) return rawBeforeNodes(e, v, id, extra);
+  const mine = nodesFor(nodeOwner(id)), alive = !e.dead, hp = e.hp;
+  for (const d of mine) v *= d.mult;
+  rawBeforeNodes(e, v, id, extra);
+  if (alive && e.hp < hp) nodeHit(mine, e, id, false);
+};
+function countMark(e) {
+  const m = e.tnMark;
+  if (m && ++m.n >= 5) { e.tnMark = null; const { x, y } = e; later(0, () => nBoom(m.d, x, y, 82, 0.6)); }
+}
+function nodeHit(mine, e, id, crit) {
+  countMark(e);
+  quietly(() => {
+    for (const d of mine) {
+      if (!d.t.cast && !d.t.field && ready2(d, 'pulse', 2)) later(0, () => castNodes(d));
+      for (const k in ON_HIT) if (d.set.has(k) && (!e.dead || k === 'chain')) ON_HIT[k](d, e);
+      if (crit) for (const k in ON_CRIT) if (d.set.has(k)) ON_CRIT[k](d, e);
+      if (e.dead) for (const k in ON_KILL) if (d.set.has(k)) ON_KILL[k](d, e);
+    }
+    if (id !== 'basic') return;
+    for (const d of G.nd) if (d.t.tier === 1) {
+      for (const k in ON_BASIC) if (d.set.has(k)) ON_BASIC[k](d, e);
+      if (!ready2(d, 'swing', 0.3)) continue;   // 一刀掃到好幾隻只算一次
+      for (const k in ON_SWING) if (d.set.has(k)) ON_SWING[k](d, e);
+      if (d.mix && every(d, 'mix', 5)) for (const b of [d, ...d.mix]) chaser(b, G.P.x, G.P.y, 0.6);
+    }
+  });
+}
+// ---- 打倒任何敵人 ----
+const ON_SLAY = {
+  k_ring: [10, d => circle(d, 8, 0.55)], k_quake: [20, d => nBoom(d, G.P.x, G.P.y, 165, 1, { push: 60, shake: 3 })], k_guard: [12, d => barrier()],
+  k_dash: [8, d => G.P.moving && treeDash(aimAt(null), 90)], k_heal: [15, d => mend(0.025)], k_rain: [12, d => strikes(d, 3, 0.4)], k_fast: [10, d => hasten(0.4)],
+  k_magnet: [40, d => { onHero('magnet', 38, 0.8, { y: -106 }); for (const g of G.gems) g.pull = true; for (const g of G.golds) g.pull = true; }], k_zone: [5, (d, e) => nZone(d, e.x, e.y)],
+  u_spree: [50, d => nBoom(d, G.P.x, G.P.y, 300, 2.4, { stun: 1.5, shake: 7 })],
+};
+const SOLO_NEED = [20, 30, 25];
+const killBeforeNodes = killEnemy;
+killEnemy = function (e, byPlayer) {
+  const live = !e.dead;
+  killBeforeNodes(e, byPlayer);
+  if (!live || !e.dead || !byPlayer || !nodesOn()) return;
+  for (const d of G.nd) {
+    if (d.t.tier === 1) for (const k in ON_SLAY) if (d.set.has(k) && every(d, k, ON_SLAY[k][0])) { const { x, y } = e; later(0.03, () => ON_SLAY[k][1](d, { x, y })); }
+    if (d.solo && every(d, 'solo', SOLO_NEED[d.t.tier])) later(0.05, () => d.t.tier === 0 ? circle(d, 12, 0.8, { max: 2 }) : d.t.tier === 1 ? strikes(d, 6, 0.5) : [0, 0.25, 0.5].forEach(t => later(t, () => { const o = nearest(420); if (o) nBoom(d, o.x, o.y, 110, 0.9); })));
+  }
+};
+// ---- 受傷 ----
+const ON_HURT = {
+  h_push: [3, d => { shoveAll(130, 90); nBoom(d, G.P.x, G.P.y, 105, 0.35); }], h_ring: [3, d => circle(d, 8, 0.55)], h_run: [2, d => sprint()], h_zone: [3, d => nZone(d, G.P.x, G.P.y, { r: 80, dur: 3 })],
+  h_safe: [8, d => { G.P.invuln = Math.max(G.P.invuln, 1); onHero('wings', 104, 1, { y: -40 }); }], h_stun: [5, d => { for (const e of G.enemies) if (!e.dead && farOf(e, G.P.x, G.P.y) < 130) stunEnemy(e, 1); onHero('watch', 40, 0.7, { y: -106 }); }],
+};
+const hurtBeforeNodes = hurtPlayer;
+hurtPlayer = function (...a) {
+  const P = G.P, had = P.hp + P.shield + P.extraShield, r = hurtBeforeNodes(...a);
+  if (nodesOn() && !P.dead && P.hp + P.shield + P.extraShield < had) for (const d of G.nd) if (d.t.tier === 1) for (const k in ON_HURT) if (d.set.has(k) && ready2(d, k, ON_HURT[k][0])) later(0, () => ON_HURT[k][1](d));
+  return r;
+};
+// ---- 時間、移動、站定 ----
+const still = d => (G.P.stillT || 0) >= 0.8, moving = d => G.P.moving;
+const crowdNear = () => G.enemies.filter(e => !e.dead && farOf(e, G.P.x, G.P.y) < 130 + e.r).length > 6;
+const ON_TIME = {   // [間隔, 條件, 效果]
+  m_zone: [0.5, moving, d => nZone(d, G.P.x, G.P.y, { r: 44, dur: 1.8 })], m_shot: [0.9, moving, d => nShot(d, G.P.x, G.P.y, aimAt(null) + Math.PI, 0.38, { max: 2 })],
+  m_dash: [5, moving, d => treeDash(aimAt(null), 110)], m_sweep: [4, moving, d => clearShots(130)], m_hunt: [2, moving, d => chaser(d, G.P.x, G.P.y, 0.55)],
+  i_guard: [3, still, d => barrier()], i_field: [0.5, still, d => { for (const e of G.enemies) if (farOf(e, G.P.x, G.P.y) < 180) ON_HIT.slow(d, e); }],
+  i_shot: [1, still, d => nShot(d, G.P.x, G.P.y, aimAt(nearest(460)), 0.6, { left: 460, max: 2 })], i_quake: [3, still, d => nBoom(d, G.P.x, G.P.y, 120, 0.8)],
+  t_rain: [6, null, d => strikes(d, 3, 0.5)], t_orbit: [8, null, d => spinAround(d, 3, 4, 0.3)], t_sweep: [7, null, d => clearShots(150)], t_quake: [7, null, d => nBoom(d, G.P.x, G.P.y, 135, 1.1)], t_gather: [7, null, d => pullAll(G.P.x, G.P.y, 220)],
+  t_hunt: [4, null, d => { const e = G.enemies.filter(o => !o.dead && !o.under && farOf(o, G.P.x, G.P.y) < 480).sort((a, b) => b.maxHp - a.maxHp)[0]; if (e) nShot(d, G.P.x, G.P.y, aimAt(e), 1.4, { left: 560, w: 40, size: 56, max: 3 }); }],
+  low: [3, () => G.P.hp < G.st.maxHp * 0.4, d => circle(d, 8, 0.7)], crowd: [4, crowdNear, d => { shoveAll(140, 90); nBoom(d, G.P.x, G.P.y, 130, 0.7); }],
+  u_storm: [12, null, d => strikes(d, 10, 0.7)], u_time: [14, null, d => { for (const e of G.enemies) if (farOf(e, G.P.x, G.P.y) < 260) stunEnemy(e, 1.5); onHero('watch', 58, 0.9, { y: -116 }); }],
+  u_army: [6, null, d => spinAround(d, 3, 6.05, 0.4)], u_blink: [6, moving, d => treeDash(aimAt(null), 230, { cut: d.U * 1.2 })],
+};
+function tickNodes(dt) {
+  if (!nodesOn()) return;
+  const T = treeState(), P = G.P;
+  quietly(() => {
+    for (const d of G.nd) if (d.t.tier === 1) for (const k in ON_TIME) if (d.set.has(k)) {
+      const [sec, when, run] = ON_TIME[k];
+      if ((!when || when(d)) && G.enemies.length && G.t > 1 && ready2(d, k, sec)) run(d);
+    }
+    for (const b of T.burns) { b.t += dt; b.tick -= dt; if (b.tick <= 0 && !b.e.dead) { b.tick = 0.5; hitFree(b.e, b.d.U * 0.08, b.d.t.skill); addParts(b.e.x, b.e.y - 14, 2, '#ff9a4a', 60, 0.3, 3); } }
+  });
+  T.burns = T.burns.filter(b => b.t < 3 && !b.e.dead);
+  // 展開的領域：每秒傷害裡面的敵人，並觸發一次「每次放出」的節點。
+  for (const d of G.nd) if (d.t.field && G.t < d.until && ready2(d, 'pulse', 1)) {
+    const r = 200 * (1 + (G.skills[d.t.skill]?.b.area || 0)) * G.st.area;
+    if (d.set.has('saint')) freely(() => { for (const e of [...G.enemies]) if (!e.dead && !e.under && farOf(e, P.x, P.y) <= r + e.r) hitEnemy(e, d.U * 0.8, d.t.skill); });
+    castNodes(d);
+  }
+}
+const castsBeforeNodes = updateCasts;
+updateCasts = function (dt) {
+  if (!nodesOn()) return castsBeforeNodes(dt);
+  const S = G.skills, was = {};
+  for (const id in S) was[id] = S[id].firedAt;
+  castsBeforeNodes(dt);
+  for (const d of G.nd) {
+    const s = S[d.t.skill];
+    if (!s || !(d.t.cast || d.t.field) || s.firedAt === was[d.t.skill] || (s.firedAt === undefined && !s.again)) continue;
+    if (d.t.field) { d.until = G.t + 5 + (s.b.dur || 0); d.at.pulse = G.t - 0.7; } else castNodes(d);
+  }
+};
+
+// ---- 給天賦頁的資料 ----
+function talentCatalog() {
+  const out = {}, jobs = 'swordsman bladesaint berserker knight paladin assassin monk ranger thief mage chrono necro warlock spellblade engineer'.split(' ');
+  const art = (cls, id) => { const i = CLS_ORDER[cls].skills.indexOf(id), s = CLS_ORDER[cls].saint.indexOf(id); return s === 2 ? 'advance/' + SKILLS[id].icon : `fx:${jobs.indexOf(cls)}:${s >= 0 ? 14 + s : i % 4 === 3 ? 10 + (i >> 2) : 1 + (i >> 2) * 3 + i % 4}`; };
+  for (const id in NODE_TREES) {
+    const t = NODE_TREES[id];
+    out[id] = { cls: t.cls, branch: t.branch, tier: t.tier, name: t.tier ? ADV_BRANCHES[id].name : BRANCHES[id].name, color: ADV_BRANCHES[t.branch + '2'].color, job: jobs.indexOf(t.cls), skill: t.tier === 1 ? '普攻' : SKILLS[t.skill].name, art: SCHOOLS[t.branch].art, floor: SCHOOLS[t.branch].floor,
+      cast: t.cast, field: t.field, names: t.plan.names, left: t.plan.left, right: t.plan.right, sup: SKILLS[t.sup].name, ult: SKILLS[t.ult].name, desc: { main: SKILLS[t.skill]?.desc || '', saint: SKILLS[t.skill]?.desc || '', sup: SKILLS[t.sup].desc, ult: SKILLS[t.ult].desc },
+      icons: { main: t.tier !== 1 ? art(t.cls, t.skill) : '', saint: t.tier === 2 ? art(t.cls, t.skill) : '', sup: art(t.cls, t.sup), ult: art(t.cls, t.ult) }, nodes: t.nodes };
+  }
+  return out;
+}
+
 // Runs inside the rules closure. Only JSON crosses the engine boundary.
 // Only replace an obstructed or unreachable spawn. Preserve the original two-pass placement elsewhere.
 function placeChest(chest,x,y){
@@ -15849,7 +16871,7 @@ if(typeof module!=='undefined' && module.exports){
   module.exports={dispatch,preview,artSlot,terrain:()=>{
     buildMap();
     return {cells:Object.fromEntries(mapCells),size:MAP_CELL,props:MAP_PROPS,decals:MAP_DECALS};
-  },catalog:{classSets:CLASS_SETS,statFormat:STATS,rankPower:RANK_POWER,rollRange:[ROLL_MIN,ROLL_MAX,FINE_ROLL],sets:SAINT_SET,pieces:SAINT_BASES.map(b=>[b.id,b.name,b.cls]),classGear:CLASS_GEAR,twoHand:TWO_HAND,offhandAtk:OFFHAND_ATK,tips:weaponTips,grips:weaponGrips,weaponTypes:WEAPON_TYPE,skillArt:Object.fromEntries(Object.entries(CLS_ORDER).map(([key,order])=>[key,order.saint.map(id=>({id,name:SKILLS[id].name,slot:artSlot(order,id,true),icon:SKILLS[id].icon,role:SKILLS[id].role}))])),stages:STAGES,encounters:STAGES.map(encounterPages),lootPages:STAGES.map(lootPages),
+  },catalog:{talents:{trees:talentCatalog(),text:NODE_TEXT,paths:PATH_NAMES,art:ART,floor:FLOOR,solo:SOLO_AT,mix:MIX_AT},classSets:CLASS_SETS,statFormat:STATS,rankPower:RANK_POWER,rollRange:[ROLL_MIN,ROLL_MAX,FINE_ROLL],sets:SAINT_SET,pieces:SAINT_BASES.map(b=>[b.id,b.name,b.cls]),classGear:CLASS_GEAR,twoHand:TWO_HAND,offhandAtk:OFFHAND_ATK,tips:weaponTips,grips:weaponGrips,weaponTypes:WEAPON_TYPE,skillArt:Object.fromEntries(Object.entries(CLS_ORDER).map(([key,order])=>[key,order.saint.map(id=>({id,name:SKILLS[id].name,slot:artSlot(order,id,true),icon:SKILLS[id].icon,role:SKILLS[id].role}))])),stages:STAGES,encounters:STAGES.map(encounterPages),lootPages:STAGES.map(lootPages),
     petSources:Object.fromEntries(Object.entries(PETS).map(([key,p])=>[key,[p.fromName,!!ENEMIES[p.from]?.rank,PET_EVO_BASE.map((_,e)=>PET_AFF.map((_,i)=>statText(p.stat,p.per*petMult(e,i+1)))),PET_EVO_NAMES[key]]])),
     cardSources:Object.fromEntries(Object.entries(CARDS).map(([key,c])=>[key,[ENEMIES[key]?.name,c.boss?'10%':c.mini?'5%':'0.02% · 精英 2%',STAGES.find(s=>s.mobs.some(m=>m[1]===key)||s.minis.some(m=>m[2]===key)||s.boss[1]===key)?.name,fxLines(c.fx).join(' · ')]])),difficulty:DIFF,rewards:DIFF_TIERS,permanent:Object.fromEntries(Object.entries(PERM).map(([k,v])=>[k,{name:v.name,per:v.per,totals:Array.from({length:11},(_,i)=>v.total(i))}])),rates:PERM_RATE,cost:PERM_COST,dropFrom:PERM_DROP_FROM,starLevel:STAR_LEVEL,stars:Object.fromEntries(STAR_IDS.map(id=>{
     const d=STARS[id];return [id,{name:d.name,desc:d.soon||d.text(starValue(id,0)),trial:d.trial?.text||'',tiers:d.soon?[]:[0,1,2,3,4].map(i=>d.short(starValue(id,i)))}]
