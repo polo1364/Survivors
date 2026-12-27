@@ -870,6 +870,14 @@ function addTargetUps() {
   if (targetUpsDone) return; targetUpsDone = true;
   for (const id in SKILLS) { const d = SKILLS[id]; if (d.ups && hitCounted(id) && !hitSingle(id) && d.ups.targets === undefined) d.ups.targets = 1; }
 }
+// 敵人頭上的傷害數字。燃燒、地面這種一下不到 1 點的小傷害，同一隻敵人累積到 1 點才跳一次，不會出現 0。
+const numRest = new WeakMap();
+function hitNum(e, v, crit) {
+  const x = e.x + rand(-6, 6), sum = v + (numRest.get(e) || 0);
+  if (sum < 1) { numRest.set(e, sum); return; }
+  numRest.delete(e);
+  G.nums.push({ x, y: e.y - e.h * 0.7, v: Math.round(sum), crit, t: 0 });
+}
 function hitEnemy(e, base, id, forceCrit, extra) {
   if (e.dead || e.under) return;   // 鑽在地下的打不到
   if (!hitAllowed(e, id)) return;
@@ -885,7 +893,7 @@ function hitEnemy(e, base, id, forceCrit, extra) {
   const bi = Math.floor(G.t * 2);
   if (bi !== G.dmgBi) { for (let k = Math.max(G.dmgBi + 1, bi - 9); k <= bi; k++) G.dmgB[k % 10] = 0; G.dmgBi = bi; }
   G.dmgB[bi % 10] += d.v;
-  G.nums.push({ x: e.x + rand(-6, 6), y: e.y - e.h * 0.7, v: Math.round(d.v), crit: d.crit, t: 0 });
+  hitNum(e, d.v, d.crit);
   // 吸血：每秒回復的量不超過最大生命的 10%。
   if (G.st.lifesteal > 0 && G.lsLeft > 0) {
     const heal = Math.min(d.v * G.st.lifesteal, G.lsLeft);
@@ -914,7 +922,7 @@ function afxDamage(e, v) {
   const bi = Math.floor(G.t * 2);
   if (bi !== G.dmgBi) { for (let k = Math.max(G.dmgBi + 1, bi - 9); k <= bi; k++) G.dmgB[k % 10] = 0; G.dmgBi = bi; }
   G.dmgB[bi % 10] += v;
-  G.nums.push({ x: e.x + rand(-6, 6), y: e.y - e.h * 0.7, v: Math.round(v), crit: false, t: 0 });
+  hitNum(e, v, false);
   if (e.hp <= 0) killEnemy(e, true);
 }
 // 連擊：每命中 N 次，下一次命中傷害加成。
@@ -1168,7 +1176,7 @@ function hurtPlayer(amount, magic) {
   P.sinceHit = 0; P.hurtT = 0; SFX.play('hurt');
   // 終極技「以牙還牙」：每次受傷都反擊。
   if (hasUlt('counter') && G.t - (P.lastCounter || -9) >= ultTime('counter')) { P.lastCounter = G.t; counterBurst(true); }
-  G.nums.push({ x: P.x, y: P.y - 60, v: Math.round(dmg), t: 0, own: true });
+  G.nums.push({ x: P.x, y: P.y - 60, v: Math.max(1, Math.round(dmg)), t: 0, own: true });
   if (P.extraShield > 0) {
     const used = Math.min(P.extraShield, dmg); P.extraShield -= used; dmg -= used;
     if (P.extraShield <= 0 && P.shield <= 0 && G.skills.counter) counterBurst(hasUlt('counter'));   // 只有臨時護盾時，打破它也算「護盾被打破」
