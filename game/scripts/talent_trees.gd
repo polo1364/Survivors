@@ -15,10 +15,10 @@ const LINKS := [[0,0,-1,1],[0,0,1,1],[-1,1,-2,2],[-1,1,0,2],[1,1,0,2],[1,1,2,2],
 const SPOTS := [[0,0],[-1,1],[1,1],[-2,2],[0,2],[2,2],[-2,3],[-1,3],[1,3],[2,3],[-2,4],[0,4],[0,4],[2,4],[-2,5],[-1,5],[1,5],[2,5],[-1,6],[1,6]]
 const DATA := {
 	"whirl":{"color":Color("#2f9a7a"),"left":"聚怪爆發","right":"衝刺遊走","solo":"每打倒 20 個敵人，自動放一次大迴旋","nodes":[
-		{"id":"root","x":0,"y":0,"kind":"s","icon":"fx:0:1","name":"迴旋斬","text":"學會新招：開局就會迴旋斬，繞著自己揮砍一圈"},
+		{"id":"root","x":0,"y":0,"kind":"s","icon":"fx:0:1","name":"迴旋斬","text":"學會新招：迴旋斬，繞著自己揮砍一圈"},
 		{"id":"pull","x":-1,"y":1,"kind":"c","icon":"fx:6:5","name":"吸旋","text":"迴旋斬會把附近的敵人往身邊拉"},
 		{"id":"step","x":1,"y":1,"kind":"c","icon":"fx:1:2","name":"踏風","text":"轉完後，往移動的方向衝一小段"},
-		{"id":"cry","x":-2,"y":2,"kind":"s","icon":"fx:0:2","name":"戰吼","text":"學會新招：開局就會戰吼，把周圍的敵人拉到身邊，不佔技能欄"},
+		{"id":"cry","x":-2,"y":2,"kind":"s","icon":"fx:0:2","name":"戰吼","text":"學會新招：戰吼，把周圍的敵人拉到身邊"},
 		{"id":"twin","x":0,"y":2,"kind":"c","icon":"fx:13:2","name":"雙旋","text":"轉完再反方向多轉一圈，傷害是一半"},
 		{"id":"dashes","x":2,"y":2,"kind":"c","icon":"fx:5:8","name":"連踏","text":"衝完馬上再衝一次"},
 		{"id":"shock","x":-2,"y":3,"kind":"c","icon":"fx:6:9","name":"震吼","text":"被戰吼拉來的敵人會暈 1.2 秒"},
@@ -33,13 +33,13 @@ const DATA := {
 		{"id":"blast","x":-1,"y":5,"kind":"c","icon":"fx:2:14","name":"聚爆","text":"被拉過來的敵人，倒下時會爆開","needs":["pull","cry"]},
 		{"id":"blades","x":1,"y":5,"kind":"c","icon":"fx:1:8","name":"飛刃","text":"每次迴旋斬，往四周甩出 6 道風刃"},
 		{"id":"slash","x":2,"y":5,"kind":"c","icon":"fx:1:1","name":"順斬","text":"衝刺穿過敵人時，自動砍一刀"},
-		{"id":"hurricane","x":-1,"y":6,"kind":"u","icon":"fx:0:10","name":"颶風斬","text":"奧義：迴旋斬變成持續 1 秒的旋風，不佔技能欄"},
+		{"id":"hurricane","x":-1,"y":6,"kind":"u","icon":"fx:0:10","name":"颶風斬","text":"奧義：迴旋斬變成持續 1 秒的旋風"},
 		{"id":"rush","x":1,"y":6,"kind":"u","icon":"fx:2:4","name":"千里行","text":"奧義：衝得更遠，而且一路旋轉，沿路全部砍到","needs":["step"]},
 	]},
 	"wave":{"color":Color("#3d8ce6"),"left":"滿天劍氣","right":"一劍重擊","solo":"每放 5 次劍氣斬，朝四周放出一圈劍氣","nodes":[
-		{"id":"root","x":0,"y":0,"kind":"s","icon":"fx:0:4","name":"劍氣斬","text":"學會新招：開局就會劍氣斬，朝最近的敵人放出劍氣"},
+		{"id":"root","x":0,"y":0,"kind":"s","icon":"fx:0:4","name":"劍氣斬","text":"學會新招：劍氣斬，朝最近的敵人放出劍氣"},
 		{"id":"double","x":-1,"y":1,"kind":"c","icon":"fx:1:10","name":"雙氣","text":"一次多放一道劍氣，每道稍微輕一點"},
-		{"id":"charge","x":1,"y":1,"kind":"s","icon":"fx:0:5","name":"蓄力","text":"學會新招：開局就會蓄力，下一發劍氣斬必定爆擊，不佔技能欄"},
+		{"id":"charge","x":1,"y":1,"kind":"s","icon":"fx:0:5","name":"蓄力","text":"學會新招：蓄力，下一發劍氣斬必定爆擊"},
 		{"id":"fan","x":-2,"y":2,"kind":"c","icon":"fx:1:12","name":"扇斬","text":"再多一道劍氣，而且變成扇形散開"},
 		{"id":"pierce","x":0,"y":2,"kind":"c","icon":"fx:0:6","name":"穿透","text":"每道劍氣可以多穿過 2 個敵人"},
 		{"id":"giant","x":2,"y":2,"kind":"c","icon":"fx:13:14","name":"巨刃","text":"蓄力更快，而且那一發變成巨大的劍氣，穿過更多敵人"},
@@ -55,12 +55,12 @@ const DATA := {
 		{"id":"homing","x":-1,"y":5,"kind":"c","icon":"fx:7:14","name":"追蹤","text":"所有劍氣都會自己追敵人"},
 		{"id":"focus","x":1,"y":5,"kind":"c","icon":"fx:1:5","name":"凝劍","text":"站著不動，下一發劍氣會越來越大"},
 		{"id":"execute","x":2,"y":5,"kind":"c","icon":"fx:5:10","name":"處決","text":"劍氣直接斬殺快倒下的敵人，頭目除外"},
-		{"id":"cross","x":-1,"y":6,"kind":"u","icon":"fx:0:11","name":"十字劍氣","text":"奧義：劍氣斬同時朝四個方向各放一道，不佔技能欄"},
+		{"id":"cross","x":-1,"y":6,"kind":"u","icon":"fx:0:11","name":"十字劍氣","text":"奧義：劍氣斬同時朝四個方向各放一道"},
 		{"id":"sky","x":1,"y":6,"kind":"u","icon":"fx:6:11","name":"開天","text":"奧義：每第 4 次劍氣斬，變成貫穿全場的一劍"},
 	]},
 	"wall":{"color":Color("#c98a1e"),"left":"反擊防守","right":"衝撞開路","solo":"每擋下 5 次攻擊，放出一圈大震波","nodes":[
-		{"id":"root","x":0,"y":0,"kind":"s","icon":"fx:0:7","name":"盾擊","text":"學會新招：開局就會盾擊，並得到一層薄護盾"},
-		{"id":"wall","x":-1,"y":1,"kind":"s","icon":"fx:0:8","name":"鐵壁","text":"學會新招：開局就有鐵壁，護盾更厚，不佔技能欄"},
+		{"id":"root","x":0,"y":0,"kind":"s","icon":"fx:0:7","name":"盾擊","text":"學會新招：盾擊；開局另外得到一層薄護盾"},
+		{"id":"wall","x":-1,"y":1,"kind":"s","icon":"fx:0:8","name":"鐵壁","text":"學會新招：鐵壁，護盾更厚"},
 		{"id":"dashbash","x":1,"y":1,"kind":"c","icon":"fx:3:9","name":"衝撞","text":"盾擊時會往敵人衝一段"},
 		{"id":"recoil","x":-2,"y":2,"kind":"c","icon":"fx:3:3","name":"反震","text":"護盾擋下攻擊時，把身邊的敵人彈開"},
 		{"id":"ring","x":0,"y":2,"kind":"c","icon":"fx:3:4","name":"震地","text":"盾擊改成震一整圈，背後的敵人也打得到"},
@@ -77,7 +77,7 @@ const DATA := {
 		{"id":"ward","x":-1,"y":5,"kind":"c","icon":"fx:4:10","name":"守陣","text":"站著不動時，每 2 秒張開一層小護罩"},
 		{"id":"aftershock","x":1,"y":5,"kind":"c","icon":"fx:6:12","name":"餘震","text":"盾擊之後，地面再晃兩次"},
 		{"id":"ricochet","x":2,"y":5,"kind":"c","icon":"fx:4:6","name":"彈盾","text":"飛盾會在敵人之間彈跳","needs":["throw"]},
-		{"id":"will","x":-1,"y":6,"kind":"u","icon":"fx:0:12","name":"鋼鐵意志","text":"奧義：有護盾時防禦更高，護盾破了 3 秒後回復一半，不佔技能欄"},
+		{"id":"will","x":-1,"y":6,"kind":"u","icon":"fx:0:12","name":"鋼鐵意志","text":"奧義：有護盾時防禦更高，護盾破了 3 秒後回復一半"},
 		{"id":"collapse","x":1,"y":6,"kind":"u","icon":"fx:3:12","name":"天崩","text":"奧義：每第 3 次盾擊，砸出一圈大震波"},
 	]},
 }
@@ -173,10 +173,8 @@ static func _laid(tree_id: String) -> Dictionary:
 			var title: String = d[{"main":"skill","saint":"skill"}.get(id,id)]
 			n.icon = d.icons[id]
 			n.name = _word(title)
-			var free := id!="main"
 			n.text = _say("奧義：" if id=="ult" else "學會新招：","Arcana: " if id=="ult" else "New skill: ","奥義：" if id=="ult" else "新技：")+_word(d.desc[id])
 			if i==0 and pulse: n.text += _say("。展開時每秒震盪一次，傷害裡面的敵人",". Pulses every second, damaging enemies inside","。展開中は毎秒波動が起き、中の敵を傷つける") if d.field else _say("。「命中」最快 2 秒算一次",". \"Hits\" count once every 2 s at most","。「命中」は最短2秒に1回")
-			if free: n.text += _say("。不佔技能欄",". Takes no skill slot","。スキル枠を使わない")
 		else:
 			var t: Dictionary = all.text[id]
 			n.icon = "fx:%d:0"%d.job if id=="b_shot" else t.icon

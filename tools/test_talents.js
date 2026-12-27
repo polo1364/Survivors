@@ -6,7 +6,7 @@ const links=JSON.parse(gd.match(/const LINKS := (\[.*\])/)[1]);
 const trees={};
 for(const m of gd.matchAll(/\t"(\w+)":\{"color".*?"nodes":\[\n([\s\S]*?)\n\t\]\}/g))
   trees[m[1]]=m[2].split('\n').map(l=>JSON.parse(l.trim().replace(/,$/,'')));
-const source=require('./battle_rules')().replace('module.exports={dispatch,','module.exports={begin,advance,x:{g:()=>G,ids:TREE_IDS,spawn:spawnEnemy,stage:stageData,mk:mkSkill,recalc},dispatch,');
+const source=require('./battle_rules')().replace('module.exports={dispatch,','module.exports={begin,advance,x:{g:()=>G,ids:TREE_IDS,spawn:spawnEnemy,stage:stageData,mk:mkSkill,recalc,all(){for(let l;(l=learnedLeft()).length;)l.forEach(gainSkill);mode="play";recalc();}},dispatch,');
 let seed=1;
 const math=Object.create(Math);math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 const mod={exports:{}};new Function('module','require','Math',source)(mod,require,math);
@@ -28,6 +28,7 @@ function path(b,id){
 function run(b,ids,secs=24,extra={}){
   seed=7;
   begin({profile:{cls:'swordsman',jobLv:20,baseLv:10,talents:{[b]:Object.fromEntries(ids.map(k=>[k,1])),...extra}},stage:1});
+  x.all();   // 局內要升級才拿得到的天賦招，測試時直接全拿
   const G=x.g(),P=G.P,out={dmg:0,shield:0,move:0,shots:0,stun:0,kills:0,hp:0};
   let born=0;
   for(let f=0;f<secs*60;f++){

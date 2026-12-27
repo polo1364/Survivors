@@ -9,7 +9,7 @@ if(!arg){
     const p=spawn(process.execPath,[__filename,cls],{stdio:'inherit'});p.on('exit',c=>{if(c)bad=1;if(!--left)process.exit(bad);next();});};
   for(let i=0;i<15;i++)next();
 }else{
-  const source=require('./battle_rules')().replace('module.exports={dispatch,','module.exports={begin,advance,x:{g:()=>G,trees:NODE_TREES,spawn:spawnEnemy,stage:stageData,mk:mkSkill,hit:hitEnemy,main:b=>BRANCHES[b].main},dispatch,');
+  const source=require('./battle_rules')().replace('module.exports={dispatch,','module.exports={begin,advance,x:{g:()=>G,trees:NODE_TREES,spawn:spawnEnemy,stage:stageData,mk:mkSkill,hit:hitEnemy,main:b=>BRANCHES[b].main,all(){for(let l;(l=learnedLeft()).length;)l.forEach(gainSkill);mode="play";recalc();}},dispatch,');
   let seed=1;const math=Object.create(Math);math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const mod={exports:{}};new Function('module','require','Math',source)(mod,require,math);
   const {x,begin,advance}=mod.exports;
@@ -17,6 +17,7 @@ if(!arg){
   const run=(t,ids,secs,fast=true)=>{
     seed=7;
     begin({profile:{cls:t.cls,jobLv:75,baseLv:40,job2:t.tier>0,job3:t.tier>1,alloc:{strength:40,agility:60,intelligence:40},talents:{[t.id]:Object.fromEntries(ids.map(k=>[k,1]))}},stage:1});
+    x.all();   // 局內要升級才拿得到的天賦招，測試時直接全拿
     const G=x.g(),P=G.P,out={dmg:0,shield:0,move:0,shots:0,stun:0,kills:0,slow:0,vuln:0,where:0,cd:0,loot:0,heal:0,hurt:0};
     let born=0,lit=0;
     if(!ids.includes('main')&&!ids.includes('saint')&&ids[0]!=='x'&&!G.skills[t.skill])G.skills[t.skill]=x.mk();

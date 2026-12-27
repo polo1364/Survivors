@@ -361,7 +361,7 @@ func step(request: Dictionary) -> void:
 		get_node("/root/Sounds").combat(cue,job)
 	get_node("/root/Sounds").combat(result,job)
 	if result.mode=="cards" and state.get("mode")!="cards":
-		get_node("/root/Sounds").play("levelup" if result.levelPick else "chest")
+		get_node("/root/Sounds").play("levelup" if result.levelPick or result.startPick else "chest")
 	if state.get("mode")=="cards" and result.mode=="play": first_tick_frame = -1
 	state = result
 	if stage==null:
@@ -411,7 +411,7 @@ func step(request: Dictionary) -> void:
 				actions.append(toggle_banish)
 			options.append(tr("跳過")+" (Q) · HP +10%")
 			actions.append(step.bind({"action":"skip"}))
-		display("排除" if banishing else "選擇卡片" if state.levelPick else "寶箱獎勵",options,actions)
+		display("排除" if banishing else "選擇卡片" if state.levelPick else "選一招開局，其他學會的招升級時會優先出現" if state.startPick else "寶箱獎勵",options,actions)
 	elif paused and state.has("trial"):
 		display("暫停",["繼續","撤退回城鎮"],[toggle,step.bind({"action":"leave"})])
 	elif paused:

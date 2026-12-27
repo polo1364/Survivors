@@ -1076,6 +1076,19 @@ function runEquip(minQ) { let it = rollEquip(Math.random() < G.rw.legend - LEGEN
   it.tier = stageData().tier; it.rank = rollRank(it.tier);   // 幾轉的裝備跟著關卡走
   if (it.tier >= 5 && Math.random() < SAINT_DROP) { it.rank = 1; const sp = SAINT_BASES.filter(b => b.cls === heroClass()), sb = sp[Math.floor(Math.random() * sp.length)]; it.base = sb.id; it.slots = Math.min(slotMax(sb.type), rollSlots(it.q, sb.type)); it.lines = it.lines.filter(l => l.k !== sb.stat && l.k !== sb.extra); it.afx = rollAffixes(it.q, sb.type); }   // 第 5、6 關：有機會換成破軍劍客專屬的天裝
   return it; }   // 裝備階級跟著關卡
+// 打倒頭目後先留時間撿東西，再進結算；地上的裝備類戰利品和金幣都撿完就提早結束。
+const LOOT_TIME = 10;
+function looting() { return G.won && G.lootT > 0; }
+function lootTick(dt) {
+  G.endT += dt; G.lootT -= dt;
+  for (const e of G.enemies) if (!e.dead) { e.dead = true; e.deadT = 0; }   // 剩下的敵人跟著倒下，不算擊殺、也不掉東西
+  for (const k of ['shots', 'hazards', 'pools', 'pulses', 'beams', 'cages', 'quakes']) G[k] = [];
+  G.push.x = G.push.y = 0; G.wind.state = 'idle'; G.beat.on = 0;
+  const left = [...G.loot, ...G.golds];
+  if (!left.length) G.lootT = Math.min(G.lootT, 1.2);   // 撿完再停一下，看得到最後撿了什麼
+  if (G.lootT <= 0 && left.some(o => o.pull)) G.lootT = 0.01;   // 已經飛過來的要進口袋才算結束
+  if (left.length && G.lootT > 0) banner(`撿取戰利品　剩 ${Math.ceil(G.lootT)} 秒`);
+}
 function killEnemy(e, byPlayer) {
   if (e.dead) return;   // 同一下命中裡被追加傷害先殺掉的，不再殺第二次（否則掉落、擊殺數都算兩份）
   e.dead = true; e.deadT = 0;
@@ -1142,7 +1155,7 @@ function killEnemy(e, byPlayer) {
   }
   if (e.rank) {
     if (G.boss === e) G.boss = G.enemies.find(o => o.rank && !o.dead && o !== e) || null;
-    if (e.rank === 'boss') { G.won = true; G.endT = 0; SFX.play('win'); }
+    if (e.rank === 'boss') { G.won = true; G.endT = 0; if (!G.trial) G.lootT = LOOT_TIME; SFX.play('win'); }
   }
 }
 function dropGem(x, y, exp) {
@@ -2512,6 +2525,7 @@ function buildPool() {
   for (const id in ULTS) if (S[id] && !S[id].ult && S[id].level >= ULT_LEVEL) pool.push({ type: 'ult', id, w: ULT_WEIGHT });
   // 已經有的終極技：可以繼續升級範圍或冷卻。
   for (const id in ULTS) if (S[id] && S[id].ult && ultUpKeys(id).length) pool.push({ type: 'ultup', id, w: ULT_UP_WEIGHT });
+  if (ownedAll() < SHARED_SLOTS) for (const id of learnedLeft()) if (!pool.some(c => c.id === id)) pool.push({ type: 'new', id, w: 1, main: SKILLS[id].role === '主攻' });
   const pOwned = ownedAll();
   for (const id in PASSIVES) {
     if (G.passives[id]) { if ((id !== 'haste' || Object.keys(BASE_CD).some(k => S[k] && cooldown(k) > BASE_CD[k] * CD_FLOOR + 1e-6)) && !(PASSIVES[id].maxed && PASSIVES[id].maxed())) pool.push({ type: 'pup', id, w: 1 }); }
@@ -2536,6 +2550,13 @@ function rollCards() {
     const mains = pool.filter(c => c.main);
     if (mains.length) { const m = mains[Math.floor(Math.random() * mains.length)]; pool.splice(pool.indexOf(m), 1); picks.push(m); }
   }
+  // 天賦學會的招優先出現：最多兩張，剩下的照常抽。
+  const known = learnedLeft();
+  while (picks.filter(c => known.includes(c.id)).length < 2) {
+    const list = pool.filter(c => c.type === 'new' && known.includes(c.id));
+    if (!list.length) break;
+    const c = list[Math.floor(Math.random() * list.length)]; pool.splice(pool.indexOf(c), 1); picks.push(c);
+  }
   const want = 3 + (fz('慧眼') && Math.random() < 0.25 ? 1 : 0);   // 後綴合成「慧眼」：有機率多一張
   while (picks.length < want && pool.length) picks.push(pickWeighted(pool));
   picks.sort(() => Math.random() - 0.5);
@@ -2547,6 +2568,7 @@ function rollCards() {
   return picks;
 }
 function cardView(c) {
+  if (c.type === 'luck') return { icon: 'icon_scroll_luck.webp', name: '隨機一招', role: '', school: '', sub: '', band: '隨機', color: '#c98a1e', desc: '從學會的主攻招裡隨機帶一招', more: '' };
   if (c.type === 'ultup') {
     const d = SKILLS[c.id], u = ULTS[c.id], uu = ultU(c.id), T = TIERS[c.tier];
     const desc = c.key === 'area' ? `<b>終極技範圍 +${pct1(c.amount)}</b>` : `<b>終極技冷卻加快 ${pct1(c.amount)}</b>`;
@@ -2568,6 +2590,7 @@ function cardView(c) {
       if (tl(br, 'support') >= 1) open.push(SKILLS[b.support].name);
       if (tl(br, 'enhance') >= 1) open.push(SKILLS[b.enhance].name);
       if (G.P.job && tl(br, 'ultimate') >= 1) open.push(SKILLS[b.ult].name);
+      for (const id of G.learned || []) if (SKILLS[id].needs === c.id && !open.includes(SKILLS[id].name)) open.unshift(SKILLS[id].name);   // 天賦學會的
       more = open.length ? `之後可以抽到：${open.join('、')}` : '';
     }
     return {
@@ -2601,10 +2624,23 @@ function cardView(c) {
   if (c.type === 'scroll') return { icon: `icon_scroll_${c.id}.webp`, name: ATTR_NAMES[c.id] + '卷軸', sub: '屬性卷軸', band: '卷軸', color: NO_TIER, desc: `<b>${ATTR_NAMES[c.id]} +3</b><br>${ATTR_HINTS[c.id]}`, more: `${ATTR_NAMES[c.id]} ${G.P.attrs[c.id]} → ${G.P.attrs[c.id] + 3}` };
   return { icon: 'pickup_potion.webp', name: '休息', sub: '回復', band: '回復', color: NO_TIER, desc: '<b>回復 30% 最大生命</b>' };
 }
+// 局內學到一招。天賦對這一招的加成由 battle_talents.js、battle_nodes.js 接著補上。
+function gainSkill(id) { return G.skills[id] = mkSkill(); }
+// 天賦學會、但這一局還沒拿到的招（主攻要先拿到，同流派的輔助與奧義才會出現）。
+function learnedLeft() { return (G.learned || []).filter(id => !G.skills[id] && (!SKILLS[id].needs || G.skills[SKILLS[id].needs])); }
+// 開局選招：天賦學會兩招以上的主攻時，先選一招帶進場，或交給運氣。
+const startMains = () => (G.learned || []).filter(id => SKILLS[id].role === '主攻' && !SKILLS[id].needs && SKILL_BRANCH[id]);
+function openStart() {
+  const list = startMains();
+  if (list.length < 2 || list.some(id => G.skills[id])) return false;
+  openCards([...list.map(id => ({ type: 'new', id })), { type: 'luck', id: 'luck' }], 'start', '選擇開局招式', '其他學會的招，升級時會優先出現');
+  return true;
+}
 function applyCard(c) {
+  if (c.type === 'luck') { const list = startMains(); c = { type: 'new', id: list[Math.floor(Math.random() * list.length)] }; }
   const S = G.skills;
   if (c.type === 'new') {
-    const s = S[c.id] = mkSkill();
+    const s = gainSkill(c.id);
     if (c.id === 'charge') s.cd = BASE_CD.charge;
   }
   else if (c.type === 'up') {
@@ -2824,7 +2860,8 @@ function moveHero(P, speed, dt, boundX, boundY) {
 }
 function update(dt) {
   const P = G.P, st = G.st;
-  if (P.dead || G.won) {
+  if (looting()) lootTick(dt);
+  if (P.dead || G.won && !looting()) {
     if (!G.endSaved) { G.endSaved = true; saveRun(); }   // 勝負已定也記下來，這時關掉網頁，回來還是會結算
     G.endT += dt; P.deadT += dt; P.animT += dt;
     for (const e of G.enemies) { e.animT += dt; if (e.dead) e.deadT += dt; }
@@ -2864,9 +2901,7 @@ function update(dt) {
     }
   }
 
-  updateSpawner(dt);
-  updateEnrage(dt);
-  updateStage(dt);
+  if (!G.won) { updateSpawner(dt); updateEnrage(dt); updateStage(dt); }
   for (const e of G.enemies) updateEnemy(e, dt);
   separateEnemies();
   updateSkills(dt);
@@ -2943,7 +2978,7 @@ function update(dt) {
   if (gained) gainExp(gained);
 
   // 寶箱：走到旁邊就暫停詢問；選離開後要先走遠再回來才會再問。
-  if (mode === 'play') {
+  if (mode === 'play' && !G.won) {   // 過關後道具已經用不到，不再花金幣開寶箱
     for (const c of G.chests) {
       c.t += dt;
       const d = Math.hypot(P.x - c.x, P.y - c.y);
@@ -4134,7 +4169,7 @@ function endGame() {
 // ---------- 接續打到一半的那一局 ----------
 // 這一局裡會變的狀態，全部是單純的數字、字串、陣列，可以直接存成文字。
 // 特效、子彈、飄字這類幾秒就消失的東西不存；敵人只記種類、位置和生命，回來時重新生出來。
-const RUN_FIELDS = ['afxReborn', 'spReborn', 'reborn', 'fzGold', 't', 't0', 'kills', 'tal', 'perm', 'rerolls', 'branchGot', 'banishes', 'dmgTotal', 'dmgB', 'dmgBi', 'bossT', 'lastHeal',
+const RUN_FIELDS = ['lootT', 'afxReborn', 'spReborn', 'reborn', 'fzGold', 't', 't0', 'kills', 'tal', 'perm', 'rerolls', 'branchGot', 'banishes', 'dmgTotal', 'dmgB', 'dmgBi', 'bossT', 'lastHeal',
   'gear', 'loot', 'got', 'pet', 'gold', 'items', 'chestOpens', 'buffs', 'windKills', 'whirlHits', 'skills', 'passives', 'pending',
   'spawnT', 'eliteNext', 'scheduleIdx', 'bossOut', 'diff', 'sign', 'starT', 'starN', 'starGems', 'starUsed', 'gems', 'drops', 'golds', 'chests', 'frostT', 'lsT', 'lsLeft', 'hazardT'];
 const RUN_HERO = ['x', 'y', 'facing', 'dirX', 'dirY', 'level', 'exp', 'hp', 'shield', 'extraShield', 'shell', 'job', 'charged', 'willT', 'lastCounter'];
@@ -4147,6 +4182,7 @@ function snapshotRun() {
   if (G.afxT) s.fzRe = [G.afxT.re2 ? 1 : 0, G.afxT.re3 ? 1 : 0];   // 輪迴、贖命用過沒
   s.enemies = G.enemies.filter(e => !e.dead).map(e => ({ k: e.kind, x: Math.round(e.x), y: Math.round(e.y), hp: Math.max(0.1, r1(e.hp)), m: r1(e.maxHp), e: e.elite ? 1 : 0, x2: e.exp }));
   // 寶箱已經付錢打開、正在三選一的時候離開：回來要再讓玩家選一次。
+  s.startPick = cardCtx === 'start' && mode === 'cards';
   s.chestPick = cardCtx === 'chest' && (mode === 'cards' || (mode === 'modal' && panelReturn === 'cards'));
   return s;
 }

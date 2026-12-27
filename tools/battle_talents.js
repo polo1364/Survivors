@@ -6,7 +6,7 @@ const TREE_IDS = {
   wave: 'root double charge fan pierce giant bounce split scar sunder echo rapid heavy quake chain homing focus execute cross sky'.split(' '),
   wall: 'root wall dashbash recoil ring push shatter riposte crack stun shieldwall slam jab throw reflect ward aftershock ricochet will collapse'.split(' '),
 };
-// 天賦直接教會的招式：[流派, 節點, 技能]。輔助與奧義不佔技能欄。
+// 天賦直接教會的招式：[流派, 節點, 技能]。和選到的卡一樣佔技能欄。
 const TREE_TEACH = [['whirl', 'cry', 'cry'], ['whirl', 'hurricane', 'hurricane'], ['wave', 'charge', 'charge'], ['wave', 'cross', 'cross'], ['wall', 'wall', 'wall'], ['wall', 'will', 'will']];
 const TREE_K = 0.45;   // 節點附帶的傷害（爆炸、風刃、餘震…）整體再乘這個，用來調平衡
 const TREE_SOLO = 14, TREE_MIX = 7;   // 一派投入這麼多點：專一獎勵；兩派都投入這麼多點：混合獎勵
@@ -38,23 +38,28 @@ function pullTo(e, x, y, t) { if (!e.rank && !e.dead && !e.kb && e.speed > 0) { 
 // ---- 開局：教會招式，並把改變大小、數量的節點直接加在技能數值上，說明與畫面才會一致 ----
 const newGameBeforeTree = newGame;
 newGame = function () {
-  newGameBeforeTree();
+  newGameBeforeTree(); G.learned = [];
   G.treeOn = heroClass() === 'swordsman' && Object.keys(TREE_IDS).some(b => treePoints(b) > 0);
   tuneTree();
   if (!G.treeOn) return;
-  const S = G.skills;
   for (const b in TREE_IDS) {
-    if (has(b, 'root') && !S[BRANCHES[b].main]) { S[BRANCHES[b].main] = mkSkill(); G.branchGot[b] = true; }
     if (treePoints(b) >= 4) (G.tal[b] ||= {}).enhance = 1;   // 投入 4 點起，升級時會出現這一派的強化卡
   }
-  for (const [b, k, id] of TREE_TEACH) if (has(b, k) && !S[id]) S[id] = mkSkill();
-  if (has('whirl', 'big')) S.whirl.b.area += 0.35;
-  if (has('whirl', 'fast')) S.whirl.b.area -= 0.1;
-  if (has('wave', 'double')) S.wave.b.count += 1;
-  if (has('wave', 'fan')) S.wave.b.count += 1;
-  if (has('wall', 'push')) { S.bash.b.knock += 0.8; S.bash.b.area += 0.2; }
-  if (has('wall', 'slam')) S.bash.b.area += 0.3;
+  for (const b in TREE_IDS) if (has(b, 'root')) G.learned.push(BRANCHES[b].main);
+  for (const [b, k, id] of TREE_TEACH) if (has(b, k)) G.learned.push(id);
+  startSkill();
   recalc();
+};
+// 只學會一招主攻就直接帶進場；兩招以上由 openStart 讓玩家選。其他學會的招升級時優先抽到。
+function startSkill() { const list = startMains(); if (list.length === 1 && !G.skills[list[0]]) gainSkill(list[0]); }
+const gainBeforeTree = gainSkill;
+gainSkill = function (id) {
+  const s = gainBeforeTree(id), b = s.b;
+  if (!treeOn()) return s;
+  if (id === 'whirl') b.area += (has('whirl', 'big') ? 0.35 : 0) - (has('whirl', 'fast') ? 0.1 : 0);
+  if (id === 'wave') b.count += (has('wave', 'double') ? 1 : 0) + (has('wave', 'fan') ? 1 : 0);
+  if (id === 'bash') { if (has('wall', 'push')) { b.knock += 0.8; b.area += 0.2; } if (has('wall', 'slam')) b.area += 0.3; }
+  return s;
 };
 const restoreBeforeTree = restoreRun;
 restoreRun = function (s) {
@@ -62,8 +67,6 @@ restoreRun = function (s) {
   G.treeOn = heroClass() === 'swordsman' && Object.keys(TREE_IDS).some(b => treePoints(b) > 0);
   tuneTree();
 };
-const ownedAllBeforeTree = ownedAll;
-ownedAll = function () { return ownedAllBeforeTree() - (treeOn() ? TREE_TEACH.filter(([b, k, id]) => has(b, k) && G.skills[id]).length : 0) - (G.nodeTaught || []).filter(id => G.skills[id]).length; };
 const statsBeforeTree = computeStatsBase;
 computeStatsBase = function () { const st = statsBeforeTree(); if (has('wall', 'root')) st.shieldMax += 12; return st; };
 const cooldownBeforeTree = cooldown;
@@ -221,6 +224,7 @@ updateWaves = function (dt) {
 };
 const hitBeforeTree = hitEnemy;
 hitEnemy = function (e, base, id, force, extra) {
+  if (!G.skills[id]) id = 'talent';   // 天賦效果先觸發、那一招還沒拿到：算在天賦上
   const alive = !e.dead, d = hitBeforeTree(e, base, id, force, extra);
   if (!d || !alive || !treeOn()) return d;
   const T = treeState();
@@ -336,7 +340,7 @@ function tickOrbits(dt) {
 }
 const updateBeforeTree = update;
 update = function (dt) {
-  if (!(treeOn() || nodesOn()) || G.P.dead || G.won) return updateBeforeTree(dt);
+  if (!(treeOn() || nodesOn()) || G.P.dead || G.won && !looting()) return updateBeforeTree(dt);
   tickDash(dt);
   treeGuard(dt);
   updateBeforeTree(dt);

@@ -28,15 +28,14 @@ const nodesOn = () => !!(G && G.nd && G.nd.length);
 function quietly(run) { const was = G.tnHit; G.tnHit = true; try { return run(); } finally { G.tnHit = was; } }
 const treeCount = id => NODE_TREES[id] ? NODE_TREES[id].nodes.filter(n => tl(id, n)).length : TREE_IDS[id] ? treePoints(id) : 0;
 function setupNodes() {
-  G.nd = []; G.nodeTaught = [];
+  G.nd = [];
   for (const id in NODE_TREES) {
     const t = NODE_TREES[id];
     if (t.cls !== heroClass() || G.P.job < t.tier || !treeCount(id)) continue;
     const cd = t.tier === 1 ? 2 : t.field ? 1 : t.cast ? BASE_CD[t.skill] : 2, sc = SCHOOLS[t.branch];
     const set = new Set(t.nodes.filter(n => tl(id, n)));
     G.nd.push({ t, set, U: NODE_UNIT * Math.pow(cd, 0.8) * (NODE_POWER[id] || 1), art: sc.art, ramp: sc.ramp, floor: sc.floor, n: {}, at: {}, until: -1 });
-    if (t.tier === 0) { if (set.has('sup')) G.nodeTaught.push(t.sup); if (set.has('ult')) G.nodeTaught.push(t.ult); if (treeCount(id) >= 4) G.tal[t.branch].enhance = 1; }
-    if (t.tier === 2 && set.has('saint')) G.nodeTaught.push(t.skill);
+    if (t.tier === 0 && treeCount(id) >= 4) G.tal[t.branch].enhance = 1;
   }
   G.ndSolo = {}; G.ndMix = [];
   for (let tier = 0; tier < 3; tier++) {
@@ -65,19 +64,25 @@ const newGameBeforeNodes = newGame;
 newGame = function () {
   newGameBeforeNodes(); setupNodes();
   if (!nodesOn()) return;
-  const S = G.skills, teach = id => { if (!S[id]) S[id] = mkSkill(); };
   for (const { t, set } of G.nd) {
-    if (t.tier === 0) { if (set.has('main')) { teach(t.skill); G.branchGot[t.branch] = true; } if (set.has('sup')) teach(t.sup); if (set.has('ult')) teach(t.ult); }
-    if (t.tier === 2 && set.has('saint')) teach(t.skill);
-    const b = S[t.skill]?.b, ups = SKILLS[t.skill]?.ups;
-    if (!b || !ups) continue;
+    if (t.tier === 0) for (const [k, id] of [['main', t.skill], ['sup', t.sup], ['ult', t.ult]]) if (set.has(k)) G.learned.push(id);
+    if (t.tier === 2 && set.has('saint')) G.learned.push(t.skill);
+  }
+  startSkill();
+  recalc();
+};
+const gainBeforeNodes = gainSkill;
+gainSkill = function (id) {
+  const s = gainBeforeNodes(id), b = s.b;
+  if (SKILLS[id]?.ups) for (const { t, set } of G.nd || []) {
+    if (t.skill !== id) continue;
     if (set.has('wide')) b.area += 0.25;
     if (set.has('far')) { b.range += 0.3; b.targets = (b.targets || 0) + 2; }
     if (set.has('more')) b.count += EVO_COUNT[t.skill] || 1;
     if (set.has('long')) b.dur += t.field ? 2 : ({ mire: 2, sanctum: 2, tempest: 1.2 })[t.skill] ?? 1;
     if (set.has('pierce')) b.pierce += 1;
   }
-  recalc();
+  return s;
 };
 const restoreBeforeNodes = restoreRun;
 restoreRun = function (s) { restoreBeforeNodes(s); setupNodes(); if (nodesOn()) { const hp = G.P.hp; G.st = computeStats(); G.P.hp = Math.min(hp, G.st.maxHp); } };

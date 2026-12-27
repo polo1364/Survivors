@@ -105,7 +105,9 @@ gearBonus = function(){
   }
   return g;
 };
+let savedWon=false;   // 打倒頭目的當下馬上存檔，撿東西時關掉遊戲也算過關
 function begin(request){
+  savedWon=false;
   hudTime=-1;
   const d=request.profile;
   d.perm=Object.assign({},defaultSave().perm,d.perm);
@@ -131,12 +133,13 @@ function begin(request){
     if(Array.isArray(run.pendingCards)&&run.pendingCards.length>=1&&run.pendingCards.length<=4&&!G.won&&!G.P.dead&&(run.chestPick||G.pending>0))
       openCards(run.pendingCards,run.chestPick?'chest':'level');
     else if(request.run.chestPick && !G.won && !G.P.dead) openCards(rollItems(),'chest');
-    else nextPrompt();
+    else if(!(run.startPick&&openStart())) nextPrompt();
   }else{
     if(request.trial && Object.hasOwn(STARS,request.trial) && !STARS[request.trial].soon && starOpen() && !SAVE.star)
       pendingTrial=request.trial;
     newGame();
-    if(G.trial){trialStart();nextPrompt()}
+    if(G.trial)trialStart();
+    if(!openStart()&&G.trial)nextPrompt();
   }
 }
 const clean=s=>String(s||'').replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]*>/g,'');
@@ -220,7 +223,7 @@ function journal(){
   barIds=['basic',...activeOrder(),...supportOrder(),...enhOrder()].filter(id=>G.skills[id]);
   const bar=barIds.map(id=>[cardSlot({id}),SKILLS[id]?.icon||'',G.skills[id].level,...skillTip(id)]);
   for(const [id,p] of Object.entries(G.passives)) bar.push([-1,PASSIVES[id]?.icon||'',p.level,...passiveTip(id)]);
-  return {route,total,difficulty:[...Object.keys(DIFF).map(k=>DIFF[k].label+'   '+diffVal(k,G.diff[k])),diffRewardText(G.diff)],limit:G.bossOut?Math.max(0,BOSS_LIMIT-G.bossT):null,
+  return {route,total,difficulty:[...Object.keys(DIFF).map(k=>DIFF[k].label+'   '+diffVal(k,G.diff[k])),diffRewardText(G.diff)],limit:G.won?Math.max(0,G.lootT||0):G.bossOut?Math.max(0,BOSS_LIMIT-G.bossT):null,
     damage:[recent/5,G.dmgTotal/Math.max(1,G.t-G.t0),G.dmgTotal],skills,bar,
     items:Object.keys(G.items).map(journalItem),star:[G.sign?.id||G.trial||'',tipText(starSlotTip()),G.sign?G.sign.tier+1:0],
     salvage:G.got.salvaged||0,loot:[G.got.equips.slice(-8).map(equipName),G.got.cards.length,G.got.eggs.length,G.got.stones],cost:chestCost({free:false}),
@@ -310,7 +313,7 @@ function advance(r){
     exp:p.exp,need:expToNext(p.level),kills:G.kills,gold:G.gold,x:p.x,y:p.y,face:p.facing,
     attackTime:p.atkT,
     pose:p.dead?'death':p.hurtT<0.2?'hurt':p.atkT<0.33?'attack':p.moving?'move':'idle',
-    title:jobName(),won:G.won,levelPick:cardCtx==='level',banishes:G.banishes,rerolls:cardCtx==='level'?G.rerolls:0,
+    title:jobName(),won:G.won,levelPick:cardCtx==='level',startPick:cardCtx==='start',banishes:G.banishes,rerolls:cardCtx==='level'?G.rerolls:0,
     heroSkills:Object.keys(G.skills).filter(k=>k!=='talent').map(k=>[SKILLS[k]?.name||'普攻',G.skills[k].level]).concat(Object.keys(G.passives).map(k=>[PASSIVES[k]?.name||k,G.passives[k].level])),
     mobs:G.enemies.filter(e=>(!e.dead||e.deadT<.45)&&e.state!=='split'&&(e.rank||near(e))).map(mobFrame),
     blink:!p.dead && p.invuln>0 && Math.floor(p.invuln*20)%2===0,
@@ -346,7 +349,7 @@ function advance(r){
     const count=id=>id==='basic'?basicTargets():hitShown(id), hurts=id=>id==='basic'||hitCounted(id);
     const own=G.skills[c.id], needs=SKILLS[c.id].needs, helped=needs&&G.skills[needs]?needs:'';
     const kept=own&&{...own.b}, before=own?count(c.id):0, was=helped?count(helped):0;
-    if(own) c.gains.forEach(g=>{own.b[g.key]=(own.b[g.key]||0)+g.amount;}); else G.skills[c.id]=mkSkill();
+    if(own) c.gains.forEach(g=>{own.b[g.key]=(own.b[g.key]||0)+g.amount;}); else gainSkill(c.id);
     const after=count(c.id), now=helped?count(helped):0;
     if(own) Object.assign(own.b,kept); else delete G.skills[c.id];
     if(now!==was) return [SKILLS[helped].name,was,now];
@@ -357,7 +360,7 @@ function advance(r){
     const v=cardView(c);
     const slot=cardSlot(c);
     const icon=(c.type==='ult'||c.type==='ultup')?SKILLS[c.id]?.icon:v.icon;
-    return [clean(v.name),clean(v.sub),clean(v.desc),clean(v.more),!['up','pup','heal','star','evo'].includes(c.type),clean(v.band),v.color||'',slot>=0?'':icon||'',!!v.isNew,clean(v.school),clean(v.role),slot,cardHits(c),cardCombos(c)];
+    return [clean(v.name),clean(v.sub),clean(v.desc),clean(v.more),!['up','pup','heal','star','evo','luck'].includes(c.type),clean(v.band),v.color||'',slot>=0?'':icon||'',!!v.isNew,clean(v.school),clean(v.role),slot,cardHits(c),cardCombos(c)];
   });
   if(G.trial){
     state.trial=G.trial;
@@ -367,8 +370,8 @@ function advance(r){
   }
   if(mode==='over'){
     state.got=G.got;state.expRate=G.rw.exp;state.tier=G.rw.tier;
-  }else if(G.t-lastSave>=3 || r.action || r.save || mode==='cards'){
-    lastSave=G.t;state.run=snapshotRun();
+  }else if(G.t-lastSave>=3 || G.won!==savedWon || r.action || r.save || mode==='cards'){
+    lastSave=G.t;savedWon=G.won;state.run=snapshotRun();
     if(mode==='cards')state.run.pendingCards=cards;
   }
   return state;
