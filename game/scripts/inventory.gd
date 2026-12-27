@@ -100,6 +100,8 @@ func valid_gear(g: Variant) -> bool:
 			if not line is Dictionary or not line.get("k") is String or typeof(line.get("v")) not in [TYPE_FLOAT,TYPE_INT]: return false
 	elif (g.q>0)!=(g.prefix!="") or (g.q>=3)!=(g.extra!=""): return false
 	if g.extra==LootData.BASE[g.id].item: return false
+	# Only a real true counts as locked; older saves have no such key.
+	if typeof(g.get("lock"))!=TYPE_BOOL or not g.lock: g.erase("lock")
 	if not g.get("cards") is Array or g.cards.size()>LootData.sockets(g): return false
 	for id in g.cards:
 		if not LootData.CARDS.has(id) or g.cards.count(id)>1: return false
@@ -197,8 +199,18 @@ func in_use(uid: String) -> bool:
 	return false
 
 
+func locked(uid: String) -> bool:
+	return gear.has(uid) and gear[uid].has("lock")
+
+
+func set_lock(uid: String, on: bool) -> void:
+	if not gear.has(uid): return
+	if on: gear[uid].lock = true
+	else: gear[uid].erase("lock")
+
+
 func dismantle(uid: String) -> int:
-	if not gear.has(uid) or in_use(uid): return 0
+	if not gear.has(uid) or in_use(uid) or locked(uid): return 0
 	var g: Dictionary = gear[uid]
 	for id in g.cards.duplicate(): unsocket(uid,id)
 	if g.q>=3:
@@ -209,7 +221,7 @@ func dismantle(uid: String) -> int:
 
 
 ## 大量分解要處理哪些：qualities 是選到的品階；keep_better 留下比身上好的；
-## tier 是轉職次數，空的部位要留現在就穿得上的；keep_special 留下精煉過、插了卡或有特殊效果的。穿戴中的一律不動，暫存的也一起算。
+## tier 是轉職次數，空的部位要留現在就穿得上的；keep_special 留下精煉過、插了卡或有特殊效果的。穿戴中和上鎖的一律不動，暫存的也一起算。
 func junk(job: String, qualities: Array, keep_better: bool, keep_special: bool, tier := 2) -> Dictionary:
 	var result := {"gear":[],"reserve":[],"gold":0,"stones":0}
 	var used := {}
@@ -250,8 +262,8 @@ func junk(job: String, qualities: Array, keep_better: bool, keep_special: bool, 
 
 
 func _is_junk(g: Dictionary, qualities: Array, keep_special: bool) -> bool:
-	# 職業套裝太稀有，大量分解一律留下。
-	if not ClassSets.of(g).is_empty(): return false
+	# 上鎖的和職業套裝，大量分解一律留下。
+	if g.has("lock") or not ClassSets.of(g).is_empty(): return false
 	return g.q in qualities and not (keep_special and (g.plus>0 or not g.cards.is_empty() or not g.get("afx",[]).is_empty()))
 
 

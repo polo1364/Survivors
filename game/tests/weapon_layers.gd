@@ -101,7 +101,8 @@ func run() -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
 	for look in 90:
 		rig.setup(look/6,(look/2)%3,"mf"[look%2])
-		rig.looks.append(rig.parts)
+		if rig.cast.is_empty(): rig.looks.append(rig.parts)
+	rig.cast = {}
 	for key in Advancement.data.grips:
 		var id := str(key).trim_suffix("_2").trim_suffix("_3")
 		if not Advancement.data.grips.has(id): id = key

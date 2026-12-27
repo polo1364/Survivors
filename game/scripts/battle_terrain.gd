@@ -197,5 +197,5 @@ func prop_shadow(sprite: Sprite2D, shade: Node2D) -> void:
 	if not sprite.texture: return
 	var dimensions := sprite.texture.get_size()
 	shade.draw_set_transform(Vector2.ZERO,0,Vector2(1,0.45*dimensions.y/dimensions.x))
-	shade.draw_circle(Vector2.ZERO,dimensions.x*0.28,Color(15/255.0,25/255.0,10/255.0,0.35))
+	shade.draw_circle(Vector2.ZERO,dimensions.x*0.28,Color(15/255.0,25/255.0,10/255.0,0.35),true,-1.0,true)
 	shade.draw_set_transform(Vector2.ZERO)

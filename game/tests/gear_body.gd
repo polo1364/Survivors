@@ -16,6 +16,8 @@ func run() -> void:
 	var samples := 0
 	for look in 90:
 		var job: String = Jobs.IDS[look/6]
+		var only := OS.get_cmdline_user_args()
+		if only.size() and Advancement.cls(job) not in only: continue
 		var count := 0
 		for i in range(2,10): count = maxi(count,slots[i].size())
 		for start in range(0,count,ROWS):

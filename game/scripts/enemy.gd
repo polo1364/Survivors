@@ -305,7 +305,7 @@ func _draw() -> void:
 		draw_texture_rect(shadow_texture(),Rect2(-radius*1.2,-radius*1.2,radius*2.4,radius*2.4),false,Color(15/255.0,25/255.0,10/255.0,0.35))
 		if is_elite:
 			# 精英怪腳下有一圈金色的光環。
-			draw_arc(Vector2.ZERO, radius * 1.5, 0.0, TAU, 32, ELITE_RING, 4.0)
+			draw_arc(Vector2.ZERO, radius * 1.5, 0.0, TAU, 32, ELITE_RING, 4.0, true)
 		draw_set_transform(Vector2.ZERO)
 
 	if not dying and boss_state != "idle":
@@ -363,8 +363,8 @@ func _draw() -> void:
 	var outline := body_color.darkened(0.55)
 	outline.a = alpha
 	color.a = alpha
-	draw_circle(Vector2.ZERO, radius * swell, outline)
-	draw_circle(Vector2.ZERO, radius * swell - 2.0, color)
+	draw_circle(Vector2.ZERO, radius * swell, outline, true, -1.0, true)
+	draw_circle(Vector2.ZERO, radius * swell - 2.0, color, true, -1.0, true)
 
 
 func _draw_meadow() -> void:
@@ -379,8 +379,8 @@ func _draw_meadow() -> void:
 		SkillFx.burst_frame(self,10,point,82,1-sprouting*2,0,sprouting*2)
 	if fuse_left>=0:
 		var reach := GameData.BOMBER_BLAST_RADIUS*(GameData.ELITE_SIZE_MULT if is_elite else 1.0)
-		draw_arc(Vector2.ZERO,reach,-PI/2,TAU-PI/2,48,Color("#eb592f"),3)
-		draw_arc(Vector2.ZERO,reach,-PI/2,TAU*(1-fuse_left/GameData.BOMBER_FUSE_TIME)-PI/2,48,Color("#ffeb87"),3)
+		draw_arc(Vector2.ZERO,reach,-PI/2,TAU-PI/2,48,Color("#eb592f"),3,true)
+		draw_arc(Vector2.ZERO,reach,-PI/2,TAU*(1-fuse_left/GameData.BOMBER_FUSE_TIME)-PI/2,48,Color("#ffeb87"),3,true)
 	elif boss_state=="dash":
 		SkillFx.burst_frame(self,29 if kind=="horn_king" else 44,dash_direction*radius,radius*3,t,dash_direction.angle())
 	elif anim.action=="attack" and MEADOW_ATTACK.has(kind):
@@ -410,7 +410,7 @@ func _draw_warning() -> void:
 			var far := dash_direction * length
 			var lane := PackedVector2Array([side, side + far, -side + far, -side])
 			draw_colored_polygon(lane, Color(0.95, 0.25, 0.2, 0.12 + 0.28 * progress))
-			draw_polyline(PackedVector2Array([side, side + far, -side + far, -side]), Color(1.0, 0.45, 0.3, 0.9), 2.0)
+			draw_polyline(PackedVector2Array([side, side + far, -side + far, -side]), Color(1.0, 0.45, 0.3, 0.9), 2.0, true)
 			for i in 5:
 				var tip := far * ((i + progress) / 5.0)
 				var back := tip - dash_direction * radius * 0.4
@@ -425,5 +425,5 @@ func _draw_warning() -> void:
 			for i in 12:
 				var edge := Vector2.from_angle(TAU * i / 12.0) * reach
 				draw_line(edge * 0.91, edge, Color(1, 0.88, 0.52), 3, true)
-			draw_circle(Vector2.ZERO, reach * progress, Color(0.95, 0.25, 0.2, 0.30))
-			draw_arc(Vector2.ZERO, reach, 0.0, TAU, 64, Color(1.0, 0.45, 0.3, 0.9), 3.0)
+			draw_circle(Vector2.ZERO, reach * progress, Color(0.95, 0.25, 0.2, 0.30), true, -1.0, true)
+			draw_arc(Vector2.ZERO, reach, 0.0, TAU, 64, Color(1.0, 0.45, 0.3, 0.9), 3.0, true)

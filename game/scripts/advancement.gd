@@ -177,7 +177,7 @@ static func fusion(main: Dictionary, a: Dictionary, mat: Dictionary, b: Dictiona
 
 static func fuse(save: SaveStore, uid: String, ai: int, material: String, bi: int, roll: float) -> String:
 	var bag := save.inventory
-	if uid==material or not bag.gear.has(uid) or not bag.gear.has(material) or bag.in_use(material): return "無法合成"
+	if uid==material or not bag.gear.has(uid) or not bag.gear.has(material) or bag.in_use(material) or bag.locked(material): return "無法合成"
 	var g: Dictionary = bag.gear[uid]
 	var m: Dictionary = bag.gear[material]
 	if ai<0 or bi<0 or ai>=g.get("afx",[]).size() or bi>=m.get("afx",[]).size(): return "無法合成"

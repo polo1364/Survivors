@@ -116,8 +116,8 @@ func _draw() -> void:
 			continue
 		var tail := shot.velocity.normalized() * shot.radius
 		draw_line(shot.position - tail * 2.8, shot.position, Color(color, 0.48), shot.radius, true)
-		draw_circle(shot.position, shot.radius + 2.0, Color(0.15, 0.05, 0.2, 0.8))
-		draw_circle(shot.position, shot.radius, color)
-		draw_circle(shot.position, shot.radius * 0.45, ENEMY_SHOT_CORE)
+		draw_circle(shot.position, shot.radius + 2.0, Color(0.15, 0.05, 0.2, 0.8), true, -1.0, true)
+		draw_circle(shot.position, shot.radius, color, true, -1.0, true)
+		draw_circle(shot.position, shot.radius * 0.45, ENEMY_SHOT_CORE, true, -1.0, true)
 		var file: String = ["needle","shard","mistbolt","bloodpool","boneshard","blightshot"][stage_number-1]
 		SpriteLibrary.draw_effect(self,"battle/fx_"+file+".webp",shot.position,shot.radius*6,shot.velocity.angle())

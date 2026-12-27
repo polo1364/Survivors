@@ -42,13 +42,13 @@ func _draw() -> void:
 		draw_rect(marker, UiStyle.MOSS if chest.free_chest else UiStyle.AMBER)
 	for pickup: Pickup in main.pickups.pickups:
 		if pickup.kind == Pickup.KIND_POTION:
-			draw_circle(to_map(pickup.position), 2.5, POTION_COLOR)
+			draw_circle(to_map(pickup.position), 2.5, POTION_COLOR, true, -1.0, true)
 
 	for enemy: Enemy in main.enemies.enemies:
 		if enemy.is_boss():
 			# 頭目在小地圖上是一顆比較大的紅點。
-			draw_circle(to_map(enemy.position), 5.0, UiStyle.INK)
-			draw_circle(to_map(enemy.position), 3.5, UiStyle.HP_FILL)
+			draw_circle(to_map(enemy.position), 5.0, UiStyle.INK, true, -1.0, true)
+			draw_circle(to_map(enemy.position), 3.5, UiStyle.HP_FILL, true, -1.0, true)
 		else:
 			draw_rect(Rect2(to_map(enemy.position) - Vector2.ONE, Vector2(2.0, 2.0)), ENEMY_COLOR)
 
@@ -61,5 +61,5 @@ func _draw() -> void:
 
 	var player_pos := to_map(main.player.position)
 	draw_arc(player_pos, 7, 0, TAU, 24, PLAYER_COLOR, 1.0, true)
-	draw_circle(player_pos, 4.5, UiStyle.INK)
-	draw_circle(player_pos, 3.0, PLAYER_COLOR)
+	draw_circle(player_pos, 4.5, UiStyle.INK, true, -1.0, true)
+	draw_circle(player_pos, 3.0, PLAYER_COLOR, true, -1.0, true)

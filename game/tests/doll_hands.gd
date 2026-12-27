@@ -5,6 +5,7 @@ class Probe extends HeroMotion:
 	var wrists := []
 	var points := []
 	var grips := []
+	var strike := true
 
 	func part(c: CanvasItem, cell: int, tx: Transform2D, rect: Rect2, dark := false) -> void:
 		if cell==2: wrists.append(tx*Vector2(3,48))
@@ -15,6 +16,20 @@ class Probe extends HeroMotion:
 		var tip: Array = tips[slot]
 		points.append(tx*(rect.position+Vector2(tip[0],tip[1])*rect.size/256.0))
 		super.gear(c,slot,tx,rect)
+
+	func cast_frame(c: CanvasItem, action: String, step: int, feet: Vector2, size: float, flip: bool, tint: Color) -> void:
+		var hand: Array = cast[action][step]
+		wrists.append(Vector2(hand[0],hand[1]))
+		if shield or cast.has("pair") or cast.has("bow"): wrists.append(Vector2(hand[3],hand[4]))
+		strike = step==3
+		super.cast_frame(c,action,step,feet,size,flip,tint)
+
+	func cast_item(c: CanvasItem, art: Texture2D, tx: Transform2D, rect: Rect2, cut := 0.0) -> void:
+		grips.append(tx.origin)
+		if art!=shield:
+			var tip: Array = tips[0 if tips.has(0) else 1]
+			points.append(tx*(rect.position+Vector2(tip[0],tip[1])*rect.size/256.0))
+		super.cast_item(c,art,tx,rect,cut)
 
 	func draw_shield(c: CanvasItem, wrist: Vector2, action: String, n: int) -> void:
 		if shield: grips.append(guard_transform(wrist,action,n).origin)
@@ -45,7 +60,9 @@ func paint() -> void:
 			if p.distance_to(tip)<0.02: ok = true
 		if rig.kind=="bow":
 			ok = rig.wrists.has(rig.draw_hand) or rig.wrists.any(func(w: Vector2): return w.distance_to(rig.draw_hand)<0.02)
-		if rig.shield and rig.wrists.back().distance_to(rig.timed_attack_point(t,true))>0.02: ok = false
+		# The slash sits on the strike frame of whole-body art.
+		if rig.cast and not rig.strike: ok = true
+		if rig.shield and (not rig.cast or rig.strike) and rig.wrists.back().distance_to(rig.timed_attack_point(t,true))>0.02: ok = false
 		for point: Vector2 in rig.grips:
 			if not rig.wrists.has(point): ok = false
 		if not ok:

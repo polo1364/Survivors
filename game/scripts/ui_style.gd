@@ -303,7 +303,7 @@ static func _draw_inlay(control: Control, background: Color, radius: int, width:
 	if rect.size.y >= 46 and rect.size.x >= 150:
 		for x in [rect.position.x, rect.end.x]:
 			var center := Vector2(x, rect.get_center().y)
-			control.draw_colored_polygon(PackedVector2Array([center + Vector2.UP * 7, center + Vector2.RIGHT * 4, center + Vector2.DOWN * 7, center + Vector2.LEFT * 4]), trim)
+			smooth_polygon(control, PackedVector2Array([center + Vector2.UP * 7, center + Vector2.RIGHT * 4, center + Vector2.DOWN * 7, center + Vector2.LEFT * 4]), trim)
 
 
 ## 有墨色外框的進度條。
@@ -432,3 +432,66 @@ static func character_tabs(current: String) -> HBoxContainer:
 		item.pressed.connect(func(): row.get_tree().current_scene.open_panel(id))
 		row.add_child(item)
 	return row
+
+
+## Filled polygon with a feathered rim: plain polygons have hard stair-stepped edges.
+static func smooth_polygon(canvas: CanvasItem, points: PackedVector2Array, color: Color) -> void:
+	canvas.draw_colored_polygon(points,color)
+	if color.a<0.95 or points.size()<3: return
+	var rim := points.duplicate()
+	rim.append(points[0])
+	canvas.draw_polyline(rim,color,1,true)
+
+
+## Item cell with a coloured frame. Returns the button so callers can add badges.
+static func tile(parent: Control, at: Vector2, area: Vector2, icon: Texture2D, frame: Color, chosen: bool, action: Callable) -> Button:
+	if chosen:
+		var halo := Panel.new()
+		halo.add_theme_stylebox_override("panel",box(STICKER,13,3,INK))
+		halo.position = at-Vector2.ONE*5
+		halo.size = area+Vector2.ONE*10
+		halo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		parent.add_child(halo)
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	b.position = at
+	b.size = area
+	var fill := Color("#fffaf0").lerp(frame,0.2)
+	for state in [["normal",0.0],["hover",0.35],["pressed",-0.1]]:
+		b.add_theme_stylebox_override(state[0],box(fill.lightened(state[1]) if state[1]>=0 else fill.darkened(-state[1]),9,5,frame))
+	b.pressed.connect(action)
+	parent.add_child(b)
+	var art := TextureRect.new()
+	art.name = "Art"
+	art.texture = icon
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art.position = Vector2.ONE*8
+	art.size = Vector2.ONE*(area.x-16)
+	b.add_child(art)
+	return b
+
+
+static func badge(b: Button, text: String, right: bool, bottom: bool, tint := Color.WHITE) -> void:
+	var l := outlined(text,14,tint,5)
+	l.add_theme_font_override("font",BOLD)
+	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if right else HORIZONTAL_ALIGNMENT_LEFT
+	b.add_child(l)
+	l.position = Vector2(7,b.size.y-26 if bottom else 3.0)
+	l.size = Vector2(b.size.x-14,20)
+
+
+## Corner mark: a tick on worn gear, an arrow on gear that beats the worn piece.
+static func corner(b: Button, better: bool) -> void:
+	var mark := Panel.new()
+	mark.add_theme_stylebox_override("panel",box(Color("#2fa84f") if better else MOSS_DARK,7,2,INK))
+	mark.position = Vector2(b.size.x-23,-3)
+	mark.size = Vector2(26,24)
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mark.draw.connect(func():
+		var line := PackedVector2Array([Vector2(7,12),Vector2(13,6),Vector2(19,12)]) if better else PackedVector2Array([Vector2(7,12),Vector2(11,17),Vector2(19,7)])
+		mark.draw_polyline(line,Color.WHITE,3,true)
+		if better: mark.draw_line(Vector2(13,7),Vector2(13,18),Color.WHITE,3,true))
+	b.add_child(mark)

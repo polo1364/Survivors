@@ -79,8 +79,8 @@ class MoveMarker extends Node2D:
 	const COLOR := Color(1.0, 0.86, 0.3, 0.9)
 
 	func _draw() -> void:
-		draw_arc(Vector2.ZERO, 12.0, 0.0, TAU, 28, COLOR, 3.0)
-		draw_circle(Vector2.ZERO, 3.0, COLOR)
+		draw_arc(Vector2.ZERO, 12.0, 0.0, TAU, 28, COLOR, 3.0, true)
+		draw_circle(Vector2.ZERO, 3.0, COLOR, true, -1.0, true)
 
 
 func _ready() -> void:
@@ -343,7 +343,7 @@ func _draw() -> void:
 	var feet := 8.0 if terrain else FEET_Y
 	# 腳下的影子。
 	draw_set_transform(Vector2(0.0, feet), 0.0, Vector2(1.0, 0.45))
-	draw_circle(Vector2.ZERO, 16.0, Color(15/255.0,25/255.0,10/255.0,0.35))
+	draw_circle(Vector2.ZERO, 16.0, Color(15/255.0,25/255.0,10/255.0,0.35), true, -1.0, true)
 	if not is_dead:
 		draw_arc(Vector2.ZERO, 23, 0, TAU, 40, Color(UiStyle.STICKER, 0.94), 2.5, true)
 	draw_set_transform(Vector2.ZERO)
@@ -382,5 +382,5 @@ func _draw() -> void:
 	# 圖片不存在時畫佔位圖形。
 	var color := HURT_TINT if _hurt_left > 0.0 else BODY_COLOR
 	color.a = tint.a
-	draw_circle(Vector2.ZERO, BODY_RADIUS + 2.0, OUTLINE_COLOR)
-	draw_circle(Vector2.ZERO, BODY_RADIUS, color)
+	draw_circle(Vector2.ZERO, BODY_RADIUS + 2.0, OUTLINE_COLOR, true, -1.0, true)
+	draw_circle(Vector2.ZERO, BODY_RADIUS, color, true, -1.0, true)

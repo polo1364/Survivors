@@ -53,10 +53,10 @@ func refresh() -> void:
 	podium.position = Vector2(201,267)
 	podium.draw.connect(func():
 		podium.draw_set_transform(Vector2.ZERO,0,Vector2(1,0.18))
-		podium.draw_circle(Vector2(0,28),125,UiStyle.INK)
-		podium.draw_circle(Vector2.ZERO,122,UiStyle.STICKER)
-		podium.draw_circle(Vector2.ZERO,113,UiStyle.PAPER)
-		podium.draw_circle(Vector2.ZERO,69,Color(0,0,0,0.18)))
+		podium.draw_circle(Vector2(0,28),125,UiStyle.INK,true,-1.0,true)
+		podium.draw_circle(Vector2.ZERO,122,UiStyle.STICKER,true,-1.0,true)
+		podium.draw_circle(Vector2.ZERO,113,UiStyle.PAPER,true,-1.0,true)
+		podium.draw_circle(Vector2.ZERO,69,Color(0,0,0,0.18),true,-1.0,true))
 	board.add_child(podium)
 	art = HeroView.new()
 	art.action = ["idle","move","attack","death"][pose]
@@ -114,8 +114,13 @@ func refresh() -> void:
 		fit_name(b,Vector2(82,83))
 	panel(Rect2(404,488,691,96))
 	picture(SpriteLibrary.texture("legacy/equip_"+str(data.starter)+".webp"),Vector2(416,501),68)
-	label(Jobs.LIST[job].name,496,497,550,20)
-	label(Jobs.LIST[job].desc,496,529,583,16)
+	# Long class notes shrink and move up so they stay inside the panel.
+	var points := 16
+	var text := tr(Jobs.LIST[job].desc)
+	while points>12 and board.get_theme_font("font","Label").get_multiline_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,583,points).y>50: points -= 1
+	var tight := points<16
+	label(Jobs.LIST[job].name,496,492 if tight else 497,550,20)
+	label(Jobs.LIST[job].desc,496,518 if tight else 529,583,points)
 	warning = UiStyle.label("建立新角色會保留目前的角色存檔",16)
 	warning.position = Vector2(30,626)
 	board.add_child(warning)

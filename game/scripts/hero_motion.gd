@@ -59,6 +59,23 @@ const EYES := {
 	"thief":[[48,45],[49,45],[52,48],[46,51],[46,46],[47,55]],
 	"warlock":[[46,49],[49,47],[50,47],[43,54],[45,54],[44,56]]
 }
+# Redrawn jobs use whole-body frames. Each frame stores the far palm x/y,
+# weapon heading and near palm x/y, relative to the feet in character units.
+static var CAST: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://locales/hero_cast.json"))
+const CAST_CELL := Vector2(384,352)
+const CAST_FEET := Vector2(172,300)
+const CAST_UNIT := 565.0/224.0*0.45
+const CAST_START := {"idle":0,"move":4,"attack":12,"hurt":18,"death":19}
+# The hit lands on the first tick, so the swing comes down at once.
+const CAST_ORDER := {"idle":[0,1,2,2,1,3],"move":[0,1,2,3,4,5,6,7],"attack":[1,3,3,3,4,4,5,5],"hurt":[0],"death":[0,0,1,1,2,2,3,3]}
+const CAST_TILT := {"idle":[-9,-9,-9,-9],"move":[-8,-8,-8,-8,-8,-8,-8,-8],"attack":[-7,3,8,14,10,-5],"hurt":[-16],"death":[-22,-35,0,0]}
+# Paper charms sit between two raised fingers, books stand on an open palm.
+# The spare hand art covers the drawn fist. Values are texture pixels.
+const HAND_UNIT := 0.5891
+const SEALS := {"talisman":222,"talisman_3":222,"doom_talisman":205,"crow_talisman":176}
+const BOOKS := {"tome":210,"tome_2":211,"tome_3":210,"grimoire":220,"grimoire_2":214,"grimoire_3":219,"epoch_tome":238,"sands_tome":218}
+var hands := {}
+var cast := {}
 var phase := 0.0
 var eyes: Vector2
 var parts: Texture2D
@@ -109,7 +126,13 @@ func setup(job: int, tier: int, gender: String, bag: Inventory = null, starter :
 	var look := tier+(3 if sex=="m" else 0)
 	var mark: Array = EYES[key][look]
 	eyes = Vector2(mark[0]-38,mark[1]-38)*Vector2(128,117)/76.0
-	parts = load("res://assets/sprites/parts/%s_%s%d.png"%[key,sex,tier+1])
+	cast = CAST.get("%s_%s%d"%[key,sex,tier+1],{})
+	parts = load(("res://assets/sprites/cast/%s_%s%d.webp" if cast else "res://assets/sprites/parts/%s_%s%d.png")%[key,sex,tier+1])
+	hands.clear()
+	if cast.has("glove"):
+		for pose in ["seal","book"]:
+			var file := "res://assets/sprites/cast/hands/%s_%s.png"%[pose,cast.glove]
+			if ResourceLoader.exists(file): hands[pose] = load(file)
 	wear.clear()
 	tips.clear()
 	shield = null
@@ -231,8 +254,8 @@ func draw_arrow(c: CanvasItem, palm: Vector2) -> void:
 	var shaft := Color("#40202a")*ink
 	c.draw_line(tail,tip,shaft,5,true)
 	c.draw_line(tail,tip,Color("#ffe993")*ink,2,true)
-	c.draw_colored_polygon(PackedVector2Array([tip+Vector2(6,0),tip+Vector2(-11,-7),tip+Vector2(-8,0),tip+Vector2(-11,7)]),shaft)
-	c.draw_colored_polygon(PackedVector2Array([tip+Vector2(3,0),tip+Vector2(-8,-4),tip+Vector2(-6,2)]),Color("#b0efff")*ink)
+	UiStyle.smooth_polygon(c, PackedVector2Array([tip+Vector2(6,0),tip+Vector2(-11,-7),tip+Vector2(-8,0),tip+Vector2(-11,7)]),shaft)
+	UiStyle.smooth_polygon(c, PackedVector2Array([tip+Vector2(3,0),tip+Vector2(-8,-4),tip+Vector2(-6,2)]),Color("#b0efff")*ink)
 	for sign_y in [-1,1]:
 		c.draw_line(tail+Vector2(3,sign_y*5),tail+Vector2(16,0),Color("#d95b25")*ink,4,true)
 
@@ -267,6 +290,9 @@ func face(c: CanvasItem, head: Transform2D) -> void:
 
 
 func draw(c: CanvasItem, action: String, time: float, feet: Vector2, size: float, flip := false, tint := Color.WHITE) -> void:
+	if action=="hurt" and cast:
+		cast_frame(c,"hurt",0,feet,size,flip,tint)
+		return
 	if action=="hurt":
 		var recoil := sin(PI*clampf(time/0.2,0,1))
 		feet += Vector2(9 if flip else -9,4)*size*recoil
@@ -472,8 +498,8 @@ static func draw_handle(c: CanvasItem, key: String, tint: Color) -> void:
 	c.draw_line(shaft*start+shaft.orthogonal()*2,shaft*end+shaft.orthogonal()*2,Color("#d49051")*tint,2,true)
 	for d in [10,16,22,28]:
 		c.draw_line(shaft*d-shaft.orthogonal()*4,shaft*(d+3)+shaft.orthogonal()*4,Color("#39243b")*tint,2,true)
-	c.draw_circle(shaft*end,7,Color("#24172b")*tint)
-	c.draw_circle(shaft*end,5,Color("#edac45")*tint)
+	c.draw_circle(shaft*end,7,Color("#24172b")*tint,true,-1.0,true)
+	c.draw_circle(shaft*end,5,Color("#edac45")*tint,true,-1.0,true)
 
 
 # Palm x/y and heading, relative to the feet. The hand and the item share
@@ -523,6 +549,7 @@ func timed_attack_point(time: float, guard: bool) -> Vector2:
 
 
 func attack_point(n: int, guard := false) -> Vector2:
+	if cast: return cast_point(guard)
 	if guard and shield: return shield_wrist(n)
 	if grip.is_empty(): return Vector2(60,-84)
 	if kind=="bow":
@@ -670,6 +697,11 @@ func single_frame(c: CanvasItem, action: String, n: int, body: Transform2D, head
 
 func frame(c: CanvasItem, action: String, n: int, feet: Vector2, size: float, flip := false, tint := Color.WHITE) -> void:
 	shot = -1
+	if cast:
+		var step: int = CAST_ORDER[action][n]
+		if action=="attack" and n==0 and phase>0.6: step = 2
+		cast_frame(c,action,step,feet,size,flip,tint)
+		return
 	if action=="attack" and kind=="bow":
 		base = Transform2D(0,Vector2(-size if flip else size,size),0,feet)
 		ink = tint
@@ -745,4 +777,164 @@ func frame(c: CanvasItem, action: String, n: int, feet: Vector2, size: float, fl
 	part(c,2,left,Rect2(-20,-13,40,73))
 	draw_shield(c,left*Vector2(3,48),action,n)
 	face(c,head)
+	c.draw_set_transform(Vector2.ZERO)
+
+
+# Long hafts are held higher up so that both hands stay on them.
+func cast_grip(slot: int) -> Array:
+	var g: Array = grip[slot].duplicate()
+	g[1] = minf(g[1],cast.get("grip",{}).get(items[slot],cast.get("grip",{}).get(kind,256.0)))
+	return g
+
+
+func cast_point(guard: bool) -> Vector2:
+	var hand: Array = cast.attack[3]
+	if guard and shield: return Vector2(hand[3],hand[4])
+	if grip.is_empty(): return Vector2(hand[0],hand[1])
+	var slot := 0 if grip.has(0) else 1
+	if kind=="bow": return Vector2(hand[0]+4,hand[1]-10)
+	var hold := cast_hold("attack",3,slot)
+	return hold.tx*(hold.rect.position+Vector2(tips[slot][0],tips[slot][1])*hold.rect.size/256.0)
+
+
+# Where the held item sits and which spare hand holds it ("" keeps the fist).
+func cast_hold(action: String, step: int, slot: int) -> Dictionary:
+	var hand: Array = cast[action][step]
+	var g := cast_grip(slot)
+	var k := maxf(g[3]*1.34,0.205)
+	var turn: float = hand[2]+cast_turn(action,hand[2])-g[2]
+	var pivot := Vector2(g[0],g[1])
+	var shift := Vector2.ZERO
+	var pose := ""
+	var front := false
+	if hands.has("seal") and SEALS.has(main_key):
+		pose = "seal"
+		pivot.y = SEALS[main_key]
+		shift = Vector2(0,-23.16)
+	elif hands.has("book") and BOOKS.has(main_key) and not (action=="death" and step>1):
+		pose = "book"
+		pivot = Vector2(128,BOOKS[main_key])
+		shift = Vector2(21,1)*HAND_UNIT
+		turn = (hand[2]+90)*0.2
+	elif kind=="talisman" and items[slot]=="prayer_beads":
+		# Beads hang from the fist and sway with the swing.
+		front = true
+		pivot.y = 30
+		turn = -12.0 if action=="attack" and step in [2,3,4] else 0.0
+	elif kind=="talisman":
+		pivot.y = 150
+	return {"tx":Transform2D(deg_to_rad(turn),Vector2(hand[0],hand[1])),"rect":Rect2(shift-pivot*k,Vector2.ONE*256*k),"pose":pose,"front":front or pose!="","handle":(pivot.y-4/k)/256}
+
+
+# Archers hold the bow upright, so any other weapon is turned to point ahead.
+# Books keep their cover upright and staves stand straighter while walking.
+func cast_turn(action: String, angle: float) -> float:
+	if kind in ["tome","talisman"] and not SEALS.has(main_key) and action!="death": return (angle+90)*-0.75
+	if kind=="staff" and not cast.has("two") and action in ["idle","move"]: return (angle+90)*-0.65
+	if not cast.has("bow") or kind=="bow": return 0.0
+	return {"idle":50.0,"move":50.0,"attack":90.0}.get(action,0.0)
+
+
+func cast_arrow(c: CanvasItem, tip: Vector2) -> void:
+	var v := tip-nock
+	c.draw_set_transform_matrix(base*Transform2D(v.angle(),nock))
+	var end := Vector2(v.length(),0)
+	var dark := Color("#40202a")*ink
+	c.draw_line(Vector2.ZERO,end,dark,5,true)
+	c.draw_line(Vector2.ZERO,end,Color("#ffe993")*ink,2,true)
+	UiStyle.smooth_polygon(c, PackedVector2Array([end+Vector2(8,0),end+Vector2(-11,-7),end+Vector2(-7,0),end+Vector2(-11,7)]),dark)
+	UiStyle.smooth_polygon(c, PackedVector2Array([end+Vector2(5,0),end+Vector2(-7,-4),end+Vector2(-5,0),end+Vector2(-7,4)]),Color("#b0efff")*ink)
+	for side in [-1,1]:
+		c.draw_line(Vector2(3,side*5),Vector2(16,side),Color("#d95b25")*ink,4,true)
+
+
+# Equipment gets the same heavy outline as the redrawn body.
+func cast_item(c: CanvasItem, art: Texture2D, tx: Transform2D, rect: Rect2, cut := 0.0) -> void:
+	# cut keeps only the part below that fraction of the texture height.
+	var full := art.get_size()
+	var src := Rect2(0,cut*full.y,full.x,(1-cut)*full.y)
+	rect = Rect2(rect.position+Vector2(0,cut*rect.size.y),rect.size*Vector2(1,1-cut))
+	var edge := Color(0.08,0.03,0.05,ink.a)
+	for i in 8:
+		c.draw_set_transform_matrix(base*Transform2D(0,Vector2.from_angle(TAU*i/8)*1.6)*tx)
+		c.draw_texture_rect_region(art,rect,src,edge)
+	c.draw_set_transform_matrix(base*tx)
+	c.draw_texture_rect_region(art,rect,src,ink)
+
+
+func cast_frame(c: CanvasItem, action: String, step: int, feet: Vector2, size: float, flip: bool, tint: Color) -> void:
+	base = Transform2D(0,Vector2(-size if flip else size,size),0,feet)
+	ink = tint.darkened(step*0.1) if action=="death" else tint
+	var hand: Array = cast[action][step]
+	var palm := Vector2(hand[0],hand[1])
+	var cell: int = CAST_START[action]+step
+	var origin := Vector2(cell%6,cell/6)*CAST_CELL
+	var body := func() -> void:
+		c.draw_set_transform_matrix(base)
+		c.draw_texture_rect_region(parts,Rect2(-CAST_FEET/CAST_UNIT,CAST_CELL/CAST_UNIT),Rect2(origin,CAST_CELL),ink)
+	# The far hand is behind the head, except when it swings across the body.
+	var two := cast.has("two")
+	var over := action=="attack" and step in [1,4] or action=="death" and step>0
+	if two: over = action=="death" or action=="attack" and step>0
+	if cast.has("back"): over = false
+	var slot := 0 if grip.has(0) else 1
+	# Heroes with "pair" hold a weapon in each fist. Its value is the attack
+	# frame where the near arm crosses in front. Gloves cover the whole fist.
+	var glove: bool = cast.has("pair") and grip.has(slot) and (kind=="knuckle" or items[slot] in GLOVES)
+	if glove: over = action!="attack" or step!=int(cast.pair)
+	var hold := cast_hold(action,step,slot) if grip.has(slot) else {}
+	if hold.get("front",false): over = true
+	if over: body.call()
+	# Fingers close over the handle.
+	var fingers := func(fist: Vector2) -> void:
+		var points := PackedVector2Array()
+		var uvs := PackedVector2Array()
+		for i in 20:
+			var p := fist+Vector2.from_angle(TAU*i/20)*14.0
+			points.append(p)
+			uvs.append((origin+CAST_FEET+p*CAST_UNIT)/parts.get_size())
+		c.draw_set_transform_matrix(base)
+		c.draw_colored_polygon(points,ink,uvs,parts)
+	if grip.has(slot):
+		var tx: Transform2D = hold.tx
+		var rect: Rect2 = hold.rect
+		var k := rect.size.x/256.0
+		cast_item(c,wear[slot],tx,rect)
+		var pulled := false
+		if kind=="bow":
+			draw_hand = Vector2(hand[3],hand[4])
+			nock = draw_hand+Vector2(9,0)
+			pulled = action=="attack" and step in [1,2]
+			var ends: Array = BOW_STRING[main_key]
+			var cord := PackedVector2Array([tx*(rect.position+Vector2(ends[0][0],ends[0][1])*k),tx*(rect.position+Vector2(ends[1][0],ends[1][1])*k)])
+			if pulled: cord.insert(1,nock)
+			c.draw_set_transform_matrix(base)
+			c.draw_polyline(cord,Color("#281b30")*ink,3.0,true)
+			c.draw_polyline(cord,Color("#ffe6a0")*ink,1.2,true)
+		if not over:
+			body.call()
+			# Two-handed handles pass in front of the clothes.
+			if two: cast_item(c,wear[slot],tx,rect,hold.handle)
+		if pulled:
+			cast_arrow(c,palm+Vector2(22,-9))
+			fingers.call(draw_hand)
+		if hold.pose!="":
+			var art: Texture2D = hands[hold.pose]
+			var pivot: Vector2 = Vector2(26.7,74.7) if hold.pose=="seal" else Vector2(36,31)
+			c.draw_set_transform_matrix(base*tx)
+			c.draw_texture_rect(art,Rect2(-pivot*HAND_UNIT,art.get_size()*HAND_UNIT),false,ink)
+		elif not glove: fingers.call(palm)
+		if two: fingers.call(Vector2(hand[3],hand[4]))
+	elif not over: body.call()
+	var near := 1 if slot==0 and grip.has(1) else 0
+	if cast.has("pair") and not shield and grip.has(near) and (near==1 or kind in ["knuckle","katar"]):
+		var g := cast_grip(near)
+		var k := maxf(g[3]*1.34,0.205)
+		var palm2 := Vector2(hand[3],hand[4])
+		cast_item(c,wear[near],Transform2D(deg_to_rad(hand[5]-g[2]),palm2),Rect2(-g[0]*k,-g[1]*k,256*k,256*k))
+		if not glove: fingers.call(palm2)
+	if shield:
+		var flat := 0.5 if action=="death" and step>1 else 1.0
+		var tx := Transform2D(deg_to_rad(CAST_TILT[action][step]),Vector2(0.9,flat),0,Vector2(hand[3],hand[4]))
+		cast_item(c,shield,tx,Rect2(Vector2.ONE*(-shield_size*0.5),Vector2.ONE*shield_size))
 	c.draw_set_transform(Vector2.ZERO)

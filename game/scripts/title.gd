@@ -171,8 +171,8 @@ func _draw_selection(button: Button, index: int) -> void:
 		return
 	for x in [22.0, button.size.x - 22.0]:
 		var p := Vector2(x, button.size.y * 0.5)
-		button.draw_colored_polygon(PackedVector2Array([p + Vector2.UP * 10, p + Vector2.RIGHT * 6, p + Vector2.DOWN * 10, p + Vector2.LEFT * 6]), UiStyle.INK)
-		button.draw_circle(p, 2.5, UiStyle.STICKER)
+		UiStyle.smooth_polygon(button, PackedVector2Array([p + Vector2.UP * 10, p + Vector2.RIGHT * 6, p + Vector2.DOWN * 10, p + Vector2.LEFT * 6]), UiStyle.INK)
+		button.draw_circle(p, 2.5, UiStyle.STICKER, true, -1.0, true)
 
 
 func _margin(content: Control, horizontal: int, vertical: int) -> MarginContainer:

@@ -148,7 +148,7 @@ func _draw_links() -> void:
 			# 箭頭的尖端。
 			var direction := (to - from).normalized()
 			var side := direction.orthogonal() * 6.0
-			draw_colored_polygon(PackedVector2Array([to + direction * 3.0, to - direction * 7.0 + side, to - direction * 7.0 - side]), color)
+			UiStyle.smooth_polygon(self, PackedVector2Array([to + direction * 3.0, to - direction * 7.0 + side, to - direction * 7.0 - side]), color)
 
 
 func _draw_node(node: Dictionary, font: Font) -> void:

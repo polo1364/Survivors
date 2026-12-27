@@ -73,7 +73,7 @@ func _input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	if fingers.size()!=1 or pinch>0 or not dragged: return
-	draw_circle(start,86,Color(UiStyle.INK,0.42))
+	draw_circle(start,86,Color(UiStyle.INK,0.42),true,-1.0,true)
 	draw_arc(start,84,0,TAU,48,Color(UiStyle.PAPER,0.72),3,true)
-	draw_circle(start+axis*68,29,Color(UiStyle.MOSS,0.9))
+	draw_circle(start+axis*68,29,Color(UiStyle.MOSS,0.9),true,-1.0,true)
 	draw_arc(start+axis*68,29,0,TAU,32,UiStyle.PAPER,3,true)

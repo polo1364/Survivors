@@ -250,12 +250,12 @@ func draw_pin() -> void:
 
 
 func draw_dot() -> void:
-	dot.draw_circle(Vector2.ZERO,5,INK)
-	dot.draw_circle(Vector2.ZERO,3,Color.WHITE)
+	dot.draw_circle(Vector2.ZERO,5,INK,true,-1.0,true)
+	dot.draw_circle(Vector2.ZERO,3,Color.WHITE,true,-1.0,true)
 
 
 func draw_circle_on(at: Vector2, radius: float, color: Color) -> void:
-	canvas.draw_circle(at,radius,color)
+	canvas.draw_circle(at,radius,color,true,-1.0,true)
 
 
 func box(r: Rect2, fill := PAPER, radius := 9, stroke := 3) -> void:
@@ -341,8 +341,8 @@ func draw_route() -> void:
 	canvas.draw_line(Vector2(x-186,76),Vector2(x-186+done,76),GOLD,6)
 	for at in data.route+[data.total]:
 		var pos: float = x-186+372*at/data.total
-		canvas.draw_circle(Vector2(pos,76),12,INK)
-		canvas.draw_circle(Vector2(pos,76),10,GREEN if at<=t else RED if at==data.total else PAPER)
+		canvas.draw_circle(Vector2(pos,76),12,INK,true,-1.0,true)
+		canvas.draw_circle(Vector2(pos,76),10,GREEN if at<=t else RED if at==data.total else PAPER,true,-1.0,true)
 		text_at("!" if at==data.total else "◆",pos-10,81,20,13,Color.WHITE if at<=t or at==data.total else INK)
 
 
@@ -358,10 +358,10 @@ func draw_boss() -> void:
 
 func draw_map() -> void:
 	var center := Vector2(size.x,0)+MAP_AT
-	canvas.draw_circle(center,79,INK)
-	canvas.draw_circle(center,77,SOFT)
-	canvas.draw_circle(center,74,INK)
-	canvas.draw_circle(center,71,Color("#47753a"))
+	canvas.draw_circle(center,79,INK,true,-1.0,true)
+	canvas.draw_circle(center,77,SOFT,true,-1.0,true)
+	canvas.draw_circle(center,74,INK,true,-1.0,true)
+	canvas.draw_circle(center,71,Color("#47753a"),true,-1.0,true)
 	if ground:
 		var poly := PackedVector2Array()
 		var uv := PackedVector2Array()
@@ -431,8 +431,8 @@ func draw_slots() -> void:
 			var icon := bar_icon(entry)
 			if icon: canvas.draw_texture_rect(icon,r.grow(-3),false)
 			# 等級放在格子外角，冷卻遮罩才不會蓋住它。
-			canvas.draw_circle(at+Vector2(58,1),12,INK)
-			canvas.draw_circle(at+Vector2(58,1),10,GOLD)
+			canvas.draw_circle(at+Vector2(58,1),12,INK,true,-1.0,true)
+			canvas.draw_circle(at+Vector2(58,1),10,GOLD,true,-1.0,true)
 			text_at(str(int(entry[2])),at.x+48,at.y+6,20,14)
 		else:
 			box(r,Color("#1c3147"),9,2)
@@ -440,12 +440,12 @@ func draw_slots() -> void:
 	for i in 5:
 		if not has_item(i): continue
 		var point := Vector2(size.x/2+item_x(i),size.y-116)
-		canvas.draw_circle(point,20,GOLD if slots[count+i]==get_viewport().gui_get_hovered_control() else INK)
-		canvas.draw_circle(point,17,Color("#e9dcae"))
+		canvas.draw_circle(point,20,GOLD if slots[count+i]==get_viewport().gui_get_hovered_control() else INK,true,-1.0,true)
+		canvas.draw_circle(point,17,Color("#e9dcae"),true,-1.0,true)
 		if i<data.items.size():
 			var icon := SpriteLibrary.texture("battle/"+str(data.items[i][0]))
 			if icon: canvas.draw_texture_rect(icon,Rect2(point-Vector2.ONE*16,Vector2.ONE*32),false)
-			canvas.draw_circle(point+Vector2(13,-13),5,Color.from_string(data.items[i][3],GOLD))
+			canvas.draw_circle(point+Vector2(13,-13),5,Color.from_string(data.items[i][3],GOLD),true,-1.0,true)
 		else:
 			canvas.draw_texture_rect(star_icon(),Rect2(point-Vector2.ONE*17,Vector2.ONE*34),false)
 			if data.star[2]>0: text_at(str(int(data.star[2])),point.x+8,point.y+17,15,14,GOLD)

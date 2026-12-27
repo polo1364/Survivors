@@ -520,5 +520,5 @@ func _draw() -> void:
 			var ray := Vector2.from_angle(TAU * i / 12.0) * blast_radius
 			var start := ray * (0.25 + progress * 0.7)
 			draw_line(blast[0] + start, blast[0] + start + ray * (0.25 - progress * 0.2), Color(UiStyle.STICKER, 1.0 - progress), 3.0, true)
-		draw_circle(blast[0], blast_radius * (0.5 + 0.5 * progress), Color(1.0, 0.55, 0.2, 0.45 * (1.0 - progress)))
-		draw_arc(blast[0], blast_radius, 0.0, TAU, 40, Color(1.0, 0.85, 0.4, 1.0 - progress), 4.0)
+		draw_circle(blast[0], blast_radius * (0.5 + 0.5 * progress), Color(1.0, 0.55, 0.2, 0.45 * (1.0 - progress)), true, -1.0, true)
+		draw_arc(blast[0], blast_radius, 0.0, TAU, 40, Color(1.0, 0.85, 0.4, 1.0 - progress), 4.0, true)

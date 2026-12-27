@@ -116,24 +116,14 @@ func merchant() -> void:
 		if not LegacyIds.GEAR.has(row.item.base): continue
 		var g := LegacySave.equipment(row.item)
 		var bought: bool = stock.bought.has(i)
-		var b := button("",Rect2(26+(i%2)*312,122+(i/2)*104,304,97),select.bind(str(i)),selected==str(i))
+		var b := UiStyle.tile(board,Vector2(30+(i%4)*154,122+floori(i/4.0)*208),Vector2(146,198),LootData.icon(g),UiStyle.tier_color(g.q),selected==str(i),select.bind(str(i)))
 		UiStyle.gear_hint(b,g)
 		b.set_meta("hint_over",side)
-		var frame := UiStyle.icon_slot(76,10,UiStyle.PAPER.lerp(UiStyle.tier_color(g.q),0.35),3)
-		frame.position = Vector2(10,10)
-		b.add_child(frame)
-		UiStyle.set_icon(frame,"","",LootData.icon(g))
-		UiStyle.gear_text(b,g,LootData.title(g),Rect2(96,8,200,46),17)
-		var price := UiStyle.label("已購買" if bought else "%d G"%row.price,18,UiStyle.TEXT_SOFT if bought else UiStyle.INK if store.gold>=row.price else Color("#a01921"))
-		price.position = Vector2(96,60)
-		b.add_child(price)
-		if not bought:
-			var verdict := compare(g)
-			var note := UiStyle.label(verdict[0],15,verdict[1])
-			note.position = Vector2(176,62)
-			note.size.x = 118
-			note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-			b.add_child(note)
+		var verdict := compare(g)
+		if verdict[2]!="": b.get_node("Art").modulate = Color(1,1,1,0.5)
+		elif not bought and verdict[0].begins_with("▲"): UiStyle.corner(b,true)
+		cell_text(b,"已購買" if bought else "%d G"%row.price,138,19,UiStyle.TEXT_SOFT if bought else UiStyle.INK if store.gold>=row.price else Color("#a01921"))
+		if not bought: cell_text(b,verdict[0],165,16,verdict[1])
 		if bought: b.modulate.a = 0.5
 	# 精煉石隨時買得到，不用先切換頁面。
 	panel(Rect2(26,542,616,50),Color("#fff8e4"))
@@ -147,10 +137,7 @@ func merchant() -> void:
 	var entry: Dictionary = stock.items[index]
 	if not LegacyIds.GEAR.has(entry.item.base): return
 	var gear := LegacySave.equipment(entry.item)
-	var slot := UiStyle.icon_slot(100,12,UiStyle.PAPER.lerp(UiStyle.tier_color(gear.q),0.35),3)
-	slot.position = Vector2(674,112)
-	board.add_child(slot)
-	UiStyle.set_icon(slot,"","",LootData.icon(gear))
+	UiStyle.tile(board,Vector2(674,110),Vector2(100,100),LootData.icon(gear),UiStyle.tier_color(gear.q),false,func(): pass).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UiStyle.gear_text(board,gear,LootData.title(gear),Rect2(788,108,294,62),22)
 	label(tr(GameData.TIER_NAMES[gear.q])+" · "+tr(LootData.BASE[gear.id].slot),788,170,294,16,UiStyle.TEXT_SOFT)
 	label(tr("裝備分數")+" %d"%LootData.score(gear),788,192,294,16)
@@ -165,12 +152,26 @@ func merchant() -> void:
 		if not part.is_empty(): lines.append(part)
 	for a in gear.get("afx",[]):
 		lines.append("★ "+tr(Advancement.data.affixes[a.id].name)+" · "+told(Advancement.affix_text(a,gear.q)))
-	var height := mini(34,240/maxi(1,lines.size()))
-	for i in lines.size():
-		UiStyle.gear_text(board,gear,lines[i],Rect2(684,274+i*height,386,height),18,true)
+	# 特效說明比較長，給兩行的高度。
+	var rows: int = lines.size()+gear.get("afx",[]).size()
+	var height := mini(34,240/maxi(1,rows))
+	var y := 274
+	for text: String in lines:
+		var tall := height*(2 if text.begins_with("★") else 1)
+		UiStyle.gear_text(board,gear,text,Rect2(684,y,386,tall),18,true)
+		y += tall
 	var price := int(entry.price)
 	main_button(tr("購買裝備   %d G")%price,658,buy.bind(index,1),"已購買" if stock.bought.has(index) else "背包滿" if bag.gear.size()>=Inventory.CAP else tr("還差 %d G")%(price-store.gold) if store.gold<price else "")
 	button("整理裝備",Rect2(266,611,200,52),open_bag)
+
+
+func cell_text(cell: Button, text: String, y: float, point: int, tint: Color) -> void:
+	var l := UiStyle.label(text,point,tint)
+	l.add_theme_font_override("font",UiStyle.BOLD)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.position = Vector2(6,y)
+	cell.add_child(l)
+	l.size = Vector2(cell.size.x-12,26)
 
 
 # 現在角色身上同部位的裝備。

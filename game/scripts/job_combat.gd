@@ -139,7 +139,7 @@ func _draw() -> void:
 		if shot.from_hand and player.anim.action=="attack" and clock-shot.start<0.08:
 			at = player.attack_origin().lerp(at,(clock-shot.start)/0.08)
 		draw_line(at-shot.dir*16,at,tint,3,true)
-		draw_circle(at,3,Color.WHITE)
+		draw_circle(at,3,Color.WHITE,true,-1.0,true)
 		var rotation_offset := 1.14 if job==9 and slot==10 else 0.0
 		draw_fx(slot,at,shot.size,fmod((clock-shot.start)*3.5,1.0),shot.dir.angle()+rotation_offset)
 	for unit in allies:

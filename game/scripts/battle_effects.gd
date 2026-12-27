@@ -26,11 +26,11 @@ static var disc_texture: ImageTexture
 
 static func disc() -> ImageTexture:
 	if not disc_texture:
-		var image := Image.create(64,64,false,Image.FORMAT_RGBA8)
-		# Same pixel centres and radius, one native fill per scanline.
-		for y in 64:
-			var left := ceili(31.5-sqrt(1024.0-(y-31.5)*(y-31.5)))
-			image.fill_rect(Rect2i(left,y,64-2*left,1),Color.WHITE)
+		var image := Image.create(128,128,false,Image.FORMAT_RGBA8)
+		# Soft one pixel rim, so the edge stays smooth at any size.
+		for y in 128:
+			for x in 128: image.set_pixel(x,y,Color(1,1,1,clampf(64-Vector2(x-63.5,y-63.5).length(),0,1)))
+		image.generate_mipmaps()
 		disc_texture = ImageTexture.create_from_image(image)
 	return disc_texture
 
@@ -102,18 +102,21 @@ func _draw() -> void:
 			"ring": ring_command(op)
 			"dots":
 				var shade := tint(op[2],op[3])
-				for i in range(0,op[1].size(),3): draw_rect(Rect2(op[1][i],op[1][i+1],op[1][i+2],op[1][i+2]),shade)
+				for i in range(0,op[1].size(),3): draw_rect(Rect2(op[1][i],op[1][i+1],op[1][i+2],op[1][i+2]),shade,true,-1,true)
 			"bits": burst(self,Vector2(op[1],op[2]),WeaponFxData.BITS[int(op[5])],op[4],op[3],14)
 			"curse":
 				var stacks := int(op[3])
 				if not curse_marks.has(stacks):
-					var image := Image.create(stacks*10,14,false,Image.FORMAT_RGBA8)
-					for y in 14:
-						for x in stacks*10:
-							var d := absf(x%10-4.5)+absf(y-6.5)*0.7
-							if d<5.4: image.set_pixel(x,y,Color("#b070e0") if d<3.5 else Color("#2a1238"))
+					# Drawn four times larger with a soft rim, then scaled down.
+					var image := Image.create(stacks*40,56,false,Image.FORMAT_RGBA8)
+					for y in 56:
+						for x in stacks*40:
+							var d := absf(x%40-19.5)+absf(y-27.5)*0.7
+							var shade := Color("#b070e0").lerp(Color("#2a1238"),clampf((d-12)/4,0,1))
+							image.set_pixel(x,y,Color(shade,clampf((20-d)/3,0,1)))
+					image.generate_mipmaps()
 					curse_marks[stacks] = ImageTexture.create_from_image(image)
-				draw_texture(curse_marks[stacks],Vector2(op[1]-5*stacks,op[2]-7),Color(1,1,1,op[4]))
+				draw_texture_rect(curse_marks[stacks],Rect2(op[1]-5*stacks,op[2]-7,10*stacks,14),false,Color(1,1,1,op[4]))
 			"text":
 				var size := int(op[7])
 				var text := tr(str(op[3]))
@@ -184,7 +187,7 @@ func weapon_command(op: Array) -> void:
 		var spot := Vector2(-size*0.3-i*size*0.13,spread*(1+i*0.3))
 		if op[6]==2: spot = Vector2.from_angle(-i*0.3)*(size*0.44+spread)
 		var edge := 3.0 if i<4 else 2.0
-		draw_rect(Rect2(spot,Vector2(edge,edge)),Color(shades[0 if i<3 else 1 if i<5 else 2],alpha))
+		draw_rect(Rect2(spot,Vector2(edge,edge)),Color(shades[0 if i<3 else 1 if i<5 else 2],alpha),true,-1,true)
 	var full := size*160.0/144.0
 	draw_texture_rect_region(WEAPONS,Rect2(-full/2,-full/2,full,full),Rect2(cell%8*160,cell/8*160,160,160),Color(1,1,1,alpha))
 
@@ -197,7 +200,7 @@ static func burst(canvas: CanvasItem, pos: Vector2, shades: Array, t: float, rad
 		var roll := hash(Vector3i(int(pos.x),int(pos.y),i))
 		var dir := Vector2.from_angle(TAU*i/count+roll%100*0.01)
 		var spot := pos+dir*Vector2(1,0.8)*radius*(1-(1-t)*(1-t))*(0.6+roll/100%50*0.01)+Vector2(0,t*t*8)
-		canvas.draw_rect(Rect2(spot,Vector2(edge,edge)),shades[0 if t<0.3 else 1 if t<0.65 else 2])
+		canvas.draw_rect(Rect2(spot,Vector2(edge,edge)),shades[0 if t<0.3 else 1 if t<0.65 else 2],true,-1,true)
 
 
 # Ground field: a pixel ring at the real radius with small props standing on it.
@@ -222,7 +225,7 @@ func field_command(op: Array) -> void:
 			var spot := Vector2(cos(angle),sin(angle))
 			points.append(center+spot*(axes+Vector2.ONE*float(line[0])))
 			shades.append(base.lerp(Color.WHITE,0.3*maxf(0,1-fposmod(sweep-angle,TAU)/0.6)))
-		draw_polyline_colors(points,shades,1.5)
+		draw_polyline_colors(points,shades,1.5,true)
 	var stamp := func(cell: int, pos: Vector2, size: float, foot: bool, rise: float) -> void:
 		if rise<=0: return
 		var rect := Rect2(pos-Vector2(size/2,size*rise if foot else size/2),Vector2(size,size*rise))
@@ -250,7 +253,15 @@ func image_command(op: Array) -> void:
 		var r: Array = op[4]
 		var src := Rect2(frame%4*192,frame/4*192,192,192)
 		if op.size()>10: src = Rect2(src.position+Vector2(op[10][0],op[10][1]),Vector2(op[10][2],op[10][3]))
-		draw_texture_rect_region(sheets[slot],Rect2(r[0],r[1],r[2],r[3]),src,Color(1,1,1,op[2]))
+		var art: Texture2D = sheets[slot]
+		var shrink := src.size.x/maxf(0.001,r[2]*Vector2(op[1][0],op[1][1]).length())
+		if shrink>=2:
+			var level := mini(5,floori(log(shrink)/log(2)))
+			var whole := art.get_size()
+			art = effect_texture("skill%d_%d"%[hero.job_index,slot],art,level)
+			var fit := art.get_size()/whole
+			src = Rect2(src.position*fit,src.size*fit)
+		draw_texture_rect_region(art,Rect2(r[0],r[1],r[2],r[3]),src,Color(1,1,1,op[2]))
 		return
 	if not image_cache.has(file):
 		image_cache[file] = SpriteLibrary.texture("battle/"+file)
@@ -267,8 +278,8 @@ func image_command(op: Array) -> void:
 			for circle in clip:
 				var vertices := PackedVector2Array()
 				var uv := PackedVector2Array()
-				for j in 16:
-					var p: Vector2 = Vector2(circle[0],circle[1])+Vector2.from_angle(j*TAU/16)*circle[2]
+				for j in 40:
+					var p: Vector2 = Vector2(circle[0],circle[1])+Vector2.from_angle(j*TAU/40)*circle[2]
 					vertices.append(p)
 					uv.append((source.position+(p-rect.position)*source.size/rect.size)/tex.get_size())
 				draw_colored_polygon(vertices,Color(1,1,1,op[2]),uv,tex)
@@ -284,7 +295,7 @@ func image_command(op: Array) -> void:
 		var pad := Vector2.ONE*sigma*3
 		var mask := shadow_mask(tex,source,rect.size,sigma)
 		draw_texture_rect(mask,Rect2(rect.position-pad,rect.size+pad*2),false,tint(op[7],op[2]))
-	if offset==0 and (file.begins_with("fx_") or file.begins_with("star_") or file.begins_with("icon_")):
+	if offset==0 and (file.begins_with("fx_") or file.begins_with("star_") or file.begins_with("icon_") or file.begins_with("wpn_")):
 		var ratio := source.size.x/(rect.size.x*maxf(0.001,Vector2(op[1][0],op[1][1]).length()))
 		if ratio>=2:
 			var level := mini(5,floori(log(ratio)/log(2)))
@@ -315,7 +326,7 @@ func path_command(op: Array) -> void:
 				var segments := 36 if radii.x>50 else 18
 				for i in segments+1:
 					points.append(center+(Vector2.from_angle(path[6]+path[7]*i/segments)*radii).rotated(path[5]))
-				draw_polyline(points,color,width,false)
+				draw_polyline(points,color,width,true)
 				return
 			if absf(path[7])>=TAU-0.0001 and is_zero_approx(path[5]):
 				draw_texture_rect(disc(),Rect2(center-radii,radii*2),false,color)
@@ -349,7 +360,7 @@ func path_command(op: Array) -> void:
 			for i in count:
 				points.append(center+Vector2.from_angle(TAU*i/count)*radii)
 				points.append(center+Vector2.from_angle(TAU*(i+0.5)/count)*radii)
-			draw_multiline(points,color,width)
+			draw_multiline(points,color,width,true)
 			return
 		for i in 49:
 			points.append(center+(Vector2.from_angle(path[6]+path[7]*i/48.0)*radii).rotated(path[5]))
@@ -357,8 +368,8 @@ func path_command(op: Array) -> void:
 		for i in range(0,path.size()-1,2): points.append(Vector2(path[i],path[i+1]))
 	if width>0:
 		if dense and op[6]==0 and points.size()>=2:
-			if op[7]>0: draw_polyline(points,tint(op[8],color.a*0.36),width+5)
-			draw_polyline(points,color,width)
+			if op[7]>0: draw_polyline(points,tint(op[8],color.a*0.36),width+5,true)
+			draw_polyline(points,color,width,true)
 			return
 		var rounded: bool = op.size()>9 and op[9]
 		if op.size()>8 and op[7]>0:
@@ -368,19 +379,20 @@ func path_command(op: Array) -> void:
 			for p in points: draw_circle(p,width/2,color,true,-1,true)
 			return
 		if rounded and op[6]==0:
-			for p in points: draw_circle(p,width/2,color)
+			for p in points: draw_circle(p,width/2,color,true,-1.0,true)
 		if op[6]>0:
 			var distance := 0.0
 			for i in range(1,points.size()):
 				var length := points[i-1].distance_to(points[i])
-				if length>=op[6]*2: draw_dashed_line(points[i-1],points[i],color,width,op[6])
+				if length>=op[6]*2: draw_dashed_line(points[i-1],points[i],color,width,op[6],true,true)
 				elif int(distance/op[6])%2==0: draw_line(points[i-1],points[i],color,width,true)
 				distance += length
 		else: draw_polyline(points,color,width,true)
 	elif points.size()>=3:
 		if points[0].is_equal_approx(points[-1]): points.resize(points.size()-1)
 		if points.size()>=3 and not Geometry2D.triangulate_polygon(points).is_empty():
-			draw_colored_polygon(points,color)
+			if points.size()==4: draw_colored_polygon(points,color)
+			else: UiStyle.smooth_polygon(self,points,color)
 
 
 # Battle gradients use concentric circles or a vertical beam. Keep the gradient

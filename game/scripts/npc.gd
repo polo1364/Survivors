@@ -67,10 +67,10 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	draw_set_transform(Vector2(0.0, FEET_Y), 0.0, Vector2(1.0, 0.4))
-	draw_circle(Vector2.ZERO, 18.0, Color(0.0, 0.0, 0.0, 0.28))
+	draw_circle(Vector2.ZERO, 18.0, Color(0.0, 0.0, 0.0, 0.28), true, -1.0, true)
 	draw_set_transform(Vector2.ZERO)
 	if SpriteLibrary.draw_frame(self, anim.character, anim.action, anim.frame(), FEET_Y, SPRITE_HEIGHT, facing_left):
 		return
 	# 圖片還沒做好時的佔位圖形。
-	draw_circle(Vector2(0.0, -4.0), 18.0, BODY_COLOR.darkened(0.55))
-	draw_circle(Vector2(0.0, -4.0), 16.0, BODY_COLOR)
+	draw_circle(Vector2(0.0, -4.0), 18.0, BODY_COLOR.darkened(0.55), true, -1.0, true)
+	draw_circle(Vector2(0.0, -4.0), 16.0, BODY_COLOR, true, -1.0, true)

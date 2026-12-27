@@ -1,8 +1,8 @@
 extends "res://tests/gear_render.gd"
 ## Render every permitted primary and matching dual rank through actual nodes.
-const W := 476
-const H := 222
-const WIDE := W+W-292
+const W := 560
+const H := 300
+const WIDE := W+W-330
 const COLUMNS := 4
 const BATCH := 20
 var views: Array[HeroView] = []
@@ -83,13 +83,13 @@ func run() -> void:
 		var pos := Vector2(i%COLUMNS*W,i/COLUMNS*H)
 		var ui := HeroView.new()
 		if inspect_shields: ui.model = GuardProbe.new()
-		ui.position = pos+Vector2(143,169)
+		ui.position = pos+Vector2(143,247)
 		pane.add_child(ui)
 		ui.set_process(false)
 		views.append(ui)
 		var p := Player.new()
 		if inspect_shields: p.model = GuardProbe.new()
-		p.position = pos+Vector2(380,148-Player.FEET_Y)
+		p.position = pos+Vector2(444,226-Player.FEET_Y)
 		p.show_status = false
 		p.snapshot_control = true
 		pane.add_child(p)
@@ -183,14 +183,15 @@ func batch(job: String, rows: Array) -> void:
 				var pic := pane.get_texture().get_image()
 				for i in rows.size():
 					var pos := Vector2i(i%COLUMNS*W,i/COLUMNS*H)
-					for rect in [Rect2i(pos,Vector2i(292,H)),Rect2i(pos+Vector2i(292,0),Vector2i(W-292,H))]:
+					for rect in [Rect2i(pos,Vector2i(330,H)),Rect2i(pos+Vector2i(330,0),Vector2i(W-330,H))]:
 						if mirror and rect.position==pos: continue
 						var tile := pic.get_region(rect)
 						if action=="attack":
 							var key := [i,rect.position==pos,mirror]
 							if not attacks.has(key): attacks[key] = {}
 							var digest := hash(tile.get_data())
-							if attacks[key].has(digest): fail(str(["repeated pose",job,views[i].model.main_key,n]))
+							# Whole-body frames hold a pose for several ticks.
+							if attacks[key].has(digest) and not views[i].model.cast: fail(str(["repeated pose",job,views[i].model.main_key,n]))
 							attacks[key][digest] = true
 						var bounds := tile.get_used_rect()
 						if bounds.size.y<20 or not Rect2i(Vector2i.ONE,rect.size-Vector2i(2,2)).encloses(bounds):
@@ -207,8 +208,8 @@ func batch(job: String, rows: Array) -> void:
 						if not transforms.has(key):
 							transforms[key] = [ui.matrix(ui.guard),ui.matrix(ui.blade),ui.matrix(ui.skull)]
 						var dest := Vector2i(step%5*WIDE,step/5*H)
-						if not mirror: samples[i].blit_rect(pic,Rect2i(pos,Vector2i(292,H)),dest)
-						samples[i].blit_rect(pic,Rect2i(pos+Vector2i(292,0),Vector2i(W-292,H)),dest+Vector2i(W if mirror else 292,0))
+						if not mirror: samples[i].blit_rect(pic,Rect2i(pos,Vector2i(330,H)),dest)
+						samples[i].blit_rect(pic,Rect2i(pos+Vector2i(330,0),Vector2i(W-330,H)),dest+Vector2i(W if mirror else 330,0))
 					elif action=="attack" and mirror and samples.has(i):
 						samples[i].blit_rect(pic,Rect2i(pos,Vector2i(W,H)),Vector2i(n%4*W,n/4*H))
 			step += 1

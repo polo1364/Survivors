@@ -111,5 +111,5 @@ func _do_cast() -> int:
 func _draw() -> void:
 	# 蓄力好了的時候，在玩家頭上亮一顆小星星。
 	if charged:
-		draw_circle(Vector2(0.0, -70.0), 6.0, Color(0.1, 0.08, 0.02, 0.9))
-		draw_circle(Vector2(0.0, -70.0), 4.0, CHARGED_COLOR)
+		draw_circle(Vector2(0.0, -70.0), 6.0, Color(0.1, 0.08, 0.02, 0.9), true, -1.0, true)
+		draw_circle(Vector2(0.0, -70.0), 4.0, CHARGED_COLOR, true, -1.0, true)

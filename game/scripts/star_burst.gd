@@ -20,7 +20,7 @@ func _draw() -> void:
 	var shadow := PackedVector2Array()
 	for point in shape:
 		shadow.append(point + Vector2(3, 3))
-	draw_colored_polygon(shadow, Color(UiStyle.INK.r, UiStyle.INK.g, UiStyle.INK.b, 0.6))
-	draw_colored_polygon(shape, fill)
+	UiStyle.smooth_polygon(self, shadow, Color(UiStyle.INK.r, UiStyle.INK.g, UiStyle.INK.b, 0.6))
+	UiStyle.smooth_polygon(self, shape, fill)
 	shape.append(shape[0])
 	draw_polyline(shape, UiStyle.INK, 3.0, true)

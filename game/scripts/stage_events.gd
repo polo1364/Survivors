@@ -348,7 +348,7 @@ func draw_zone(z: Zone) -> void:
 	match z.kind:
 		"心跳":
 			draw_rect(Rect2(target-Vector2(1600,1000),Vector2(3200,2000)),Color(1,0.03,0.19,0.16 if warm else 0.46))
-			draw_circle(p,r,Color(SAFE,0.47))
+			draw_circle(p,r,Color(SAFE,0.47),true,-1.0,true)
 			draw_arc(p,r,0,TAU,72,SAFE,6,true)
 			draw_arc(p,r+9,-PI/2,-PI/2+TAU*t,80,EDGE,4,true)
 			var label := "安全區" if p.distance_to(target)<=r else "進入綠色安全區"
@@ -386,7 +386,7 @@ func draw_zone(z: Zone) -> void:
 			var a := half_angle(z.kind)
 			var fan := PackedVector2Array([p])
 			for i in 33: fan.append(p+Vector2.from_angle(direction-a+2*a*i/32)*r)
-			draw_colored_polygon(fan,fill)
+			UiStyle.smooth_polygon(self, fan,fill)
 			fan.append(p)
 			draw_polyline(fan,color,3,true)
 			draw_arc(p,r*t,direction-a,direction+a,40,EDGE,3,true)
@@ -401,13 +401,13 @@ func draw_zone(z: Zone) -> void:
 		_:
 			if z.kind in ["毒霧","酸液"]: color = Color("#b1e84b")
 			if z.kind=="晶簇": color = Color("#eb7dff")
-			draw_circle(p,r,Color(color,fill.a))
+			draw_circle(p,r,Color(color,fill.a),true,-1.0,true)
 			draw_arc(p,r,0,TAU,48,color,3,true)
 			if warm: draw_arc(p,r*t,0,TAU,40,EDGE,2,true)
 			if z.kind=="落鱗":
 				var h := r*(0.5 if warm else 0.86)
 				var plate := PackedVector2Array([p+Vector2(-h,-h*0.44),p+Vector2(0,-h),p+Vector2(h,-h*0.44),p+Vector2(h*0.7,h*0.46),p+Vector2(0,h),p+Vector2(-h*0.7,h*0.46)])
-				draw_colored_polygon(plate,Color("#ffb24690"))
+				UiStyle.smooth_polygon(self, plate,Color("#ffb24690"))
 				plate.append(plate[0])
 				draw_polyline(plate,EDGE,3,true)
 				draw_line(p+Vector2.UP*h,p+Vector2.DOWN*h,EDGE,2,true)
@@ -418,12 +418,12 @@ func draw_zone(z: Zone) -> void:
 			elif z.kind in ["毒霧","酸液"]:
 				for i in 8:
 					var spot := p+Vector2.from_angle(i*TAU/8+t)*r*0.65
-					draw_circle(spot,8+5*sin(t*12+i),Color(color,0.65))
+					draw_circle(spot,8+5*sin(t*12+i),Color(color,0.65),true,-1.0,true)
 
 
 func shard(p: Vector2, height: float, color: Color) -> void:
 	var left := p+Vector2(-height*0.23,4)
 	var top := p+Vector2(height*0.17,-height)
 	var right := p+Vector2(height*0.23,4)
-	draw_colored_polygon(PackedVector2Array([left,top,right]),color)
+	UiStyle.smooth_polygon(self, PackedVector2Array([left,top,right]),color)
 	draw_line(top,p,color.darkened(0.35),2,true)

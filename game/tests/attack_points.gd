@@ -5,7 +5,9 @@ func run() -> void:
 	var hero := Player.new()
 	var textures := {}
 	var probes := 0
+	var only := OS.get_cmdline_user_args()
 	for job in Jobs.IDS:
+		if only.size() and Advancement.cls(job) not in only: continue
 		hero.job_index = Jobs.IDS.find(job)
 		for tier in 3:
 			for pair in options(job,tier):

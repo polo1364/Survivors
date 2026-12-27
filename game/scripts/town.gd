@@ -89,10 +89,10 @@ class Compass extends Node2D:
 				draw_line(last,next,Color("#613820"),4,true)
 				var tip := (last+next)*0.5+Vector2(-side*6,25)
 				var triangle := PackedVector2Array([last,tip,next,last])
-				draw_colored_polygon(triangle,[Color("#e45433"),UiStyle.AMBER,UiStyle.MOSS][j%3])
+				UiStyle.smooth_polygon(self, triangle,[Color("#e45433"),UiStyle.AMBER,UiStyle.MOSS][j%3])
 				draw_polyline(triangle,UiStyle.INK,2,true)
 				last = next
-		draw_circle(center, 248, Color("#ffedbc38"))
+		draw_circle(center, 248, Color("#ffedbc38"), true, -1.0, true)
 		draw_arc(center, 238, 0, TAU, 128, bronze, 21, true)
 		draw_arc(center, 238, 0, TAU, 128, Color("#266764dc"), 16, true)
 		for radius in [230, 246, 208]:
@@ -102,21 +102,21 @@ class Compass extends Node2D:
 			var side := axis.orthogonal() * 7
 			var p := center + axis * 238
 			var ray := axis * (26 if i % 4 == 0 else 5)
-			draw_colored_polygon(PackedVector2Array([p + ray, p + side, p - ray, p - side]), gold)
+			UiStyle.smooth_polygon(self, PackedVector2Array([p + ray, p + side, p - ray, p - side]), gold)
 
 
 ## 旗繩末端的小銅柱。
 class Post extends Node2D:
 	func _draw() -> void:
 		draw_set_transform(Vector2.ZERO,0,Vector2(1,0.35))
-		draw_circle(Vector2.ZERO,18,Color(UiStyle.INK,0.25))
+		draw_circle(Vector2.ZERO,18,Color(UiStyle.INK,0.25),true,-1.0,true)
 		draw_set_transform(Vector2.ZERO)
 		draw_line(Vector2.ZERO,Vector2(0,-90),UiStyle.INK,11)
 		draw_line(Vector2.ZERO,Vector2(0,-90),Color("#a65422"),7)
 		for y in [0,-8,-78,-91]:
-			draw_circle(Vector2(0,y),10,UiStyle.INK)
-			draw_circle(Vector2(0,y),8,UiStyle.AMBER)
-			draw_circle(Vector2(-2,y-3),3,UiStyle.PAPER)
+			draw_circle(Vector2(0,y),10,UiStyle.INK,true,-1.0,true)
+			draw_circle(Vector2(0,y),8,UiStyle.AMBER,true,-1.0,true)
+			draw_circle(Vector2(-2,y-3),3,UiStyle.PAPER,true,-1.0,true)
 
 
 ## 脊井水晶上升的光點。
@@ -132,8 +132,8 @@ class Wisps extends Node2D:
 			var t := fmod(elapsed*0.31+i*0.618,1.0)
 			var p := Vector2(sin(i*7.4+t*2.0)*58,-68-t*124)
 			var a := sin(PI*t)
-			draw_circle(p,6*a,Color(0.12,1,0.94,0.32*a))
-			draw_circle(p,2.5*a,Color(0.93,1,1,a))
+			draw_circle(p,6*a,Color(0.12,1,0.94,0.32*a),true,-1.0,true)
+			draw_circle(p,2.5*a,Color(0.93,1,1,a),true,-1.0,true)
 
 
 ## 廣場中央的地標「脊井」。
@@ -143,12 +143,12 @@ class Monument extends Node2D:
 		if picture != null:
 			# 節點的位置是地標的底部，圖往上畫，這樣和角色的前後關係才對。
 			draw_set_transform(Vector2(0, -6), 0, Vector2(1, 0.32))
-			draw_circle(Vector2.ZERO, 100, Color(UiStyle.INK, 0.25))
+			draw_circle(Vector2.ZERO, 100, Color(UiStyle.INK, 0.25), true, -1.0, true)
 			draw_set_transform(Vector2.ZERO)
 			draw_texture_rect(picture, Rect2(-MONUMENT_SIZE / 2.0, -MONUMENT_SIZE * 0.86, MONUMENT_SIZE, MONUMENT_SIZE), false)
 			return
-		draw_circle(Vector2(0.0, -40.0), 90.0, Color(0.30, 0.34, 0.38))
-		draw_circle(Vector2(0.0, -40.0), 76.0, Color(0.45, 0.68, 0.86))
+		draw_circle(Vector2(0.0, -40.0), 90.0, Color(0.30, 0.34, 0.38), true, -1.0, true)
+		draw_circle(Vector2(0.0, -40.0), 76.0, Color(0.45, 0.68, 0.86), true, -1.0, true)
 
 ## 一件擺設。節點的位置是它的底部，圖往上畫，和角色的前後關係才會對。
 class Prop extends Node2D:
@@ -178,7 +178,7 @@ class Prop extends Node2D:
 	func _draw() -> void:
 		if picture != null:
 			draw_set_transform(Vector2(3, -3), 0, Vector2(1, 0.24))
-			draw_circle(Vector2.ZERO, shadow_width, Color(UiStyle.INK, 0.24))
+			draw_circle(Vector2.ZERO, shadow_width, Color(UiStyle.INK, 0.24), true, -1.0, true)
 			draw_set_transform(Vector2.ZERO)
 			draw_texture_rect(picture, Rect2(-draw_size.x / 2.0, -draw_size.y * bottom, draw_size.x, draw_size.y), false)
 
