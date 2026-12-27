@@ -5415,7 +5415,7 @@ function fanHit(ang, radius, id, base, knock, stun, max) {
 // 同一招兩次放出去的間隔不能比普攻的冷卻短：連發、重置冷卻、冷卻縮減都一樣，太快的話把冷卻補到間隔夠為止。
 const CAST_K = 0.15, CAST_MIN = 0.2, CAST_MAX = 1.2, CAST_HOLD = 30;
 const castable = id => id !== 'basic' && BASE_CD[id] > 0;
-const castTime = id => clamp(BASE_CD[id] * CAST_K, CAST_MIN, CAST_MAX) / (1 + Math.max(0, G.st.atkSpeed));   // 吟唱速度（攻擊速度）越高越快
+const castTime = id => clamp(BASE_CD[id] * CAST_K, CAST_MIN, CAST_MAX) / (1 + Math.max(0, G.st.atkSpeed) + itemValue('tome'));   // 吟唱速度（攻擊速度）越高越快
 function updateCasts(dt) {
   const S = G.skills;
   for (const id in S) {
@@ -14912,6 +14912,532 @@ killEnemy = function (e, byPlayer) {
   addLoot('equip', setPiece(), e);
 };
 
+// 升級卡、被動卡、道具卡的「多條效果」：依品階一次給 2～5 條，每張至少一條和攻擊有關。
+// 只有新版會用到，接在共用規則後面、battle_driver.js 前面執行；經典版照舊一張一條。
+const LINE_N = [[2, 2], [2, 3], [3, 3], [3, 4], [4, 4], [5, 5]];   // 普通、優良、精良、稀有、史詩、傳說
+const LINE_MULT = [0.4, 0.44, 0.48, 0.52, 0.58, 0.65];               // 條數變多，單條數值就要比舊制小
+const swing = () => 0.75 + 0.5 * Math.random();                      // 每一條各自抽數值：平均的 75%～125%
+const MAGIC_CLS = new Set(['mage', 'chrono', 'engineer', 'necro', 'warlock']);
+const attackStat = () => MAGIC_CLS.has(heroClass()) ? 'staff' : 'sword';
+const lineCount = tier => { const [a, b] = LINE_N[tier]; return a + Math.floor(Math.random() * (b - a + 1)); };
+const shuffled = list => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// ---- 技能卡 ----
+// cdm、boss：這一招自己的爆擊傷害、對頭目傷害。a 開頭的四種寫在輔助、強化卡上，加給它搭配的技能：流派卡加給同流派，通用卡加給所有技能。
+const EXTRA_UP = { crit: 0.05, cdm: 0.12, boss: 0.1 }, AID_UP = { aid: 0.08, acrit: 0.03, acdm: 0.08, aboss: 0.08 };
+Object.assign(UP_LABEL, { cdm: '爆擊傷害', boss: '對頭目傷害' });
+const AID_LABEL = { aid: '傷害', acrit: '爆擊率', acdm: '爆擊傷害', aboss: '對頭目傷害' };
+const mkSkillOne = mkSkill;
+mkSkill = function () { const s = mkSkillOne(); for (const k of ['cdm', 'boss', ...Object.keys(AID_UP)]) s.b[k] = 0; return s; };
+const NO_CRIT = new Set(['thornmail']);   // 荊棘甲看最大生命算傷害，不會爆擊
+const deals = id => id === 'basic' || BASE_DMG[id] != null || SKILLS[id]?.role === '主攻';
+let aidMap = {};
+const aidFor = (id, key) => id === 'basic' || !SKILLS[id] ? 0 : (aidMap[SKILL_BRANCH[id]]?.[key] || 0) + (aidMap['*']?.[key] || 0);
+const computeStatsOne = computeStats;
+computeStats = function () {
+  aidMap = {};
+  for (const id in G.skills) for (const k in AID_UP) {
+    const v = G.skills[id].b[k]; if (!v) continue;
+    const m = aidMap[SKILL_BRANCH[id] || '*'] ||= {}; m[k] = (m[k] || 0) + v;
+  }
+  const st = computeStatsOne(); st.boss = itemValue('boss');
+  return st;
+};
+const talentDmgOne = talentDmg;
+talentDmg = function (id) { return talentDmgOne(id) + aidFor(id, 'aid'); };
+const rollDamageOne = rollDamage;
+rollDamage = function (base, id, force, extra) {
+  const st = G.st, crit = st.crit, dmg = st.critDmg;
+  st.crit = crit + aidFor(id, 'acrit'); st.critDmg = Math.min(4, dmg + (G.skills[id].b.cdm || 0) + aidFor(id, 'acdm'));
+  const d = rollDamageOne(base, id, force, extra);
+  st.crit = crit; st.critDmg = dmg;
+  return d;
+};
+const talentHitMultOne = talentHitMult;
+talentHitMult = function (e, id) { return talentHitMultOne(e, id) * (e.rank ? 1 + (G.st.boss || 0) + (G.skills[id]?.b.boss || 0) + aidFor(id, 'aboss') : 1); };
+const upgradeTextOne = upgradeText;
+upgradeText = function (key, amount, id) {
+  // 每條都寫成「名稱 +數字」，卡面才能左右對齊。
+  if (key === 'targets') return `攻擊目標 +${amount}`;
+  if (key === 'pierce') return `穿透 +${amount}`;
+  if (!AID_LABEL[key]) return upgradeTextOne(key, amount, id);
+  return `${SKILL_BRANCH[id] ? SKILLS[id].school : '技能'}${AID_LABEL[key]} +${pct1(amount)}`;
+};
+function skillLine(id, key, tier) {
+  const own = SKILLS[id].ups[key], m = LINE_MULT[tier];
+  if (key === 'count') return { key, amount: (tier >= 4 ? 2 : 1) * (own > 1 ? own : 1) };
+  if (key === 'targets' && id !== 'basic') return { key, amount: Math.max(1, tier + Math.floor(Math.random() * 3)) };   // 範圍招：普通 1～2、傳說 5～7
+  if (key === 'targets' || key === 'pierce') return { key, amount: 1 };
+  const v = (own ?? (key === 'dmg' ? 0.15 : EXTRA_UP[key] ?? AID_UP[key])) * m * swing();
+  return { key, amount: key === 'shield' || key === 'def' ? Math.max(1, Math.round(v)) : Math.round(v * 1000) / 1000 };
+}
+rollUpgrade = function (id) {
+  const tier = rollTier(), n = lineCount(tier), ups = SKILLS[id].ups, b = G.skills[id].b, hurts = deals(id);
+  const attack = ups.dmg !== undefined || hurts ? 'dmg' : 'aid';
+  const usable = k => k !== attack && !((k === 'crit' || k === 'cdm') && NO_CRIT.has(id)) && !(k === 'cdr' && cdMaxed(id)) && !(k === 'crit' && G.st.crit + b.crit >= 0.6) && !(k === 'cdm' && G.st.critDmg + b.cdm >= 4);
+  // 多一發、多穿透的效果最明顯，出現機會較低，免得每張都是。
+  const pool = Object.keys(ups).filter(usable).map(k => ({ k, w: k === 'count' || k === 'pierce' ? 0.35 : 1 })), keys = [];
+  while (pool.length && keys.length < n - 1) keys.push(pickWeighted(pool).k);
+  for (const k of shuffled(Object.keys(hurts ? EXTRA_UP : AID_UP))) if (keys.length < n - 1 && !keys.includes(k) && usable(k)) keys.push(k);
+  keys.splice(Math.min(1, keys.length), 0, attack);
+  return { tier, gains: keys.map(k => skillLine(id, k, tier)) };
+};
+
+// ---- 道具卡與被動卡的附加條 ----
+// 兩者共用同一組數值名稱：道具存在 G.items[id].b，被動卡的附加條存在 G.passives[id].b。
+const BOSS_BASE = 0.08;
+const STAT_NAME = { sword: '物理傷害', staff: '魔法傷害', lens: '爆擊率', dagger: '爆擊傷害', gloves: '攻擊速度', tome: '吟唱速度', orb: '最大生命', ring: '每秒生命回復', armor: '防禦', robe: '魔法防禦', cloak: '迴避率', emblem: '護盾', fang: '吸血', coin: '掉落率', boots: '移動速度', boss: '對頭目傷害' };
+const WHOLE = new Set(['orb', 'armor', 'robe', 'emblem']);
+const statLine = (k, v) => `${STAT_NAME[k]} +${WHOLE.has(k) ? Math.round(v) : k === 'ring' ? v.toFixed(1) : pct1(v)}`;
+const statAmount = (k, m) => {
+  const v = (k === 'boss' ? BOSS_BASE : ITEMS[k].base) * m;
+  return WHOLE.has(k) ? Math.max(1, Math.round(v)) : k === 'ring' ? Math.max(0.1, Math.round(v * 10) / 10) : Math.round(v * 1000) / 1000;
+};
+const CAPPED = { lens: ['crit', 0.6], dagger: ['critDmg', 4], fang: ['lifesteal', 0.1], cloak: ['dodge', 0.4], coin: ['drop', 1.5], gloves: ['atkSpeed', 2] };
+const statOpen = k => !CAPPED[k] || G.st[CAPPED[k][0]] < CAPPED[k][1] - 1e-9;
+// 每件道具的附加條，第一條固定會有；@ 是這個職業用的傷害種類。防護類第一條就是傷害，拿了也有輸出。掉落率只有幸運幣有。
+const ITEM_WITH = {
+  sword: ['gloves', 'boss', 'lens', 'dagger', 'orb'], staff: ['tome', 'boss', 'lens', 'dagger', 'orb'], lens: ['dagger', 'boss', '@', 'gloves', 'orb'], dagger: ['lens', '@', 'boss', 'gloves', 'orb'],
+  gloves: ['@', 'lens', 'boots', 'boss', 'orb'], tome: ['@', 'lens', 'boss', 'orb', 'dagger'], orb: ['@', 'ring', 'armor', 'robe', 'boss'], ring: ['@', 'orb', 'robe', 'armor', 'boss'],
+  armor: ['@', 'orb', 'robe', 'emblem', 'boss'], robe: ['@', 'orb', 'armor', 'emblem', 'boss'], cloak: ['@', 'boots', 'lens', 'orb', 'boss'], emblem: ['@', 'armor', 'orb', 'robe', 'boss'],
+  fang: ['@', 'orb', 'dagger', 'ring', 'boss'], coin: ['boots', '@', 'lens', 'orb', 'boss'], boots: ['gloves', '@', 'cloak', 'orb', 'boss'],
+};
+const PASSIVE_WITH = {
+  sharpen: ['lens', 'boss', 'dagger', 'gloves', 'orb'], haste: ['@', 'lens', 'boots', 'boss', 'orb'], expand: ['@', 'boss', 'gloves', 'lens', 'orb'], swift: ['@', 'cloak', 'gloves', 'orb', 'boss'],
+  magnet: ['@', 'boots', 'orb', 'lens', 'boss'], tough: ['@', 'armor', 'robe', 'emblem', 'boss'], edge: ['dagger', '@', 'boss', 'gloves', 'orb'], rend: ['lens', '@', 'boss', 'gloves', 'orb'],
+  thirst: ['@', 'orb', 'gloves', 'dagger', 'boss'], iron: ['@', 'orb', 'emblem', 'ring', 'boss'], evade: ['@', 'boots', 'lens', 'orb', 'boss'],
+};
+const HEART_WITH = ['@', 'boss', 'gloves', 'orb', 'boots'];
+const MAIN_MULT = [0.85, 0.95, 1.05, 1.15, 1.3, 1.5], SIDE_MULT = [0.3, 0.32, 0.35, 0.38, 0.42, 0.5];
+function sideKeys(list, n, main) {
+  const all = list.map(k => k === '@' ? attackStat() : k).filter((k, i, a) => k !== main && a.indexOf(k) === i && statOpen(k));
+  return [all[0], ...shuffled(all.slice(1))].filter(Boolean).slice(0, n);
+}
+const itemStats = (id, it) => it.b || { [id]: ITEMS[id].base * (it.tier + 1) };   // 舊存檔的道具只有品階：照舊制換算成同樣的數值
+itemValue = function (key, tier) {
+  if (tier !== undefined) return ITEMS[key].base * (tier + 1);
+  let v = 0;
+  for (const id in G.items) v += (itemStats(id, G.items[id])[key] || 0) * itemBoost(id, key);
+  for (const id in G.passives) v += G.passives[id].b?.[key] || 0;
+  return v;
+};
+function rollItem(id) {
+  const tier = rollTier(), side = sideKeys(ITEM_WITH[id], lineCount(tier) - 1, id);
+  return { type: 'item', id, tier, gains: [{ key: id, amount: statAmount(id, id === 'coin' ? 0.75 + 0.25 * Math.random() : MAIN_MULT[tier] * swing()) }, ...side.map(key => ({ key, amount: statAmount(key, SIDE_MULT[tier] * swing()) }))] };
+}
+// 對這個職業沒有作用的道具不出現。
+const itemUseless = id => heroClass() !== 'spellblade' && id === (attackStat() === 'staff' ? 'sword' : 'staff');
+rollItems = function () {
+  const full = Object.keys(G.items).length >= ITEM_SLOTS;
+  const picks = shuffled(Object.keys(ITEMS).filter(id => (G.items[id] || !full) && !itemUseless(id))).slice(0, 3).map(rollItem);
+  while (picks.length < 3) picks.push({ type: 'heal', id: 'heal' });
+  return starChestPick(picks);
+};
+const PASSIVE_MULT = [0.35, 0.4, 0.45, 0.5, 0.6, 0.75];
+function rollPassive(c) {
+  const side = sideKeys(PASSIVE_WITH[c.id] || HEART_WITH, lineCount(c.tier) - 1);
+  c.add = Math.round(PASSIVE_MULT[c.tier] * swing() * 100) / 100;
+  c.gains = side.map(key => ({ key, amount: statAmount(key, SIDE_MULT[c.tier] * 0.8 * swing()) }));
+  return c;
+}
+const rollCardsOne = rollCards;
+rollCards = function () { const list = rollCardsOne(); for (const c of list) if (c.type === 'pup') rollPassive(c); return list; };
+const banishCardOne = banishCard;
+banishCard = function (i) { banishCardOne(i); if (cards[i]?.type === 'pup' && !cards[i].gains) rollPassive(cards[i]); };
+
+// ---- 卡面與套用 ----
+const bold = list => list.map(t => `<b>${t}</b>`).join('<br>');
+const cardViewOne = cardView;
+cardView = function (c) {
+  if (c.type === 'item') {
+    const own = G.items[c.id], T = TIERS[c.tier || 0], gains = c.gains || [{ key: c.id, amount: ITEMS[c.id].base }], lv = own ? own.tier + 1 : 0;
+    return { icon: itemIcon(c.id), glyph: ITEMS[c.id].glyph, glyphColor: ITEMS[c.id].color, name: ITEMS[c.id].name, isNew: false, role: '道具', sub: own ? `Lv ${lv} → Lv ${lv + 1}` : '新道具',
+      band: T.name, color: T.color, desc: bold(gains.map(g => statLine(g.key, g.amount))), more: '' };
+  }
+  const v = cardViewOne(c);
+  // 升級卡只留效果本身，畫面才乾淨。
+  if (c.type === 'up') { v.school = ''; v.more = ''; }
+  if (c.type === 'pup' && c.gains) {
+    const d = PASSIVES[c.id];
+    v.add = c.add;
+    v.desc = bold([d.unit(c.add), ...c.gains.map(g => statLine(g.key, g.amount))]);
+    v.more = '';
+  }
+  return v;
+};
+const applyCardOne = applyCard;
+applyCard = function (c) {
+  const add = (o, gains) => { for (const g of gains) o[g.key] = Math.round(((o[g.key] || 0) + g.amount) * 1e4) / 1e4; };
+  if (c.type === 'item') {
+    const it = G.items[c.id] || { tier: -1, b: {} };
+    it.b = { ...itemStats(c.id, it) };
+    add(it.b, c.gains || [{ key: c.id, amount: ITEMS[c.id].base }]);
+    it.tier++; it.top = Math.max(it.top || 0, c.tier || 0);
+    G.items[c.id] = it;
+  } else if (c.type === 'pup' && c.gains) add(G.passives[c.id].b ||= {}, c.gains);
+  applyCardOne(c.type === 'item' ? { type: 'done' } : c);
+};
+const passiveTipOne = passiveTip;
+passiveTip = function (id) {
+  const t = passiveTipOne(id), b = G.passives[id].b;
+  if (b) t[1] += '\n' + Object.entries(b).map(([k, v]) => statLine(k, v)).join('\n');
+  return t;
+};
+
+// 搭配：輔助卡 × 主動技能、道具 × 道具，湊齊就自動生效。只有新版會用到，接在 battle_cards.js 後面執行。
+// 技能搭配的做法：條件成立的那一步，更新前把加成放進技能自己的數值，更新完原樣放回，所以存檔與卡面看到的還是原本的數值。
+
+// ---- 每張輔助配每一招主動技能 ----
+// when：什麼時候生效；k：強度（生效時間越短越強）；own：配同流派主攻時的傷害；其餘依 list 的順序，一招拿一種，盡量不重複。
+const PULL = ['targets', 'area', 'count', 'crit', 'cdr', 'boss'], FIELD = ['area', 'dmg', 'cdr', 'crit', 'count', 'boss'];
+const PASSIVE_LISTS = [['crit', 'area', 'cdr', 'boss', 'cdm'], ['cdr', 'boss', 'crit', 'cdm', 'area'], ['cdm', 'crit', 'boss', 'cdr', 'area']];
+const COMBO_KIND = {
+  cry: { when: 'after', t: 4, k: 1.5, own: 0.4, list: PULL }, taunt: { when: 'after', t: 4, k: 1.3, own: 0.35, list: PULL }, charge: { when: 'after', t: 4, k: 1.5, own: 0.4, list: ['crit', 'area', 'dmg', 'count', 'cdm'] }, mine: { when: 'after', t: 2, k: 1.2, own: 0.3, list: ['targets', 'dmg', 'area', 'cdr', 'crit'] },
+  aegis: { when: 'shield', k: 0.7, list: ['dmg', 'area', 'boss', 'cdr', 'crit', 'cdm'] }, breath: { when: 'hp', k: 0.6, list: ['crit', 'cdr', 'dmg', 'cdm', 'area', 'boss'] },
+  daunt: { when: 'after', t: 4, k: 1, list: ['cdm', 'dmg', 'targets', 'crit', 'area', 'boss'] }, stride: { when: 'after', t: 3, k: 1.3, list: ['cdr', 'count', 'dmg', 'targets', 'area', 'crit'] },
+};
+const COMBO_BASE = { dmg: 0.2, area: 0.2, crit: 0.1, cdm: 0.3, cdr: 0.12, boss: 0.25 };
+const COMBO_TEXT = { dmg: '傷害', area: '範圍', crit: '爆擊率', cdm: '爆擊傷害', cdr: '冷卻縮減', boss: '對頭目傷害', targets: '攻擊目標', count: '數量' };
+// 卡面的搭配條放不下長名稱，用短的。
+const COMBO_SHORT = { dmg: '傷害', area: '範圍', crit: '爆擊', cdm: '爆傷', cdr: '冷卻', boss: '打頭目', targets: '目標', count: '數量' };
+const comboKind = id => COMBO_KIND[id] || (BASE_CD[id] > 10 ? { when: 'after', t: 5, k: 1.6, list: FIELD } : { when: 'always', k: 0.5, own: 0.15, list: PASSIVE_LISTS[Math.max(0, clsBranchIds().indexOf(SKILL_BRANCH[id])) % 3] });
+const comboMains = () => [...clsOrder().skills, ...clsOrder().saint].filter(id => SKILLS[id].role === '主攻');
+let comboTable = {}, comboFor = '';
+// 輔助 sup 配上 main 的效果：{ key, amount }
+function comboOf(sup, main) {
+  if (comboFor !== heroClass()) { comboFor = heroClass(); comboTable = {}; }
+  addTargetUps();
+  if (!comboTable[sup]) {
+    const kind = comboKind(sup), row = comboTable[sup] = {}, used = new Set();
+    const can = (id, key) => key === 'dmg' || key === 'boss' || (key === 'crit' || key === 'cdm' ? !NO_CRIT.has(id) : SKILLS[id].ups[key] !== undefined);
+    // 不能太多樣的技能先挑，剩下的才不會重複。
+    const mains = comboMains().filter(id => !(kind.own && SKILL_BRANCH[id] === SKILL_BRANCH[sup]));
+    const order = [...mains].sort((a, b) => kind.list.filter(k => can(a, k)).length - kind.list.filter(k => can(b, k)).length);
+    for (const id of order) {
+      const key = kind.list.find(k => can(id, k) && !used.has(k)) || kind.list.find(k => can(id, k)) || 'dmg';
+      used.add(key);
+      row[id] = { key, amount: key === 'targets' ? (kind.k >= 1 ? 3 : 2) : key === 'count' ? 1 : Math.round(COMBO_BASE[key] * kind.k * 100) / 100 };
+    }
+    for (const id of comboMains()) row[id] ||= { key: 'dmg', amount: kind.own };
+  }
+  return comboTable[sup][main];
+}
+const comboSpan = id => comboKind(id).t + (['stride'].includes(id) || BASE_CD[id] > 10 ? (G.skills[id]?.b.dur || 0) : 0);
+function comboOn(id) {
+  const P = G.P, d = comboKind(id), s = G.skills[id];
+  if (d.when === 'always') return true;
+  if (d.when === 'shield') return P.extraShield > 0;
+  if (d.when === 'hp') return P.hp >= G.st.maxHp * 0.8;
+  return s.supAt !== undefined && G.t - s.supAt < comboSpan(id);
+}
+const comboEffect = (c, name = COMBO_TEXT) => c.key === 'targets' || c.key === 'count' ? `${name[c.key]} +${c.amount}` : `${name[c.key]} ${name === COMBO_SHORT && c.key === 'cdr' ? '−' : '+'}${pct1(c.amount)}`;
+const comboWhen = id => ({ always: '隨時有效', shield: '有臨時護盾時', hp: '生命 80% 以上時' })[comboKind(id).when] || `施放後 ${secText(comboSpan(id))} 秒內`;
+// 這張卡和手上的卡能湊成的搭配：[對方, 效果, 條件看哪張輔助]
+function comboPairs(id) {
+  if (!SKILLS[id]) return [];
+  if (SKILLS[id].role === '輔助') return comboMains().filter(m => G.skills[m]).map(m => [m, comboOf(id, m), id]);
+  if (SKILLS[id].role === '主攻') return supportOrder().filter(s => G.skills[s]).map(s => [s, comboOf(s, id), s]);
+  return [];
+}
+
+// ---- 道具湊對 ----
+const ITEM_PAIR = { gloves: '@', tome: '@', lens: 'dagger', dagger: 'lens', orb: 'ring', ring: 'orb', armor: 'emblem', emblem: 'armor', robe: 'fang', fang: 'robe', cloak: 'boots', boots: 'cloak' };
+const PAIR_TEXT = {
+  gloves: '普攻每第 5 下，傷害加倍', tome: '每第 5 次施放技能，那一招傷害 +50%', lens: '爆擊後 3 秒內，傷害 +10%', orb: '生命 80% 以上時，傷害 +12%',
+  armor: '護盾被打破時，震波打擊周圍敵人', robe: '滿血時，多餘的吸血變成護盾', cloak: '迴避後 3 秒內，傷害 +15%', coin: '每撿 10 枚金幣，傷害 +1%，最多 +20%',
+};
+const pairKey = id => PAIR_TEXT[id] ? id : ITEM_PAIR[id];
+const weaponPair = id => id === 'sword' || id === 'staff';
+const itemHas = id => id === '@' ? !!(G.items.sword || G.items.staff) : !!G.items[id];
+// 一件道具的搭配：[對方, 說明, 湊齊了沒]。武器類可以配手套和咒文書兩種。
+function itemPairs(id) {
+  if (id === 'coin') return [];
+  if (weaponPair(id)) return ['gloves', 'tome'].map(k => [k, PAIR_TEXT[k], itemHas(k)]);
+  const k = ITEM_PAIR[id];
+  return [[k === '@' ? (G.items.sword ? 'sword' : G.items.staff ? 'staff' : attackStat()) : k, PAIR_TEXT[pairKey(id)], itemHas(k)]];
+}
+const paired = id => itemHas(id) && itemHas(ITEM_PAIR[id]);
+function pairMult(id) {
+  let m = 1;
+  if (id === 'basic') { if (G.basicN && G.basicN % 5 === 0 && paired('gloves')) m += 1; }
+  else if (G.skills[id]?.hot && paired('tome')) m += 0.5;
+  if (G.critAt > G.t - 3 && paired('lens')) m += 0.1;
+  if (G.dodgeAt > G.t - 3 && paired('cloak')) m += 0.15;
+  if (G.P.hp >= G.st.maxHp * 0.8 && paired('orb')) m += 0.12;
+  if (G.items.coin) m += Math.min(0.2, 0.01 * Math.floor((G.coinGot || 0) / 10));
+  return m;
+}
+RUN_FIELDS.push('coinGot', 'castN', 'basicN');
+const hitMultBeforePairs = talentHitMult;
+talentHitMult = function (e, id) { return hitMultBeforePairs(e, id) * pairMult(id); };
+const rollBeforePairs = rollDamage;
+rollDamage = function (...a) { const d = rollBeforePairs(...a); if (d.crit) G.critNow = G.t; return d; };
+const dodgeBeforePairs = afxDodge;
+afxDodge = function () { G.dodgeAt = G.t; return dodgeBeforePairs(); };
+const overhealBeforePairs = starOverheal;
+starOverheal = function (v) {
+  const P = G.P, top = G.st.maxHp * 0.15;
+  if (paired('robe') && P.extraShield < top) P.extraShield = Math.min(top, P.extraShield + v);
+  return overhealBeforePairs(v);
+};
+const hurtBeforePairs = hurtPlayer;
+hurtPlayer = function (...a) {
+  const P = G.P, had = P.shield + P.extraShield, r = hurtBeforePairs(...a);
+  if (had > 0 && P.shield + P.extraShield <= 0 && !P.dead && paired('armor')) {
+    addRing(P.x, P.y, 20, 160, 0.4, '#9fd4ff', 8); SFX.play('holy');
+    G.hitFree = true;
+    for (const e of G.enemies) if (!e.dead && Math.hypot(e.x - P.x, e.y - P.y) <= 160 + e.r) hitEnemy(e, 60, 'talent');
+    G.hitFree = false;
+  }
+  return r;
+};
+const castsBeforePairs = updateCasts;
+updateCasts = function (dt) {
+  const S = G.skills, busy = Object.keys(S).filter(id => S[id].castT !== undefined);
+  castsBeforePairs(dt);
+  for (const id of busy) if (S[id].castT === undefined && SKILLS[id].role === '主攻') { G.castN = (G.castN || 0) + 1; S[id].hot = G.castN % 5 === 0; }
+};
+
+// ---- 每一步套用 ----
+const updateBeforeCombos = update;
+function withCombos(run) {
+  const S = G.skills, kept = [], sups = supportOrder().filter(id => S[id] && comboOn(id));
+  if (sups.length) for (const m of comboMains()) if (S[m]) {
+    const b = S[m].b;
+    for (const id of sups) { const c = comboOf(id, m); kept.push([b, c.key, b[c.key]]); b[c.key] += c.amount; }
+  }
+  try { return run(); } finally { for (let i = kept.length - 1; i >= 0; i--) kept[i][0][kept[i][1]] = kept[i][2]; }
+}
+const drawBeforeCombos = battleDraw;
+battleDraw = function (P) { return withCombos(() => drawBeforeCombos(P)); };   // 畫出來的範圍要和實際打到的一樣
+update = function (dt) {
+  const S = G.skills, gold = G.gold, t0 = G.t, owned = supportOrder().filter(id => S[id]), cd = owned.map(id => S[id].cd), basicCd = S.basic.cd;
+  G.critAt = G.critNow;
+  withCombos(() => updateBeforeCombos(dt));
+  // 輔助剛放出去：冷卻從零跳回去。吟唱中是固定值，不算。
+  owned.forEach((id, i) => { const s = S[id]; if (s.castT === undefined && s.cd > 0 && (s.cd > cd[i] || cd[i] === CAST_HOLD) && (s.supAt === undefined || t0 - s.supAt > 0.3)) s.supAt = G.t; });
+  if (S.basic.cd > basicCd) G.basicN = (G.basicN || 0) + 1;
+  if (G.items.coin && G.gold > gold) G.coinGot = (G.coinGot || 0) + G.gold - gold;
+};
+
+// ---- 說明與卡面 ----
+const skillTipBeforeCombos = skillTip;
+skillTip = function (id) {
+  const t = skillTipBeforeCombos(id), list = comboPairs(id);
+  if (list.length) t[1] += '\n◆ 目前的搭配\n' + list.map(([o, c, s]) => `${SKILLS[o].name} · ${comboWhen(s)} · ${comboEffect(c)}`).join('\n');
+  return t;
+};
+// 卡面下方的搭配條：[技能圖示格（-1 用圖檔、-2 是道具）, 圖檔, 文字, 湊齊了沒]
+function cardCombos(c) {
+  if (c.type === 'item') return itemPairs(c.id).sort((a, b) => b[2] - a[2]).slice(0, 1).map(([o, , on]) => [-2, itemIcon(o), ITEMS[o].name, on]);
+  if (c.type !== 'new' && c.type !== 'up') return [];
+  return comboPairs(c.id).map(([o, e]) => [cardSlot({ id: o }), SKILLS[o].icon || '', comboEffect(e, COMBO_SHORT), true]);
+}
+const cardViewBeforeCombos = cardView;
+cardView = function (c) {
+  const v = cardViewBeforeCombos(c);
+  if (c.type === 'item' && (c.gains?.length || 1) < 4) { const on = itemPairs(c.id).find(p => p[2]); const text = c.id === 'coin' ? PAIR_TEXT.coin : on?.[1]; if (text) v.more = text; }
+  return v;
+};
+
+// 進化：第 10、20、30 級選一招主動技能換打法（每招一次）；道具升到 Lv 5 後，下次開寶箱選一種新效果。
+// 只有新版會用到，接在 battle_combos.js 後面執行。技能的進化存在 G.skills[id].evo，道具存在 G.items[id].evo。
+const EVO_LEVELS = 3, EVO_COLOR = '#8e2f4a', EVO_ITEM_LV = 5;
+const EVO_NAME = { repeat: '連發', huge: '巨大化', blast: '引爆', king: '獵王', more: '增員' };
+const EVO_REPEAT = 0.35, EVO_AREA = 0.6, EVO_TARGETS = 3, EVO_BLAST = 0.3, EVO_BLAST_R = 90, EVO_KING = 0.6;
+// 這些招放完還要持續一陣子，或同時只能有一個，立刻再放一次只會蓋掉自己。
+const EVO_ONCE = new Set(['axespin', 'starfist', 'fallhammer', 'timebeam', 'railgun', 'elemstorm', 'mgturret', 'raise', 'ghostgate', 'thornmail', 'ironhoof', 'drone', 'shade', 'curse']);
+const EVO_SUMMON = new Set(['mgturret', 'raise']);
+const EVO_COUNT = { chain: 2, skyblade: 2, windarrow: 3, skyfire: 2, skybolt: 3, shadowbury: 3, fangdance: 6, senjin: 4, timeprison: 3, bonestorm: 4 };   // 其他的一次多 1 個
+const evoLoss = id => EVO_SUMMON.has(id) || EVO_COUNT[id] ? 0.15 : 0.25;   // 從 1 個變 2 個的，單發要少一點
+// 飛劍的軌道變大，貼身的敵人反而打不到，所以不給巨大化。
+const evoReach = id => id === 'flysword' ? '' : SKILLS[id].ups.area !== undefined ? 'area' : SKILLS[id].ups.range !== undefined ? 'range' : '';
+const evoSlow = id => castable(id) && !['thornmail', 'ironhoof', 'drone', 'shade'].includes(id);   // 有冷卻可以拉長
+function evoKinds(id) {
+  const ups = SKILLS[id].ups, list = ['blast', 'king'];
+  if (castable(id) && !EVO_ONCE.has(id)) list.push('repeat');
+  if (evoReach(id)) list.push('huge');
+  if (EVO_SUMMON.has(id) || ups.count !== undefined) list.push('more');
+  return list;
+}
+const minusText = v => `−${pct1(v)}`;
+// 一種進化的說明：[效果, 代價或補充]
+function evoText(id, kind) {
+  if (kind === 'repeat') return [`${pct1(EVO_REPEAT)} 機率立刻再放一次`, `代價：每下傷害 ${minusText(0.1)}`];
+  if (kind === 'huge') return [`${upgradeText(evoReach(id), EVO_AREA, id)}${SKILLS[id].ups.targets !== undefined ? `<br>攻擊目標 +${EVO_TARGETS}` : ''}`, evoSlow(id) ? '代價：冷卻時間 +20%' : `代價：每下傷害 ${minusText(0.1)}`];
+  if (kind === 'blast') return [`打倒的敵人會爆炸，<br>傷害是這一招的 ${pct1(EVO_BLAST)}`, '爆炸不會再引發爆炸'];
+  if (kind === 'king') return [`對頭目傷害 +${pct1(EVO_KING)}`, `代價：對其他敵人傷害 ${minusText(0.1)}`];
+  if (id === 'mgturret') return ['每次架設 2 座，<br>同時最多 5 座', `代價：每下傷害 ${minusText(evoLoss(id))}`];
+  if (id === 'raise') return ['每次多召喚 1 隻，<br>數量上限 +2', `代價：每下傷害 ${minusText(evoLoss(id))}`];
+  return [`數量 +${EVO_COUNT[id] || 1}`, `代價：每下傷害 ${minusText(evoLoss(id))}`];
+}
+// 奧義改變的是同流派的主攻，打出來的傷害跟著主攻的進化走。
+const evoOwner = id => SKILLS[id]?.role === '奧義' && SKILL_BRANCH[id] ? BRANCHES[SKILL_BRANCH[id]].main : id;
+const evoOf = id => G.skills[evoOwner(id)]?.evo;
+
+// ---- 道具 ----
+const DEFEND = '以守為攻';
+// n：以守為攻時，每多少點換多少傷害
+const ITEM_EVO = {
+  sword: ['先制', '對生命 80% 以上的敵人，<br>傷害 +20%'], staff: ['終結', '對生命 35% 以下的敵人，<br>傷害 +30%'],
+  lens: ['弱點', '爆擊時有 20% 機率<br>追加一擊', '追加的那一下傷害是 50%'], dagger: ['致命', '爆擊時，對頭目的傷害<br>再 +25%'],
+  gloves: ['連打', '普攻有 25% 機率<br>追加一擊', '追加的那一下傷害是 60%'], tome: ['餘韻', '施放技能後 2 秒內，<br>傷害 +12%'],
+  fang: ['嗜血', '每 1% 吸血，<br>所有傷害 +2%'], cloak: ['影步', '每 1% 迴避率，<br>所有傷害 +0.6%'], boots: ['疾行', '移動時，所有傷害 +12%'], coin: ['投資', '撿金幣增加的傷害，<br>上限提高到 40%'],
+  orb: [DEFEND, '每 100 點最大生命，<br>所有傷害 +4%', '最多 +30%'], ring: [DEFEND, '每秒回復每 1 點，<br>所有傷害 +4%', '最多 +30%'], armor: [DEFEND, '每 10 點防禦，<br>所有傷害 +2%', '最多 +30%'],
+  robe: [DEFEND, '每 10 點魔法防禦，<br>所有傷害 +2%', '最多 +30%'], emblem: [DEFEND, '每 10 點護盾上限，<br>所有傷害 +2%', '最多 +30%'],
+};
+const ITEM_MAX = 0.4;
+const itemOwn = id => G.items[id]?.evo === 'own';
+const itemBoost = (id, key) => G.items[id]?.evo === 'max' && key !== 'coin' ? 1 + ITEM_MAX : 1;   // 掉落率不跟著變高
+// 道具目前真正給的數值（含「極致」）。
+function itemLive(id, it) { const b = { ...itemStats(id, it) }; for (const k in b) b[k] *= itemBoost(id, k); return b; }
+const itemEvoText = (id, kind) => kind === 'max' ? ['這件道具的所有效果<br>提高 40%', id === 'coin' ? '掉落率除外' : '之後升級的部分也算'] : [ITEM_EVO[id][1], ITEM_EVO[id][2] || '原本的加成照常保留'];
+const itemEvoName = (id, kind) => `${ITEMS[id].name}・${kind === 'max' ? '極致' : ITEM_EVO[id][0]}`;
+function itemEvoMult(e, id) {
+  const st = G.st, cap = v => Math.min(0.3, v);
+  let m = 0;
+  if (itemOwn('sword') && e.hp >= e.maxHp * 0.8) m += 0.2;
+  if (itemOwn('staff') && e.hp <= e.maxHp * 0.35) m += 0.3;
+  if (itemOwn('dagger') && e.rank && G.critHit) m += 0.25;
+  if (itemOwn('tome') && G.castAt > G.t - 2) m += 0.12;
+  if (itemOwn('fang')) m += st.lifesteal * 2;
+  if (itemOwn('cloak')) m += st.dodge * 0.6;
+  if (itemOwn('boots') && G.P.moving) m += 0.12;
+  if (itemOwn('coin')) m += Math.max(0, Math.min(0.4, 0.01 * Math.floor((G.coinGot || 0) / 10)) - 0.2);
+  if (itemOwn('orb')) m += cap(st.maxHp / 100 * 0.04);
+  if (itemOwn('ring')) m += cap(st.regen * 0.04);
+  if (itemOwn('armor')) m += cap(st.def / 10 * 0.02);
+  if (itemOwn('robe')) m += cap(st.mdef / 10 * 0.02);
+  if (itemOwn('emblem')) m += cap(st.shieldMax / 10 * 0.02);
+  return 1 + m;
+}
+
+// ---- 傷害與施放 ----
+const rollBeforeEvo = rollDamage;
+rollDamage = function (...a) { const d = rollBeforeEvo(...a); G.critHit = d.crit; return d; };
+const hitMultBeforeEvo = talentHitMult;
+talentHitMult = function (e, id) {
+  const kind = evoOf(id), main = evoOwner(id);
+  const m = kind === 'king' ? (e.rank ? 1 + EVO_KING : 0.9) : kind === 'repeat' || (kind === 'huge' && !evoSlow(main)) ? 0.9 : kind === 'more' ? 1 - evoLoss(main) : 1;
+  return hitMultBeforeEvo(e, id) * m * itemEvoMult(e, id);
+};
+const cooldownBeforeEvo = cooldown;
+cooldown = function (id) { return cooldownBeforeEvo(id) * (G.skills[id]?.evo === 'huge' && evoSlow(id) ? 1.2 : 1); };
+const hitBeforeEvo = hitEnemy;
+hitEnemy = function (e, base, id, force, extra) {
+  const alive = !e.dead, d = hitBeforeEvo(e, base, id, force, extra);
+  if (!d || !alive || G.evoHit) return d;
+  // 追加的這幾下不會再觸發追加。
+  const again = k => hitBeforeEvo(e, base * k, id, false, extra), free = G.hitFree;
+  G.evoHit = true;
+  try {
+    if (e.dead && evoOf(id) === 'blast') {
+      G.hitFree = true;
+      if (G.rings.length < 24) addRing(e.x, e.y - 10, 12, EVO_BLAST_R, 0.3, '#ffb45c', 6);
+      const v = Math.max(base, BASE_DMG[evoOwner(id)] || 0) * EVO_BLAST;
+      for (const o of [...G.enemies]) if (!o.dead && !o.under && Math.hypot(o.x - e.x, o.y - e.y) <= EVO_BLAST_R + o.r) hitEnemy(o, v, id, false, extra);
+    }
+    if (!e.dead && d.crit && itemOwn('lens') && Math.random() < 0.2) again(0.5);
+    if (!e.dead && id === 'basic' && itemOwn('gloves') && Math.random() < 0.25) again(0.6);
+  } finally { G.evoHit = false; G.hitFree = free; }
+  return d;
+};
+const castsBeforeEvo = updateCasts;
+updateCasts = function (dt) {
+  const S = G.skills, was = {};
+  for (const id in S) was[id] = S[id].firedAt;
+  castsBeforeEvo(dt);
+  for (const id in S) {
+    const s = S[id];
+    if (s.firedAt === undefined || s.firedAt === was[id]) continue;
+    G.castAt = G.t;
+    if (s.evo === 'more' && EVO_SUMMON.has(id)) {
+      const x = G.P.x + rand(-60, 60), y = G.P.y + rand(-40, 40);
+      if (id === 'raise') ncSummon(x, y, 'raise'); else enTurret('mg', x, y);
+    }
+    if (s.evo !== 'repeat') continue;
+    s.again = !s.again && Math.random() < EVO_REPEAT;
+    if (s.again) { s.cd = s.pcd = 0.12; s.castRdy = true; s.firedAt = undefined; }
+  }
+};
+if (typeof ncCap === 'function') { const capBeforeEvo = ncCap; ncCap = function () { return capBeforeEvo() + (G.skills.raise?.evo === 'more' ? 2 : 0); }; }
+const turretBeforeEvo = enTurret;
+enTurret = function (kind, ...a) {
+  if (kind !== 'mg' || G.skills.mgturret?.evo !== 'more') return turretBeforeEvo(kind, ...a);
+  // 規則本身最多留 3 座：先把最新的 2 座收起來再架，就變成最多 5 座，超過時一樣收掉最舊的。
+  const kept = G.enturrets.filter(t => t.kind === 'mg' && !t.gone).slice(-2);
+  G.enturrets = G.enturrets.filter(t => !kept.includes(t));
+  turretBeforeEvo(kind, ...a);
+  G.enturrets.splice(G.enturrets.length - 1, 0, ...kept);
+};
+
+// ---- 選卡 ----
+RUN_FIELDS.push('evoN');
+const promptLevel = () => G.P.level - G.pending + 1;
+// 一輪最多三張，盡量不同招、不同種。
+function evoPicks() {
+  const picks = [], all = shuffled(comboMains().filter(id => G.skills[id] && !G.skills[id].evo).flatMap(id => evoKinds(id).map(kind => ({ type: 'evo', id, kind }))));
+  while (picks.length < 3 && all.length) {
+    const seen = c => picks.filter(p => p.id === c.id).length * 2 + picks.filter(p => p.kind === c.kind).length * 3;
+    all.sort((a, b) => seen(a) - seen(b));
+    picks.push(all.shift());
+  }
+  return picks;
+}
+const rollCardsBeforeEvo = rollCards;
+rollCards = function () {
+  const lv = promptLevel(), due = n => Math.min(EVO_LEVELS, Math.floor(n / 10));
+  if (G.evoN === undefined) G.evoN = due(lv - 1);   // 打到一半的舊存檔：從下一次進化等級開始
+  const list = rollCardsBeforeEvo();
+  if (due(lv) <= G.evoN) return list;
+  const picks = evoPicks();
+  return picks.length ? [...picks, ...list].slice(0, 3) : list;
+};
+const rollItemsBeforeEvo = rollItems;
+rollItems = function () {
+  const due = shuffled(Object.keys(G.items).filter(id => G.items[id].tier + 1 >= EVO_ITEM_LV && !G.items[id].evo));
+  const list = rollItemsBeforeEvo();
+  if (!due.length) return list;
+  return [...due.map(id => ({ type: 'itemevo', id, kind: 'own' })), ...due.map(id => ({ type: 'itemevo', id, kind: 'max' }))].slice(0, 3).concat(list).slice(0, 3);
+};
+const banishBeforeEvo = banishCard;
+banishCard = function (i) { if (cards[i]?.type !== 'evo') banishBeforeEvo(i); };
+const evoName = id => SKILLS[id].name + (G.skills[id]?.evo ? '・' + EVO_NAME[G.skills[id].evo] : '');
+const cardViewBeforeEvo = cardView;
+cardView = function (c) {
+  if (c.type === 'evo') {
+    const [desc, more] = evoText(c.id, c.kind);
+    return { icon: SKILLS[c.id].icon, name: `${SKILLS[c.id].name}・${EVO_NAME[c.kind]}`, role: catOf(c.id), sub: `Lv ${G.skills[c.id].level}`, band: '進化', color: EVO_COLOR, desc, more };
+  }
+  if (c.type === 'itemevo') {
+    const [desc, more] = itemEvoText(c.id, c.kind);
+    return { icon: itemIcon(c.id), glyph: ITEMS[c.id].glyph, glyphColor: ITEMS[c.id].color, name: itemEvoName(c.id, c.kind), role: '道具', sub: `Lv ${G.items[c.id].tier + 1}`, band: '進化', color: EVO_COLOR, desc, more };
+  }
+  const own = c.type === 'item' && G.items[c.id]?.evo;
+  const v = cardViewBeforeEvo(own === 'max' ? { ...c, gains: c.gains.map(g => ({ ...g, amount: g.amount * itemBoost(c.id, g.key) })) } : c);
+  if (own) v.name = itemEvoName(c.id, own);
+  if (c.type === 'up' && G.skills[c.id]?.evo) v.name = evoName(c.id);
+  return v;
+};
+const applyCardBeforeEvo = applyCard;
+applyCard = function (c) {
+  if (c.type === 'evo') {
+    const s = G.skills[c.id];
+    s.evo = c.kind; G.evoN = (G.evoN || 0) + 1;
+    // 直接加在這一招的數值裡，畫面、說明和存檔才會一致。
+    if (c.kind === 'huge') { s.b[evoReach(c.id)] += EVO_AREA; if (SKILLS[c.id].ups.targets !== undefined) s.b.targets = (s.b.targets || 0) + EVO_TARGETS; }
+    if (c.kind === 'more' && !EVO_SUMMON.has(c.id)) s.b.count += EVO_COUNT[c.id] || 1;
+  } else if (c.type === 'itemevo') G.items[c.id].evo = c.kind;
+  if (c.type === 'evo' || c.type === 'itemevo') { addRing(G.P.x, G.P.y, 20, 200, 0.5, '#ffd23a', 8, true); return applyCardBeforeEvo({ type: 'done' }); }
+  return applyCardBeforeEvo(c);
+};
+const skillTipBeforeEvo = skillTip;
+skillTip = function (id) {
+  const t = skillTipBeforeEvo(id), kind = G.skills[id]?.evo;
+  if (kind) { t[0] = t[0].replace(SKILLS[id].name, evoName(id)); t[1] += '\n◆ 進化\n' + evoText(id, kind).map(x => x.replace(/<br>/g, '\n')).join('\n'); }
+  return t;
+};
+
 // Runs inside the rules closure. Only JSON crosses the engine boundary.
 // Only replace an obstructed or unreachable spawn. Preserve the original two-pass placement elsewhere.
 function placeChest(chest,x,y){
@@ -15114,8 +15640,8 @@ function skTipCard(o){
   return [o.title+'  Lv '+o.level,lines.filter(Boolean).join('\n')];
 }
 function journalItem(id){
-  const d=ITEMS[id],tier=itemTier(G.items[id].tier);
-  return [itemIcon(id)||d.icon||'',d.name,tier.name+'\n'+clean(d.text(itemValue(id))),tier.color];
+  const d=ITEMS[id],it=G.items[id],b=itemLive(id,it);
+  return [itemIcon(id)||d.icon||'',it.evo?itemEvoName(id,it.evo):d.name,'Lv '+(it.tier+1)+'\n'+Object.keys(b).map(k=>statLine(k,b[k])).concat(id==='coin'?['◆ 特效',PAIR_TEXT.coin]:itemPairs(id).flatMap(([o,text,on])=>['◆ '+(on?'搭配中':'還缺')+' · '+ITEMS[o].name,text])).concat(it.evo?['◆ 進化',...itemEvoText(id,it.evo).map(t=>t.replace(/<br>/g,'\n'))]:[]).join('\n'),TIERS[it.top??Math.min(it.tier,TIERS.length-1)].color];
 }
 // Sample the heavier map and damage breakdown at 5 Hz, independently of simulation speed.
 let hudTime = -1, barIds = [];
@@ -15188,7 +15714,7 @@ function advance(r){
     }
     if(r.action==='pick' && cards[r.index]){
       const selected=cardSlot(cards[r.index]);
-      SFX.play(cards[r.index].type==='ult'?'ult':'pick');
+      SFX.play(['ult','evo','itemevo'].includes(cards[r.index].type)?'ult':'pick');
       applyCard(cards[r.index]);
       // Passive mastery skills have no cast timer. Show the acquisition once.
       if(selected>=0)pulse(selected,148,true);
@@ -15264,13 +15790,14 @@ function advance(r){
     const after=count(c.id), now=helped?count(helped):0;
     if(own) Object.assign(own.b,kept); else delete G.skills[c.id];
     if(now!==was) return [SKILLS[helped].name,was,now];
-    return hurts(c.id)?['',before,after]:[];
+    // 升級卡的隻數沒變就不寫，畫面才乾淨。
+    return hurts(c.id)&&(before!==after||c.type==='new')?['',before,after]:[];
   };
   if(mode==='cards') state.choices=cards.map(c=>{
     const v=cardView(c);
     const slot=cardSlot(c);
     const icon=(c.type==='ult'||c.type==='ultup')?SKILLS[c.id]?.icon:v.icon;
-    return [clean(v.name),clean(v.sub),clean(v.desc),clean(v.more),!['up','pup','heal','star'].includes(c.type),clean(v.band),v.color||'',slot>=0?'':icon||'',!!v.isNew,clean(v.school),clean(v.role),slot,cardHits(c)];
+    return [clean(v.name),clean(v.sub),clean(v.desc),clean(v.more),!['up','pup','heal','star','evo'].includes(c.type),clean(v.band),v.color||'',slot>=0?'':icon||'',!!v.isNew,clean(v.school),clean(v.role),slot,cardHits(c),cardCombos(c)];
   });
   if(G.trial){
     state.trial=G.trial;
