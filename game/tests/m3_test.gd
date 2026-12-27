@@ -69,17 +69,6 @@ func _new_save() -> SaveStore:
 	return save
 
 
-## 一直點到點不動為止，回傳這個分支最後投入幾點。
-func _max_out(save: SaveStore, branch_id: String) -> int:
-	var progressed := true
-	while progressed:
-		progressed = false
-		for node in TalentData.NODES:
-			while save.learn_talent(JOB, branch_id, node["id"]):
-				progressed = true
-	return TalentData.branch_points(save.talent_levels(JOB), branch_id)
-
-
 # ---------------------------------------------------------------- 屬性配點
 
 func _test_attr_points() -> void:
@@ -133,28 +122,18 @@ func _test_talent_rules() -> void:
 
 	var save := _new_save()
 	_check("職業 Lv 1 有 1 點天賦點", save.talent_points(JOB) == 1 and save.talent_points_left(JOB) == 1)
-	_check("第 2 排的節點要先在這個分支投入 3 點", TalentData.blocked_reason(save.talent_levels(JOB), 1, "whirl", "support") == "這個分支要先投入 3 點", TalentData.blocked_reason(save.talent_levels(JOB), 1, "whirl", "support"))
-	_check("點第 1 排的主攻熟練", save.learn_talent(JOB, "whirl", "main") and TalentData.level(save.talent_levels(JOB), "whirl", "main") == 1 and save.talent_points_left(JOB) == 0)
-	_check("天賦點用完就不能再點", not save.learn_talent(JOB, "whirl", "main") and TalentData.blocked_reason(save.talent_levels(JOB), 0, "whirl", "main") == "天賦點不夠")
-
+	_check("第 2 排要先學上面相連的節點", save.talent_blocked(JOB, "whirl", TalentTrees.tree("whirl").nodes[1].id) != "")
+	_check("學會最上面的節點", save.learn_talent(JOB, "whirl", TalentTrees.tree("whirl").nodes[0].id) and TalentTrees.points(save.talent_levels(JOB), "whirl") == 1 and save.talent_points_left(JOB) == 0)
+	_check("天賦點用完就不能再點", not save.learn_talent(JOB, "wave", TalentTrees.tree("wave").nodes[0].id))
 	save.jobs[JOB] = {"level": 50, "exp": 0.0}
 	save.reset_talents(JOB)
-	_check("重置後天賦點全部退回；職業 Lv 50 一轉共 20 點", save.talent_points_left(JOB) == 20 and TalentData.spent(save.talent_levels(JOB)) == 0)
-	for i in 5:
-		save.learn_talent(JOB, "whirl", "spec_a")
-	_check("投入 5 點之後，還要有前置節點才能點輔助技能", TalentData.blocked_reason(save.talent_levels(JOB), 45, "whirl", "support") == "需要先把「主攻熟練」點到 1 級", TalentData.blocked_reason(save.talent_levels(JOB), 45, "whirl", "support"))
-	save.learn_talent(JOB, "whirl", "main")
-	_check("前置與門檻都達到就可以點", save.learn_talent(JOB, "whirl", "support"))
-	_check("別的分支投入的點數不算在這個分支的門檻裡", TalentData.blocked_reason(save.talent_levels(JOB), 40, "wave", "support") == "這個分支要先投入 3 點")
-	_check("節點有最高等級", save.learn_talent(JOB, "whirl", "support") and save.learn_talent(JOB, "whirl", "support") and not save.learn_talent(JOB, "whirl", "support") and TalentData.blocked_reason(save.talent_levels(JOB), 40, "whirl", "support") == "已經點滿")
-	_check("專長甲進階要先把專長甲點到 5 級", TalentData.blocked_reason({"whirl:main": 5, "whirl:spec_a": 4, "whirl:spec_b": 3, "whirl:support": 3}, 10, "whirl", "spec_a2") == "需要先把「專長甲」點到 5 級")
-	_check("投入 18 點且已學強化可選奧義", TalentData.blocked_reason({"whirl:main": 5, "whirl:spec_a": 5, "whirl:support": 3, "whirl:reach": 3, "whirl:boost": 2}, 10, "whirl", "ultimate") == "")
-
-	var whirl_points := _max_out(save, "whirl")
-	_check("一轉只有 20 點，全投一個分支會剛好用完", whirl_points == 20 and save.talent_points_left(JOB) == 0, "投入 %d，剩 %d" % [whirl_points, save.talent_points_left(JOB)])
-
+	_check("重置後天賦點全部退回；職業 Lv 50 一轉共 20 點", save.talent_points_left(JOB) == 20 and TalentTrees.spent(save.talent_levels(JOB), 0) == 0)
+	_check("還沒二轉不能點二轉的樹", save.talent_blocked(JOB, "whirl2", TalentTrees.tree("whirl2").nodes[0].id) == "轉職後才能投入")
+	save.talents[JOB] = TalentTrees.recommended(TalentTrees.recipes(JOB, 0)[0], 20)
+	_check("推薦配點剛好用完 20 點", save.talent_points_left(JOB) == 0)
+	save.save_file()
 	var reloaded := _new_save()
-	_check("天賦會存檔，重新讀檔還在", reloaded.load_file() and reloaded.talent_levels(JOB) == save.talent_levels(JOB) and typeof(reloaded.talents[JOB]["whirl:main"]) == TYPE_INT)
+	_check("天賦會存檔，重新讀檔還在", reloaded.load_file() and reloaded.talent_levels(JOB) == save.talent_levels(JOB))
 	save.free()
 	reloaded.free()
 
@@ -245,75 +224,21 @@ func _test_in_battle() -> void:
 	_check("但抽得到另外兩張主攻卡與六張被動卡", seen.has("sword_wave") and seen.has("shield_bash") and seen.size() == 8, str(seen.keys()))
 	await _end_battle(main)
 
-	# --- 有配點、點了一部分天賦 ---
+	# --- 有配點 ---
 	live.reset()
 	live.base_level = 20
-	live.jobs[JOB] = {"level": 50, "exp": 0.0}
 	for i in 10:
 		live.add_attr_point(JOB, "strength")
 	for i in 5:
 		live.add_attr_point(JOB, "constitution")
-	for i in 5:
-		live.learn_talent(JOB, "whirl", "main")
-		live.learn_talent(JOB, "whirl", "spec_a")
-	for i in 3:
-		live.learn_talent(JOB, "whirl", "spec_b")
-	live.learn_talent(JOB, "whirl", "support")
 	main = await _start_battle()
 	player = main.player
 	_check("配點加在屬性上：力量 9 + 10、體質 7 + 5", player.stats.attrs["strength"] == 19 and player.stats.attrs["constitution"] == 12)
-	_check("最大生命 = 60 + 體質 12 × 10 + 專長乙 30，開局滿血", _near(player.stats.max_hp(), 210.0) and _near(player.hp, 210.0), "%.0f／%.0f" % [player.hp, player.stats.max_hp()])
-	_check("專長甲 5 級：攻擊速度 +10%", _near(player.stats.attack_speed(), 0.15), str(player.stats.attack_speed()))
-	_check("迴旋斬傷害 = 12 × (1 + 力量 38% + 特性 10%) × (1 + 主攻熟練 20%)", _near(main.whirl.damage_per_hit(false), 12.0 * 1.48 * 1.2), str(main.whirl.damage_per_hit(false)))
-	seen = _draw_new_cards(main, 300)
-	_check("點了輔助技能：抽得到戰吼；沒點強化技能：抽不到旋風精通", seen.has("war_cry") and not seen.has("whirl_mastery"), str(seen.keys()))
-	_check("別的流派沒點天賦，仍然只有主攻卡", seen.has("sword_wave") and not seen.has("charge") and not seen.has("iron_wall"))
-	# 這一局中途改天賦不影響這一局。
-	live.learn_talent(JOB, "whirl", "boost")
-	_check("進地圖之後才點的天賦，這一局不會生效", not main.loadout.can_take("whirl_mastery"))
 	await _end_battle(main)
-
-	# --- 把旋風流點滿 ---
-	for node in TalentData.NODES: live.talents[JOB]["whirl:" + node["id"]] = node["max"]
-	main = await _start_battle()
-	player = main.player
-	var whirl: WhirlSlash = main.whirl
-	_check("主攻擴展 3 級：迴旋斬半徑 90 × 1.15", _near(whirl.radius(), 103.5), str(whirl.radius()))
-	_check("主攻疾速 3 級：迴旋斬冷卻再 × 0.88", _near(whirl.cooldown_time(), 1.5 / (1.0 + player.stats.attack_speed()) * 0.88), str(whirl.cooldown_time()))
-	_check("主攻熟練與流派精通：迴旋斬傷害 +30%", _near(whirl.damage_per_hit(false), 12.0 * (1.0 + player.stats.phys_damage()) * 1.3), str(whirl.damage_per_hit(false)))
-	main.acquire_card("whirl_mastery")
-	_check("旋風精通的半徑加成吃強化技能與流派精通：30% × 1.25", _near(whirl.radius(), 90.0 * (1.0 + 0.30 * 1.25) * 1.15), str(whirl.radius()))
-	main.acquire_card("war_cry")
-	_check("戰吼的半徑吃輔助技能與流派精通：200 × 1.25", _near(main.skills["war_cry"].radius(), 250.0), str(main.skills["war_cry"].radius()))
-	seen = _draw_new_cards(main, 100)
-	var weights := {}
-	for round_index in 200:
-		for choice: Dictionary in main.build_choices():
-			if choice.has("card"):
-				weights[choice["card"]] = choice["weight"]
-	_check("流派親和 2 級：旋風流的卡權重 1.3，其他卡 1.0", _near(weights.get("whirl_slash", 0.0), 1.3) and _near(weights.get("sword_wave", 1.0), 1.0) and _near(weights.get(CardData.BASIC, 0.0), 1.0), str(weights))
-	await _end_battle(main)
-
-	# 高階起手：連續開很多局，升級時選同一張新卡，有一部分會直接是 Lv 2。
 	remove_meta("starting_card")
-	var head_starts := 0
-	for attempt in 40:
-		main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
-		main.seed_value = 100 + attempt
-		root.add_child(main)
-		current_scene = main
-		await _frames(2)
-		main.enemies.spawning_enabled = false
-		main.add_exp(GameData.exp_to_next(1))
-		var pick: Array[Dictionary] = [main._new_card_choice("whirl_slash")]
-		main.current_choices = pick
-		main.choose(0)
-		if main.loadout.level_of("whirl_slash") == 2:
-			head_starts += 1
-			if main.loadout.mods.get("whirl_slash", {}).is_empty():
-				head_starts = -999
-		await _end_battle(main)
-	_check("高階起手 2 級：40 局裡大約四成第一次拿到的迴旋斬直接是 Lv 2，而且附了一項強化", head_starts >= 8 and head_starts <= 26, "%d 局" % head_starts)
+	# --- 點了天賦的角色走共用的戰鬥規則，天賦樹的效果在 tools/test_nodes.js 檢查 ---
+	live.learn_talent(JOB, "whirl", TalentTrees.tree("whirl").nodes[0].id)
+	_check("點了天賦就用共用的戰鬥規則", Advancement.active(live))
 	live.reset()
 
 
@@ -359,72 +284,19 @@ func _test_panels() -> void:
 	await _press_key(KEY_T)
 	var talent_panel: TalentPanel = town._panels["talent"]
 	_check("按 T 打開天賦畫面", town.panel_open == "talent" and talent_panel.visible)
-	_check("三個分支各一棵天賦樹", talent_panel._trees.size() == 3 and talent_panel._branch_labels.size() == 3)
-	var tree: TalentTree = talent_panel._trees["whirl"]
-	var overlapping := false
-	var inside := true
-	for first in TalentData.NODES:
-		if not Rect2(Vector2.ZERO, tree.custom_minimum_size).encloses(tree.node_rect(first)):
-			inside = false
-		if tree.node_at(tree.node_rect(first).get_center()) != first["id"]:
-			inside = false
-		for second in TalentData.NODES:
-			if first != second and tree.node_rect(first).grow(4.0).intersects(tree.node_rect(second)):
-				overlapping = true
-	_check("13 個節點都排在樹的範圍內、互不重疊，點得到自己", inside and not overlapping)
-	var straight := true
-	for node in TalentData.NODES:
-		for required: String in node.get("req", {}):
-			var source := TalentData.node_def(required)
-			if source["row"] >= node["row"] or absi(source["col"] - node["col"]) > 1:
-				straight = false
-	_check("前置節點都在上面、同一欄或隔壁欄，連線不會繞遠路", straight)
-	var icons_ready := true
-	for branch: Dictionary in TalentData.branches(JOB):
-		for node in TalentData.NODES:
-			if TalentData.node_icon(branch, node["id"]) == "":
-				icons_ready = false
-	_check("每個節點都有指定圖示", icons_ready)
-	_check("還沒投入時：第 1 排可以點，其他排還不能點，奧義還不能點", tree.node_state(TalentData.node_def("main")) == "open" and tree.node_state(TalentData.node_def("support")) == "blocked" and tree.node_state(TalentData.node_def("ultimate")) == "blocked")
-	_check("畫面寫出剩餘的天賦點", talent_panel._points.text == "天賦點　剩 12　／　共 12", talent_panel._points.text)
-	(talent_panel._trees["whirl"] as TalentTree).node_clicked.emit("main")
-	_check("點一下節點就投入 1 點", TalentData.level(live.talent_levels(JOB), "whirl", "main") == 1 and talent_panel.node_label("whirl", "main") == "1/5" and talent_panel._points.text.contains("剩 11") and tree.node_state(TalentData.node_def("main")) == "learned", talent_panel.node_label("whirl", "main"))
-	_check("分支的標題寫出已投入的點數與上限", (talent_panel._branch_labels["whirl"] as Label).text == "1 / 41", (talent_panel._branch_labels["whirl"] as Label).text)
-	(talent_panel._trees["whirl"] as TalentTree).node_clicked.emit("boost")
-	_check("條件不符的節點點了沒有反應，說明欄寫出原因", TalentData.level(live.talent_levels(JOB), "whirl", "boost") == 0 and talent_panel._detail.text.contains("這個分支要先投入 9 點"), talent_panel._detail.text.replace("\n", "／"))
-	(talent_panel._trees["wave"] as TalentTree).node_hovered.emit("support")
-	_check("滑鼠移到節點上顯示說明與對應的卡", talent_panel._detail.text.contains("劍氣流・輔助技能") and talent_panel._detail.text.contains("蓄力"), talent_panel._detail.text.replace("\n", "／"))
-	(talent_panel._trees["wall"] as TalentTree).node_hovered.emit("ultimate")
-	_check("奧義節點顯示二轉條件", talent_panel._detail.text.contains("二轉"))
-	for i in 4:
-		(talent_panel._trees["whirl"] as TalentTree).node_clicked.emit("main")
-	for i in 5:
-		(talent_panel._trees["whirl"] as TalentTree).node_clicked.emit("spec_a")
-	(talent_panel._trees["whirl"] as TalentTree).node_clicked.emit("support")
-	_check("點滿的節點與投入過的節點狀態不同", tree.node_state(TalentData.node_def("main")) == "maxed" and tree.node_state(TalentData.node_def("support")) == "learned")
-	# 真的把一個滑鼠左鍵事件交給樹：點在「專長」節點上。
+	var board: TalentBoard = talent_panel._board
+	_check("三個流派各一棵天賦樹", TalentTrees.ids(JOB, 0).size() == 3 and board.save == live)
+	var first: Dictionary = TalentTrees.tree("whirl").nodes[0]
+	_check("20 個節點都點得到自己（二選一共用一格）", TalentTrees.tree("whirl").nodes.all(func(n): return board.node_at("whirl", TalentBoard.at(n)) != ""))
+	_check("點節點之間的空白處沒有反應", board.node_at("whirl", Vector2(2, 2)) == "")
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
-	click.position = tree.node_rect(TalentData.node_def("spec_b")).get_center()
-	var spec_before := TalentData.level(live.talent_levels(JOB), "whirl", "spec_b")
-	tree._gui_input(click)
-	_check("只按下還沒放開時不會投入", TalentData.level(live.talent_levels(JOB), "whirl", "spec_b") == spec_before)
-	click.pressed = false
-	tree._gui_input(click)
-	_check("滑鼠左鍵點在節點上會投入 1 點", TalentData.level(live.talent_levels(JOB), "whirl", "spec_b") == spec_before + 1)
-	var empty_click := InputEventMouseButton.new()
-	empty_click.button_index = MOUSE_BUTTON_LEFT
-	empty_click.pressed = true
-	empty_click.position = Vector2(2, 2)
-	var spent_before := TalentData.spent(live.talent_levels(JOB))
-	tree._gui_input(empty_click)
-	empty_click.pressed = false
-	tree._gui_input(empty_click)
-	_check("點在節點之間的空白處沒有反應", TalentData.spent(live.talent_levels(JOB)) == spent_before)
-	live.talents[JOB].erase("whirl:spec_b")
-	talent_panel.refresh()
-	_check("投入夠了之後可以點輔助技能，解鎖戰吼", TalentData.card_unlocked(JOB, live.talent_levels(JOB), "war_cry") and live.talent_points_left(JOB) == 1)
+	click.position = TalentBoard.at(first)
+	board._input_tree(click, Control.new(), "whirl")
+	_check("點一下只看說明，不會投入", live.talent_points_left(JOB) == 12)
+	board._input_tree(click, Control.new(), "whirl")
+	_check("再點一下就學會", live.talent_points_left(JOB) == 11 and TalentTrees.has(live.talent_levels(JOB), "whirl", first.id))
 	await _maybe_screenshot("2_talent_panel")
 	await _press_key(KEY_SPACE)
 	_check("天賦畫面開著時按空白鍵不會出發或說話", not town.dialog_open and town.panel_open == "talent")
@@ -432,7 +304,7 @@ func _test_panels() -> void:
 	_check("再按 T 關閉", town.panel_open == "" and not talent_panel.visible)
 	await _press_key(KEY_T)
 	talent_panel.reset()
-	_check("重置天賦：天賦點全部退回", live.talent_points_left(JOB) == 12 and talent_panel.node_label("whirl", "main") == "0/5")
+	_check("重置天賦：天賦點全部退回", live.talent_points_left(JOB) == 12 and live.talent_levels(JOB).is_empty())
 	await _press_key(KEY_ESCAPE)
 	_check("按 Esc 也能關閉天賦畫面", town.panel_open == "")
 	await process_frame

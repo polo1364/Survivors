@@ -60,7 +60,7 @@ func run() -> void:
 		town._panels.jobs.chosen.emit(i)
 		check(town.player.job_index==i and store.selected_job==Jobs.IDS[i],"城鎮選角")
 		town.open_panel("talent")
-		check(town._panels.talent._trees.size()==3,"天賦")
+		check(town._panels.talent._board.job==Jobs.IDS[i] and TalentTrees.ids(Jobs.IDS[i],0).size()==3,"天賦")
 		town.close_panel()
 		town.open_panel("character")
 		town.close_panel()

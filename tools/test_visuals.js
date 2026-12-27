@@ -44,7 +44,7 @@ for(const [i,cls] of Object.keys(catalog.jobs).entries()){
   for(let n=0;n<(stream===null?105:630);n++){
     const s=step({dt:stream===null ? 0.1 : 1/60,x:Math.sin(n/14),y:Math.cos(n/14)});
     if(s.mode==='cards')step({action:'pick',index:0});
-    const draw=s.visuals.ground.concat(s.visuals.hero,s.visuals.above);
+    const draw=s.visuals.ground.concat(s.visuals.hero,s.visuals.above,s.visuals.front);
     for(const op of draw){
       ops.add(op[0]);
       if(op[0]==='image')sprites.add(require('./test_texture')(cls,op));

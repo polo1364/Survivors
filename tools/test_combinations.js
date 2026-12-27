@@ -92,7 +92,7 @@ for(const [i,cls] of Object.keys(catalog.jobs).entries()){
           if(cells.has(key))overlaps++;
           cells.add(key);
         }
-        for(const layer of [s.visuals.ground,s.visuals.hero,s.visuals.above]){
+        for(const layer of [s.visuals.ground,s.visuals.hero,s.visuals.above,s.visuals.front]){
           for(const op of layer){
             if(op[0]==='image')textures.add(require('./test_texture')(cls,op));
             if(['cell','weapon','ring','dots','field'].includes(op[0]))

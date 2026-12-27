@@ -16,6 +16,7 @@ var hits := Node2D.new()
 var pet := Sprite2D.new()
 var under := BattleEffects.new()
 var above := BattleEffects.new()
+var front := BattleEffects.new()
 var flash := ColorRect.new()
 var state := {}
 var mobs: Array[Enemy] = []
@@ -75,7 +76,7 @@ func _ready() -> void:
 		sheets[slot] = SkillFx.sheet(job,slot)
 		skill_icons[slot] = SpriteLibrary.texture("fx:%d:%d"%[job,slot])
 		hues[slot] = Color(SkillFx.info(job,slot).color)
-	for surface in [under,aura,above]:
+	for surface in [under,aura,above,front]:
 		surface.sheets = sheets
 	player.snapshot_control = true
 	player.show_status = false
@@ -105,7 +106,8 @@ func _ready() -> void:
 	aura.font = banner.get_theme_font("font")
 	under.z_index = -4
 	above.z_index = 4
-	for surface in [under,above]:
+	front.z_index = 7   # 轉到角色前面的盾板
+	for surface in [under,above,front]:
 		surface.hero = player
 		surface.font = banner.get_theme_font("font")
 		add_child(surface)
@@ -528,6 +530,7 @@ func draw_state(dt: float) -> void:
 	aura.modulate.a = 0.72 if dense else 1.0
 	under.present(state.visuals.ground)
 	above.present(state.visuals.above)
+	front.present(state.visuals.get("front",[]))
 	flash.color = Color(1,0.97,0.86,clampf(state.visuals.flash,0,0.14))
 	var shake: float = state.visuals.shake
 	player.get_node("Camera2D").offset = Vector2(randf_range(-shake,shake),randf_range(-shake,shake)) if shake>0 else Vector2.ZERO

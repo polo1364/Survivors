@@ -465,5 +465,9 @@ function drawLayers(P,layers,moves){
   ctx.layers=layers;
   drawWithWeapons(()=>drawCombatEffects(P));
   drawMobs(P);
-  return {ground:fields.concat(floor,ground),hero,above:moves.concat(groupDamage(ctx.output)),flash:G.flash,shake:G.shake};
+  const above=groupDamage(ctx.output);
+  ctx=new BattleCanvas();
+  ctx.layers=layers;
+  drawWard(P,true);
+  return {ground:fields.concat(floor,ground),hero,above:moves.concat(above),front:ctx.output,flash:G.flash,shake:G.shake};
 }

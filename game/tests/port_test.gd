@@ -46,7 +46,7 @@ func run() -> void:
 	check(bag.active=="heart_blight" and bag.pet_factor(bag.active)==6,"pet evolution")
 	check(save.cleared_stages.size()==6 and save.gold==740 and save.total_kills==400,"stats")
 	check(save.selected_job=="sword_saint" and save.job_level("sword_saint")==13,"class")
-	check(save.allocated("sword_saint","luck")==5 and save.talent_levels("sword_saint").get("sword_saint_0:main")==5,"points")
+	check(save.allocated("sword_saint","luck")==5 and save.talent_levels("sword_saint").is_empty() and save.talent_points_left("sword_saint")==13 and save.talent_refund.has("sword_saint"),"points")
 	check(bag.worn.get("sword_saint",{}).get("武器")=="1","equipped")
 	for g in bag.gear.values():
 		check(LootData.icon(g)!=null,g.legacy_base)

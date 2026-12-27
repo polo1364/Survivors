@@ -49,7 +49,7 @@ function bundle(){
     section("function drawTelegraphs()", "let bannerText").replaceAll("rgba(150,190,70,${0.1","rgba(${poolWarn(p)},${0.1").replace("ctx.strokeStyle = 'rgba(150,190,70,.9)'","ctx.strokeStyle = `rgba(${poolWarn(p)},.9)`")
       .replaceAll("rgba(255,190,60,","rgba(64,160,248,").replaceAll("rgba(255,250,220,","rgba(236,252,255,") // the links between bone pillars burn blue
       .replace("`rgba(90,190,235,${0.4 + 0.5 * k})`","`rgba(${m.pulse.col?'236,56,72':'90,190,235'},${0.4 + 0.5 * k})`").replace("rgba(255,235,220,${0.5","rgba(255,90,80,${0.5"),
-    "function drawHeroEffects(P){"+section("const wim = img('fx_will.webp')","// 某種寵物的蛋").replace("drawCasts(P);","drawCasts({...P,y:P.y-30});"),
+    "function drawHeroEffects(P){"+section("const wim = img('fx_will.webp')","// 某種寵物的蛋").replace("drawCasts(P);","drawCasts({...P,y:P.y-30});").replace(/const wim = [\s\S]*?(?=\n  if \(P\.charged\))/,"drawWard(P,false);"),
     "function drawCombatEffects(P){"+section("for (const f of G.fx) drawFx(f);","if (G.flash > 0) { ctx.setTransform")
       .replace("for (const f of G.fx) drawFx(f);","for (const f of G.fx) {ctx.effectFrame=Math.min(11,Math.floor(12*f.t/f.dur)); drawFx(f);} ctx.effectFrame=null;")+"}",
     section("const RUN_FIELDS =", "function saveRun("),
@@ -65,7 +65,7 @@ function bundle(){
     'function lootPages(st){const tipCard=o=>[o.title,[o.sub,...o.lines,"◆ "+o.rowsTitle,...o.rows.map(r=>clean(r.text.replace("</b>","   ")))].join("\\n")];',
     read('town').match(/const lootCard = [\s\S]*?const lootTips = \{[\s\S]*?\n  \};/)[0],
     'return Object.values(lootTips)}',
-    read('tools/class_sets'),read('tools/battle_cards'),read('tools/battle_combos'),read('tools/battle_evolve'),read('tools/battle_driver'), '})();'
+    read('tools/class_sets'),read('tools/battle_cards'),read('tools/battle_combos'),read('tools/battle_evolve'),read('tools/talent_nodes'),read('tools/talent_art'),read('tools/ward_art'),read('tools/battle_talents'),read('tools/battle_nodes'),read('tools/battle_driver'), '})();'
   ];
   return rules.join('\n');
 }

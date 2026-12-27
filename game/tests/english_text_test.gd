@@ -85,7 +85,10 @@ func run() -> void:
 	# 規則資料裡的每一行說明，英文版都不能剩中文。
 	LocaleText.set_language("en")
 	var left := {}
-	scan(Advancement.data,left)
+	# 天賦樹的資料是三種語言並列，畫面文字由 talent_test.gd 檢查。
+	var rules := Advancement.data.duplicate()
+	rules.erase("talents")
+	scan(rules,left)
 	check(left.is_empty(),"en 規則說明沒有殘留中文 "+str(left.keys().slice(0,5)))
 	LocaleText.release()
 	check(LocaleText.current==null,"離開前收走翻譯")

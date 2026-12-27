@@ -27,12 +27,11 @@ func run() -> void:
 	# 每個職業的每個分支，20 點都要走得到奧義。
 	for job: String in Jobs.IDS:
 		save.jobs[job] = {"level":20,"exp":0.0}
-		for branch: Dictionary in TalentData.branches(job):
+		for id: String in TalentTrees.ids(job,0):
 			save.reset_talents(job)
-			for id in ["main","spec_a","support","reach","boost"]:
-				for i in TalentData.node_def(id).max: save.learn_talent(job,branch.id,id)
-			check(save.learn_talent(job,branch.id,"ultimate"),"%s %s 點不到奧義"%[job,branch.id])
-			check(save.talent_points_left(job)==0,"20 點剛好用完")
+			for i in 20:
+				for n: Dictionary in TalentTrees.tree(id).nodes: save.learn_talent(job,id,n.id)
+			check(TalentTrees.tree(id).nodes.slice(18).any(func(n): return TalentTrees.has(save.talent_levels(job),id,n.id)),"%s %s 點不到最下面"%[job,id])
 
 	# 舊存檔：轉職前投了 50 點、職業經驗照每級 80 存、三種精煉石、親密度早就滿了。
 	var levels := {}
@@ -44,10 +43,7 @@ func run() -> void:
 		"talents":{"swordsman":levels,"ranger":{"volley:main":2}},"cleared_stages":[1,2],
 		"inventory":{"stones":{"低階":2,"中階":3,"高階":4,"通用":5},"pets":{"flea":420,"mossball":10},"active":"flea"}}
 	var store := load_old(old)
-	var kept := store.talent_levels("swordsman")
-	check(store.talent_points_left("swordsman")==0 and TalentData.spent(kept)==20,"超過的點收回到 20 點")
-	check(kept.get("whirl:ultimate",0)==1 and kept.get("whirl:boost",0)==3 and kept.get("whirl:support",0)==3,"主修分支留下技能節點")
-	check(not kept.has("wave:main"),"先收回副修")
+	check(store.talent_points_left("swordsman")==20 and store.talent_refund.has("swordsman"),"舊天賦點全部退回，並提醒一次")
 	check(store.job_level("ranger")==13 and store.job_exp("ranger")==420,"存夠的職業經驗直接升級")
 	check(store.base_level==50 and store.job_level("swordsman")==50 and store.gold==9000,"等級與金幣不變")
 	check(store.inventory.stones=={"通用":14} and store.inventory.stone_count()==14,"精煉石合併不短少")
@@ -90,8 +86,8 @@ func run() -> void:
 	check(save.talent_points("swordsman")==20 and not Advancement.can_promote(save),"轉職前也是 20 點")
 	save.legacy.ranks = {"swordsman":1}
 	check(Advancement.unspent(save)==4,"二轉天賦點")
-	check(Advancement.learn(save,"whirl2",Advancement.data.trees.whirl2.nodes[0]) and Advancement.unspent(save)==3,"投入二轉天賦")
-	Advancement.reset_tier(save,1)
+	check(save.learn_talent("swordsman","whirl2",TalentTrees.tree("whirl2").nodes[0].id) and Advancement.unspent(save)==3,"投入二轉天賦")
+	save.reset_talents("swordsman",1)
 	check(Advancement.unspent(save)==4,"重置二轉天賦")
 	check(save.settle_run("swordsman",0,3600,1,false).talent_points_gained==1,"結算算進二轉的點數")
 
@@ -109,14 +105,14 @@ func run() -> void:
 	var page: TalentPanel = town._panels.talent
 	for n in 3:
 		save.legacy.ranks = {"swordsman":n}
-		save.legacy.advanced = {}
+		save.talents.swordsman = {}
 		town.refresh_marks()
 		check(town._buttons.talent.find_child("Count",true,false).text==str([20,50,75][n]),"天賦按鈕上是全部的點數")
 		town.open_panel("talent")
 		for t in [1,2]:
 			page._tier_tabs[t].pressed.emit()
-			check(page._late.visible and not page._basic.visible and page._points.text.contains(str([0,30,25][t])),"看得到第 %d 轉的點數"%(t+1))
-			page._late.invest(page._late.tree_id(0),Advancement.data.trees[page._late.tree_id(0)].nodes[0])
+			check(page.tier==t and page._points.text.contains(str([0,30,25][t])),"看得到第 %d 轉的點數"%(t+1))
+			page.learn(TalentTrees.ids("swordsman",t)[0],TalentTrees.tree(TalentTrees.ids("swordsman",t)[0]).nodes[0].id)
 			check(page.left_in(t)==([0,29,24][t] if n>=t else 0) and page._reset.disabled==(n<t),"轉職後才能投入")
 			page.reset()
 			check(page.left_in(t)==([0,30,25][t] if n>=t else 0),"只重置這一轉")

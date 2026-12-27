@@ -48,16 +48,10 @@ static func tier_points(job_level: int, tier: int) -> int:
 	return clampi(job_level-[0,20,50][tier],0,[20,30,25][tier])
 
 
-## 重置某一轉的天賦，點數全部退回。免費。
-static func reset_tier(save: SaveStore, tier: int) -> void:
-	for id in data.jobs[cls(save.selected_job)].branches: save.legacy.get("advanced",{}).erase(id+str(tier+1))
-	save.save_file()
-
-
 ## 還沒用掉、而且現在就點得下去的天賦點（二轉、三轉）。
 static func unspent(save: SaveStore) -> int:
 	var total := 0
-	for tier in range(1,rank(save)+1): total += remaining(save,tier)
+	for tier in range(1,rank(save)+1): total += save.talent_points_left(save.selected_job,tier)
 	return total
 
 
@@ -66,27 +60,8 @@ static func can_promote(save: SaveStore) -> bool:
 	return not need.is_empty() and save.job_level(save.selected_job)>=need[0] and save.cleared_stages.has(need[1]) and save.inventory.score(save.selected_job)>=need[2]
 
 
-static func remaining(save: SaveStore, tier: int) -> int:
-	var points := tier_points(save.job_level(save.selected_job),tier)
-	var talents: Dictionary = save.legacy.get("advanced",{})
-	for id in data.jobs[cls(save.selected_job)].branches:
-		for lv in talents.get(id+str(tier+1),{}).values(): points -= int(lv)
-	return maxi(0,points)
-
-
-static func learn(save: SaveStore, branch: String, node: Dictionary, commit := true) -> bool:
-	var tree: Dictionary = data.trees[branch]
-	if not tree.base in data.jobs[cls(save.selected_job)].branches or rank(save)<tree.tier or remaining(save,tree.tier)<=0: return false
-	var levels: Dictionary = save.legacy.get_or_add("advanced",{}).get_or_add(branch,{})
-	var spent := 0
-	for lv in levels.values(): spent += int(lv)
-	if spent<5*node.row or levels.get(node.key,0)>=node.max: return false
-	if not commit: return true
-	levels[node.key] = int(levels.get(node.key,0))+1
-	return save.save_file()
-
-
 static func active(save: SaveStore) -> bool:
+	if not save.talent_levels(save.selected_job).is_empty(): return true
 	for factor in difficulty(save).values():
 		if float(factor)>1: return true
 	if save.pending_trial!="" or save.legacy.get("star","")!="" or save.legacy.has("run") or rank(save)>0 or save.legacy.has("id"): return true
@@ -106,13 +81,8 @@ static func request(save: SaveStore) -> Dictionary:
 	var job := save.selected_job
 	var name := cls(job)
 	var bag := save.inventory
-	var tal: Dictionary = save.legacy.get("advanced",{}).duplicate(true)
-	for i in 3:
-		var tree := {}
-		for key in LegacySave.TALENTS:
-			var level: int = save.talent_levels(job).get(TalentData.key(Jobs.BRANCHES[job][i].id,LegacySave.TALENTS[key]),0)
-			if level: tree[key] = level
-		tal[LegacyIds.JOBS[name][i+1]] = tree
+	var tal := {}
+	for key: String in save.talent_levels(job): tal.get_or_add(key.get_slice(":",0),{})[key.get_slice(":",1)] = 1
 	var profile := {"cls":name,"job2":rank(save)>0,"job3":rank(save)==2,"talents":tal,"baseLv":save.base_level,
 		"jobLv":save.job_level(job),"alloc":save.allocations.get(job,{}),"bag":[],"equipped":{},"star":save.legacy.get("star",""),
 		"perm":save.legacy.get("perm",{"attack":0,"speed":0,"hp":0,"pickup":0,"fortune":0,"reroll":0}),"diff":difficulty(save),"gender":save.legacy.get("gender","m")}

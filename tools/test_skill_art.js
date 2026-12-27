@@ -40,7 +40,7 @@ function observeArt(state,slots){
     assert(Number.isInteger(fx[5])&&fx[5]>=0&&fx[5]<=16);
     slots.add(fx[5]);
   }
-  for(const layer of [state.visuals.ground,state.visuals.hero,state.visuals.above]){
+  for(const layer of [state.visuals.ground,state.visuals.hero,state.visuals.above,state.visuals.front]){
     for(const op of layer){
       if(op[0]==='field'){
         assert(op.length===6&&op.slice(1).every(Number.isFinite)&&op[3]>0&&op[4]>=0&&op[4]<=1);
@@ -48,7 +48,7 @@ function observeArt(state,slots){
         continue;
       }
       if(op[0]==='cell'){
-        assert(op.length===7&&op[1].every(Number.isFinite)&&op[2]>0&&op[2]<=1&&op[3]>=0&&op[3]<6);
+        assert(op.length===7&&op[1].every(Number.isFinite)&&op[2]>0&&op[2]<=1&&op[3]>=0&&op[3]<8);
         assert(op[4].every(Number.isFinite)&&op[5].every(Number.isFinite)&&op[5][2]>0&&op[5][3]>0&&op[6]<=16);
         if(op[6]>=0)slots.add(op[6]);
         continue;

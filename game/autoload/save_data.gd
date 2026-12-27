@@ -125,6 +125,7 @@ func reset() -> void:
 	jobs = {}
 	allocations = {}
 	talents = {}
+	talent_refund = {}
 	cleared_stages = []
 	total_runs = 0
 	total_kills = 0
@@ -278,46 +279,71 @@ func talent_levels(job: String) -> Dictionary:
 	return talents.get(job, {})
 
 
-func talent_points_left(job: String) -> int:
-	return talent_points(job) - TalentData.spent(talent_levels(job))
+func talent_points_left(job: String, tier := 0) -> int:
+	return Advancement.tier_points(job_level(job),tier)-TalentTrees.spent(talent_levels(job),tier)
 
 
-## 把一個天賦節點再點一級。條件不符就不動，回傳 false。
-func learn_talent(job: String, branch_id: String, node_id: String) -> bool:
-	if TalentData.blocked_reason(talent_levels(job), talent_points_left(job), branch_id, node_id) != "":
-		return false
-	if not talents.has(job):
-		talents[job] = {}
-	var node_key := TalentData.key(branch_id, node_id)
-	talents[job][node_key] = talents[job].get(node_key, 0) + 1
+## 學會一個天賦節點；tree_id 見 TalentTrees。條件不符就不動，回傳 false。
+func learn_talent(job: String, tree_id: String, node_id: String) -> bool:
+	if talent_blocked(job,tree_id,node_id)!="": return false
+	TalentTrees.learn(talents.get_or_add(job,{}),tree_id,node_id)
 	save_file()
 	return true
 
 
-## 以前轉職前可以把超過 20 點投進一轉天賦。多的從投得最少的分支開始收回；
-## 主修的分支留下輔助、強化與奧義，先收回附加的數值節點。
-const TRIM_ORDER := ["spec_b2","head_start","affinity","spec_a2","mastery","speed","spec_b","ultimate","boost","reach","support","spec_a","main"]
+## 不能學的原因；可以學就回傳空字串。
+func talent_blocked(job: String, tree_id: String, node_id: String) -> String:
+	var tier := TalentTrees.tier_of(tree_id)
+	if tier>int(legacy.get("ranks",{}).get(job,0)): return "轉職後才能投入"
+	return TalentTrees.blocked(talent_levels(job),talent_points_left(job,tier),tree_id,node_id)
 
 
+## 讀檔時退回了改版前天賦點的職業，天賦頁要說明一次。
+var talent_refund := {}
+
+
+## 只留下現在還有效的節點。改版前的節點已經不存在：點數全部退回，讓玩家重新點一次。
 func trim_talents(job: String) -> void:
 	var levels := talent_levels(job)
-	var extra := TalentData.spent(levels)-talent_points(job)
-	if extra<=0: return
-	var order := TalentData.branches(job).duplicate()
-	order.sort_custom(func(a,b): return TalentData.branch_points(levels,a.id)<TalentData.branch_points(levels,b.id))
-	for branch: Dictionary in order:
-		for node_id: String in TRIM_ORDER:
-			var node_key := TalentData.key(branch.id,node_id)
-			var taken := mini(extra,int(levels.get(node_key,0)))
-			if taken<=0: continue
-			levels[node_key] -= taken
-			extra -= taken
-			if levels[node_key]==0: levels.erase(node_key)
+	for node_key: String in levels:
+		var parts := node_key.split(":")
+		if parts.size()!=2 or not TalentTrees.exists(parts[0]) or TalentTrees.node(parts[0],parts[1]).is_empty(): talent_refund[job] = true
+	var budgets := []
+	var trees := []
+	for tier in 3:
+		budgets.append(Advancement.tier_points(job_level(job),tier) if tier<=int(legacy.get("ranks",{}).get(job,0)) else 0)
+		trees.append_array(TalentTrees.ids(job,tier))
+	talents[job] = TalentTrees.rebuilt(levels,budgets,trees)
 
 
-## 重置這個職業的天賦，天賦點全部退回。免費。
-func reset_talents(job: String) -> void:
+## 天賦配置：每個職業三組，換組不用花錢。
+func talent_set(job: String) -> int:
+	return clampi(int(_talent_sets(job).at),0,2)
+
+
+func use_talent_set(job: String, index: int) -> void:
+	var kept := _talent_sets(job)
+	if index==talent_set(job): return
+	kept.sets[talent_set(job)] = talent_levels(job).duplicate()
+	kept.at = index
 	talents[job] = {}
+	for node_key: String in kept.sets[index]: talents[job][node_key] = int(kept.sets[index][node_key])
+	trim_talents(job)
+	legacy.get_or_add("talent_sets",{})[job] = kept
+	save_file()
+
+
+func _talent_sets(job: String) -> Dictionary:
+	var all: Variant = legacy.get("talent_sets")
+	var kept: Variant = all.get(job) if all is Dictionary else null
+	if kept is Dictionary and kept.get("sets") is Array and kept.sets.size()==3 and kept.sets.all(func(v): return v is Dictionary) and kept.has("at"): return kept
+	return {"at":0,"sets":[{},{},{}]}
+
+
+## 重置這個職業某一轉的天賦，天賦點全部退回。免費。
+func reset_talents(job: String, tier := 0) -> void:
+	for node_key: String in talent_levels(job).keys():
+		if TalentTrees.tier_of(node_key.get_slice(":",0))==tier: talents[job].erase(node_key)
 	save_file()
 
 
@@ -475,6 +501,12 @@ func from_dict(data: Dictionary) -> void:
 		for node_key: String in saved_talents[job]:
 			talents[job][node_key] = int(saved_talents[job][node_key])
 		trim_talents(job)
+	# 改版前二轉、三轉的天賦記在另一個地方，一樣退回。
+	for id: String in legacy.get("advanced",{}):
+		if not Advancement.data.trees.has(id) or legacy.advanced[id].is_empty(): continue
+		for row: Array in LegacyIds.JOBS.values():
+			if Advancement.data.trees[id].base in row.slice(1): talent_refund[row[0]] = true
+	legacy.erase("advanced")
 	for stage in data.get("cleared_stages", []):
 		cleared_stages.append(int(stage))
 	total_runs = int(data.get("total_runs", 0))

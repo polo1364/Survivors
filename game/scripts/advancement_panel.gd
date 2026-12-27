@@ -141,14 +141,13 @@ func summary() -> void:
 		panel(Rect2(at,Vector2(230,56)),UiStyle.PAPER_DARK)
 		picture(art,at+Vector2(9,8),40)
 		one_line(name,Rect2(at+Vector2(58,8),Vector2(164,40)),18)
-	if tier==1:
-		one_line("可以抽到的奧義卡（先在一轉天賦點奧義）",Rect2(362,392,712,28),18,tint)
-		for i in 3:
-			var at := Vector2(362+i*241,424)
-			var card := CardData.info(branches[i].ultimate)
-			panel(Rect2(at,Vector2(230,56)),UiStyle.PAPER_DARK)
-			picture(SpriteLibrary.texture(card.icon),at+Vector2(9,8),40)
-			one_line(card.name,Rect2(at+Vector2(58,8),Vector2(164,40)),18)
+	one_line("天賦奧義",Rect2(362,392,712,28),18,tint)
+	for i in 3:
+		var at := Vector2(362+i*241,424)
+		var arcana: Dictionary = TalentTrees.tree(TalentTrees.ids(job,tier)[i]).nodes[18]
+		panel(Rect2(at,Vector2(230,56)),UiStyle.PAPER_DARK)
+		picture(SpriteLibrary.texture(arcana.icon),at+Vector2(9,8),40)
+		one_line(arcana.name,Rect2(at+Vector2(58,8),Vector2(164,40)),18)
 
 	var left := left_in(tier)
 	var waiting := Advancement.tier_points(store.job_level(job),tier)
@@ -159,7 +158,7 @@ func summary() -> void:
 
 func left_in(which: int) -> int:
 	if which>Advancement.rank(store): return 0
-	return Advancement.remaining(store,which) if which else store.talent_points_left(store.selected_job)
+	return store.talent_points_left(store.selected_job,which)
 
 
 func open_talents() -> void:
