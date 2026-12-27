@@ -348,6 +348,7 @@ static func icon_slot(size: float, radius: int, background: Color, border_width:
 
 	var picture := TextureRect.new()
 	picture.name = "Picture"
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	picture.set_anchors_preset(Control.PRESET_FULL_RECT)

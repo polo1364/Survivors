@@ -64,7 +64,7 @@ func _ready() -> void:
 			viewport.transparent_bg = true
 			viewport.disable_3d = true
 			viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
-			viewport.canvas_item_default_texture_filter = get_viewport().canvas_item_default_texture_filter
+			viewport.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 			viewport.add_child(part)
 			add_child(viewport)
 			# A Sprite2D rather than a TextureRect: Controls snap to whole logical
@@ -427,7 +427,7 @@ func draw_slots() -> void:
 			box(r.grow(4),GOLD,11,0)
 		if i<data.bar.size():
 			var entry: Array = data.bar[i]
-			box(r,Color("#22304a") if entry[0]>=0 and not (entry[0] in [0,13] and weapon) else PAPER)
+			box(r,PAPER)
 			var icon := bar_icon(entry)
 			if icon: canvas.draw_texture_rect(icon,r.grow(-3),false)
 			# 等級放在格子外角，冷卻遮罩才不會蓋住它。

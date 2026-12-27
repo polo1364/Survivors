@@ -206,7 +206,7 @@ func setup(index: int, choice: Dictionary) -> void:
 	UiStyle.set_icon(_icon, choice.get("icon", ""), String(choice.get("title", "？")).left(1), choice.get("texture"))
 	if choice.get("type","") == "promote":
 		(_icon.get_node("Picture") as TextureRect).texture = Jobs.portrait(choice.job,true,Jobs.saved_gender(self))
-	(_icon.get_theme_stylebox("panel") as StyleBoxFlat).bg_color = Color("#102238") if str(choice.get("icon","")).begins_with("fx:") else UiStyle.PAPER.lerp(color, 0.35)
+	(_icon.get_theme_stylebox("panel") as StyleBoxFlat).bg_color = Color("#fff6df") if str(choice.get("icon","")).begins_with("fx:") else UiStyle.PAPER.lerp(color, 0.35)
 	(_icon.get_theme_stylebox("panel") as StyleBoxFlat).border_color = color.darkened(0.36)
 
 	_tilt = 0.022 if index % 2 == 0 else -0.022

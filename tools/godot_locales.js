@@ -18,11 +18,13 @@ const dicts=[{},{}], missing=new Set();
     const pattern=k.split(/(\{\d+\})/).map(part=>/^\{\d+\}$/.test(part)
       ? '([+-]?[0-9]+(?:\\.[0-9]+)?%?)' : part.replace(/[.*+?^$()|[\]\\]/g,'\\$&')).join('');
     const args=Array.from(k.matchAll(/\{(\d+)\}/g),m=>m[1]);
-    (tips[k[0]]??=[]).push(['^'+pattern+'$',v,args]);
+    (tips[k[0]==='{'?'*':k[0]]??=[]).push(['^'+pattern+'$',v,args]);
   }
   // Card lines that name other cards or stats: the runtime translates the captured words too.
   for(const k of ['之後可以抽到：{0}','搭配已有的「{0}」','合計：{0}','{0}的終極技'])
     (tips[k[0]==='{'?'*':k[0]]??=[]).push(['^'+k.replace('{0}','(.+)')+'$',source[k],['0']]);
+  // Evolved cards are named "skill・evolution"; both halves are looked up.
+  (tips['*']??=[]).push(['^(.+)・(連發|巨大化|引爆|獵王|增員|極致|以守為攻|先制|終結|弱點|致命|連打|餘韻|嗜血|影步|疾行|投資)$',i?'{0}・{1}':'{0}: {1}',['0','1']]);
   dicts[i].__tips=tips;
 });
 for (const file of fs.readdirSync(path.join(root,'scripts')).filter(f=>f.endsWith('.gd') && f!=='locale_text.gd')) {
@@ -47,6 +49,11 @@ for(const {per} of Object.values(talents).flatMap(t=>t.nodes)){
   else if(per.startsWith('有這一系的終極技時')) pair=[`With any of this branch's Ultimates, this branch's damage ${number}`,`この系統の究極技があると、この系統のダメージ ${number}`];
   if(pair) pair.forEach((v,i)=>dicts[i][per]=v);
 }
+// Support cards strengthen every skill of their school: "旋風流傷害 +5%".
+for(const k of Object.keys(en).filter(k=>/^[一-龥]{2}流$/.test(k)&&ja[k]))
+  for(const [zh,e,j] of [['傷害',' damage','のダメージ'],['爆擊率',' Crit Rate','のクリティカル率'],['爆擊傷害',' Crit Damage','のクリティカルダメージ'],['對頭目傷害',' damage to bosses','のボスへのダメージ']]){
+    dicts[0][k+zh]??=en[k].replace(/ Style$/,'')+e; dicts[1][k+zh]??=ja[k]+j;
+  }
 for(const [k,pair] of Object.entries(extra))if(!k.includes('{0}'))pair.forEach((v,i)=>dicts[i][k]=v);
 ['en','ja'].forEach((lang,i)=>fs.writeFileSync(path.join(out,lang+'.json'),JSON.stringify(dicts[i],null,2)+'\n'));
 console.log('UI phrases',Object.keys(dicts[0]).length,'missing',missing.size);

@@ -4790,6 +4790,69 @@
         ]
       ],
       [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點最大生命，$",
+        "For every {0} Max HP:",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每秒回復每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點，$",
+        "For every {0} HP regen per second:",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點防禦，$",
+        "For every {0} DEF:",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點魔法防禦，$",
+        "For every {0} MDEF:",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點護盾上限，$",
+        "For every {0} max shield:",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 迴避率，$",
+        "For every {0} Dodge:",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 吸血，$",
+        "For every {0} Lifesteal:",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每次架設 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 座，$",
+        "Deploys {0} at a time,",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^每次多召喚 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 隻，$",
+        "Summons {0} more each time,",
+        [
+          "0"
+        ]
+      ],
+      [
         "^每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 下觸發一次$",
         "Triggers every {0} hits",
         [
@@ -5852,6 +5915,27 @@
         ]
       ],
       [
+        "^對頭目傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Damage to bosses +{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^對生命 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 以上的敵人，$",
+        "Against enemies above {0} HP:",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^對生命 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 以下的敵人，$",
+        "Against enemies below {0} HP:",
+        [
+          "0"
+        ]
+      ],
+      [
         "^對滿血的敵人傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
         "Damage to full-HP enemies +{0}",
         [
@@ -6146,6 +6230,13 @@
         [
           "0",
           "1"
+        ]
+      ],
+      [
+        "^最多 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Up to +{0}",
+        [
+          "0"
         ]
       ],
       [
@@ -6462,6 +6553,13 @@
       ],
       [
         "^所有傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "All damage +{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^所有傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
         "All Damage +{0}",
         [
           "0"
@@ -6549,6 +6647,13 @@
       [
         "^攻擊時有 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)% 機率讓敵人中詛咒$",
         "Attacks have a {0}% chance to curse enemies",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^攻擊目標 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Targets hit +{0}",
         [
           "0"
         ]
@@ -6685,6 +6790,13 @@
         ]
       ],
       [
+        "^爆擊時有 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 機率$",
+        "Crits have a {0} chance",
+        [
+          "0"
+        ]
+      ],
+      [
         "^爆擊傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
         "Crit Damage +{0}",
         [
@@ -6749,6 +6861,13 @@
       [
         "^移動中傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)%$",
         "Damage while moving +{0}%",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^移動時，所有傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "All damage +{0} while moving",
         [
           "0"
         ]
@@ -6904,29 +7023,167 @@
         ]
       ]
     ],
-    "R": [
+    "施": [
       [
-        "^RPG Survivors 網頁版([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "RPG Survivors web version{0}",
+        "^施放後 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒內$",
+        "For {0}s after casting",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^施放技能後 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒內，$",
+        "For {0}s after casting a skill:",
         [
           "0"
         ]
       ]
     ],
-    "r": [
+    "冷": [
       [
-        "^rpg-survivors-存檔-([+-]?[0-9]+(?:\\.[0-9]+)?%?)([+-]?[0-9]+(?:\\.[0-9]+)?%?)([+-]?[0-9]+(?:\\.[0-9]+)?%?)-([+-]?[0-9]+(?:\\.[0-9]+)?%?)([+-]?[0-9]+(?:\\.[0-9]+)?%?)\\.json$",
-        "rpg-survivors-save-{0}{1}{2}-{3}{4}.json",
+        "^冷卻 −([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Cooldown −{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) → ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Cooldown {0} → {1}s",
         [
           "0",
-          "1",
-          "2",
-          "3",
-          "4"
+          "1"
         ]
       ]
     ],
-    "{": [
+    "目": [
+      [
+        "^目標 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Targets +{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^目前冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Current cooldown {0}s",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^目前穿戴：([+-]?[0-9]+(?:\\.[0-9]+)?%?)（([+-]?[0-9]+(?:\\.[0-9]+)?%?)）$",
+        "Currently worn: {0} ({1})",
+        [
+          "0",
+          "1"
+        ]
+      ]
+    ],
+    "穿": [
+      [
+        "^穿透 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Pierce +{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^穿透 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) → ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 個敵人$",
+        "Pierce {0} → {1} enemies",
+        [
+          "0",
+          "1"
+        ]
+      ]
+    ],
+    "數": [
+      [
+        "^數量 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Count +{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^數量上限 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "max count +{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^數量 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Count +{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^數量 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?) → \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Count +{0} → +{1}",
+        [
+          "0",
+          "1"
+        ]
+      ]
+    ],
+    "射": [
+      [
+        "^射程 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Range +{0}",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "代": [
+      [
+        "^代價：每下傷害 −([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Cost: damage per hit −{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^代價：冷卻時間 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Cost: cooldown +{0}",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^代價：對其他敵人傷害 −([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Cost: damage to other enemies −{0}",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "傷": [
+      [
+        "^傷害是這一招的 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "for {0} of this skill's damage",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^傷害 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Damage +{0}",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "*": [
+      [
+        "^([+-]?[0-9]+(?:\\.[0-9]+)?%?) 機率立刻再放一次$",
+        "{0} chance to recast",
+        [
+          "0"
+        ]
+      ],
       [
         "^([+-]?[0-9]+(?:\\.[0-9]+)?%?) 件$",
         "{0} pcs",
@@ -7347,6 +7604,97 @@
         [
           "0"
         ]
+      ],
+      [
+        "^(.+)的終極技$",
+        "{0} Ultimate",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^(.+)・(連發|巨大化|引爆|獵王|增員|極致|以守為攻|先制|終結|弱點|致命|連打|餘韻|嗜血|影步|疾行|投資)$",
+        "{0}: {1}",
+        [
+          "0",
+          "1"
+        ]
+      ]
+    ],
+    "提": [
+      [
+        "^提高 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Increased by {0}",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "追": [
+      [
+        "^追加的那一下傷害是 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "The extra hit deals {0} damage",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "再": [
+      [
+        "^再 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "+{0} more",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "普": [
+      [
+        "^普攻有 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 機率$",
+        "Basic attacks have a {0} chance",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "上": [
+      [
+        "^上限提高到 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "cap raised to {0}",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "同": [
+      [
+        "^同時最多 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 座$",
+        "up to {0} at once",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "R": [
+      [
+        "^RPG Survivors 網頁版([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "RPG Survivors web version{0}",
+        [
+          "0"
+        ]
+      ]
+    ],
+    "r": [
+      [
+        "^rpg-survivors-存檔-([+-]?[0-9]+(?:\\.[0-9]+)?%?)([+-]?[0-9]+(?:\\.[0-9]+)?%?)([+-]?[0-9]+(?:\\.[0-9]+)?%?)-([+-]?[0-9]+(?:\\.[0-9]+)?%?)([+-]?[0-9]+(?:\\.[0-9]+)?%?)\\.json$",
+        "rpg-survivors-save-{0}{1}{2}-{3}{4}.json",
+        [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4"
+        ]
       ]
     ],
     "×": [
@@ -7611,16 +7959,6 @@
           "4",
           "5",
           "6"
-        ]
-      ]
-    ],
-    "冷": [
-      [
-        "^冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) → ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
-        "Cooldown {0} → {1}s",
-        [
-          "0",
-          "1"
         ]
       ]
     ],
@@ -8550,23 +8888,6 @@
         ]
       ]
     ],
-    "數": [
-      [
-        "^數量 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Count +{0}",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^數量 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?) → \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Count +{0} → +{1}",
-        [
-          "0",
-          "1"
-        ]
-      ]
-    ],
     "新": [
       [
         "^新得到 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點屬性點、([+-]?[0-9]+(?:\\.[0-9]+)?%?) 點天賦點，回城鎮分配。$",
@@ -8968,23 +9289,6 @@
         ]
       ]
     ],
-    "目": [
-      [
-        "^目前冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
-        "Current cooldown {0}s",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^目前穿戴：([+-]?[0-9]+(?:\\.[0-9]+)?%?)（([+-]?[0-9]+(?:\\.[0-9]+)?%?)）$",
-        "Currently worn: {0} ({1})",
-        [
-          "0",
-          "1"
-        ]
-      ]
-    ],
     "瞬": [
       [
         "^瞬間斬擊最近的敵人（距離 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 內），對牠造成 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 傷害，周圍半徑 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 內的敵人受到一半，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
@@ -9010,16 +9314,6 @@
       [
         "^碰到自己的敵人每 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒受到相當於自己最大生命 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)% 的傷害$",
         "Enemies touching you take damage equal to {1}% of your Max HP every {0}s",
-        [
-          "0",
-          "1"
-        ]
-      ]
-    ],
-    "穿": [
-      [
-        "^穿透 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) → ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 個敵人$",
-        "Pierce {0} → {1} enemies",
         [
           "0",
           "1"
@@ -9608,20 +9902,13 @@
           "0"
         ]
       ]
-    ],
-    "*": [
-      [
-        "^(.+)的終極技$",
-        "{0} Ultimate",
-        [
-          "0"
-        ]
-      ]
     ]
   },
   "選擇卡片": "Choose a card",
   "點一張卡，這一局不再出現": "Pick a card to remove for this run",
   "排除": "Banish",
+  "技能進化！選一種新打法": "Skill Evolution! Pick a new style",
+  "道具進化！選一種新效果": "Item Evolution! Pick a new effect",
   "按 %s 直接選，或用 ← → 移動、空白鍵確認": "Press %s to pick, or ← → and Space",
   "按": "Press",
   "移動": "Move",
@@ -9629,6 +9916,10 @@
   "升到 Lv %d！": "Level %d!",
   "一次最多打 %d 隻": "Hits up to %d enemies",
   "一次最多打 %d → %d 隻": "Hits up to %d → %d enemies",
+  "搭配中：%s": "With %s",
+  "搭配中": "Combo active",
+  "還缺：%s": "Needs %s",
+  "還缺": "Still needs",
   "無法載入戰局": "Unable to load battle",
   "回標題畫面": "Title",
   "存檔失敗": "Save failed",
@@ -10842,6 +11133,542 @@
   "輔助技「魔紋護體」「調息」的冷卻 −5%": "Support skills \"Rune Ward\", \"Steady Breath\": cooldown −5%",
   "被動卡「鋒銳」「魔劍修練」「破甲」「磁石」的效果 +8%": "Passive cards \"Sharpness\", \"Spellblade Training\", \"Armor Break\", \"Lodestone\": effect +8%",
   "被動卡「鋒銳」「擴張」「汲時」的效果 +8%": "Passive cards \"Sharpness\", \"Expand\", \"Time Siphon\": effect +8%",
+  "不動流傷害": "Immovable damage",
+  "不動流爆擊率": "Immovable Crit Rate",
+  "不動流爆擊傷害": "Immovable Crit Damage",
+  "不動流對頭目傷害": "Immovable damage to bosses",
+  "亡靈流傷害": "Undead damage",
+  "亡靈流爆擊率": "Undead Crit Rate",
+  "亡靈流爆擊傷害": "Undead Crit Damage",
+  "亡靈流對頭目傷害": "Undead damage to bosses",
+  "停滯流傷害": "Stasis damage",
+  "停滯流爆擊率": "Stasis Crit Rate",
+  "停滯流爆擊傷害": "Stasis Crit Damage",
+  "停滯流對頭目傷害": "Stasis damage to bosses",
+  "僚機流傷害": "Wingman damage",
+  "僚機流爆擊率": "Wingman Crit Rate",
+  "僚機流爆擊傷害": "Wingman Crit Damage",
+  "僚機流對頭目傷害": "Wingman damage to bosses",
+  "元素流傷害": "Element damage",
+  "元素流爆擊率": "Element Crit Rate",
+  "元素流爆擊傷害": "Element Crit Damage",
+  "元素流對頭目傷害": "Element damage to bosses",
+  "光陰流傷害": "Chrono damage",
+  "光陰流爆擊率": "Chrono Crit Rate",
+  "光陰流爆擊傷害": "Chrono Crit Damage",
+  "光陰流對頭目傷害": "Chrono damage to bosses",
+  "冤魂流傷害": "Wronged Soul damage",
+  "冤魂流爆擊率": "Wronged Soul Crit Rate",
+  "冤魂流爆擊傷害": "Wronged Soul Crit Damage",
+  "冤魂流對頭目傷害": "Wronged Soul damage to bosses",
+  "冥軍流傷害": "Netherarmy damage",
+  "冥軍流爆擊率": "Netherarmy Crit Rate",
+  "冥軍流爆擊傷害": "Netherarmy Crit Damage",
+  "冥軍流對頭目傷害": "Netherarmy damage to bosses",
+  "冰霜流傷害": "Frost damage",
+  "冰霜流爆擊率": "Frost Crit Rate",
+  "冰霜流爆擊傷害": "Frost Crit Damage",
+  "冰霜流對頭目傷害": "Frost damage to bosses",
+  "剛體流傷害": "Hardbody damage",
+  "剛體流爆擊率": "Hardbody Crit Rate",
+  "剛體流爆擊傷害": "Hardbody Crit Damage",
+  "剛體流對頭目傷害": "Hardbody damage to bosses",
+  "劍墓流傷害": "Sword Grave damage",
+  "劍墓流爆擊率": "Sword Grave Crit Rate",
+  "劍墓流爆擊傷害": "Sword Grave Crit Damage",
+  "劍墓流對頭目傷害": "Sword Grave damage to bosses",
+  "劍氣流傷害": "Aura damage",
+  "劍氣流爆擊率": "Aura Crit Rate",
+  "劍氣流爆擊傷害": "Aura Crit Damage",
+  "劍氣流對頭目傷害": "Aura damage to bosses",
+  "劍舞流傷害": "Sword Dance damage",
+  "劍舞流爆擊率": "Sword Dance Crit Rate",
+  "劍舞流爆擊傷害": "Sword Dance Crit Damage",
+  "劍舞流對頭目傷害": "Sword Dance damage to bosses",
+  "加速流傷害": "Haste damage",
+  "加速流爆擊率": "Haste Crit Rate",
+  "加速流爆擊傷害": "Haste Crit Damage",
+  "加速流對頭目傷害": "Haste damage to bosses",
+  "地劍流傷害": "Earth Sword damage",
+  "地劍流爆擊率": "Earth Sword Crit Rate",
+  "地劍流爆擊傷害": "Earth Sword Crit Damage",
+  "地劍流對頭目傷害": "Earth Sword damage to bosses",
+  "天佑流傷害": "Heaven's Grace damage",
+  "天佑流爆擊率": "Heaven's Grace Crit Rate",
+  "天佑流爆擊傷害": "Heaven's Grace Crit Damage",
+  "天佑流對頭目傷害": "Heaven's Grace damage to bosses",
+  "天元流傷害": "Sky Origin damage",
+  "天元流爆擊率": "Sky Origin Crit Rate",
+  "天元流爆擊傷害": "Sky Origin Crit Damage",
+  "天元流對頭目傷害": "Sky Origin damage to bosses",
+  "天光流傷害": "Heavenlight damage",
+  "天光流爆擊率": "Heavenlight Crit Rate",
+  "天光流爆擊傷害": "Heavenlight Crit Damage",
+  "天光流對頭目傷害": "Heavenlight damage to bosses",
+  "天冥流傷害": "Heavennether damage",
+  "天冥流爆擊率": "Heavennether Crit Rate",
+  "天冥流爆擊傷害": "Heavennether Crit Damage",
+  "天冥流對頭目傷害": "Heavennether damage to bosses",
+  "天刃流傷害": "Sky Blade damage",
+  "天刃流爆擊率": "Sky Blade Crit Rate",
+  "天刃流爆擊傷害": "Sky Blade Crit Damage",
+  "天刃流對頭目傷害": "Sky Blade damage to bosses",
+  "天剛流傷害": "Heavenly Hardbody damage",
+  "天剛流爆擊率": "Heavenly Hardbody Crit Rate",
+  "天剛流爆擊傷害": "Heavenly Hardbody Crit Damage",
+  "天剛流對頭目傷害": "Heavenly Hardbody damage to bosses",
+  "天劍流傷害": "Sky Sword damage",
+  "天劍流爆擊率": "Sky Sword Crit Rate",
+  "天劍流爆擊傷害": "Sky Sword Crit Damage",
+  "天劍流對頭目傷害": "Sky Sword damage to bosses",
+  "天勁流傷害": "Heavenforce damage",
+  "天勁流爆擊率": "Heavenforce Crit Rate",
+  "天勁流爆擊傷害": "Heavenforce Crit Damage",
+  "天勁流對頭目傷害": "Heavenforce damage to bosses",
+  "天塚流傷害": "Sky Mound damage",
+  "天塚流爆擊率": "Sky Mound Crit Rate",
+  "天塚流爆擊傷害": "Sky Mound Crit Damage",
+  "天塚流對頭目傷害": "Sky Mound damage to bosses",
+  "天嵐流傷害": "Skystorm damage",
+  "天嵐流爆擊率": "Skystorm Crit Rate",
+  "天嵐流爆擊傷害": "Skystorm Crit Damage",
+  "天嵐流對頭目傷害": "Skystorm damage to bosses",
+  "天影流傷害": "Sky Shadow damage",
+  "天影流爆擊率": "Sky Shadow Crit Rate",
+  "天影流爆擊傷害": "Sky Shadow Crit Damage",
+  "天影流對頭目傷害": "Sky Shadow damage to bosses",
+  "天怒流傷害": "Sky Wrath damage",
+  "天怒流爆擊率": "Sky Wrath Crit Rate",
+  "天怒流爆擊傷害": "Sky Wrath Crit Damage",
+  "天怒流對頭目傷害": "Sky Wrath damage to bosses",
+  "天怨流傷害": "Heaven's Grudge damage",
+  "天怨流爆擊率": "Heaven's Grudge Crit Rate",
+  "天怨流爆擊傷害": "Heaven's Grudge Crit Damage",
+  "天怨流對頭目傷害": "Heaven's Grudge damage to bosses",
+  "天拳流傷害": "Sky Fist damage",
+  "天拳流爆擊率": "Sky Fist Crit Rate",
+  "天拳流爆擊傷害": "Sky Fist Crit Damage",
+  "天拳流對頭目傷害": "Sky Fist damage to bosses",
+  "天斬流傷害": "Sky Slash damage",
+  "天斬流爆擊率": "Sky Slash Crit Rate",
+  "天斬流爆擊傷害": "Sky Slash Crit Damage",
+  "天斬流對頭目傷害": "Sky Slash damage to bosses",
+  "天旋流傷害": "Sky Whirl damage",
+  "天旋流爆擊率": "Sky Whirl Crit Rate",
+  "天旋流爆擊傷害": "Sky Whirl Crit Damage",
+  "天旋流對頭目傷害": "Sky Whirl damage to bosses",
+  "天棘流傷害": "Sky Thorn damage",
+  "天棘流爆擊率": "Sky Thorn Crit Rate",
+  "天棘流爆擊傷害": "Sky Thorn Crit Damage",
+  "天棘流對頭目傷害": "Sky Thorn damage to bosses",
+  "天機流傷害": "Heaven's Cunning damage",
+  "天機流爆擊率": "Heaven's Cunning Crit Rate",
+  "天機流爆擊傷害": "Heaven's Cunning Crit Damage",
+  "天機流對頭目傷害": "Heaven's Cunning damage to bosses",
+  "天止流傷害": "Sky Halt damage",
+  "天止流爆擊率": "Sky Halt Crit Rate",
+  "天止流爆擊傷害": "Sky Halt Crit Damage",
+  "天止流對頭目傷害": "Sky Halt damage to bosses",
+  "天殺流傷害": "Sky Slaughter damage",
+  "天殺流爆擊率": "Sky Slaughter Crit Rate",
+  "天殺流爆擊傷害": "Sky Slaughter Crit Damage",
+  "天殺流對頭目傷害": "Sky Slaughter damage to bosses",
+  "天毒流傷害": "Sky Venom damage",
+  "天毒流爆擊率": "Sky Venom Crit Rate",
+  "天毒流爆擊傷害": "Sky Venom Crit Damage",
+  "天毒流對頭目傷害": "Sky Venom damage to bosses",
+  "天淵流傷害": "Sky Abyss damage",
+  "天淵流爆擊率": "Sky Abyss Crit Rate",
+  "天淵流爆擊傷害": "Sky Abyss Crit Damage",
+  "天淵流對頭目傷害": "Sky Abyss damage to bosses",
+  "天火流傷害": "Sky Fire damage",
+  "天火流爆擊率": "Sky Fire Crit Rate",
+  "天火流爆擊傷害": "Sky Fire Crit Damage",
+  "天火流對頭目傷害": "Sky Fire damage to bosses",
+  "天爆流傷害": "Sky Blast damage",
+  "天爆流爆擊率": "Sky Blast Crit Rate",
+  "天爆流爆擊傷害": "Sky Blast Crit Damage",
+  "天爆流對頭目傷害": "Sky Blast damage to bosses",
+  "天疫流傷害": "Sky Plague damage",
+  "天疫流爆擊率": "Sky Plague Crit Rate",
+  "天疫流爆擊傷害": "Sky Plague Crit Damage",
+  "天疫流對頭目傷害": "Sky Plague damage to bosses",
+  "天盾流傷害": "Sky Shield damage",
+  "天盾流爆擊率": "Sky Shield Crit Rate",
+  "天盾流爆擊傷害": "Sky Shield Crit Damage",
+  "天盾流對頭目傷害": "Sky Shield damage to bosses",
+  "天瞬流傷害": "Sky Instant damage",
+  "天瞬流爆擊率": "Sky Instant Crit Rate",
+  "天瞬流爆擊傷害": "Sky Instant Crit Damage",
+  "天瞬流對頭目傷害": "Sky Instant damage to bosses",
+  "天砲流傷害": "Sky Cannon damage",
+  "天砲流爆擊率": "Sky Cannon Crit Rate",
+  "天砲流爆擊傷害": "Sky Cannon Crit Damage",
+  "天砲流對頭目傷害": "Sky Cannon damage to bosses",
+  "天穢流傷害": "Sky Filth damage",
+  "天穢流爆擊率": "Sky Filth Crit Rate",
+  "天穢流爆擊傷害": "Sky Filth Crit Damage",
+  "天穢流對頭目傷害": "Sky Filth damage to bosses",
+  "天穹流傷害": "Firmament damage",
+  "天穹流爆擊率": "Firmament Crit Rate",
+  "天穹流爆擊傷害": "Firmament Crit Damage",
+  "天穹流對頭目傷害": "Firmament damage to bosses",
+  "天罰流傷害": "Divine Wrath damage",
+  "天罰流爆擊率": "Divine Wrath Crit Rate",
+  "天罰流爆擊傷害": "Divine Wrath Crit Damage",
+  "天罰流對頭目傷害": "Divine Wrath damage to bosses",
+  "天羽流傷害": "Heaven Feather damage",
+  "天羽流爆擊率": "Heaven Feather Crit Rate",
+  "天羽流爆擊傷害": "Heaven Feather Crit Damage",
+  "天羽流對頭目傷害": "Heaven Feather damage to bosses",
+  "天翼流傷害": "Sky Wing damage",
+  "天翼流爆擊率": "Sky Wing Crit Rate",
+  "天翼流爆擊傷害": "Sky Wing Crit Damage",
+  "天翼流對頭目傷害": "Sky Wing damage to bosses",
+  "天舞流傷害": "Sky Dance damage",
+  "天舞流爆擊率": "Sky Dance Crit Rate",
+  "天舞流爆擊傷害": "Sky Dance Crit Damage",
+  "天舞流對頭目傷害": "Sky Dance damage to bosses",
+  "天葬流傷害": "Sky Burial damage",
+  "天葬流爆擊率": "Sky Burial Crit Rate",
+  "天葬流爆擊傷害": "Sky Burial Crit Damage",
+  "天葬流對頭目傷害": "Sky Burial damage to bosses",
+  "天裂流傷害": "Sky Rend damage",
+  "天裂流爆擊率": "Sky Rend Crit Rate",
+  "天裂流爆擊傷害": "Sky Rend Crit Damage",
+  "天裂流對頭目傷害": "Sky Rend damage to bosses",
+  "天財流傷害": "Sky Fortune damage",
+  "天財流爆擊率": "Sky Fortune Crit Rate",
+  "天財流爆擊傷害": "Sky Fortune Crit Damage",
+  "天財流對頭目傷害": "Sky Fortune damage to bosses",
+  "天鉤流傷害": "Sky Hook damage",
+  "天鉤流爆擊率": "Sky Hook Crit Rate",
+  "天鉤流爆擊傷害": "Sky Hook Crit Damage",
+  "天鉤流對頭目傷害": "Sky Hook damage to bosses",
+  "天隕流傷害": "Heavenfall damage",
+  "天隕流爆擊率": "Heavenfall Crit Rate",
+  "天隕流爆擊傷害": "Heavenfall Crit Damage",
+  "天隕流對頭目傷害": "Heavenfall damage to bosses",
+  "天雷流傷害": "Sky Thunder damage",
+  "天雷流爆擊率": "Sky Thunder Crit Rate",
+  "天雷流爆擊傷害": "Sky Thunder Crit Damage",
+  "天雷流對頭目傷害": "Sky Thunder damage to bosses",
+  "天震流傷害": "Sky Tremor damage",
+  "天震流爆擊率": "Sky Tremor Crit Rate",
+  "天震流爆擊傷害": "Sky Tremor Crit Damage",
+  "天震流對頭目傷害": "Sky Tremor damage to bosses",
+  "天霜流傷害": "Sky Frost damage",
+  "天霜流爆擊率": "Sky Frost Crit Rate",
+  "天霜流爆擊傷害": "Sky Frost Crit Damage",
+  "天霜流對頭目傷害": "Sky Frost damage to bosses",
+  "天馳流傷害": "Sky Gallop damage",
+  "天馳流爆擊率": "Sky Gallop Crit Rate",
+  "天馳流爆擊傷害": "Sky Gallop Crit Damage",
+  "天馳流對頭目傷害": "Sky Gallop damage to bosses",
+  "天骸流傷害": "Sky Remains damage",
+  "天骸流爆擊率": "Sky Remains Crit Rate",
+  "天骸流爆擊傷害": "Sky Remains Crit Damage",
+  "天骸流對頭目傷害": "Sky Remains damage to bosses",
+  "天魔流傷害": "Sky Fiend damage",
+  "天魔流爆擊率": "Sky Fiend Crit Rate",
+  "天魔流爆擊傷害": "Sky Fiend Crit Damage",
+  "天魔流對頭目傷害": "Sky Fiend damage to bosses",
+  "奔雷流傷害": "Rolling Thunder damage",
+  "奔雷流爆擊率": "Rolling Thunder Crit Rate",
+  "奔雷流爆擊傷害": "Rolling Thunder Crit Damage",
+  "奔雷流對頭目傷害": "Rolling Thunder damage to bosses",
+  "寒霜流傷害": "Frost damage",
+  "寒霜流爆擊率": "Frost Crit Rate",
+  "寒霜流爆擊傷害": "Frost Crit Damage",
+  "寒霜流對頭目傷害": "Frost damage to bosses",
+  "審判流傷害": "Judgment damage",
+  "審判流爆擊率": "Judgment Crit Rate",
+  "審判流爆擊傷害": "Judgment Crit Damage",
+  "審判流對頭目傷害": "Judgment damage to bosses",
+  "居合流傷害": "Iai damage",
+  "居合流爆擊率": "Iai Crit Rate",
+  "居合流爆擊傷害": "Iai Crit Damage",
+  "居合流對頭目傷害": "Iai damage to bosses",
+  "屍爆流傷害": "Corpse Blast damage",
+  "屍爆流爆擊率": "Corpse Blast Crit Rate",
+  "屍爆流爆擊傷害": "Corpse Blast Crit Damage",
+  "屍爆流對頭目傷害": "Corpse Blast damage to bosses",
+  "崩岳流傷害": "Crumbling Peak damage",
+  "崩岳流爆擊率": "Crumbling Peak Crit Rate",
+  "崩岳流爆擊傷害": "Crumbling Peak Crit Damage",
+  "崩岳流對頭目傷害": "Crumbling Peak damage to bosses",
+  "幻身流傷害": "Phantom Body damage",
+  "幻身流爆擊率": "Phantom Body Crit Rate",
+  "幻身流爆擊傷害": "Phantom Body Crit Damage",
+  "幻身流對頭目傷害": "Phantom Body damage to bosses",
+  "怨靈流傷害": "Wraith damage",
+  "怨靈流爆擊率": "Wraith Crit Rate",
+  "怨靈流爆擊傷害": "Wraith Crit Damage",
+  "怨靈流對頭目傷害": "Wraith damage to bosses",
+  "拔刀流傷害": "Iaido damage",
+  "拔刀流爆擊率": "Iaido Crit Rate",
+  "拔刀流爆擊傷害": "Iaido Crit Damage",
+  "拔刀流對頭目傷害": "Iaido damage to bosses",
+  "旋斧流傷害": "Axe Spin damage",
+  "旋斧流爆擊率": "Axe Spin Crit Rate",
+  "旋斧流爆擊傷害": "Axe Spin Crit Damage",
+  "旋斧流對頭目傷害": "Axe Spin damage to bosses",
+  "旋風流傷害": "Whirlwind damage",
+  "旋風流爆擊率": "Whirlwind Crit Rate",
+  "旋風流爆擊傷害": "Whirlwind Crit Damage",
+  "旋風流對頭目傷害": "Whirlwind damage to bosses",
+  "暗殺流傷害": "Assassination damage",
+  "暗殺流爆擊率": "Assassination Crit Rate",
+  "暗殺流爆擊傷害": "Assassination Crit Damage",
+  "暗殺流對頭目傷害": "Assassination damage to bosses",
+  "暴風流傷害": "Storm damage",
+  "暴風流爆擊率": "Storm Crit Rate",
+  "暴風流爆擊傷害": "Storm Crit Damage",
+  "暴風流對頭目傷害": "Storm damage to bosses",
+  "殘影流傷害": "Afterimage damage",
+  "殘影流爆擊率": "Afterimage Crit Rate",
+  "殘影流爆擊傷害": "Afterimage Crit Damage",
+  "殘影流對頭目傷害": "Afterimage damage to bosses",
+  "毒刃流傷害": "Venom Blade damage",
+  "毒刃流爆擊率": "Venom Blade Crit Rate",
+  "毒刃流爆擊傷害": "Venom Blade Crit Damage",
+  "毒刃流對頭目傷害": "Venom Blade damage to bosses",
+  "毒沼流傷害": "Venom Mire damage",
+  "毒沼流爆擊率": "Venom Mire Crit Rate",
+  "毒沼流爆擊傷害": "Venom Mire Crit Damage",
+  "毒沼流對頭目傷害": "Venom Mire damage to bosses",
+  "氣功流傷害": "Qigong damage",
+  "氣功流爆擊率": "Qigong Crit Rate",
+  "氣功流爆擊傷害": "Qigong Crit Damage",
+  "氣功流對頭目傷害": "Qigong damage to bosses",
+  "淨域流傷害": "Pure Domain damage",
+  "淨域流爆擊率": "Pure Domain Crit Rate",
+  "淨域流爆擊傷害": "Pure Domain Crit Damage",
+  "淨域流對頭目傷害": "Pure Domain damage to bosses",
+  "火焰流傷害": "Fire damage",
+  "火焰流爆擊率": "Fire Crit Rate",
+  "火焰流爆擊傷害": "Fire Crit Damage",
+  "火焰流對頭目傷害": "Fire damage to bosses",
+  "炸彈流傷害": "Bomb damage",
+  "炸彈流爆擊率": "Bomb Crit Rate",
+  "炸彈流爆擊傷害": "Bomb Crit Damage",
+  "炸彈流對頭目傷害": "Bomb damage to bosses",
+  "烈焰流傷害": "Blaze damage",
+  "烈焰流爆擊率": "Blaze Crit Rate",
+  "烈焰流爆擊傷害": "Blaze Crit Damage",
+  "烈焰流對頭目傷害": "Blaze damage to bosses",
+  "爆破流傷害": "Demolition damage",
+  "爆破流爆擊率": "Demolition Crit Rate",
+  "爆破流爆擊傷害": "Demolition Crit Damage",
+  "爆破流對頭目傷害": "Demolition damage to bosses",
+  "狂嵐流傷害": "Raging Storm damage",
+  "狂嵐流爆擊率": "Raging Storm Crit Rate",
+  "狂嵐流爆擊傷害": "Raging Storm Crit Damage",
+  "狂嵐流對頭目傷害": "Raging Storm damage to bosses",
+  "狙擊流傷害": "Sniper damage",
+  "狙擊流爆擊率": "Sniper Crit Rate",
+  "狙擊流爆擊傷害": "Sniper Crit Damage",
+  "狙擊流對頭目傷害": "Sniper damage to bosses",
+  "疫病流傷害": "Plague damage",
+  "疫病流爆擊率": "Plague Crit Rate",
+  "疫病流爆擊傷害": "Plague Crit Damage",
+  "疫病流對頭目傷害": "Plague damage to bosses",
+  "疾刃流傷害": "Swift Blade damage",
+  "疾刃流爆擊率": "Swift Blade Crit Rate",
+  "疾刃流爆擊傷害": "Swift Blade Crit Damage",
+  "疾刃流對頭目傷害": "Swift Blade damage to bosses",
+  "疾羽流傷害": "Swift Feather damage",
+  "疾羽流爆擊率": "Swift Feather Crit Rate",
+  "疾羽流爆擊傷害": "Swift Feather Crit Damage",
+  "疾羽流對頭目傷害": "Swift Feather damage to bosses",
+  "瘟疫流傷害": "Pestilence damage",
+  "瘟疫流爆擊率": "Pestilence Crit Rate",
+  "瘟疫流爆擊傷害": "Pestilence Crit Damage",
+  "瘟疫流對頭目傷害": "Pestilence damage to bosses",
+  "白骨流傷害": "White Bone damage",
+  "白骨流爆擊率": "White Bone Crit Rate",
+  "白骨流爆擊傷害": "White Bone Crit Damage",
+  "白骨流對頭目傷害": "White Bone damage to bosses",
+  "真氣流傷害": "True Qi damage",
+  "真氣流爆擊率": "True Qi Crit Rate",
+  "真氣流爆擊傷害": "True Qi Crit Damage",
+  "真氣流對頭目傷害": "True Qi damage to bosses",
+  "砲塔流傷害": "Turret damage",
+  "砲塔流爆擊率": "Turret Crit Rate",
+  "砲塔流爆擊傷害": "Turret Crit Damage",
+  "砲塔流對頭目傷害": "Turret damage to bosses",
+  "破空流傷害": "Skybreak damage",
+  "破空流爆擊率": "Skybreak Crit Rate",
+  "破空流爆擊傷害": "Skybreak Crit Damage",
+  "破空流對頭目傷害": "Skybreak damage to bosses",
+  "碎岩流傷害": "Rockbreaker damage",
+  "碎岩流爆擊率": "Rockbreaker Crit Rate",
+  "碎岩流爆擊傷害": "Rockbreaker Crit Damage",
+  "碎岩流對頭目傷害": "Rockbreaker damage to bosses",
+  "穿雲流傷害": "Cloudpiercer damage",
+  "穿雲流爆擊率": "Cloudpiercer Crit Rate",
+  "穿雲流爆擊傷害": "Cloudpiercer Crit Damage",
+  "穿雲流對頭目傷害": "Cloudpiercer damage to bosses",
+  "突騎流傷害": "Charge damage",
+  "突騎流爆擊率": "Charge Crit Rate",
+  "突騎流爆擊傷害": "Charge Crit Damage",
+  "突騎流對頭目傷害": "Charge damage to bosses",
+  "箭雨流傷害": "Arrow Rain damage",
+  "箭雨流爆擊率": "Arrow Rain Crit Rate",
+  "箭雨流爆擊傷害": "Arrow Rain Crit Damage",
+  "箭雨流對頭目傷害": "Arrow Rain damage to bosses",
+  "絕命流傷害": "Deathblow damage",
+  "絕命流爆擊率": "Deathblow Crit Rate",
+  "絕命流爆擊傷害": "Deathblow Crit Damage",
+  "絕命流對頭目傷害": "Deathblow damage to bosses",
+  "繚亂流傷害": "Dazzling Dance damage",
+  "繚亂流爆擊率": "Dazzling Dance Crit Rate",
+  "繚亂流爆擊傷害": "Dazzling Dance Crit Damage",
+  "繚亂流對頭目傷害": "Dazzling Dance damage to bosses",
+  "聖域流傷害": "Sanctuary damage",
+  "聖域流爆擊率": "Sanctuary Crit Rate",
+  "聖域流爆擊傷害": "Sanctuary Crit Damage",
+  "聖域流對頭目傷害": "Sanctuary damage to bosses",
+  "聖盾流傷害": "Holy Shield damage",
+  "聖盾流爆擊率": "Holy Shield Crit Rate",
+  "聖盾流爆擊傷害": "Holy Shield Crit Damage",
+  "聖盾流對頭目傷害": "Holy Shield damage to bosses",
+  "聖錘流傷害": "Holy Hammer damage",
+  "聖錘流爆擊率": "Holy Hammer Crit Rate",
+  "聖錘流爆擊傷害": "Holy Hammer Crit Damage",
+  "聖錘流對頭目傷害": "Holy Hammer damage to bosses",
+  "腐土流傷害": "Rotsoil damage",
+  "腐土流爆擊率": "Rotsoil Crit Rate",
+  "腐土流爆擊傷害": "Rotsoil Crit Damage",
+  "腐土流對頭目傷害": "Rotsoil damage to bosses",
+  "腐朽流傷害": "Decay damage",
+  "腐朽流爆擊率": "Decay Crit Rate",
+  "腐朽流爆擊傷害": "Decay Crit Damage",
+  "腐朽流對頭目傷害": "Decay damage to bosses",
+  "荊棘流傷害": "Thorn damage",
+  "荊棘流爆擊率": "Thorn Crit Rate",
+  "荊棘流爆擊傷害": "Thorn Crit Damage",
+  "荊棘流對頭目傷害": "Thorn damage to bosses",
+  "虛空流傷害": "Void damage",
+  "虛空流爆擊率": "Void Crit Rate",
+  "虛空流爆擊傷害": "Void Crit Damage",
+  "虛空流對頭目傷害": "Void damage to bosses",
+  "蝕毒流傷害": "Blight Venom damage",
+  "蝕毒流爆擊率": "Blight Venom Crit Rate",
+  "蝕毒流爆擊傷害": "Blight Venom Crit Damage",
+  "蝕毒流對頭目傷害": "Blight Venom damage to bosses",
+  "血怒流傷害": "Bloodrage damage",
+  "血怒流爆擊率": "Bloodrage Crit Rate",
+  "血怒流爆擊傷害": "Bloodrage Crit Damage",
+  "血怒流對頭目傷害": "Bloodrage damage to bosses",
+  "衝鋒流傷害": "Charge damage",
+  "衝鋒流爆擊率": "Charge Crit Rate",
+  "衝鋒流爆擊傷害": "Charge Crit Damage",
+  "衝鋒流對頭目傷害": "Charge damage to bosses",
+  "裂地流傷害": "Quake damage",
+  "裂地流爆擊率": "Quake Crit Rate",
+  "裂地流爆擊傷害": "Quake Crit Damage",
+  "裂地流對頭目傷害": "Quake damage to bosses",
+  "裂隙流傷害": "Rift damage",
+  "裂隙流爆擊率": "Rift Crit Rate",
+  "裂隙流爆擊傷害": "Rift Crit Damage",
+  "裂隙流對頭目傷害": "Rift damage to bosses",
+  "要塞流傷害": "Fortress damage",
+  "要塞流爆擊率": "Fortress Crit Rate",
+  "要塞流爆擊傷害": "Fortress Crit Damage",
+  "要塞流對頭目傷害": "Fortress damage to bosses",
+  "詭計流傷害": "Trickery damage",
+  "詭計流爆擊率": "Trickery Crit Rate",
+  "詭計流爆擊傷害": "Trickery Crit Damage",
+  "詭計流對頭目傷害": "Trickery damage to bosses",
+  "豪賭流傷害": "High Stakes damage",
+  "豪賭流爆擊率": "High Stakes Crit Rate",
+  "豪賭流爆擊傷害": "High Stakes Crit Damage",
+  "豪賭流對頭目傷害": "High Stakes damage to bosses",
+  "財寶流傷害": "Treasure damage",
+  "財寶流爆擊率": "Treasure Crit Rate",
+  "財寶流爆擊傷害": "Treasure Crit Damage",
+  "財寶流對頭目傷害": "Treasure damage to bosses",
+  "赤血流傷害": "Crimson Blood damage",
+  "赤血流爆擊率": "Crimson Blood Crit Rate",
+  "赤血流爆擊傷害": "Crimson Blood Crit Damage",
+  "赤血流對頭目傷害": "Crimson Blood damage to bosses",
+  "輝盾流傷害": "Radiant Shield damage",
+  "輝盾流爆擊率": "Radiant Shield Crit Rate",
+  "輝盾流爆擊傷害": "Radiant Shield Crit Damage",
+  "輝盾流對頭目傷害": "Radiant Shield damage to bosses",
+  "迅拳流傷害": "Swift Fist damage",
+  "迅拳流爆擊率": "Swift Fist Crit Rate",
+  "迅拳流爆擊傷害": "Swift Fist Crit Damage",
+  "迅拳流對頭目傷害": "Swift Fist damage to bosses",
+  "連射流傷害": "Rapid Fire damage",
+  "連射流爆擊率": "Rapid Fire Crit Rate",
+  "連射流爆擊傷害": "Rapid Fire Crit Damage",
+  "連射流對頭目傷害": "Rapid Fire damage to bosses",
+  "連拳流傷害": "Combo Fist damage",
+  "連拳流爆擊率": "Combo Fist Crit Rate",
+  "連拳流爆擊傷害": "Combo Fist Crit Damage",
+  "連拳流對頭目傷害": "Combo Fist damage to bosses",
+  "連斬流傷害": "Flurry damage",
+  "連斬流爆擊率": "Flurry Crit Rate",
+  "連斬流爆擊傷害": "Flurry Crit Damage",
+  "連斬流對頭目傷害": "Flurry damage to bosses",
+  "鉤刃流傷害": "Hook Blade damage",
+  "鉤刃流爆擊率": "Hook Blade Crit Rate",
+  "鉤刃流爆擊傷害": "Hook Blade Crit Damage",
+  "鉤刃流對頭目傷害": "Hook Blade damage to bosses",
+  "鐵壁流傷害": "Iron Wall damage",
+  "鐵壁流爆擊率": "Iron Wall Crit Rate",
+  "鐵壁流爆擊傷害": "Iron Wall Crit Damage",
+  "鐵壁流對頭目傷害": "Iron Wall damage to bosses",
+  "鐵棘流傷害": "Iron Thorn damage",
+  "鐵棘流爆擊率": "Iron Thorn Crit Rate",
+  "鐵棘流爆擊傷害": "Iron Thorn Crit Damage",
+  "鐵棘流對頭目傷害": "Iron Thorn damage to bosses",
+  "附魔流傷害": "Enchant damage",
+  "附魔流爆擊率": "Enchant Crit Rate",
+  "附魔流爆擊傷害": "Enchant Crit Damage",
+  "附魔流對頭目傷害": "Enchant damage to bosses",
+  "陷阱流傷害": "Trap damage",
+  "陷阱流爆擊率": "Trap Crit Rate",
+  "陷阱流爆擊傷害": "Trap Crit Damage",
+  "陷阱流對頭目傷害": "Trap damage to bosses",
+  "隕雨流傷害": "Meteor Rain damage",
+  "隕雨流爆擊率": "Meteor Rain Crit Rate",
+  "隕雨流爆擊傷害": "Meteor Rain Crit Damage",
+  "隕雨流對頭目傷害": "Meteor Rain damage to bosses",
+  "雙刃流傷害": "Twin Blade damage",
+  "雙刃流爆擊率": "Twin Blade Crit Rate",
+  "雙刃流爆擊傷害": "Twin Blade Crit Damage",
+  "雙刃流對頭目傷害": "Twin Blade damage to bosses",
+  "雷電流傷害": "Lightning damage",
+  "雷電流爆擊率": "Lightning Crit Rate",
+  "雷電流爆擊傷害": "Lightning Crit Damage",
+  "雷電流對頭目傷害": "Lightning damage to bosses",
+  "震地流傷害": "Tremor damage",
+  "震地流爆擊率": "Tremor Crit Rate",
+  "震地流爆擊傷害": "Tremor Crit Damage",
+  "震地流對頭目傷害": "Tremor damage to bosses",
+  "震腳流傷害": "Stomp damage",
+  "震腳流爆擊率": "Stomp Crit Rate",
+  "震腳流爆擊傷害": "Stomp Crit Damage",
+  "震腳流對頭目傷害": "Stomp damage to bosses",
+  "靜止流傷害": "Stasis damage",
+  "靜止流爆擊率": "Stasis Crit Rate",
+  "靜止流爆擊傷害": "Stasis Crit Damage",
+  "靜止流對頭目傷害": "Stasis damage to bosses",
+  "飛鉤流傷害": "Flying Hook damage",
+  "飛鉤流爆擊率": "Flying Hook Crit Rate",
+  "飛鉤流爆擊傷害": "Flying Hook Crit Damage",
+  "飛鉤流對頭目傷害": "Flying Hook damage to bosses",
+  "骨矛流傷害": "Bone Spear damage",
+  "骨矛流爆擊率": "Bone Spear Crit Rate",
+  "骨矛流爆擊傷害": "Bone Spear Crit Damage",
+  "骨矛流對頭目傷害": "Bone Spear damage to bosses",
+  "魔刃流傷害": "Magic Blade damage",
+  "魔刃流爆擊率": "Magic Blade Crit Rate",
+  "魔刃流爆擊傷害": "Magic Blade Crit Damage",
+  "魔刃流對頭目傷害": "Magic Blade damage to bosses",
   "用滑鼠點": "Click",
   "與": "and",
   "自動二轉": "Auto promotion",
@@ -11094,5 +11921,46 @@
   "沙漏套裝": "Hourglass Set",
   "骨王套裝": "Bone King Set",
   "夜鴉套裝": "Night Raven Set",
-  "雙星套裝": "Twin Star Set"
+  "雙星套裝": "Twin Star Set",
+  "新道具": "New item",
+  "對頭目傷害": "Damage to bosses",
+  "技能傷害": "Skill damage",
+  "技能爆擊率": "Skill Crit Rate",
+  "技能爆擊傷害": "Skill Crit Damage",
+  "技能對頭目傷害": "Skill damage to bosses",
+  "目前的搭配": "Active combos",
+  "特效": "Effect",
+  "隨時有效": "Always active",
+  "有臨時護盾時": "While you have a temporary shield",
+  "生命 80% 以上時": "At 80% HP or more",
+  "普攻每第 5 下，傷害加倍": "Every 5th basic attack deals double damage",
+  "每第 5 次施放技能，那一招傷害 +50%": "Every 5th skill cast deals +50% damage",
+  "爆擊後 3 秒內，傷害 +10%": "+10% damage for 3s after a critical hit",
+  "生命 80% 以上時，傷害 +12%": "+12% damage at 80% HP or more",
+  "護盾被打破時，震波打擊周圍敵人": "When your shield breaks, a shockwave hits nearby enemies",
+  "滿血時，多餘的吸血變成護盾": "At full HP, extra lifesteal becomes a shield",
+  "迴避後 3 秒內，傷害 +15%": "+15% damage for 3s after a dodge",
+  "每撿 10 枚金幣，傷害 +1%，最多 +20%": "+1% damage per 10 gold picked up, up to +20%",
+  "爆傷": "Crit Dmg",
+  "打頭目": "Boss Dmg",
+  "巨大化": "Giant",
+  "引爆": "Detonate",
+  "增員": "Reinforce",
+  "極致": "Pinnacle",
+  "以守為攻": "Retaliate",
+  "先制": "First Strike",
+  "連打": "Double Hit",
+  "餘韻": "Afterglow",
+  "影步": "Shadowstep",
+  "投資": "Investment",
+  "打倒的敵人會爆炸，": "Defeated enemies explode",
+  "爆炸不會再引發爆炸": "Explosions do not chain",
+  "原本的加成照常保留": "Its original bonuses stay",
+  "這件道具的所有效果": "All effects of this item",
+  "之後升級的部分也算": "Later upgrades count too",
+  "掉落率除外": "Except drop rate",
+  "爆擊時，對頭目的傷害": "Critical damage to bosses",
+  "撿金幣增加的傷害，": "Damage gained from gold:",
+  "追加一擊": "to hit again",
+  "◆ 進化": "◆ Evolution"
 }

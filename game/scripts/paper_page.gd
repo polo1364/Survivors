@@ -87,7 +87,7 @@ func paper(title: String, note := "", face: Texture2D = null) -> void:
 		remove_child(board)
 		board.queue_free()
 	board = Panel.new()
-	board.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	board.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	board.add_theme_stylebox_override("panel",UiStyle.box(UiStyle.PAPER,18,5,UiStyle.INK,9))
 	board.size = Vector2(1120,680)
 	add_child(board)

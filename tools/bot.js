@@ -157,6 +157,7 @@
     const P = G.P, low = P.hp < G.st.maxHp * 0.35;
     if (c.type === 'heal') return low ? 90 : 1;
     if (c.type === 'ult') return 100;
+    if (c.type === 'evo' || c.type === 'itemevo') return 98;
     if (c.type === 'new') return SKILLS[c.id].role === '主攻' ? 95 : 80;
     if (c.type === 'up') return (c.id === 'basic' ? 55 : 60) + (c.tier || 0) * 4 + (c.gains.some(g => g.key === 'dmg' || g.key === 'targets' || g.key === 'count') ? 6 : 0);
     if (c.type === 'ultup') return 58 + (c.tier || 0) * 4;

@@ -1797,7 +1797,7 @@ function fanHit(ang, radius, id, base, knock, stun, max) {
 // 同一招兩次放出去的間隔不能比普攻的冷卻短：連發、重置冷卻、冷卻縮減都一樣，太快的話把冷卻補到間隔夠為止。
 const CAST_K = 0.15, CAST_MIN = 0.2, CAST_MAX = 1.2, CAST_HOLD = 30;
 const castable = id => id !== 'basic' && BASE_CD[id] > 0;
-const castTime = id => clamp(BASE_CD[id] * CAST_K, CAST_MIN, CAST_MAX) / (1 + Math.max(0, G.st.atkSpeed));   // 吟唱速度（攻擊速度）越高越快
+const castTime = id => clamp(BASE_CD[id] * CAST_K, CAST_MIN, CAST_MAX) / (1 + Math.max(0, G.st.atkSpeed) + itemValue('tome'));   // 吟唱速度（攻擊速度）越高越快
 function updateCasts(dt) {
   const S = G.skills;
   for (const id in S) {

@@ -200,8 +200,8 @@ function skTipCard(o){
   return [o.title+'  Lv '+o.level,lines.filter(Boolean).join('\n')];
 }
 function journalItem(id){
-  const d=ITEMS[id],tier=itemTier(G.items[id].tier);
-  return [itemIcon(id)||d.icon||'',d.name,tier.name+'\n'+clean(d.text(itemValue(id))),tier.color];
+  const d=ITEMS[id],it=G.items[id],b=itemLive(id,it);
+  return [itemIcon(id)||d.icon||'',it.evo?itemEvoName(id,it.evo):d.name,'Lv '+(it.tier+1)+'\n'+Object.keys(b).map(k=>statLine(k,b[k])).concat(id==='coin'?['◆ 特效',PAIR_TEXT.coin]:itemPairs(id).flatMap(([o,text,on])=>['◆ '+(on?'搭配中':'還缺')+' · '+ITEMS[o].name,text])).concat(it.evo?['◆ 進化',...itemEvoText(id,it.evo).map(t=>t.replace(/<br>/g,'\n'))]:[]).join('\n'),TIERS[it.top??Math.min(it.tier,TIERS.length-1)].color];
 }
 // Sample the heavier map and damage breakdown at 5 Hz, independently of simulation speed.
 let hudTime = -1, barIds = [];
@@ -274,7 +274,7 @@ function advance(r){
     }
     if(r.action==='pick' && cards[r.index]){
       const selected=cardSlot(cards[r.index]);
-      SFX.play(cards[r.index].type==='ult'?'ult':'pick');
+      SFX.play(['ult','evo','itemevo'].includes(cards[r.index].type)?'ult':'pick');
       applyCard(cards[r.index]);
       // Passive mastery skills have no cast timer. Show the acquisition once.
       if(selected>=0)pulse(selected,148,true);
@@ -350,13 +350,14 @@ function advance(r){
     const after=count(c.id), now=helped?count(helped):0;
     if(own) Object.assign(own.b,kept); else delete G.skills[c.id];
     if(now!==was) return [SKILLS[helped].name,was,now];
-    return hurts(c.id)?['',before,after]:[];
+    // 升級卡的隻數沒變就不寫，畫面才乾淨。
+    return hurts(c.id)&&(before!==after||c.type==='new')?['',before,after]:[];
   };
   if(mode==='cards') state.choices=cards.map(c=>{
     const v=cardView(c);
     const slot=cardSlot(c);
     const icon=(c.type==='ult'||c.type==='ultup')?SKILLS[c.id]?.icon:v.icon;
-    return [clean(v.name),clean(v.sub),clean(v.desc),clean(v.more),!['up','pup','heal','star'].includes(c.type),clean(v.band),v.color||'',slot>=0?'':icon||'',!!v.isNew,clean(v.school),clean(v.role),slot,cardHits(c)];
+    return [clean(v.name),clean(v.sub),clean(v.desc),clean(v.more),!['up','pup','heal','star','evo'].includes(c.type),clean(v.band),v.color||'',slot>=0?'':icon||'',!!v.isNew,clean(v.school),clean(v.role),slot,cardHits(c),cardCombos(c)];
   });
   if(G.trial){
     state.trial=G.trial;

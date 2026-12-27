@@ -73,12 +73,7 @@ func _ready() -> void:
 	# Load only this job's atlases before the first cast, shared across layers.
 	for slot in 17:
 		sheets[slot] = SkillFx.sheet(job,slot)
-		# Use the same icon cell as SpriteLibrary without reading the atlas back from the GPU.
-		var icon := AtlasTexture.new()
-		icon.atlas = sheets[slot]
-		icon.region = Rect2(192,192,192,192)
-		icon.filter_clip = true
-		skill_icons[slot] = icon
+		skill_icons[slot] = SpriteLibrary.texture("fx:%d:%d"%[job,slot])
 		hues[slot] = Color(SkillFx.info(job,slot).color)
 	for surface in [under,aura,above]:
 		surface.sheets = sheets
@@ -236,6 +231,7 @@ func prepare_cards() -> void:
 	card_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(card_level)
 	column.add_child(card_heading)
+	card_strip.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	card_strip.alignment = BoxContainer.ALIGNMENT_CENTER
 	card_strip.add_theme_constant_override("separation",8)
 	column.add_child(card_strip)
@@ -265,6 +261,8 @@ func add_card() -> void:
 
 func deal(title: String) -> void:
 	card_heading.text = tr("選一張卡片" if title=="選擇卡片" else "點一張卡，這一局不再出現" if title=="排除" else title)
+	if title=="選擇卡片" and state.choices.any(func(row: Array): return row[5]=="進化"):
+		card_heading.text = tr("技能進化！選一種新打法" if state.levelPick else "道具進化！選一種新效果")
 	card_hint.text = "" if DisplayServer.is_touchscreen_available() else tr("按 %s 直接選，或用 ← → 移動、空白鍵確認")%" ".join(range(1,state.choices.size()+1).map(func(n: int): return str(n)))
 	card_level.visible = state.levelPick
 	card_strip.visible = state.levelPick
@@ -305,12 +303,19 @@ func deal(title: String) -> void:
 			var now := int(data[12][2])
 			hits = tr("一次最多打 %d 隻")%now if was in [0,now] else tr("一次最多打 %d → %d 隻")%[was,now]
 			if data[12][0]!="": hits = tr(data[12][0])+"  "+hits
+		var combos := []
+		if data.size()>13:
+			for row: Array in data[13]:
+				var slot := int(row[0])
+				var words := card_text(row[2])
+				if slot==-2: words = tr("搭配中：%s" if row[3] else "還缺：%s")%words
+				combos.append({"texture":skill_icons.get(slot) if slot>=0 else SpriteLibrary.texture("battle/"+str(row[1])),"text":words,"on":row[3]})
 		var file := str(data[7])
 		var icon := "battle/"+file if not file.is_empty() and file==file.get_file() else ""
 		if data.size()>11 and int(data[11]) in range(17):
 			icon = "fx:%d:%d"%[job,int(data[11])]
 		var color := Color.from_string(data[6],UiStyle.MOSS) if str(data[6]).begins_with("#") else UiStyle.MOSS
-		card.setup(i,{"category":tr(data[5]),"tags":" · ".join(tags),"title":tr(data[0]),"subtitle":tr(data[1]),"desc":desc,"more":more,"hits":hits,
+		card.setup(i,{"category":tr(data[5]),"tags":" · ".join(tags),"title":card_text(data[0]),"subtitle":tr(data[1]),"desc":desc,"more":more,"cost":str(data[3]).begins_with("代價"),"hits":hits,"combos":combos,
 			"icon":icon,"texture":skill_icons.get(int(data[11])) if data.size()>11 else null,
 			"color":Color("#4f8a2c") if data[8] else color,"ultimate":str(data[6]).begins_with("linear-gradient")})
 		if banishing and not data[4]: card.modulate.a = 0.45

@@ -99,10 +99,9 @@ static func texture(file: String) -> Texture2D:
 	if _textures.has(file):
 		return _textures[file]
 	if file.begins_with("fx:"):
+		# 技能圖示：fx:職業:技能格。普攻轉職前後（0、13）共用同一張。
 		var parts := file.split(":")
-		# 圖示只保留一格，瀏覽全部天賦時不把整套戰鬥圖集常駐於記憶體。
-		var atlas := SkillFx.sheet(int(parts[1]),int(parts[2]))
-		var pic := ImageTexture.create_from_image(atlas.get_image().get_region(Rect2i(192,192,192,192)))
+		var pic := texture("skill/%s_%s.webp"%[parts[1],"13" if parts[2]=="0" else parts[2]])
 		_textures[file] = pic
 		return pic
 	var path := SPRITE_DIR + file

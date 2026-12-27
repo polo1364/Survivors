@@ -180,6 +180,7 @@ func _draw_node(node: Dictionary, font: Font) -> void:
 	draw_style_box(UiStyle.box(fill, 9, 4 if is_hovered else 3, frame), Rect2(rect.position + lift, rect.size))
 
 	var icon := SpriteLibrary.texture(TalentData.node_icon(branch, node["id"]))
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var inner := Rect2(rect.position + lift, rect.size).grow(-6.0)
 	if icon != null:
 		draw_texture_rect(icon, inner, false, icon_tint)
