@@ -1,4 +1,5 @@
 // 劍士路線天賦：節點 id 與 Godot 那邊一致，而且每一個節點點下去，戰鬥真的會不一樣。
+// 新的一局已經改用進化天賦，這裡測的是改版前打到一半、接回來繼續打的局。
 // 用法：node tools/test_talents.js [流派:節點]
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const gd=fs.readFileSync(__dirname+'/../game/scripts/talent_trees.gd','utf8');
@@ -6,11 +7,11 @@ const links=JSON.parse(gd.match(/const LINKS := (\[.*\])/)[1]);
 const trees={};
 for(const m of gd.matchAll(/\t"(\w+)":\{"color".*?"nodes":\[\n([\s\S]*?)\n\t\]\}/g))
   trees[m[1]]=m[2].split('\n').map(l=>JSON.parse(l.trim().replace(/,$/,'')));
-const source=require('./battle_rules')().replace('module.exports={dispatch,','module.exports={begin,advance,x:{g:()=>G,ids:TREE_IDS,spawn:spawnEnemy,stage:stageData,mk:mkSkill,recalc,all(){for(let l;(l=learnedLeft()).length;)l.forEach(gainSkill);mode="play";recalc();}},dispatch,');
+const source=require('./battle_rules')().replace('module.exports={dispatch,','module.exports={begin,advance,x:{old:()=>{growOldRun=true},g:()=>G,ids:TREE_IDS,spawn:spawnEnemy,stage:stageData,mk:mkSkill,recalc,all(){for(let l;(l=learnedLeft()).length;)l.forEach(gainSkill);mode="play";recalc();}},dispatch,');
 let seed=1;
 const math=Object.create(Math);math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 const mod={exports:{}};new Function('module','require','Math',source)(mod,require,math);
-const {x,begin,advance}=mod.exports;
+const {x,begin,advance}=mod.exports;x.old();
 for(const b in trees)assert.deepEqual(trees[b].map(n=>n.id),x.ids[b],'節點 id 不一致：'+b);
 assert.equal(Object.keys(trees).length,3);
 // 點到這個節點最少要先點哪些。

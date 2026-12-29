@@ -41,12 +41,12 @@ function check(kinds){
   const have=[...ground,...hero,...above].map(o=>o[{image:8,cell:6,weapon:5}[o[0]]])
   for(const slot of expected)if(!have.includes(slot))throw Error('missing '+slot)
  }
- begin({profile:{cls:'engineer',jobLv:75},stage:6})
+ begin({profile:{cls:'engineer',jobLv:75},stage:6});G.grow=null   // 接續改版前的局才用這些舊圖
  G.enturrets=['rail','mg','mg'].map((kind,j)=>({kind,heavy:j===2,t:1,life:4,ang:.7,x:0,y:0}))
  G.enmines=[{x:0,y:0,t:.7}]
  G.endrones=[{x:0,y:0,ang:.7,bob:0}]
  slots([14,1,10,5,7])
- begin({profile:{cls:'necro',jobLv:75},stage:6})
+ begin({profile:{cls:'necro',jobLv:75},stage:6});G.grow=null   // 接續改版前的局才用這些舊圖
  G.ncmin=[false,true].map(big=>({big,x:0,y:0,t:.4,life:5,bob:0,face:1}))
  G.ncpops=[{x:0,y:0,t:.12,r:90}]
  G.ncmarch={x:0,y:0,h:160,t:.35,dir:1}

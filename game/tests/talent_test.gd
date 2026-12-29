@@ -63,18 +63,48 @@ func run() -> void:
 	check(save.talent_refund.has("mage") and not save.talent_refund.has("thief"),"退點提醒")
 	check(not save.legacy.has("advanced"),"舊的二、三轉天賦清掉")
 	check([0,1,2].map(func(t): return save.talent_points_left("mage",t))==[20,30,25],"點數全部退回")
-	check(not save.learn_talent("mage","fire2","late"),"第二排要先點上一排")
-	check(save.learn_talent("mage","fire2","b_shot") and save.learn_talent("mage","fire","main") and save.learn_talent("mage","fire3","saint"),"三轉都點得下去")
+	check(not save.learn_talent("mage","fire","crit"),"第三排要先投入")
+	check(not save.learn_talent("mage","fire","s1"),"要先點滿箭頭來源")
+	check(not save.learn_talent("mage","fire2","area0"),"沒有一轉進化就點不了二轉")
+	for step in [["fire","dmg0",5],["fire","s1",1],["fire2","area0",5],["fire2","s1",1],["fire3","dmg0",5]]:
+		for i in step[2]: check(save.learn_talent("mage",step[0],step[1]),"%s:%s 點得下去"%[step[0],step[1]])
+	check(not save.learn_talent("mage","fire","dmg0"),"點滿就不能再點")
 	check(not save.learn_talent("thief","hook2","b_shot"),"還沒二轉不能點二轉")
-	check(Advancement.request(save).profile.talents=={"fire2":{"b_shot":1},"fire":{"main":1},"fire3":{"saint":1}},"送進戰鬥的天賦")
+	check(Advancement.request(save).profile.talents=={"fire":{"dmg0":5,"s1":1},"fire2":{"area0":5,"s1":1},"fire3":{"dmg0":5}},"送進戰鬥的天賦")
 	save.use_talent_set("mage",1)
 	check(save.talent_points_left("mage",1)==30,"配置 2 是空的")
 	save.use_talent_set("mage",0)
-	check(save.talent_points_left("mage",1)==29,"配置 1 還在")
+	check(save.talent_points_left("mage",1)==24,"配置 1 還在")
 	var kept: Dictionary = JSON.parse_string(JSON.stringify(save.to_dict()))
 	save.from_dict(kept)
-	check(save.talent_points_left("mage",2)==24 and save.talent_refund.is_empty(),"重讀之後不變")
+	check(save.talent_points_left("mage",2)==20 and save.talent_refund.is_empty(),"重讀之後不變")
 	save.reset_talents("mage",1)
-	check(save.talent_points_left("mage",1)==30 and save.talent_points_left("mage",0)==19,"只重置二轉")
+	check(save.talent_points_left("mage",1)==30 and save.talent_points_left("mage",0)==14,"重置二轉不動一轉")
+	check(save.talent_points_left("mage",2)==25,"靠二轉開啟的三轉一起退")
+	save.from_dict(kept)
+	check(save.drop_talent("mage","fire",0,"dmg0")==13,"收回一轉的一級，靠它開啟的全部退回")
+	check(save.talent_levels("mage")=={"fire:dmg0":4},"只剩火球傷害 4 級")
+	# 進化天賦的每一格都有名字、圖示、說明，而且走得到。
+	for lang: String in ["zh","en","ja"]:
+		LocaleText.set_language(lang)
+		for tier in TalentGrowth.tiers("mage"):
+			for b: Dictionary in TalentGrowth.branches("mage"):
+				var full := {}
+				for t in tier:
+					for i in 3: full[TalentGrowth.key(b.branch,t,"s%d"%(i+1))] = 1
+				for n: Dictionary in b.pages[tier].nodes: full[TalentGrowth.key(b.branch,tier,n.id)] = int(n.max)
+				var before := {}
+				for k: String in full:
+					if TalentGrowth.split(k.get_slice(":",0))[1]<tier: before[k] = 1
+				var left := b.pages[tier].nodes.size() as int
+				for turn in left:
+					for n: Dictionary in b.pages[tier].nodes:
+						while TalentGrowth.blocked(before,1,"mage",b.branch,tier,n.id)=="": before[TalentGrowth.key(b.branch,tier,n.id)] = TalentGrowth.level(before,b.branch,tier,n.id)+1
+				check(before==full,"%s%d 有點不到的格子"%[b.branch,tier])
+				for n: Dictionary in b.pages[tier].nodes:
+					var words := TalentGrowth.title("mage",b.branch,tier,n)+("" if n.step>=0 else TalentGrowth.amount(n,1))
+					check(SpriteLibrary.texture(TalentGrowth.icon("mage",b.branch,tier,n))!=null and words!="","%s%d %s 缺圖示"%[b.branch,tier,n.id])
+					if lang=="en": check(RegEx.create_from_string("[一-龥ぁ-ん]").search(words)==null,"沒翻譯 "+words)
+	LocaleText.set_language("zh")
 	print("talent ok" if failed==0 else "失敗 %d 項"%failed)
 	quit(mini(failed,1))

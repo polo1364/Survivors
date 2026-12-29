@@ -6,6 +6,8 @@ const WeaponFxData = preload("res://scripts/weapon_fx_data.gd")
 const WEAPONS = preload("res://assets/fields/weapons.png")
 # Sheets of the "cell" command, in the order used by tools/battle_moves.js and tools/battle_mobs.js.
 const SHEETS = [preload("res://assets/fields/props.png"),preload("res://assets/fields/slashes.png"),preload("res://assets/fields/blasts.png"),preload("res://assets/fields/beams.png"),preload("res://assets/fields/grounds.png"),preload("res://assets/fields/mobs.png"),preload("res://assets/fields/talents.png"),preload("res://assets/fields/wards.png")]
+const GROWTH_SHEET := 8   # 進化天賦的圖集，每個職業一張，用到才載入
+var growth_sheet: Texture2D
 var commands: Array = []
 const CRIT_SIZE := 30
 var crits := []
@@ -45,6 +47,12 @@ static func effect_texture(file: String, tex: Texture2D, level: int) -> Texture2
 	for i in level: img.shrink_x2()
 	filtered[key] = ImageTexture.create_from_image(img)
 	return filtered[key]
+
+
+func sheet_of(index: int) -> Texture2D:
+	if index!=GROWTH_SHEET: return SHEETS[index]
+	if not growth_sheet: growth_sheet = load("res://assets/fields/growth_%s.png"%Advancement.data.growth.order[hero.job_index])
+	return growth_sheet
 
 
 func present(frame: Array) -> void:
@@ -95,7 +103,7 @@ func _draw() -> void:
 				if op[0]=="image": image_command(op)
 				elif op[0]=="weapon": weapon_command(op)
 				elif op[0]=="cell":
-					draw_texture_rect_region(SHEETS[int(op[3])],Rect2(op[4][0],op[4][1],op[4][2],op[4][3]),Rect2(op[5][0],op[5][1],op[5][2],op[5][3]),Color(1,1,1,op[2]))
+					draw_texture_rect_region(sheet_of(int(op[3])),Rect2(op[4][0],op[4][1],op[4][2],op[4][3]),Rect2(op[5][0],op[5][1],op[5][2],op[5][3]),Color(1,1,1,op[2]))
 				else: path_command(op)
 				draw_set_transform(Vector2.ZERO)
 			"field": field_command(op)

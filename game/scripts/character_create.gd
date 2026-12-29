@@ -78,7 +78,7 @@ func refresh() -> void:
 		var skill := Jobs.card(job,1+i*3)
 		var branch := Jobs.BRANCHES[Jobs.IDS[job]][i] as Dictionary
 		var tile := panel(Rect2(31+i*116,498,108,72),Color("#fff1ce"))
-		tile.set_meta("hint_sheet",[branch.name,branch.desc,SpriteLibrary.texture("fx:%d:%d"%[job,1+i*3])])
+		tile.set_meta("hint_sheet",[branch.name,TalentGrowth.moves(Jobs.IDS[job],i) if TalentGrowth.on(Jobs.IDS[job]) else branch.desc,SpriteLibrary.texture("fx:%d:%d"%[job,1+i*3])])
 		picture(SpriteLibrary.texture("fx:%d:%d"%[job,1+i*3]),Vector2(65+i*116,500),40)
 		board.get_child(-1).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		caption(CardData.info(skill).name,Rect2(31+i*116,540,108,25),14)

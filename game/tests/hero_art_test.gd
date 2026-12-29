@@ -37,7 +37,7 @@ func run() -> void:
 				await physics_frame
 				var battle := current_scene.get_node("AdvancedBattle") as AdvancedBattle
 				var player := current_scene.get_node("Player") as Player
-				if not ok or not battle or not player or battle.state.get("mode")!="play" or player.job_art.atlas.resource_path!=expected or player.model.parts.resource_path!=body or seen.has(expected):
+				if not ok or not battle or not player or battle.state.get("mode") not in ["play","cards"] or player.job_art.atlas.resource_path!=expected or player.model.parts.resource_path!=body or seen.has(expected):
 					push_error("Incorrect preview or battle art: "+expected)
 					quit(1)
 					return

@@ -28,7 +28,8 @@ function artSlot(order,id,advanced){
 let impacts = [];
 const castAudio = new Set();
 function cardSlot(c){
-  const order=clsOrder();
+  if(G?.grow&&growRows[c.id])return growSlot(c.id);
+  const order=G?.grow?CLS_ORDER[heroClass()]:clsOrder();
   return c.id==='basic'||order.skills.includes(c.id)||order.saint.includes(c.id)
     ?artSlot(order,c.id,jobTier()>0):-1;
 }
@@ -52,6 +53,7 @@ function impact(x,y,slot){
   if(hits<12)impacts.push([x,y,0,slot>=14?145:100,0,slot]);
 }
 function resolvedSlot(order,id){
+  if(G.grow&&growRows[id])return growFx(id);
   const slot=artSlot(order,id,jobTier()>0);
   if(slot===1||slot===4||slot===7){
     const branch=(slot-1)/3;
@@ -65,7 +67,7 @@ function animateCasts(step){
   impacts=impacts.filter(f=>f[2]<1-1e-8);
   const order=clsOrder();
   // Rank-two ultimates modify their parent cast instead of owning a timer.
-  const ids=['basic',...order.skills.filter((id,i)=>i%4!==3&&G.skills[id]),...order.saint];
+  const ids=['basic',...order.skills.filter((id,i)=>(G.grow||i%4!==3)&&G.skills[id]),...order.saint];
   const before=ids.map(id=>G.skills[id]?.cd||0);
   update(step);
   setTick(step);
@@ -204,7 +206,7 @@ function skTipCard(o){
 }
 function journalItem(id){
   const d=ITEMS[id],it=G.items[id],b=itemLive(id,it);
-  return [itemIcon(id)||d.icon||'',it.evo?itemEvoName(id,it.evo):d.name,'Lv '+(it.tier+1)+'\n'+Object.keys(b).map(k=>statLine(k,b[k])).concat(id==='coin'?['◆ 特效',PAIR_TEXT.coin]:itemPairs(id).flatMap(([o,text,on])=>['◆ '+(on?'搭配中':'還缺')+' · '+ITEMS[o].name,text])).concat(it.evo?['◆ 進化',...itemEvoText(id,it.evo).map(t=>t.replace(/<br>/g,'\n'))]:[]).join('\n'),TIERS[it.top??Math.min(it.tier,TIERS.length-1)].color];
+  return [itemIcon(id)||d.icon||'',it.evo?itemEvoName(id,it.evo):d.name,'Lv '+(it.tier+1)+'\n'+Object.keys(b).map(k=>statLine(k,b[k])).concat(id==='coin'?['◆ 特效',PAIR_TEXT.coin]:itemPairs(id).flatMap(([o,text,on])=>['◆ '+(on?'搭配中':'還缺')+' · '+ITEMS[o].name,text])).concat(it.evo?['◆ 突破',...itemEvoText(id,it.evo).map(t=>t.replace(/<br>/g,'\n'))]:[]).join('\n'),TIERS[it.top??Math.min(it.tier,TIERS.length-1)].color];
 }
 // Sample the heavier map and damage breakdown at 5 Hz, independently of simulation speed.
 let hudTime = -1, barIds = [];
@@ -246,6 +248,31 @@ function attachAudio(frame){
   }
 }
 const BLASTS=new Set(['skysword','warhammer','fire','meteor','grenade'].map(n=>WEAPONS.indexOf(n)));
+// 這一場改成隨機選卡：升級和寶箱各有開關，直接從發出來的卡裡抽一張。跟著這一局存檔，下一場重新開始。
+RUN_FIELDS.push('autoLevel','autoChest');
+let autoPicked=[];
+function pickCard(index){
+  const c=cards[index],selected=G.grow&&growRows[c.id]?growFx(c.id):cardSlot(c);
+  SFX.play(['ult','evo','itemevo'].includes(c.type)?'ult':'pick');
+  applyCard(c);
+  // Passive mastery skills have no cast timer. Show the acquisition once.
+  if(selected>=0)pulse(selected,148,true);
+  if(cardCtx==='level') G.pending--;
+  mode='play';nextPrompt();
+}
+function autoPick(){
+  while(mode==='cards'&&(cardCtx==='level'&&G.autoLevel||cardCtx==='chest'&&G.autoChest)){
+    const index=Math.floor(Math.random()*cards.length),v=cardLook(cards[index]);
+    autoPicked.push([v[0],v[1],v[7],v[11]]);
+    pickCard(index);
+  }
+}
+// 卡片畫面要的資料：名字、副標、說明……圖示、流派、圖示格。
+function cardLook(c){
+  const v=cardView(c),slot=cardSlot(c);
+  const icon=(c.type==='ult'||c.type==='ultup')?SKILLS[c.id]?.icon:v.icon;
+  return [clean(v.name),clean(v.sub),clean(v.desc),clean(v.more),!['up','pup','heal','star','evo','luck'].includes(c.type),clean(v.band),v.color||'',slot>=0?'':icon||'',!!v.isNew,clean(v.school),clean(v.role),slot];
+}
 function advance(r){
   sounds.clear();
   castAudio.clear();
@@ -276,15 +303,12 @@ function advance(r){
       G.pending--; mode='play'; nextPrompt();
     }
     if(r.action==='pick' && cards[r.index]){
-      const selected=cardSlot(cards[r.index]);
-      SFX.play(['ult','evo','itemevo'].includes(cards[r.index].type)?'ult':'pick');
-      applyCard(cards[r.index]);
-      // Passive mastery skills have no cast timer. Show the acquisition once.
-      if(selected>=0)pulse(selected,148,true);
-      if(cardCtx==='level') G.pending--;
-      mode='play';nextPrompt();
+      pickCard(r.index);
     }
   }
+  if(typeof r.autoLevel==='boolean')G.autoLevel=r.autoLevel;
+  if(typeof r.autoChest==='boolean')G.autoChest=r.autoChest;
+  autoPicked=[];autoPick();
   if(r.action==='leave') mode='over';
   STICK.x=r.x||0; STICK.y=r.y||0;
   if(r.target && (!G.P.target || r.target.x!==G.P.target.x || r.target.y!==G.P.target.y)) G.P.target=r.target;
@@ -303,6 +327,7 @@ function advance(r){
     while(mode==='play' && dt>0){
       const step=Math.min(dt,1/60); animateCasts(step);dt-=step;
     }
+    autoPick();
     ticks++;
   }
   const p=G.P;
@@ -313,7 +338,7 @@ function advance(r){
     exp:p.exp,need:expToNext(p.level),kills:G.kills,gold:G.gold,x:p.x,y:p.y,face:p.facing,
     attackTime:p.atkT,
     pose:p.dead?'death':p.hurtT<0.2?'hurt':p.atkT<0.33?'attack':p.moving?'move':'idle',
-    title:jobName(),won:G.won,levelPick:cardCtx==='level',startPick:cardCtx==='start',banishes:G.banishes,rerolls:cardCtx==='level'?G.rerolls:0,
+    title:jobName(),won:G.won,levelPick:cardCtx==='level',startPick:cardCtx==='start',autoLevel:!!G.autoLevel,autoChest:!!G.autoChest,banishes:G.banishes,rerolls:cardCtx==='level'?G.rerolls:0,
     heroSkills:Object.keys(G.skills).filter(k=>k!=='talent').map(k=>[SKILLS[k]?.name||'普攻',G.skills[k].level]).concat(Object.keys(G.passives).map(k=>[PASSIVES[k]?.name||k,G.passives[k].level])),
     mobs:G.enemies.filter(e=>(!e.dead||e.deadT<.45)&&e.state!=='split'&&(e.rank||near(e))).map(mobFrame),
     blink:!p.dead && p.invuln>0 && Math.floor(p.invuln*20)%2===0,
@@ -356,12 +381,8 @@ function advance(r){
     // 升級卡的隻數沒變就不寫，畫面才乾淨。
     return hurts(c.id)&&(before!==after||c.type==='new')?['',before,after]:[];
   };
-  if(mode==='cards') state.choices=cards.map(c=>{
-    const v=cardView(c);
-    const slot=cardSlot(c);
-    const icon=(c.type==='ult'||c.type==='ultup')?SKILLS[c.id]?.icon:v.icon;
-    return [clean(v.name),clean(v.sub),clean(v.desc),clean(v.more),!['up','pup','heal','star','evo','luck'].includes(c.type),clean(v.band),v.color||'',slot>=0?'':icon||'',!!v.isNew,clean(v.school),clean(v.role),slot,cardHits(c),cardCombos(c)];
-  });
+  if(mode==='cards') state.choices=cards.map(c=>[...cardLook(c),cardHits(c),cardCombos(c)]);
+  if(autoPicked.length)state.picked=autoPicked;
   if(G.trial){
     state.trial=G.trial;
     state.objective=trialHud();
@@ -412,7 +433,7 @@ if(typeof module!=='undefined' && module.exports){
   module.exports={dispatch,preview,artSlot,terrain:()=>{
     buildMap();
     return {cells:Object.fromEntries(mapCells),size:MAP_CELL,props:MAP_PROPS,decals:MAP_DECALS};
-  },catalog:{talents:{trees:talentCatalog(),text:NODE_TEXT,paths:PATH_NAMES,art:ART,floor:FLOOR,solo:SOLO_AT,mix:MIX_AT},classSets:CLASS_SETS,statFormat:STATS,rankPower:RANK_POWER,rollRange:[ROLL_MIN,ROLL_MAX,FINE_ROLL],sets:SAINT_SET,pieces:SAINT_BASES.map(b=>[b.id,b.name,b.cls]),classGear:CLASS_GEAR,twoHand:TWO_HAND,offhandAtk:OFFHAND_ATK,tips:weaponTips,grips:weaponGrips,weaponTypes:WEAPON_TYPE,skillArt:Object.fromEntries(Object.entries(CLS_ORDER).map(([key,order])=>[key,order.saint.map(id=>({id,name:SKILLS[id].name,slot:artSlot(order,id,true),icon:SKILLS[id].icon,role:SKILLS[id].role}))])),stages:STAGES,encounters:STAGES.map(encounterPages),lootPages:STAGES.map(lootPages),
+  },catalog:{talents:{trees:talentCatalog(),text:NODE_TEXT,paths:PATH_NAMES,art:ART,floor:FLOOR,solo:SOLO_AT,mix:MIX_AT},growth:growthCatalog(),classSets:CLASS_SETS,statFormat:STATS,rankPower:RANK_POWER,rollRange:[ROLL_MIN,ROLL_MAX,FINE_ROLL],sets:SAINT_SET,pieces:SAINT_BASES.map(b=>[b.id,b.name,b.cls]),classGear:CLASS_GEAR,twoHand:TWO_HAND,offhandAtk:OFFHAND_ATK,tips:weaponTips,grips:weaponGrips,weaponTypes:WEAPON_TYPE,skillArt:Object.fromEntries(Object.entries(CLS_ORDER).map(([key,order])=>[key,order.saint.map(id=>({id,name:SKILLS[id].name,slot:artSlot(order,id,true),icon:SKILLS[id].icon,role:SKILLS[id].role}))])),stages:STAGES,encounters:STAGES.map(encounterPages),lootPages:STAGES.map(lootPages),
     petSources:Object.fromEntries(Object.entries(PETS).map(([key,p])=>[key,[p.fromName,!!ENEMIES[p.from]?.rank,PET_EVO_BASE.map((_,e)=>PET_AFF.map((_,i)=>statText(p.stat,p.per*petMult(e,i+1)))),PET_EVO_NAMES[key]]])),
     cardSources:Object.fromEntries(Object.entries(CARDS).map(([key,c])=>[key,[ENEMIES[key]?.name,c.boss?'10%':c.mini?'5%':'0.02% · 精英 2%',STAGES.find(s=>s.mobs.some(m=>m[1]===key)||s.minis.some(m=>m[2]===key)||s.boss[1]===key)?.name,fxLines(c.fx).join(' · ')]])),difficulty:DIFF,rewards:DIFF_TIERS,permanent:Object.fromEntries(Object.entries(PERM).map(([k,v])=>[k,{name:v.name,per:v.per,totals:Array.from({length:11},(_,i)=>v.total(i))}])),rates:PERM_RATE,cost:PERM_COST,dropFrom:PERM_DROP_FROM,starLevel:STAR_LEVEL,stars:Object.fromEntries(STAR_IDS.map(id=>{
     const d=STARS[id];return [id,{name:d.name,desc:d.soon||d.text(starValue(id,0)),trial:d.trial?.text||'',tiers:d.soon?[]:[0,1,2,3,4].map(i=>d.short(starValue(id,i)))}]

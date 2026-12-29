@@ -9,7 +9,7 @@ if(!arg){
     const p=spawn(process.execPath,[__filename,cls],{stdio:'inherit'});p.on('exit',c=>{if(c)bad=1;if(!--left)process.exit(bad);next();});};
   for(let i=0;i<15;i++)next();
 }else{
-  const source=require('./battle_rules')().replace('module.exports={dispatch,','module.exports={begin,advance,x:{g:()=>G,trees:NODE_TREES,spawn:spawnEnemy,stage:stageData,mk:mkSkill,hit:hitEnemy,main:b=>BRANCHES[b].main,all(){for(let l;(l=learnedLeft()).length;)l.forEach(gainSkill);mode="play";recalc();}},dispatch,');
+  const source=require('./battle_rules')().replace('module.exports={dispatch,','module.exports={begin(q){growOldRun=true;try{return begin(q)}finally{growOldRun=false}},advance,x:{g:()=>G,trees:NODE_TREES,spawn:spawnEnemy,stage:stageData,mk:mkSkill,hit:hitEnemy,main:b=>BRANCHES[b].main,all(){for(let l;(l=learnedLeft()).length;)l.forEach(gainSkill);mode="play";recalc();}},dispatch,');
   let seed=1;const math=Object.create(Math);math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const mod={exports:{}};new Function('module','require','Math',source)(mod,require,math);
   const {x,begin,advance}=mod.exports;
@@ -21,6 +21,7 @@ if(!arg){
     const G=x.g(),P=G.P,out={dmg:0,shield:0,move:0,shots:0,stun:0,kills:0,slow:0,vuln:0,where:0,cd:0,loot:0,heal:0,hurt:0};
     let born=0,lit=0;
     if(!ids.includes('main')&&!ids.includes('saint')&&ids[0]!=='x'&&!G.skills[t.skill])G.skills[t.skill]=x.mk();
+    if(t.tier===2)G.skills[x.main(t.branch)]??=x.mk();   // 開局送的是隨機一招，三轉的招要靠本流派主招才有東西可引爆
     if(t.tier===1)for(const o of Object.values(x.trees))if(o.cls===t.cls&&o.tier===2)G.skills[x.main(o.branch)]??=x.mk();
     for(const k in G.skills)if(k!=='basic')G.skills[k].b.dmg+=1;
     G.t=1;

@@ -63,8 +63,10 @@ check('只有臨時護盾時，打破也會反擊',battle('swordsman')(`(functio
   const other={bladesaint:'sword_saint',knight:'heavy_knight',monk:'fighter',chrono:'chronomancer',necro:'necromancer'};
   for(const cls in battle('swordsman')('CLS_ORDER')){
     const list=battle(cls)(`CLS_ORDER.${cls}.skills.map(k=>[SKILLS[k].name,SKILLS[k].school,SKILLS[k].desc.replace(/<[^>]+>/g,'')])`);
+    const grow=battle(cls)('!!G.grow');   // 改成進化天賦的職業只剩流派介紹用到每派第一招的名字
     list.forEach((want,i)=>{
       const id=`${other[cls]||cls}_${i%4===3?10+(i-3)/4:Math.floor(i/4)*3+i%4+1}`, row=table.match(new RegExp(`"${id}": \\{"name":"([^"]*)".*?"school":"([^"]*)","desc":"([^"]*)"`));
+      if(grow){if(i%4===0)check('jobs.gd '+id,row?row[1]===want[0]:table.split('\n').find(l=>l.startsWith(`\t"${cls}": [`)).includes(`"desc":"${want[0]}、`));return;}   // 劍士的卡表編號不同，改查流派介紹
       if(row)check('jobs.gd '+id+' '+want.join('｜'),row.slice(1,4).join('｜')===want.join('｜'));
     });
   }

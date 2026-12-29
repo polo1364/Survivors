@@ -24,7 +24,7 @@ const hooks=`module.exports={dispatch,begin,advance,orders:CLS_ORDER,sets(){
   return [...seen.values()];
 },variants(ids){return 2**['basic',...ids].filter(id=>ULTS[id]).length},equip(ids,mask,dense=false){
   for(const br of Object.values(SKILL_BRANCH)) G.tal[br]={ultimate:1,support:1,enhance:1};
-  G.god=true;
+  G.god=true;mode='play';cards=[];   // 進化天賦的職業開局會先選一招
   for(const id of ids)G.skills[id]=mkSkill();
   for(const id of ['basic',...ids])if(ULTS[id]){
     G.skills[id].ult=!!(mask&1);

@@ -65,8 +65,14 @@ function bundle(){
     'function lootPages(st){const tipCard=o=>[o.title,[o.sub,...o.lines,"◆ "+o.rowsTitle,...o.rows.map(r=>clean(r.text.replace("</b>","   ")))].join("\\n")];',
     read('town').match(/const lootCard = [\s\S]*?const lootTips = \{[\s\S]*?\n  \};/)[0],
     'return Object.values(lootTips)}',
-    read('tools/class_sets'),read('tools/battle_cards'),read('tools/battle_combos'),read('tools/battle_evolve'),read('tools/talent_nodes'),read('tools/talent_art'),read('tools/ward_art'),read('tools/battle_talents'),read('tools/battle_nodes'),read('tools/battle_driver'), '})();'
+    read('tools/class_sets'),read('tools/battle_cards'),read('tools/battle_combos'),read('tools/battle_evolve'),read('tools/talent_nodes'),read('tools/talent_art'),read('tools/ward_art'),read('tools/battle_talents'),read('tools/battle_nodes'),read('tools/growth_trees'),read('tools/growth_art'),read('tools/growth_swordsman'),read('tools/growth_bladesaint'),read('tools/growth_berserker'),read('tools/growth_knight'),read('tools/growth_paladin'),read('tools/growth_assassin'),read('tools/growth_monk'),read('tools/growth_ranger'),read('tools/growth_thief'),read('tools/growth_chrono'),read('tools/growth_necro'),read('tools/growth_warlock'),read('tools/growth_spellblade'),read('tools/growth_engineer'),
+    read('tools/battle_growth'),read('tools/battle_driver'), '})();'
   ];
+  // 進化天賦各職業的檔案共用同一個範圍：函式同名會悄悄蓋掉別的職業。
+  const seen={};
+  for(const f of fs.readdirSync(__dirname).filter(f=>/^growth_.*\.js$/.test(f)))for(const [,n] of read('tools/'+f.slice(0,-3)).matchAll(/^function (\w+)/gm)){
+    if(seen[n])throw new Error('函式同名：'+n+'（'+seen[n]+'、'+f+'）');seen[n]=f;
+  }
   return rules.join('\n');
 }
 module.exports=bundle;

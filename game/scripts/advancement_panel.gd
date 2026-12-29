@@ -141,16 +141,20 @@ func summary() -> void:
 		panel(Rect2(at,Vector2(230,56)),UiStyle.PAPER_DARK)
 		picture(art,at+Vector2(9,8),40)
 		one_line(name,Rect2(at+Vector2(58,8),Vector2(164,40)),18)
-	one_line("天賦奧義",Rect2(362,392,712,28),18,tint)
+	one_line("招式進化" if TalentGrowth.on(job) else "天賦奧義",Rect2(362,392,712,28),18,tint)
 	for i in 3:
 		var at := Vector2(362+i*241,424)
-		var arcana: Dictionary = TalentTrees.tree(TalentTrees.ids(job,tier)[i]).nodes[18]
+		var arcana: Dictionary = {}
+		if TalentGrowth.on(job):
+			var step: Dictionary = TalentGrowth.branches(job)[i].skills[0].steps[tier]
+			arcana = {"name":TalentGrowth.plain(step.name),"icon":"fx:%d:%d"%[Advancement.data.growth.order.find(Advancement.cls(job)),step.slot]}
+		else: arcana = TalentTrees.tree(TalentTrees.ids(job,tier)[i]).nodes[18]
 		panel(Rect2(at,Vector2(230,56)),UiStyle.PAPER_DARK)
 		picture(SpriteLibrary.texture(arcana.icon),at+Vector2(9,8),40)
 		one_line(arcana.name,Rect2(at+Vector2(58,8),Vector2(164,40)),18)
 
 	var left := left_in(tier)
-	var waiting := Advancement.tier_points(store.job_level(job),tier)
+	var waiting := store.tier_total(job,tier)
 	var note: String = tr("剩 %d 點")%left if tier<=rank else tr("轉職後可投入 %d 點")%waiting if waiting>0 else tr("轉職後才能投入")
 	one_line(note,Rect2(362,520,440,50),20,Color("#a01921") if left>0 else UiStyle.TEXT_SOFT)
 	button("前往天賦",Rect2(824,518,250,54),open_talents,left>0)

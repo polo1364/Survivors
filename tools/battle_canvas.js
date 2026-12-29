@@ -385,7 +385,7 @@ const baseLayers={
   engineer:[8,1,7],spellblade:[5,1,7]
 };
 function activeLayers(){
-  const cls=heroClass(),order=clsOrder(),basic=jobTier()?13:0;
+  const cls=heroClass(),order=G.grow?CLS_ORDER[cls]:clsOrder(),basic=jobTier()?13:0;
   const layers={'fx_slash.webp':basic,'fx_orb.webp':basic,
     'fx_tempest.webp':14,'fx_will.webp':12,'fx_wave.webp':4,
     'fx_tornado.webp':1,'fx_bigsword.webp':4,'fx_thorn.webp':7,
@@ -394,7 +394,7 @@ function activeLayers(){
   for(const id in G.skills){
     if(G.skills[id].castT===undefined)continue;
     const file=SKILLS[id]?.icon;
-    const slot=cardSlot({id});
+    const slot=G.grow&&growRows[id]?growFx(id):cardSlot({id});
     if(file && slot>=0)layers[file]=slot;
   }
   const base=baseLayers[cls]||{};

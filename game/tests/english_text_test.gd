@@ -88,6 +88,7 @@ func run() -> void:
 	# 天賦樹的資料是三種語言並列，畫面文字由 talent_test.gd 檢查。
 	var rules := Advancement.data.duplicate()
 	rules.erase("talents")
+	rules.erase("growth")
 	scan(rules,left)
 	check(left.is_empty(),"en 規則說明沒有殘留中文 "+str(left.keys().slice(0,5)))
 	LocaleText.release()

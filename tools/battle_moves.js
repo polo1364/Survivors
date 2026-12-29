@@ -184,7 +184,7 @@ function drawMove(f,cls,layers){
       if(!s){
         // Assassins cut with poison in front of them and with shadows on their victims.
         const front=Math.abs(Math.hypot(f.x-P.x,f.y-P.y+18)-f.size/3)<6;
-        seen.set(f,s={flip:++strokes%2>0,color:cls==='assassin'&&f.dur===.2&&front?'jade':SWINGS[cls]||'blue'});
+        seen.set(f,s={flip:++strokes%2>0,color:f.tone||(cls==='assassin'&&f.dur===.2&&front?'jade':SWINGS[cls]||'blue')});
       }
       slash(s.color,x,y,f.rot,f.size,p,{slot,flip:s.flip});
       if(cls==='assassin'&&f.dur===.22)slash('violet',x,y,f.rot+Math.PI/2,f.size*.8,p*1.3-.3,{slot:14,flip:!s.flip});
@@ -273,6 +273,7 @@ function drawMoves(cls,layers){
   switch(cls){
     case 'bladesaint':
       each('bslines',b=>{
+        if(b.ink)return;   // 進化天賦的居合改畫墨跡
         const k=1-b.t/.2,c=Math.cos(b.ang)*b.len/2,s=Math.sin(b.ang)*b.len/2;
         if(b.len<=60)return slash('jade',b.x+c,b.y+s,b.ang,78,1-k,{slot:14,flip:b.ang>3});
         // Flying swords leave a thin trail; the drawn cuts follow their real width.
@@ -364,7 +365,7 @@ function drawMoves(cls,layers){
         prop('orb',a.x,a.y-18,a.big?60:48,{rot:a.ang,flip:Math.cos(a.ang)<0,slot:jobTier()?13:0});
       });
       // Enemies held by the frost aura stand in ice.
-      for(const e of G.enemies)if(!e.dead&&e.frzAt!==undefined&&e.stun>0&&now-e.frzAt<4){
+      if(!G.grow)for(const e of G.enemies)if(!e.dead&&e.frzAt!==undefined&&e.stun>0&&now-e.frzAt<4){
         const t=now-e.frzAt;
         stand('ice',e.x,e.y+8,clamp(e.h*1.05,46,96),{rise:Math.min(1,t/.15,e.stun/.15),alpha:.85,slot:5});
       }

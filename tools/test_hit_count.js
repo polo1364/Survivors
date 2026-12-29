@@ -19,18 +19,19 @@ function measure(E,id,bonus){
       G.enemies=D.map(d=>d[0]);for(const [e,ex,ey] of D){e.x=ex;e.y=ey;e.stun=0;e.rank=null;}
       if(['shade','ironhoof'].includes(id)){STICK.x=Math.sin(k/20);STICK.y=Math.cos(k/20);}else{P.x=x;P.y=y;}
       P.hp=G.st.maxHp;G.pending=0;mode='play';update(1/60);
-      const h=G.hitN&&G.hitN[id];if(h)most=Math.max(most,h.set.size);
+      for(const k of [id,id+':tick']){const h=G.hitN&&G.hitN[k];if(h)most=Math.max(most,h.set.size);}   // :tick＝持續傷害自己的名額
     }
     return {name:SKILLS[id].name,shown:hitShown(id),cap:hitCap(id),most};})()`);
 }
 // 詛咒是持續傷害、萬咒只打被詛咒的敵人；追風箭每支隨機挑目標，會有兩支打到同一隻。
-const skip=['curse','allcurse','windarrow'];
+// 冰錐、雷球每一發各自算穿透與目標，不走共用的名額；noCap 的招範圍內全部打得到，沒有上限。
+const skip=['curse','allcurse','windarrow','icelance','ballbolt','falconhunt'];
 const only=(process.argv[2]||'').split(',').filter(Boolean);
 const order=battle('swordsman')('CLS_ORDER');let n=0;
 for(const cls in order){
   if(only.length&&!only.includes(cls))continue;
-  const list=battle(cls)(`CLS_ORDER.${cls}.skills.concat(CLS_ORDER.${cls}.saint||[]).filter(k=>SKILLS[k].role==='主攻')`);
-  for(const id of list)if(!skip.includes(id))for(const bonus of [0,3]){
+  const list=battle(cls)(`clsOrder().skills.concat(clsOrder().saint||[]).filter(k=>SKILLS[k].role==='主攻')`);
+  for(const id of list)if(!skip.includes(id)&&!battle(cls)(`SKILLS['${id}'].noCap`))for(const bonus of [0,3]){
     const r=measure(battle(cls),id,bonus);n++;
     // 召喚物、鬼門同時有好幾隻在打，合起來可以比一隻多，但不能超過上限。
     // 向四周射一圈的招，擠成一團時好幾支會打到同一隻；圍成一圈打得滿由 test_card_effects.js 檢查。

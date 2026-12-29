@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const source=require('./battle_rules')();
 const mod={exports:{}};
 const hooks=`module.exports={dispatch,collide:mapCollide,spawn:addChest,get:()=>G,full(){
-  G.god=true;
+  G.god=true;mode='play';cards=[];   // 開局三選一先跳過
   for(const id of skillOrder().concat(saintSkills())) {
     const item=G.skills[id]=mkSkill();
     item.ult=!!ULTS[id];

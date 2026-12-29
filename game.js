@@ -1060,6 +1060,13 @@ function takeLoot(l) {
   else { got.stones++; text = '精煉石'; color = '#9fd8ff'; }
   G.nums.push({ x: G.P.x, y: G.P.y - 76, text: '獲得 ' + text, color, t: -0.5, loot: true });
 }
+// 回復藥水：一般敵人兩瓶至少隔 HEAL_GAP 秒，也不吃掉落率加成；地上最多留 HEAL_MAX 瓶，再掉就收掉最舊的。
+const HEAL_CHANCE = 0.0005, HEAL_GAP = 60, HEAL_MAX = 2;
+function addHeal(x, y) {
+  const old = G.drops.filter(p => p.kind === 'heal').slice(0, -(HEAL_MAX - 1));
+  if (old.length) G.drops = G.drops.filter(p => !old.includes(p));
+  addDrop('heal', x, y); G.lastHeal = G.t;
+}
 function addDrop(kind, x, y) { G.drops.push({ kind, x: x + rand(-12, 12), y: y + rand(-12, 12) }); }
 function addChest(x, y, free) {
   if (!free) {
@@ -1115,11 +1122,11 @@ function killEnemy(e, byPlayer) {
     // 精英怪與小頭目必掉一個免費寶箱；精英怪另外掉磁鐵或藥劑。
     if (e.rank !== 'boss') addChest(e.x, e.y, true);
     if (e.elite) addDrop(['magnet', 'rage', 'gale', 'guard'][Math.floor(Math.random() * 4)], e.x, e.y + 30);
-    else { addDrop('heal', e.x, e.y + 30); G.lastHeal = G.t; }
+    else addHeal(e.x, e.y + 30);
   } else {
     if (Math.random() < 0.10 * drop) addGold(e.x + rand(-8, 8), e.y + rand(-8, 8));
     const pity = G.P.hp < G.st.maxHp * 0.5 && G.t - G.lastHeal >= PITY_TIME;
-    if (pity || Math.random() < 0.004 * drop) { addDrop('heal', e.x, e.y); G.lastHeal = G.t; }
+    if (pity || G.t - G.lastHeal >= HEAL_GAP && Math.random() < HEAL_CHANCE) addHeal(e.x, e.y);
     if (Math.random() < 0.0005 * drop) addDrop('magnet', e.x, e.y);
     if (Math.random() < 0.005 * drop) addChest(e.x, e.y, false);
   }
@@ -2568,7 +2575,7 @@ function rollCards() {
   return picks;
 }
 function cardView(c) {
-  if (c.type === 'luck') return { icon: 'icon_scroll_luck.webp', name: '隨機一招', role: '', school: '', sub: '', band: '隨機', color: '#c98a1e', desc: '從學會的主攻招裡隨機帶一招', more: '' };
+  if (c.type === 'luck') return { icon: 'icon_scroll_luck.webp', name: '隨機一招', role: '', school: '', sub: '', band: '隨機', color: '#c98a1e', desc: '從主攻招裡隨機帶一招', more: '' };
   if (c.type === 'ultup') {
     const d = SKILLS[c.id], u = ULTS[c.id], uu = ultU(c.id), T = TIERS[c.tier];
     const desc = c.key === 'area' ? `<b>終極技範圍 +${pct1(c.amount)}</b>` : `<b>終極技冷卻加快 ${pct1(c.amount)}</b>`;
@@ -2629,7 +2636,7 @@ function gainSkill(id) { return G.skills[id] = mkSkill(); }
 // 天賦學會、但這一局還沒拿到的招（主攻要先拿到，同流派的輔助與奧義才會出現）。
 function learnedLeft() { return (G.learned || []).filter(id => !G.skills[id] && (!SKILLS[id].needs || G.skills[SKILLS[id].needs])); }
 // 開局選招：天賦學會兩招以上的主攻時，先選一招帶進場，或交給運氣。
-const startMains = () => (G.learned || []).filter(id => SKILLS[id].role === '主攻' && !SKILLS[id].needs && SKILL_BRANCH[id]);
+function startMains() { return (G.learned || []).filter(id => SKILLS[id].role === '主攻' && !SKILLS[id].needs && SKILL_BRANCH[id]); }
 function openStart() {
   const list = startMains();
   if (list.length < 2 || list.some(id => G.skills[id])) return false;

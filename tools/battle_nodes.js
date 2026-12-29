@@ -24,7 +24,7 @@ const NODE_UNIT = 6;
 const MIX_POWER = 1.5;   // 混合兩派時點不到底，附帶傷害補一些，才不會輸給專一
 
 const SOLO_AT = [TREE_SOLO, 18, 16], MIX_AT = [TREE_MIX, 10, 9];   // 每一轉：專一與混合獎勵要的點數
-const nodesOn = () => !!(G && G.nd && G.nd.length);
+const nodesOn = () => !!(G && (G.grow || G.nd && G.nd.length));
 function quietly(run) { const was = G.tnHit; G.tnHit = true; try { return run(); } finally { G.tnHit = was; } }
 const treeCount = id => NODE_TREES[id] ? NODE_TREES[id].nodes.filter(n => tl(id, n)).length : TREE_IDS[id] ? treePoints(id) : 0;
 function setupNodes() {

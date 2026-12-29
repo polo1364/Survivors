@@ -54,6 +54,11 @@ for(const k of Object.keys(en).filter(k=>/^[一-龥]{2}流$/.test(k)&&ja[k]))
   for(const [zh,e,j] of [['傷害',' damage','のダメージ'],['爆擊率',' Crit Rate','のクリティカル率'],['爆擊傷害',' Crit Damage','のクリティカルダメージ'],['對頭目傷害',' damage to bosses','のボスへのダメージ']]){
     dicts[0][k+zh]??=en[k].replace(/ Style$/,'')+e; dicts[1][k+zh]??=ja[k]+j;
   }
+// 進化天賦的名字與說明：三種語言就寫在招式資料旁邊。
+const growth=JSON.parse(fs.readFileSync(path.join(out,'advancement.json'),'utf8')).growth;
+for(const s of Object.values(growth.jobs).flat().flatMap(b=>b.skills).flatMap(s=>[s,...s.steps]))
+  for(const [zh,...pair] of [s.name,s.text])pair.forEach((v,i)=>dicts[i][zh]=v);
+for(const [,,,[zh,...pair]] of Object.values(growth.stats))pair.forEach((v,i)=>dicts[i][zh]??=v);
 for(const [k,pair] of Object.entries(extra))if(!k.includes('{0}'))pair.forEach((v,i)=>dicts[i][k]=v);
 ['en','ja'].forEach((lang,i)=>fs.writeFileSync(path.join(out,lang+'.json'),JSON.stringify(dicts[i],null,2)+'\n'));
 console.log('UI phrases',Object.keys(dicts[0]).length,'missing',missing.size);

@@ -45,6 +45,7 @@ var hues := {}
 var settled := false
 var result_card: ResultCard
 var banishing := false
+var picks := VBoxContainer.new()   # 隨機選卡時，在技能欄上方跳出這次拿到什麼
 var choices: Array[UpgradeCard] = []
 var card_center := CenterContainer.new()
 var card_level := UiStyle.outlined("",41,Color.WHITE,5)
@@ -76,6 +77,11 @@ func _ready() -> void:
 		sheets[slot] = SkillFx.sheet(job,slot)
 		skill_icons[slot] = SpriteLibrary.texture("fx:%d:%d"%[job,slot])
 		hues[slot] = Color(SkillFx.info(job,slot).color)
+	# 進化天賦的招有自己的圖示（17 以後），沒有對應的特效圖集。
+	for branch: Dictionary in (TalentGrowth.branches(Jobs.IDS[job]) if TalentGrowth.on(Jobs.IDS[job]) else []):
+		for s: Dictionary in branch.skills:
+			for art: Dictionary in [s]+s.steps:
+				if not skill_icons.has(int(art.slot)): skill_icons[int(art.slot)] = SpriteLibrary.texture("fx:%d:%d"%[job,int(art.slot)])
 	for surface in [under,aura,above,front]:
 		surface.sheets = sheets
 	player.snapshot_control = true
@@ -124,6 +130,13 @@ func _ready() -> void:
 	banner.custom_minimum_size.x = 540
 	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	layer.add_child(banner)
+	picks.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	picks.offset_bottom = -104
+	picks.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	picks.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	picks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	picks.add_theme_constant_override("separation",6)
+	layer.add_child(picks)
 	menu.color = Color("#0a100ce0")
 	menu.set_anchors_preset(Control.PRESET_FULL_RECT)
 	menu.hide()
@@ -212,6 +225,8 @@ func _input(event: InputEvent) -> void:
 			if state.rerolls>0: step({"action":"reroll"})
 		KEY_X:
 			if state.levelPick and state.banishes>0: toggle_banish()
+		KEY_E:
+			if not state.startPick and not banishing: step({auto_key():true})
 		KEY_ESCAPE:
 			if banishing: toggle_banish()
 
@@ -263,8 +278,8 @@ func add_card() -> void:
 
 func deal(title: String) -> void:
 	card_heading.text = tr("選一張卡片" if title=="選擇卡片" else "點一張卡，這一局不再出現" if title=="排除" else title)
-	if title=="選擇卡片" and state.choices.any(func(row: Array): return row[5]=="進化"):
-		card_heading.text = tr("技能進化！選一種新打法" if state.levelPick else "道具進化！選一種新效果")
+	if title=="選擇卡片" and state.choices.any(func(row: Array): return row[5]=="突破"):
+		card_heading.text = tr("技能突破！選一種新打法" if state.levelPick else "道具突破！選一種新效果")
 	card_hint.text = "" if DisplayServer.is_touchscreen_available() else tr("按 %s 直接選，或用 ← → 移動、空白鍵確認")%" ".join(range(1,state.choices.size()+1).map(func(n: int): return str(n)))
 	card_level.visible = state.levelPick
 	card_strip.visible = state.levelPick
@@ -387,6 +402,7 @@ func step(request: Dictionary) -> void:
 			display("存檔失敗",["繼續"],[toggle])
 			return
 	draw_state(request.get("dt",0.0)*result.get("ticks",1))
+	if state.has("picked"): show_picks(state.picked)
 	if state.mode=="over":
 		if player.is_dead:
 			paused = true
@@ -411,12 +427,59 @@ func step(request: Dictionary) -> void:
 				actions.append(toggle_banish)
 			options.append(tr("跳過")+" (Q) · HP +10%")
 			actions.append(step.bind({"action":"skip"}))
-		display("排除" if banishing else "選擇卡片" if state.levelPick else "選一招開局，其他學會的招升級時會優先出現" if state.startPick else "寶箱獎勵",options,actions)
+		if not state.startPick and not banishing:
+			options.append(tr("之後升級都隨機" if state.levelPick else "之後寶箱都隨機")+" (E)")
+			actions.append(step.bind({auto_key():true}))
+		display("排除" if banishing else "選擇卡片" if state.levelPick else "選一招開局，點過天賦的招升級時會優先出現" if state.startPick else "寶箱獎勵",options,actions)
 	elif paused and state.has("trial"):
-		display("暫停",["繼續","撤退回城鎮"],[toggle,step.bind({"action":"leave"})])
+		display("暫停",["繼續",auto_label("autoLevel"),auto_label("autoChest"),"撤退回城鎮"],[toggle,toggle_auto.bind("autoLevel"),toggle_auto.bind("autoChest"),step.bind({"action":"leave"})])
 	elif paused:
-		display("暫停",["繼續","儲存並回標題","撤退回城鎮"],[toggle,home,step.bind({"action":"leave"})])
+		display("暫停",["繼續",auto_label("autoLevel"),auto_label("autoChest"),"儲存並回標題","撤退回城鎮"],[toggle,toggle_auto.bind("autoLevel"),toggle_auto.bind("autoChest"),home,step.bind({"action":"leave"})])
 	else: menu.hide()
+
+
+# 升級和寶箱的隨機選卡各自開關。
+func auto_key() -> String:
+	return "autoLevel" if state.levelPick else "autoChest"
+
+
+func auto_label(key: String) -> String:
+	if key=="autoLevel": return "升級隨機選卡：開" if state[key] else "升級隨機選卡：關"
+	return "寶箱隨機選卡：開" if state[key] else "寶箱隨機選卡：關"
+
+
+func toggle_auto(key: String) -> void:
+	step({key:not state[key],"save":true})
+
+
+# 隨機選到的卡：圖示、名字、升到幾級，兩秒多就消失，最多留三張。
+func show_picks(list: Array) -> void:
+	get_node("/root/Sounds").play("levelup")
+	for data: Array in list:
+		while picks.get_child_count()>=3:
+			var old := picks.get_child(0)
+			picks.remove_child(old)
+			old.queue_free()
+		var note := UiStyle.panel(UiStyle.PAPER,12,3)
+		note.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation",10)
+		note.add_child(row)
+		var icon := TextureRect.new()
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		icon.custom_minimum_size = Vector2(34,34)
+		icon.texture = skill_icons.get(int(data[3])) if data[3]>=0 else SpriteLibrary.texture("battle/"+str(data[2])) if data[2]!="" else null
+		row.add_child(icon)
+		row.add_child(UiStyle.label(card_text(data[0]),18,UiStyle.INK))
+		if data[1]!="": row.add_child(UiStyle.label(tr(data[1]),16,UiStyle.TEXT_SOFT))
+		picks.add_child(note)
+		var fade := note.create_tween()
+		fade.tween_interval(2.2)
+		fade.tween_property(note,"modulate:a",0.0,0.3)
+		fade.tween_callback(note.queue_free)
 
 
 func home() -> void:

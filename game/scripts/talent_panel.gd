@@ -13,6 +13,8 @@ var _reset: Button
 ## 一轉、二轉、三轉的分頁按鈕，旁邊寫還剩幾點。
 var _tier_tabs: Array[Button] = []
 var _board: TalentBoard
+## 進化天賦的畫面（目前是法師）；其他職業用上面那個。
+var _growth: GrowthBoard
 ## 三組配置。
 var _set_buttons: Array[Button] = []
 var _advice: Button
@@ -30,9 +32,11 @@ func _init() -> void:
 func open(save_store: SaveStore, job_id: String) -> void:
 	save = save_store
 	job = job_id
+	_growth.visible = TalentGrowth.on(job)
+	_board.visible = not _growth.visible
 	# 先看還有點數沒用的那一轉；都用完就看目前這一轉。
 	tier = Advancement.rank(save)
-	for i in 3:
+	for i in pages():
 		if left_in(i)>0:
 			tier = i
 			break
@@ -42,8 +46,14 @@ func open(save_store: SaveStore, job_id: String) -> void:
 
 func show_tier(new_tier: int) -> void:
 	tier = new_tier
-	_board.open(save,job,tier)
+	if TalentGrowth.on(job): _growth.open(save,job,tier)
+	else: _board.open(save,job,tier)
 	refresh()
+
+
+## 這個職業的天賦有幾頁（一轉一頁）。
+func pages() -> int:
+	return TalentGrowth.tiers(job) if TalentGrowth.on(job) else 3
 
 
 ## 某一轉還沒用掉、而且現在就能投入的點數。
@@ -68,9 +78,8 @@ func _build() -> void:
 	header.custom_minimum_size = Vector2(1080,38)
 	column.add_child(header)
 	var x := 0.0
-	for i in 3:
-		_tier_tabs.append(_add(header,"",x,112,show_tier.bind(i)))
-		x += 118
+	for i in Advancement.data.growth.tiers.size(): _tier_tabs.append(_add(header,"",x,112,show_tier.bind(i)))
+	x = 354
 	_points = UiStyle.label("", 18)
 	_points.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_points.position = Vector2(x+2,0)
@@ -90,6 +99,9 @@ func _build() -> void:
 	_board = TalentBoard.new()
 	column.add_child(_board)
 	_board.changed.connect(refresh)
+	_growth = GrowthBoard.new()
+	column.add_child(_growth)
+	_growth.changed.connect(refresh)
 
 
 func _add(parent: Control, label: String, x: float, width: float, action: Callable, tint := UiStyle.PAPER_DARK) -> Button:
@@ -132,29 +144,41 @@ func learn(tree_id: String, node_id: String) -> bool:
 
 func use_set(index: int) -> void:
 	save.use_talent_set(job,index)
-	_board.choose("","")
+	if TalentGrowth.on(job): _growth.refresh()
+	else: _board.choose("","")
 	refresh()
 
 
 func reset() -> void:
 	save.reset_talents(job,tier)
-	_board.choose("","")
+	if TalentGrowth.on(job): _growth.refresh()
+	else: _board.choose("","")
 	refresh()
 
 
 func refresh() -> void:
-	var total := Advancement.tier_points(save.job_level(job),tier)
+	var grows := TalentGrowth.on(job)
+	_advice.visible = not grows
+	var total := save.tier_total(job,tier)
 	var locked := tier>Advancement.rank(save)
-	for i in 3:
+	for i in _tier_tabs.size():
+		_tier_tabs[i].visible = i<pages()
+		_tier_tabs[i].position.x = i*354.0/pages()
+		_tier_tabs[i].size.x = 354.0/pages()-6
+		if i>=pages(): continue
 		var amount := left_in(i)
-		_fit(_tier_tabs[i],tr(["一轉","二轉","三轉"][i])+("  +%d"%amount if amount>0 else ""),17)
+		_fit(_tier_tabs[i],tr(TalentGrowth.TIER_NAMES[i])+("  +%d"%amount if amount>0 else ""),17)
 		UiStyle.tint_button(_tier_tabs[i],UiStyle.AMBER if i==tier else UiStyle.STICKER if amount>0 else UiStyle.PAPER_DARK)
+	for i in 3:
 		_fit(_set_buttons[i],tr(_set_buttons[i].get_meta("words")),15)
 		UiStyle.tint_button(_set_buttons[i],UiStyle.AMBER if i==save.talent_set(job) else UiStyle.PAPER_DARK)
 	for b: Button in _reset.get_parent().find_children("*","Button",false,false):
 		if not b in _tier_tabs and not b in _set_buttons: _fit(b,tr(b.get_meta("words")),16)
 	if locked: _fit(_points,tr("轉職後可投入 %d 點")%total if total>0 else tr("轉職後才能投入"),18)
 	else: _fit(_points,tr("剩 %d 點　／　共 %d 點")%[left_in(tier),total],18)
+	if grows:
+		_reset.disabled = TalentGrowth.spent(save.talent_levels(job),tier)==0
+		return
 	_advice.disabled = locked
 	_reset.disabled = TalentTrees.spent(save.talent_levels(job),tier)==0
 	_board.save = save

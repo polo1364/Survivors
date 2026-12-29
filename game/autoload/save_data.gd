@@ -202,14 +202,19 @@ func attr_points() -> int:
 
 ## 某個職業總共有多少一轉天賦點：職業等級的前 20 級每級 1 點。
 func talent_points(job: String) -> int:
-	return mini(BASE_TALENT_POINTS,job_level(job))
+	return tier_total(job,0) if TalentGrowth.on(job) else mini(BASE_TALENT_POINTS,job_level(job))
+
+
+## 某個職業某一轉總共有幾點天賦點（不管轉職了沒）。
+func tier_total(job: String, tier: int) -> int:
+	return TalentGrowth.points(job_level(job),tier) if TalentGrowth.on(job) else Advancement.tier_points(job_level(job),tier)
 
 
 ## 目前這一轉為止能用的天賦點總數（含二轉、三轉的天賦）。
 func all_talent_points(job: String) -> int:
 	var total := talent_points(job)
 	var tier := int(legacy.get("ranks",{}).get(job,0))
-	for t in range(1,tier+1): total += Advancement.tier_points(job_level(job),t)
+	for t in range(1,tier+1): total += tier_total(job,t)
 	return total
 
 
@@ -280,21 +285,35 @@ func talent_levels(job: String) -> Dictionary:
 
 
 func talent_points_left(job: String, tier := 0) -> int:
-	return Advancement.tier_points(job_level(job),tier)-TalentTrees.spent(talent_levels(job),tier)
+	var used := TalentGrowth.spent(talent_levels(job),tier) if TalentGrowth.on(job) else TalentTrees.spent(talent_levels(job),tier)
+	return tier_total(job,tier)-used
 
 
 ## 學會一個天賦節點；tree_id 見 TalentTrees。條件不符就不動，回傳 false。
 func learn_talent(job: String, tree_id: String, node_id: String) -> bool:
 	if talent_blocked(job,tree_id,node_id)!="": return false
-	TalentTrees.learn(talents.get_or_add(job,{}),tree_id,node_id)
+	if TalentGrowth.on(job):
+		var mine: Dictionary = talents.get_or_add(job,{})
+		mine[tree_id+":"+node_id] = int(mine.get(tree_id+":"+node_id,0))+1
+	else: TalentTrees.learn(talents.get_or_add(job,{}),tree_id,node_id)
 	save_file()
 	return true
 
 
+## 收回進化天賦的一級；靠它開啟的一起收回。回傳一共退了幾點。
+func drop_talent(job: String, branch: String, tier: int, id: String) -> int:
+	var before := talent_levels(job)
+	var after := TalentGrowth.drop(before,job,branch,tier,id)
+	talents[job] = after
+	save_file()
+	return before.values().reduce(func(a,b): return a+int(b),0)-after.values().reduce(func(a,b): return a+int(b),0)
+
+
 ## 不能學的原因；可以學就回傳空字串。
 func talent_blocked(job: String, tree_id: String, node_id: String) -> String:
-	var tier := TalentTrees.tier_of(tree_id)
+	var tier: int = TalentGrowth.split(tree_id)[1]
 	if tier>int(legacy.get("ranks",{}).get(job,0)): return "轉職後才能投入"
+	if TalentGrowth.on(job): return TalentGrowth.blocked(talent_levels(job),talent_points_left(job,tier),job,TalentGrowth.split(tree_id)[0],tier,node_id)
 	return TalentTrees.blocked(talent_levels(job),talent_points_left(job,tier),tree_id,node_id)
 
 
@@ -305,6 +324,10 @@ var talent_refund := {}
 ## 只留下現在還有效的節點。改版前的節點已經不存在：點數全部退回，讓玩家重新點一次。
 func trim_talents(job: String) -> void:
 	var levels := talent_levels(job)
+	if TalentGrowth.on(job):
+		if TalentGrowth.outdated(levels,job): talent_refund[job] = true
+		talents[job] = TalentGrowth.rebuilt(levels,range(TalentGrowth.tiers(job)).map(func(t): return tier_total(job,t) if t<=int(legacy.get("ranks",{}).get(job,0)) else 0),job)
+		return
 	for node_key: String in levels:
 		var parts := node_key.split(":")
 		if parts.size()!=2 or not TalentTrees.exists(parts[0]) or TalentTrees.node(parts[0],parts[1]).is_empty(): talent_refund[job] = true
@@ -342,6 +365,13 @@ func _talent_sets(job: String) -> Dictionary:
 
 ## 重置這個職業某一轉的天賦，天賦點全部退回。免費。
 func reset_talents(job: String, tier := 0) -> void:
+	if TalentGrowth.on(job):
+		var kept := talent_levels(job).duplicate()
+		for k: String in kept.keys():
+			if TalentGrowth.split(k.get_slice(":",0))[1]==tier: kept.erase(k)
+		talents[job] = TalentGrowth.rebuilt(kept,range(TalentGrowth.tiers(job)).map(func(_t): return 999),job)
+		save_file()
+		return
 	for node_key: String in talent_levels(job).keys():
 		if TalentTrees.tier_of(node_key.get_slice(":",0))==tier: talents[job].erase(node_key)
 	save_file()

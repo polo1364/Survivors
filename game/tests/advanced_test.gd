@@ -27,7 +27,9 @@ func run():
 	assert(save.talent_points_left("swordsman",2)==Advancement.tier_points(save.job_level("swordsman"),2))
 	save.jobs.swordsman.level = 75
 	assert(save.talent_points_left("swordsman",2)==25)
-	var nodes: Array = TalentTrees.tree("whirl3").nodes
+	# 劍士是進化天賦：三轉要先有一、二轉點出的進化。
+	save.talents.swordsman = {"whirl:dmg0":5,"whirl:s1":1,"whirl2:spinT":3,"whirl2:s1":1}
+	var nodes: Array = TalentGrowth.branches("swordsman")[0].pages[2].nodes.filter(func(n): return n.step<0)
 	assert(not save.learn_talent("swordsman","whirl3",nodes[-1].id))
 	assert(save.learn_talent("swordsman","whirl3",nodes[0].id))
 	assert(save.talent_points_left("swordsman",2)==24)
@@ -38,6 +40,7 @@ func run():
 	var state := link.exchange(Advancement.request(save))
 	assert(state.run.gear.fz.has("煉獄") and state.run.P.job==2 and state.run.tal.whirl3[nodes[0].id]==1)
 	assert(state.has("run"))
+	if state.mode=="cards": state = link.exchange({"action":"pick","index":0})   # 開局先選一招
 	for i in 80: state = link.exchange({"dt":0.1,"x":1})
 	print(state.t," ",state.x)
 	state = link.exchange({"save":true})
@@ -116,7 +119,7 @@ func run():
 	assert(battle.state.has("trial"))
 	for i in 15:
 		if battle.state.mode!="cards": break
-		assert(battle.choices.size()==3)
+		assert(battle.choices.size()==(4 if i==0 else 3))   # 第一次是開局選招，多一格隨機
 		battle.pick_card(0)
 	assert(battle.state.mode=="play")
 	battle.step({"action":"leave"})

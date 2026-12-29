@@ -27,6 +27,7 @@ func run() -> void:
 	# 每個職業的每個分支，20 點都要走得到奧義。
 	for job: String in Jobs.IDS:
 		save.jobs[job] = {"level":20,"exp":0.0}
+		if TalentGrowth.on(job): continue   # 新天賦樹由 talent_test 檢查
 		for id: String in TalentTrees.ids(job,0):
 			save.reset_talents(job)
 			for i in 20:
@@ -86,7 +87,8 @@ func run() -> void:
 	check(save.talent_points("swordsman")==20 and not Advancement.can_promote(save),"轉職前也是 20 點")
 	save.legacy.ranks = {"swordsman":1}
 	check(Advancement.unspent(save)==4,"二轉天賦點")
-	check(save.learn_talent("swordsman","whirl2",TalentTrees.tree("whirl2").nodes[0].id) and Advancement.unspent(save)==3,"投入二轉天賦")
+	save.talents.swordsman = {"whirl:s1":1}   # 二轉要先有一轉點出的進化
+	check(save.learn_talent("swordsman","whirl2","spinT") and Advancement.unspent(save)==3,"投入二轉天賦")
 	save.reset_talents("swordsman",1)
 	check(Advancement.unspent(save)==4,"重置二轉天賦")
 	check(save.settle_run("swordsman",0,3600,1,false).talent_points_gained==1,"結算算進二轉的點數")
@@ -110,9 +112,10 @@ func run() -> void:
 		check(town._buttons.talent.find_child("Count",true,false).text==str([20,50,75][n]),"天賦按鈕上是全部的點數")
 		town.open_panel("talent")
 		for t in [1,2]:
+			save.talents.swordsman = {"whirl%s:s1"%["","2"][t-1]:1}   # 前一轉先點出進化
 			page._tier_tabs[t].pressed.emit()
 			check(page.tier==t and page._points.text.contains(str([0,30,25][t])),"看得到第 %d 轉的點數"%(t+1))
-			page.learn(TalentTrees.ids("swordsman",t)[0],TalentTrees.tree(TalentTrees.ids("swordsman",t)[0]).nodes[0].id)
+			page.learn("whirl%d"%(t+1),["spinT","area0"][t-1])
 			check(page.left_in(t)==([0,29,24][t] if n>=t else 0) and page._reset.disabled==(n<t),"轉職後才能投入")
 			page.reset()
 			check(page.left_in(t)==([0,30,25][t] if n>=t else 0),"只重置這一轉")

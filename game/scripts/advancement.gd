@@ -82,7 +82,7 @@ static func request(save: SaveStore) -> Dictionary:
 	var name := cls(job)
 	var bag := save.inventory
 	var tal := {}
-	for key: String in save.talent_levels(job): tal.get_or_add(key.get_slice(":",0),{})[key.get_slice(":",1)] = 1
+	for key: String in save.talent_levels(job): tal.get_or_add(key.get_slice(":",0),{})[key.get_slice(":",1)] = int(save.talent_levels(job)[key])
 	var profile := {"cls":name,"job2":rank(save)>0,"job3":rank(save)==2,"talents":tal,"baseLv":save.base_level,
 		"jobLv":save.job_level(job),"alloc":save.allocations.get(job,{}),"bag":[],"equipped":{},"star":save.legacy.get("star",""),
 		"perm":save.legacy.get("perm",{"attack":0,"speed":0,"hp":0,"pickup":0,"fortune":0,"reroll":0}),"diff":difficulty(save),"gender":save.legacy.get("gender","m")}

@@ -104,8 +104,8 @@ if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify([...texts]));
 let combos=0;
 for(const cls of start('swordsman',0).E('Object.keys(CLS_ORDER)')){
   const {E,go}=start(cls,2),J=x=>JSON.parse(E(`JSON.stringify(${x})`));
-  const mains=J('comboMains()'),sups=J('supportOrder()');assert(mains.length>=5&&sups.length>=8);
-  E("for(const id of [...comboMains(),...supportOrder()])G.skills[id]=mkSkill();recalc()");
+  const mains=J('comboMains()'),sups=J('supportOrder()');const grow=E('G.grow');assert(grow?mains.length===9&&sups.length===3:mains.length>=5&&sups.length>=8);
+  E("mode='play';cards=[];for(const id of [...comboMains(),...supportOrder()])G.skills[id]=mkSkill();recalc()");
   for(const sup of sups){
     const row=mains.map(m=>J(`comboOf('${sup}','${m}')`));combos+=row.length;
     assert(new Set(row.map(c=>c.key)).size>=4,cls+' '+sup+' 的搭配太重複');
@@ -123,11 +123,11 @@ for(const cls of start('swordsman',0).E('Object.keys(CLS_ORDER)')){
 // 施放型輔助：放出去才開始算時間。
 {
   const {E,go}=start('swordsman',0);
-  E("G.skills.cry=mkSkill();G.skills.wave=mkSkill();recalc();G.skills.cry.cd=30");
-  assert.equal(E("comboOn('cry')"),false);
-  E("G.skills.cry.cd=0;G.skills.cry.castRdy=true;for(let i=0;i<6;i++)spawnEnemy(stageData().kinds[0][1],G.P.x+120,G.P.y+i*8,false).hp=1e6");
-  let on=0;for(let i=0;i<40&&!on;i++){go({dt:.05,compact:true});on=E("comboOn('cry')");}
-  assert(on,'戰吼放出去後要啟動搭配');for(let i=0;i<90;i++)go({dt:.05,compact:true});assert.equal(E("comboOn('cry')"),false,'時間到要結束');
+  E("mode='play';cards=[];G.skills.daunt=mkSkill();G.skills.wave=mkSkill();recalc();G.skills.daunt.cd=30");
+  assert.equal(E("comboOn('daunt')"),false);
+  E("G.skills.daunt.cd=0;G.skills.daunt.castRdy=true;for(let i=0;i<6;i++)spawnEnemy(stageData().kinds[0][1],G.P.x+120,G.P.y+i*8,false).hp=1e6");
+  let on=0;for(let i=0;i<40&&!on;i++){go({dt:.05,compact:true});on=E("comboOn('daunt')");}
+  assert(on,'威嚇放出去後要啟動搭配');for(let i=0;i<90;i++)go({dt:.05,compact:true});assert.equal(E("comboOn('daunt')"),false,'時間到要結束');
 }
 // 道具湊對：沒湊齊沒效果，湊齊才有。
 {

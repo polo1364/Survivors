@@ -4,7 +4,7 @@ const EVO_LEVELS = 3, EVO_COLOR = '#8e2f4a', EVO_ITEM_LV = 5;
 const EVO_NAME = { repeat: '連發', huge: '巨大化', blast: '引爆', king: '獵王', more: '增員' };
 const EVO_REPEAT = 0.35, EVO_AREA = 0.6, EVO_TARGETS = 3, EVO_BLAST = 0.3, EVO_BLAST_R = 90, EVO_KING = 0.6;
 // 這些招放完還要持續一陣子，或同時只能有一個，立刻再放一次只會蓋掉自己。
-const EVO_ONCE = new Set(['axespin', 'starfist', 'fallhammer', 'timebeam', 'railgun', 'elemstorm', 'mgturret', 'raise', 'ghostgate', 'thornmail', 'ironhoof', 'drone', 'shade', 'curse']);
+const EVO_ONCE = new Set(['frostfield', 'axespin', 'starfist', 'fallhammer', 'timebeam', 'railgun', 'elemstorm', 'mgturret', 'raise', 'ghostgate', 'thornmail', 'ironhoof', 'drone', 'shade', 'curse']);
 const EVO_SUMMON = new Set(['mgturret', 'raise']);
 const EVO_COUNT = { chain: 2, skyblade: 2, windarrow: 3, skyfire: 2, skybolt: 3, shadowbury: 3, fangdance: 6, senjin: 4, timeprison: 3, bonestorm: 4 };   // 其他的一次多 1 個
 const evoLoss = id => EVO_SUMMON.has(id) || EVO_COUNT[id] ? 0.15 : 0.25;   // 從 1 個變 2 個的，單發要少一點
@@ -165,11 +165,11 @@ const cardViewBeforeEvo = cardView;
 cardView = function (c) {
   if (c.type === 'evo') {
     const [desc, more] = evoText(c.id, c.kind);
-    return { icon: SKILLS[c.id].icon, name: `${SKILLS[c.id].name}・${EVO_NAME[c.kind]}`, role: catOf(c.id), sub: `Lv ${G.skills[c.id].level}`, band: '進化', color: EVO_COLOR, desc, more };
+    return { icon: SKILLS[c.id].icon, name: `${SKILLS[c.id].name}・${EVO_NAME[c.kind]}`, role: catOf(c.id), sub: `Lv ${G.skills[c.id].level}`, band: '突破', color: EVO_COLOR, desc, more };
   }
   if (c.type === 'itemevo') {
     const [desc, more] = itemEvoText(c.id, c.kind);
-    return { icon: itemIcon(c.id), glyph: ITEMS[c.id].glyph, glyphColor: ITEMS[c.id].color, name: itemEvoName(c.id, c.kind), role: '道具', sub: `Lv ${G.items[c.id].tier + 1}`, band: '進化', color: EVO_COLOR, desc, more };
+    return { icon: itemIcon(c.id), glyph: ITEMS[c.id].glyph, glyphColor: ITEMS[c.id].color, name: itemEvoName(c.id, c.kind), role: '道具', sub: `Lv ${G.items[c.id].tier + 1}`, band: '突破', color: EVO_COLOR, desc, more };
   }
   const own = c.type === 'item' && G.items[c.id]?.evo;
   const v = cardViewBeforeEvo(own === 'max' ? { ...c, gains: c.gains.map(g => ({ ...g, amount: g.amount * itemBoost(c.id, g.key) })) } : c);
@@ -192,6 +192,6 @@ applyCard = function (c) {
 const skillTipBeforeEvo = skillTip;
 skillTip = function (id) {
   const t = skillTipBeforeEvo(id), kind = G.skills[id]?.evo;
-  if (kind) { t[0] = t[0].replace(SKILLS[id].name, evoName(id)); t[1] += '\n◆ 進化\n' + evoText(id, kind).map(x => x.replace(/<br>/g, '\n')).join('\n'); }
+  if (kind) { t[0] = t[0].replace(SKILLS[id].name, evoName(id)); t[1] += '\n◆ 突破\n' + evoText(id, kind).map(x => x.replace(/<br>/g, '\n')).join('\n'); }
   return t;
 };

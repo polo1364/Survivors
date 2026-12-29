@@ -527,7 +527,9 @@ func _test_town() -> void:
 	_check("出發後使用新版戰鬥", fight != null)
 	if fight == null:
 		return
-	_check("到了之後直接開始戰鬥：不會先跳出選擇", not fight.paused and fight.state.mode == "play" and fight.choices.is_empty())
+	_check("到了之後先選一招開局（三張加一張隨機）", fight.state.mode == "cards" and bool(fight.state.startPick) and fight.choices.size() == 4)
+	fight.pick_card(0)
+	_check("選好就開始戰鬥", fight.state.mode == "play" and not fight.paused, "%s %s %d" % [fight.state.mode, fight.paused, fight.choices.size()])
 	_check("從 0 秒、1 級開始", int(live.legacy.run.P.level) == 1 and fight.state.t < 0.2)
 
 	# 倒下之後回城鎮：用剩一點生命的進度續玩，等敵人打倒。
