@@ -3967,9 +3967,9 @@
     "Earn 1 EXP per 5 enemies defeated at the end of the run.",
     "戦闘終了時に敵5体につき経験値を1獲得します。"
   ],
-  "靠近寶箱且金幣足夠時會自動開啟，每開一次價格增加 5 金幣。": [
-    "Approach a chest with enough gold to open it automatically. Each purchase adds 5 gold to the next price.",
-    "金貨が足りれば近づくだけで開きます。開けるたびに価格が5金貨上がります。"
+  "靠近寶箱且金幣足夠時會自動開啟，每開一次價格加倍。": [
+    "Approach a chest with enough gold to open it automatically. Each purchase doubles the next price.",
+    "金貨が足りれば近づくだけで開きます。開けるたびに価格が2倍になります。"
   ],
   "精英怪與小頭目掉落的金色寶箱免費。剩餘金幣會在結算時帶回城鎮。": [
     "Gold chests dropped by elites and mini-bosses are free. Unspent gold returns to town with you.",
@@ -4110,6 +4110,10 @@
   "這一場沒有撿到戰利品": [
     "No loot this run",
     "戦利品なし"
+  ],
+  "職業經驗": [
+    "Job EXP",
+    "職業経験値"
   ],
   "經驗": [
     "EXP",

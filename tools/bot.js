@@ -247,7 +247,7 @@
     if (danger < 0.6 && (!near || nd > 120 || G.gems.length > 6)) {
       let tx = null, ty = null, bd = 1e9;
       const want = (x, y, bonus) => { const d = Math.hypot(x - P.x, y - P.y) - bonus; if (d < bd) { bd = d; tx = x; ty = y; } };
-      for (const c of G.chests) if (c.free || G.gold >= 10 + 5 * G.chestOpens) want(c.x, c.y, 300);
+      for (const c of G.chests) if (c.free || G.gold >= chestCost(c)) want(c.x, c.y, 300);
       for (const d of G.drops) if (d.kind !== 'heal' || P.hp < G.st.maxHp * 0.8) want(d.x, d.y, 200);
       for (const l of G.loot) want(l.x, l.y, 250);
       for (const g of G.gems) want(g.x, g.y, 0);

@@ -83,7 +83,7 @@ func run() -> void:
 
 	# 轉職之後：點數、重置、結算顯示。
 	save.reset()
-	save.jobs.swordsman = {"level":24,"exp":0.0}
+	save.jobs.swordsman = {"level":24,"exp":500.0}
 	check(save.talent_points("swordsman")==20 and not Advancement.can_promote(save),"轉職前也是 20 點")
 	save.legacy.ranks = {"swordsman":1}
 	check(Advancement.unspent(save)==4,"二轉天賦點")

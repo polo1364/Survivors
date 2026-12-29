@@ -304,7 +304,7 @@ func draw_status() -> void:
 	text_at(life,94,77,248,18,Color.WHITE)
 	# 錢夠開寶箱時，金幣那格整格變黃。
 	var rich: bool = s.gold>=data.cost
-	var counts := [["擊殺","%d"%s.kills],["金幣","%d / %d"%[s.gold,data.cost]],["背包","%d / 200"%(battle.save.inventory.gear.size()+data.bag)]]
+	var counts := [["擊殺","%d"%s.kills],["金幣",("%d/%d" if data.cost>=1000 else "%d / %d")%[s.gold,data.cost]],["背包","%d / 200"%(battle.save.inventory.gear.size()+data.bag)]]
 	for i in 3:
 		var chip := counter_rect(i)
 		var lit := i==1 and rich
@@ -315,7 +315,7 @@ func draw_status() -> void:
 
 
 func counter_rect(i: int) -> Rect2:
-	return Rect2([12,108,234][i],101,[90,120,122][i],30)
+	return Rect2([12,102,240][i],101,[84,132,116][i],30)
 
 
 # The countdown line and its remaining seconds, shared with the repaint check.
@@ -504,7 +504,7 @@ func star_icon() -> Texture2D:
 func counter_hint(index: int) -> Array:
 	if index==0: return ["擊殺數","結算時每擊殺 5 隻敵人獲得 1 點經驗。"]
 	if index==1:
-		return ["金幣","下個寶箱   %d G\n靠近寶箱且金幣足夠時會自動開啟，每開一次價格增加 5 金幣。\n精英怪與小頭目掉落的金色寶箱免費。剩餘金幣會在結算時帶回城鎮。"%data.cost]
+		return ["金幣","下個寶箱   %d G\n靠近寶箱且金幣足夠時會自動開啟，每開一次價格加倍。\n精英怪與小頭目掉落的金色寶箱免費。剩餘金幣會在結算時帶回城鎮。"%data.cost]
 	var lines := ["城鎮裝備   %d / %d"%[battle.save.inventory.gear.size(),Inventory.CAP],"本局取得   %d"%data.bag]
 	if not data.loot[0].is_empty():
 		lines.append("◆ 最近撿到的裝備")

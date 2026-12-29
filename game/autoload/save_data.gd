@@ -17,6 +17,9 @@ const ATTR_POINTS_PER_LEVEL := 2
 ## 結算經驗的算法：每擊殺一隻、每存活一分鐘各給多少。
 const EXP_PER_KILL := 0.2
 const EXP_PER_MINUTE := 20.0
+## 一場的職業經驗超過這個數，多的只算一成（滿級後換蝕刻的不在此限）。
+const JOB_EXP_FULL := 1000.0
+const JOB_EXP_OVER := 0.1
 ## 蝕刻的加成到這一級為止，之後只有等級繼續往上。
 const ETCH_BONUS_CAP := 100
 
@@ -145,14 +148,20 @@ static func base_exp_needed(level: int) -> float:
 	return 100.0 * level
 
 
-## 職業等級從 level 升到下一級需要多少經驗。
+## 職業等級從 level 升到下一級需要多少經驗。二轉、三轉以後每級要得更多。
 static func job_exp_needed(level: int) -> float:
-	return 40.0 * level
+	return (40.0 if level < 20 else 50.0 if level < 50 else 60.0) * level
 
 
 ## 一局結束時依表現給多少經驗（基礎經驗與職業經驗數量相同）。
 static func run_exp(kills: int, seconds: float) -> float:
 	return kills * EXP_PER_KILL + seconds / 60.0 * EXP_PER_MINUTE
+
+
+## 一場能拿到的職業經驗。強的時候一場能清掉上萬隻，不壓的話打一場就二轉。
+static func run_job_exp(level: int, gained: float) -> float:
+	if level >= MAX_LEVEL or gained <= JOB_EXP_FULL: return gained
+	return roundf(JOB_EXP_FULL + (gained - JOB_EXP_FULL) * JOB_EXP_OVER)
 
 
 ## 蝕刻從 level 升到下一級需要多少職業經驗。
@@ -378,10 +387,10 @@ func reset_talents(job: String, tier := 0) -> void:
 
 
 ## 把經驗加上去並處理升級。回傳 [新的等級, 剩下的經驗, 用不到的經驗]。滿級之後經驗不再累積，多的放在第三格。
-static func _gain(level: int, current: float, amount: float, per_level: float, cap := MAX_LEVEL) -> Array:
+static func _gain(level: int, current: float, amount: float, needed: Callable, cap := MAX_LEVEL) -> Array:
 	current += amount
-	while level < cap and current >= per_level * level:
-		current -= per_level * level
+	while level < cap and current >= needed.call(level):
+		current -= needed.call(level)
 		level += 1
 	if level >= cap:
 		return [level, 0.0, current]
@@ -408,10 +417,11 @@ func settle_run(job: String, kills: int, seconds: float, stage: int, cleared: bo
 		"attr_points_before": attr_points(),
 	}
 	var talents_before := all_talent_points(job)
-	var base_after := _gain(base_level, base_exp, gained, base_exp_needed(1))
+	var base_after := _gain(base_level, base_exp, gained, base_exp_needed)
 	base_level = base_after[0]
 	base_exp = base_after[1]
-	var job_after := _gain(job_level(job), job_exp(job), gained, job_exp_needed(1))
+	result.job_exp = run_job_exp(job_level(job), gained)
+	var job_after := _gain(job_level(job), job_exp(job), result.job_exp, job_exp_needed)
 	jobs[job] = {"level": job_after[0], "exp": job_after[1]}
 	var prize := {"gold": 0, "stones": 0, "gear": 0}
 	result["etch_before"] = etch
@@ -517,7 +527,7 @@ func from_dict(data: Dictionary) -> void:
 	for job: String in saved_jobs:
 		var entry: Dictionary = saved_jobs[job]
 		# 以前每級要的職業經驗比較多，已經存夠的在這裡直接升級。
-		var grown := _gain(clampi(int(entry.get("level", 1)), 1, MAX_LEVEL), float(entry.get("exp", 0.0)), 0.0, job_exp_needed(1))
+		var grown := _gain(clampi(int(entry.get("level", 1)), 1, MAX_LEVEL), float(entry.get("exp", 0.0)), 0.0, job_exp_needed)
 		jobs[job] = {"level": grown[0], "exp": grown[1]}
 	# JSON 讀回來的數字都是小數，這裡轉回整數。
 	var saved_allocations: Dictionary = data.get("allocations", {})

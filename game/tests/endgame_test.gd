@@ -39,7 +39,7 @@ func run() -> void:
 
 	# 蝕刻：滿級前不累積；升滿那一局多的接著算；滿級後全部進蝕刻。
 	check(save.etch==0 and save.etch_exp==0,"滿級前沒有蝕刻")
-	save.jobs[job] = {"level":74,"exp":2900.0}
+	save.jobs[job] = {"level":74,"exp":4380.0}
 	var over := save.settle_run(job,5000,0,2,false)
 	check(save.job_level(job)==75 and over.etch_exp==940 and save.etch_exp==940,"升滿後多的經驗")
 	var big := save.settle_run(job,35000,0,2,false)

@@ -130,6 +130,7 @@ func rewards(summary: Dictionary) -> Control:
 	var box := section("獲得獎勵")
 	box.add_child(line("金幣","+%s"%grouped(summary.gold),GOLD_TEXT))
 	box.add_child(line("經驗","+%s"%grouped(summary.exp),GOLD_TEXT))
+	if summary.get("job_exp",summary.exp)!=summary.exp: box.add_child(line("職業經驗","+%s"%grouped(summary.job_exp),GOLD_TEXT))
 	# 職業滿級後，經驗改進蝕刻等級，這一行就換成蝕刻。
 	var etched: bool = summary.get("etch_exp",0.0)>0 and summary.job_after==summary.job_before
 	for entry in [["基礎等級","base"],["蝕刻等級","etch"] if etched else ["職業等級","job"]]:

@@ -109,6 +109,23 @@ func _test_save() -> void:
 	_check("存檔壞掉時不會當掉，改用全新的進度", not reloaded.load_file() and reloaded.base_level == 1)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(save.path))
 
+	# 一場清掉上萬隻也不會直接二轉；三轉、75 級也要慢慢來。滿級後換蝕刻照舊全拿。
+	_check("一場 1000 以內的職業經驗全拿，超過的算一成", _near(SaveStore.run_job_exp(1, 900.0), 900.0) and _near(SaveStore.run_job_exp(60, 8464.0), 1746.0) and _near(SaveStore.run_job_exp(75, 8464.0), 8464.0))
+	_check("級距：20 級前 40、50 級前 50、之後 60", _near(SaveStore.job_exp_needed(19), 760.0) and _near(SaveStore.job_exp_needed(20), 1000.0) and _near(SaveStore.job_exp_needed(50), 3000.0))
+	save.reset()
+	var fights := 0
+	var at := {}
+	while save.job_level("mage") < 75 and fights < 999:
+		save.settle_run("mage", 10724, 1500.0, 1, false, 0, [], 3.2)
+		fights += 1
+		for goal in [20, 50, 75]:
+			if not at.has(goal) and save.job_level("mage") >= goal: at[goal] = fights
+	_check("每場都清上萬隻：二轉 5 場、三轉 34 場、75 級 88 場", at == {20: 5, 50: 34, 75: 88}, str(at))
+	# 每隻角色各自一份存檔：一隻練到滿，另一隻還是從頭。
+	var other := SaveStore.new()
+	other.path = "user://m2c_other_test.json"
+	_check("每隻角色獨立計算", save.job_level("mage") == 75 and other.job_level("mage") == 1 and other.base_level == 1)
+	other.free()
 	save.reset()
 	save.settle_run("swordsman", 0, 60.0 * 100000.0, 1, false)
 	_check("等級上限 75，滿級後經驗不再累積", save.base_level == 75 and save.job_level("swordsman") == 75 and _near(save.base_exp, 0.0), "Lv %d" % save.base_level)
