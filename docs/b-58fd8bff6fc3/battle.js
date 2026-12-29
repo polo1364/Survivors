@@ -4289,7 +4289,7 @@ function newGame() {
     dmgTotal: 0, dmgB: new Array(10).fill(0), dmgBi: Math.floor((Number(params.get('t')) || 0) * 2), t0: Number(params.get('t')) || 0,
     bossT: 0, hazards: [], hazardT: 0, lastHeal: Number(params.get('t')) || 0, lastMagnet: 0,
     gear, loot: [], got: { equips: [], cards: [], eggs: [], stones: 0 }, pet: SAVE.pet, petPos: { x: -34, y: 8, flip: false },
-    gold: 0, items: {}, chestOpens: 0, buffs: { rage: 0, gale: 0, wind: 0, domain: 0 }, skyblades: [], twisters: [], reborn: false, look: heroLook(), windKills: 0, whirlHits: 0, gusts: [], lsT: 0, lsLeft: 0,
+    gold: 0, items: {}, chestOpens: 0, chestTwice: true, buffs: { rage: 0, gale: 0, wind: 0, domain: 0 }, skyblades: [], twisters: [], reborn: false, look: heroLook(), windKills: 0, whirlHits: 0, gusts: [], lsT: 0, lsLeft: 0,
     skills: { basic: mkSkill() }, passives: {}, pending: 0,
     spawnT: 0, eliteNext: 90, scheduleIdx: 0, bossOut: false, boss: null, won: false,
     god: params.get('god') === '1',
@@ -6554,7 +6554,8 @@ function update(dt) {
 }
 
 // ---------- 寶箱與道具 ----------
-function chestCost(c) { return c.free ? 0 : Math.round((10 + 5 * G.chestOpens) * (fz('財運') ? 0.75 : 1)); }
+// 每開一次加倍：10、20、40、80、160……
+function chestCost(c) { return c.free ? 0 : Math.round(10 * 2 ** G.chestOpens * (fz('財運') ? 0.75 : 1)); }
 // 走到寶箱旁，金幣夠（或是免費的）就直接打開，跳出三件道具選一件；不夠的話只在寶箱上方顯示提示。
 function chestOpen(c) {
   const cost = chestCost(c);
@@ -7097,7 +7098,7 @@ function drawCombatEffects(P){for (const f of G.fx) {ctx.effectFrame=Math.min(11
 
   }
 const RUN_FIELDS = ['lootT', 'afxReborn', 'spReborn', 'reborn', 'fzGold', 't', 't0', 'kills', 'tal', 'perm', 'rerolls', 'branchGot', 'banishes', 'dmgTotal', 'dmgB', 'dmgBi', 'bossT', 'lastHeal', 'lastMagnet',
-  'gear', 'loot', 'got', 'pet', 'gold', 'items', 'chestOpens', 'buffs', 'windKills', 'whirlHits', 'skills', 'passives', 'pending',
+  'gear', 'loot', 'got', 'pet', 'gold', 'items', 'chestOpens', 'chestTwice', 'buffs', 'windKills', 'whirlHits', 'skills', 'passives', 'pending',
   'spawnT', 'eliteNext', 'scheduleIdx', 'bossOut', 'diff', 'sign', 'starT', 'starN', 'starGems', 'starUsed', 'gems', 'drops', 'golds', 'chests', 'frostT', 'lsT', 'lsLeft', 'hazardT'];
 const RUN_HERO = ['x', 'y', 'facing', 'dirX', 'dirY', 'level', 'exp', 'hp', 'shield', 'extraShield', 'shell', 'job', 'charged', 'willT', 'lastCounter'];
 function snapshotRun() {
@@ -7118,6 +7119,7 @@ function restoreRun(s) {
   nextStage = STAGE_DATA[s.stage] ? s.stage : 0;
   newGame();
   for (const k of RUN_FIELDS) if (s[k] !== undefined) G[k] = s[k];
+  if (s.chestOpens && !s.chestTwice) G.chestOpens = Math.round(Math.log2(1 + s.chestOpens / 2));   // 舊戰局是每次貴 5，換成價格最接近的次數
   G.banished = new Set(s.banished || []);
   if (s.fzRe && typeof fzT === 'function') { const T = fzT(); T.re2 = !!s.fzRe[0]; T.re3 = !!s.fzRe[1]; }
   for (const id in G.skills) G.skills[id].b = Object.assign(mkSkill().b, G.skills[id].b);   // 存檔比較舊時補上後來才加的欄位
