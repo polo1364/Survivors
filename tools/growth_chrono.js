@@ -173,10 +173,10 @@ function tickOwls(dt) {
 
 // ---- 裂隙流 ----
 function tickGates(dt) {
-  const T = treeState(), s = G.skills.riftgate, v = BASE_DMG.riftgate; if (!s) return;
+  const T = treeState(), s = G.skills.riftgate, v = BASE_DMG.riftgate; if (!s) return; const wide = swArea('riftgate');
   for (const r of new Set([...G.chrifts, ...(T.gateWas || [])])) {
     if (!r.no) r.no = s.k = (s.k || 0) + 1;
-    if (!r.done) { if (grown('riftgate', 1) && swEvery(r, 'draw', 0.25, dt)) { const R = 180 * G.st.area * (1 + swUp('rift', 'cPull')); for (const e of G.enemies) if (!e.dead && !e.under && farOf(e, r.x, r.y) < R) pullTo(e, r.x, r.y, 0.3); if (r.t > 0.2) swRing(r.x, r.y, R, v * 0.05, 'riftgate'); } continue; }
+    if (!r.done) { if (grown('riftgate', 1) && swEvery(r, 'draw', 0.25, dt)) { const R = 180 * wide * (1 + swUp('rift', 'cPull')); for (const e of G.enemies) if (!e.dead && !e.under && farOf(e, r.x, r.y) < R) pullTo(e, r.x, r.y, 0.3); if (r.t > 0.2) swRing(r.x, r.y, R, v * 0.05, 'riftgate'); } continue; }
     if (r.after) continue; r.after = true; const { x, y } = r;
     art('voidburst', x, y - 8, r.r * 2, 0.45);
     if (grown('riftgate', 2)) later(0.6, () => { swRing(x, y, r.r, v * 0.55 * (1 + swUp('rift', 'cAfter')), 'riftgate'); art('voidburst', x, y - 8, r.r * 2, 0.45); SFX.play('riftboom'); shake(3); });
@@ -184,8 +184,8 @@ function tickGates(dt) {
   }
   T.gateWas = [...G.chrifts];
   swLive(T, 'holes', dt, h => {
-    if (swEvery(h, 'tick', 0.25, dt)) { swRing(h.x, h.y, 105 * G.st.area, v * 0.3, 'riftgate'); for (const e of G.enemies) if (!e.dead && !e.under && farOf(e, h.x, h.y) < 240) pullTo(e, h.x, h.y, 0.3); }
-    if (h.t >= h.dur) { const R = 130 * G.st.area; swRing(h.x, h.y, R, v * 1.4, 'riftgate'); art('voidburst', h.x, h.y - 8, R * 2.1, 0.5); SFX.play('riftboom'); shake(5); }
+    if (swEvery(h, 'tick', 0.25, dt)) { swRing(h.x, h.y, 105 * wide, v * 0.3, 'riftgate'); for (const e of G.enemies) if (!e.dead && !e.under && farOf(e, h.x, h.y) < 240 * (1 + s.b.area)) pullTo(e, h.x, h.y, 0.3); }
+    if (h.t >= h.dur) { const R = 130 * wide; swRing(h.x, h.y, R, v * 1.4, 'riftgate'); art('voidburst', h.x, h.y - 8, R * 2.1, 0.5); SFX.play('riftboom'); shake(5); }
   });
 }
 function castCrystal() {
@@ -231,7 +231,7 @@ GROW_ART.chrono = {
   draw(T, P, now) {
     const fade = (o, a = 5, b = 3) => Math.min(1, o.t * a, (o.dur - o.t) * b), loop = (o, n = 10) => Math.floor((now + (o.x || 0)) * n) % 6;
     if (T.dial) growCell('clockface', T.dial.t < 0.1 ? 0 : T.dial.t < 0.2 ? 1 : T.dial.dur - T.dial.t < 0.12 ? 4 : 2, P.x, P.y, Math.min(340, T.dial.r * 2.05), { floor: true, alpha: 0.85 });
-    for (const h of T.holes || []) growCell('hole', loop(h, 14), h.x, h.y - 4, 225 * Math.min(1, h.t * 5), { alpha: fade(h, 9, 5) });
+    for (const h of T.holes || []) growCell('hole', loop(h, 14), h.x, h.y - 4, 225 * (1 + (G.skills.riftgate?.b.area || 0)) * Math.min(1, h.t * 5), { alpha: fade(h, 9, 5) });
     for (const h of T.hands || []) if (h.ang !== undefined) for (const [d, al] of [[0.34, 0.25], [0.17, 0.5], [0, 1]]) { const a = h.ang - h.dir * d; if (h.t > d * 0.15) growOne(h.dir > 0 ? 'hand1' : 'hand2', P.x + Math.cos(a) * h.len * 0.52, P.y - 12 + Math.sin(a) * h.len * 0.52, h.len, { rot: a, alpha: al * fade(h, 9, 8) }); }
     for (const b of T.towers || []) growOne('tower', b.x, b.y, 230, { stand: true, alpha: Math.min(1, (b.dur - b.t) * 4) });
     for (const g of T.glasses || []) { const up = g.turn ? clamp((now - g.turn) / 0.3, 0, 1) : 1; growCell('glass', loop(g, 8), g.x, g.y + 18 - Math.sin(up * Math.PI) * 26, 116 * Math.min(1, g.t * 6 + (g.turn ? 1 : 0)), { stand: true, alpha: Math.min(1, (g.dur - g.t) * 6) }); }
