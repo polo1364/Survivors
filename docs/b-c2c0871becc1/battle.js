@@ -4800,6 +4800,15 @@ function dropGem(x, y, exp) {
   }
   G.gems.push({ x, y, exp, n: 1, pull: false });
 }
+// 地上的金幣最多留這麼多枚，超過就把最遠的併成一枚，金額不變。
+const GOLD_CAP = 200;
+function trimGold() {
+  if (G.golds.length <= GOLD_CAP) return;
+  const far = g => g.pull ? -1 : (g.x - G.P.x) ** 2 + (g.y - G.P.y) ** 2;
+  G.golds.sort((a, b) => far(a) - far(b));
+  const last = G.golds[GOLD_CAP - 1];
+  for (const g of G.golds.splice(GOLD_CAP)) last.v = (last.v || 1) + (g.v || 1);
+}
 function addGold(x, y) {
   if (OPTS.compact) for (const g of G.golds) if (!g.pull && Math.abs(g.x - x) < 46 && Math.abs(g.y - y) < 46) { g.v++; return; }
   G.golds.push({ x, y, v: 1, pull: false });
@@ -6486,6 +6495,7 @@ function update(dt) {
     }
   }
   G.gems = G.gems.filter(g => g.exp > 0);
+  trimGold();
   for (const g of G.golds) {
     const dx = P.x - g.x, dy = P.y - g.y, d = Math.hypot(dx, dy);
     if (d <= st.pickup) g.pull = true;
@@ -10792,12 +10802,20 @@ function ncMinDmg(m) {
   return v * (1 + NC_MIN_JOB[Math.min(2, G.P.job)]);
 }
 // 屍爆：排進佇列，下一格才炸（連鎖時才不會一口氣遞迴到底，看起來也像一個接一個炸）。
-function ncQueueBoom(x, y, delay) { G.ncbooms.push({ x, y, t: -(delay || 0.12), done: false }); }
+// 炸死的敵人再爆算下一環，一串最多 NC_CHAIN 環；每秒最多爆 NC_BOOM_RATE 次，怪再多也會停。
+const NC_CHAIN = 4, NC_BOOM_RATE = 15;
+function ncQueueBoom(x, y, delay) {
+  const link = G.ncBlast ? (G.ncLink || 0) + 1 : 0;
+  G.ncBoomAt = (G.ncBoomAt || []).filter(t => t > G.t - 1 && t <= G.t);
+  if (link > NC_CHAIN || G.ncBoomAt.length >= NC_BOOM_RATE) return;
+  G.ncBoomAt.push(G.t);
+  G.ncbooms.push({ x, y, t: -(delay || 0.12), done: false, link });
+}
 function ncBoom(b) {
   const S = G.skills, st = G.st;
   const r = NC_BOOM_R * st.area * (S.corpse ? 1 + S.corpse.b.area : 1) * (S.corpseM ? 1 + (0.25 + S.corpseM.b.area) * (1 + talentEff('corpseM')) : 1) * (1 + 0.06 * tl('plague', 'expand')) * (1 + 0.05 * tl('plague2', 'sig'));
   const id = S.corpse ? 'corpse' : S.deathfield ? 'deathfield' : 'basic', extra = id === 'corpse' ? ncExtra('corpse') : 0;   // 只有死域、沒有屍爆卡時，算在死域的輸出
-  G.ncBlast = true;
+  G.ncBlast = true; G.ncLink = b.link || 0;
   let n = 0;
   for (const o of G.enemies) {
     if (o.dead || o.under || Math.hypot(o.x - b.x, o.y - b.y) > r + o.r) continue;
@@ -12603,7 +12621,7 @@ CLS_HOOK.warlock = {
     const r = WL_SPREAD_R[Math.min(2, P.job)] * G.st.area;
     let best = null, bd = r;
     for (const o of G.enemies) { if (o === e || o.dead || o.under) continue; const d = Math.hypot(o.x - e.x, o.y - e.y) + (wlCursed(o) ? 60 : 0); if (d < bd) { bd = d; best = o; } }
-    if (best) { wlCurse(best, e.wlC.id, P.job >= 1 ? e.wlC.n : 1); G.wlpops.push({ spread: true, x1: e.x, y1: e.y, x2: best.x, y2: best.y, t: 0 }); }
+    if (best) { wlCurse(best, e.wlC.id, P.job >= 1 ? e.wlC.n : 1); if (G.wlpops.length < 40) G.wlpops.push({ spread: true, x1: e.x, y1: e.y, x2: best.x, y2: best.y, t: 0 }); }
     e.wlC = null;
     if (S.hexM && !G.wlInBoom) G.wlbooms.push({ x: e.x, y: e.y, t: -0.1 });   // 排進佇列，下一格才炸；被爆炸炸死的不再爆
   },
@@ -16135,6 +16153,7 @@ function tickOrbits(dt) {
   const T = treeState(), P = G.P;
   for (const o of T.orbits) {
     o.t += dt;
+    if (o.hit.size > 300) for (const e of o.hit.keys()) if (e.dead) o.hit.delete(e);   // 一直轉著的，倒下的敵人不用再記
     for (let i = 0; i < o.n; i++) {
       const a = o.t * 3.6 + i * Math.PI * 2 / o.n, x = P.x + Math.cos(a) * o.r, y = P.y - 10 + Math.sin(a) * o.r;
       for (const e of G.enemies) {
@@ -19698,8 +19717,8 @@ wlTickBase = function () { return tickBaseBeforeGrow() * (G.grow ? BASE_DMG.curs
 const wlKillBefore = CLS_HOOK.warlock.kill;
 CLS_HOOK.warlock.kill = function (e) {
   const c = G.grow && G.skills.curse && wlCursed(e) ? e.wlC : null, n = c && c.n; wlKillBefore.call(this, e); if (!c) return; const T = treeState(), { x, y } = e;
-  if (grown('curse', 1)) { const seen = new Set(); for (let i = 0, m = 2 + swUp('hex', 'wlJump'); i < m; i++) { const o = nearestTo(x, y, 210 * G.st.area, seen); if (!o) break; seen.add(o); wlCurse(o, 'curse', n); G.wlpops.push({ spread: true, x1: x, y1: y, x2: o.x, y2: o.y, t: 0 }); } }
-  if (grown('curse', 2) && !T.hexing) later(0.1, () => { T.hexing = true; const R = 68 * G.st.area * (1 + swUp('hex', 'wlPop')); swRing(x, y, R, BASE_DMG.curse * 2.4, 'curse'); T.hexing = false; art('hexburst', x, y - 10, R * 2.1, 0.4, { gap: 0.04 }); if (growReady('hexSnd', 0.12)) SFX.play('hexburst'); });
+  if (grown('curse', 1)) { const seen = new Set(); for (let i = 0, m = 2 + swUp('hex', 'wlJump'); i < m; i++) { const o = nearestTo(x, y, 210 * G.st.area, seen); if (!o) break; seen.add(o); wlCurse(o, 'curse', n); if (G.wlpops.length < 40) G.wlpops.push({ spread: true, x1: x, y1: y, x2: o.x, y2: o.y, t: 0 }); } }
+  if (grown('curse', 2) && !T.hexing && growRate('hexPop', 20)) later(0.1, () => { T.hexing = true; const R = 68 * G.st.area * (1 + swUp('hex', 'wlPop')); swRing(x, y, R, BASE_DMG.curse * 2.4, 'curse'); T.hexing = false; art('hexburst', x, y - 10, R * 2.1, 0.4, { gap: 0.04 }); if (growReady('hexSnd', 0.12)) SFX.play('hexburst'); });
 };
 function tickEvilEye() {
   const s = G.skills.curse, v = BASE_DMG.curse; if (!s || !justCast('curse')) return; s.k = (s.k || 0) + 1;
@@ -20522,6 +20541,8 @@ function growBoom(x, y, r, v, id, ramp, o = {}) {
 }
 const growZone = (kind, x, y, v, id, o) => treeZone(kind, x, y, { id, k: 1, dmg: v * (GROW_K[id] || 1), every: 0.5, ...o });
 const growReady = (key, sec) => { const T = treeState(), at = T.grow || (T.grow = {}); if (G.t - (at[key] ?? -99) < sec) return false; at[key] = G.t; return true; };
+// 任何一秒內最多 n 次，可以同時發生好幾次。
+const growRate = (key, n) => { const T = treeState(), all = T.rate || (T.rate = {}), at = (all[key] || []).filter(t => t > G.t - 1 && t <= G.t); all[key] = at; if (at.length >= n) return false; at.push(G.t); return true; };
 const foesNear = r => G.enemies.filter(e => !e.dead && !e.under && farOf(e, G.P.x, G.P.y) <= r + e.r);
 const growList = key => treeState()[key] || (treeState()[key] = []);
 const faceTo = e => { G.P.atkT = 0; G.P.facing = e.x < G.P.x ? -1 : 1; };
