@@ -4287,7 +4287,7 @@ function newGame() {
     rings: [], parts: [], bolts: [], fissures: [], shocks: [], blades: [], shake: 0, flash: 0,
     ghosts: [], tornadoes: [], meteors: [], frost: [], spikes: [], frostT: 0,
     dmgTotal: 0, dmgB: new Array(10).fill(0), dmgBi: Math.floor((Number(params.get('t')) || 0) * 2), t0: Number(params.get('t')) || 0,
-    bossT: 0, hazards: [], hazardT: 0, lastHeal: Number(params.get('t')) || 0,
+    bossT: 0, hazards: [], hazardT: 0, lastHeal: Number(params.get('t')) || 0, lastMagnet: 0,
     gear, loot: [], got: { equips: [], cards: [], eggs: [], stones: 0 }, pet: SAVE.pet, petPos: { x: -34, y: 8, flip: false },
     gold: 0, items: {}, chestOpens: 0, buffs: { rage: 0, gale: 0, wind: 0, domain: 0 }, skyblades: [], twisters: [], reborn: false, look: heroLook(), windKills: 0, whirlHits: 0, gusts: [], lsT: 0, lsLeft: 0,
     skills: { basic: mkSkill() }, passives: {}, pending: 0,
@@ -4686,6 +4686,9 @@ function addHeal(x, y) {
   if (old.length) G.drops = G.drops.filter(p => !old.includes(p));
   addDrop('heal', x, y); G.lastHeal = G.t;
 }
+// 磁鐵比照藥水：不吃掉落率加成，兩個至少隔 MAGNET_GAP 秒，地上只留最新的一個。
+const MAGNET_CHANCE = 0.0002, MAGNET_ELITE = 0.1, MAGNET_GAP = 120;
+function addMagnet(x, y) { G.drops = G.drops.filter(p => p.kind !== 'magnet'); addDrop('magnet', x, y); G.lastMagnet = G.t; }
 function addDrop(kind, x, y) { G.drops.push({ kind, x: x + rand(-12, 12), y: y + rand(-12, 12) }); }
 function addChest(x, y, free) {
   if (!free) {
@@ -4740,13 +4743,13 @@ function killEnemy(e, byPlayer) {
   if (e.elite || e.rank) {
     // 精英怪與小頭目必掉一個免費寶箱；精英怪另外掉磁鐵或藥劑。
     if (e.rank !== 'boss') addChest(e.x, e.y, true);
-    if (e.elite) addDrop(['magnet', 'rage', 'gale', 'guard'][Math.floor(Math.random() * 4)], e.x, e.y + 30);
+    if (e.elite) { if (Math.random() < MAGNET_ELITE) addMagnet(e.x, e.y + 30); else addDrop(['rage', 'gale', 'guard'][Math.floor(Math.random() * 3)], e.x, e.y + 30); }
     else addHeal(e.x, e.y + 30);
   } else {
     if (Math.random() < 0.10 * drop * foeMult('reward')) addGold(e.x + rand(-8, 8), e.y + rand(-8, 8));
     const pity = G.P.hp < G.st.maxHp * 0.5 && G.t - G.lastHeal >= PITY_TIME;
     if (pity || G.t - G.lastHeal >= HEAL_GAP && Math.random() < HEAL_CHANCE * foeMult('reward')) addHeal(e.x, e.y);
-    if (Math.random() < 0.0005 * drop * foeMult('reward')) addDrop('magnet', e.x, e.y);
+    if (G.t - G.lastMagnet >= MAGNET_GAP && Math.random() < MAGNET_CHANCE * foeMult('reward')) addMagnet(e.x, e.y);
     if (Math.random() < 0.005 * drop * foeMult('reward')) addChest(e.x, e.y, false);
   }
   // 局外養成用的戰利品（GDD §7.3～§7.6）：永久裝備、卡片、寵物蛋、精煉石，都受掉落率影響。
@@ -7083,7 +7086,7 @@ function drawCombatEffects(P){for (const f of G.fx) {ctx.effectFrame=Math.min(11
   ctx.globalAlpha = 1;
 
   }
-const RUN_FIELDS = ['lootT', 'afxReborn', 'spReborn', 'reborn', 'fzGold', 't', 't0', 'kills', 'tal', 'perm', 'rerolls', 'branchGot', 'banishes', 'dmgTotal', 'dmgB', 'dmgBi', 'bossT', 'lastHeal',
+const RUN_FIELDS = ['lootT', 'afxReborn', 'spReborn', 'reborn', 'fzGold', 't', 't0', 'kills', 'tal', 'perm', 'rerolls', 'branchGot', 'banishes', 'dmgTotal', 'dmgB', 'dmgBi', 'bossT', 'lastHeal', 'lastMagnet',
   'gear', 'loot', 'got', 'pet', 'gold', 'items', 'chestOpens', 'buffs', 'windKills', 'whirlHits', 'skills', 'passives', 'pending',
   'spawnT', 'eliteNext', 'scheduleIdx', 'bossOut', 'diff', 'sign', 'starT', 'starN', 'starGems', 'starUsed', 'gems', 'drops', 'golds', 'chests', 'frostT', 'lsT', 'lsLeft', 'hazardT'];
 const RUN_HERO = ['x', 'y', 'facing', 'dirX', 'dirY', 'level', 'exp', 'hp', 'shield', 'extraShield', 'shell', 'job', 'charged', 'willT', 'lastCounter'];
@@ -7109,6 +7112,7 @@ function restoreRun(s) {
   if (s.fzRe && typeof fzT === 'function') { const T = fzT(); T.re2 = !!s.fzRe[0]; T.re3 = !!s.fzRe[1]; }
   for (const id in G.skills) G.skills[id].b = Object.assign(mkSkill().b, G.skills[id].b);   // 存檔比較舊時補上後來才加的欄位
   G.diff = diffClean(G.diff); G.rw = diffReward(G.diff);
+  const lastMag = G.drops.filter(p => p.kind === 'magnet').pop(); G.drops = G.drops.filter(p => p.kind !== 'magnet' || p === lastMag);   // 舊存檔可能堆了一地磁鐵
   const P = G.P;
   P.attrs = s.attrs;
   for (const e of s.enemies) {
