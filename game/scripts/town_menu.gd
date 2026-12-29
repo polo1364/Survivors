@@ -62,7 +62,8 @@ func settings() -> void:
 	setting("畫面",180)
 	button("全螢幕：開" if GameSettings.fullscreen else "全螢幕：關",Rect2(394,214,332,62),fullscreen,GameSettings.fullscreen)
 	setting("聲音",304)
-	button("音效：開" if GameSettings.sound else "音效：關",Rect2(394,338,332,62),toggle_sound,GameSettings.sound)
+	button("音樂：開" if GameSettings.music else "音樂：關",Rect2(394,338,332,62),toggle_music,GameSettings.music)
+	button("音效：開" if GameSettings.sound else "音效：關",Rect2(740,338,332,62),toggle_sound,GameSettings.sound)
 	setting("語言",428)
 	for i in 3:
 		var code: String = ["zh","en","ja"][i]
@@ -107,6 +108,11 @@ func tips() -> void:
 
 func toggle_sound() -> void:
 	get_node("/root/Sounds").toggle()
+	open(store,1)
+
+
+func toggle_music() -> void:
+	get_node("/root/Music").toggle()
 	open(store,1)
 
 

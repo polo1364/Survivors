@@ -28,6 +28,7 @@ var face: Texture2D
 var ground: Texture2D
 var styles := {}
 var sound_button: Button
+var music_button: Button
 var buttons := {}
 var refresh_at := 0
 var options_open := false
@@ -103,6 +104,7 @@ func _ready() -> void:
 	add_button("pickup",Vector2(-216,-148),200,func(): quality = (quality+1)%4)
 	add_button("merge",Vector2(-216,-100),200,func(): merge = not merge)
 	sound_button = add_button("sound",Vector2(16,-52),150,toggle_sound)
+	music_button = add_button("music",Vector2(174,-52),130,toggle_music)
 	setup_regions()
 	refresh_buttons()
 	# While paused or finished no state arrives, so follow window changes here.
@@ -121,6 +123,11 @@ func add_button(id: String, at: Vector2, width: int, action: Callable) -> Button
 	return b
 
 
+func toggle_music() -> void:
+	get_node("/root/Music").toggle()
+	refresh_buttons()
+
+
 func toggle_sound() -> void:
 	get_node("/root/Sounds").toggle()
 	refresh_buttons()
@@ -135,6 +142,7 @@ func refresh_buttons() -> void:
 	buttons.pickup.text = tr("拾取")+" · "+tr(["全部","優良以上","精良以上","稀有以上"][quality])
 	buttons.merge.text = ("● " if merge else "○ ")+tr("精簡掉落")
 	sound_button.text = tr("音效：開" if GameSettings.sound else "音效：關")+" (M)"
+	music_button.text = "音樂：開" if GameSettings.music else "音樂：關"
 	UiStyle.tint_button(buttons.report,GOLD if report else PAPER)
 	UiStyle.tint_button(buttons.merge,GOLD if merge else PAPER)
 	UiStyle.tint_button(buttons.options,GOLD if options_open else PAPER)

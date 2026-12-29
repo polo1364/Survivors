@@ -6433,5 +6433,7 @@
   "金幣": ["Gold", "ゴールド"],
   "擊殺敵人後靠近撿取裝備。": ["Walk near dropped gear to pick it up.", "敵を倒したら、近づいて装備を拾います。"],
   "擊敗首領必得精良以上裝備。": ["Bosses always drop Fine or better gear.", "ボスは必ず精良以上の装備を落とします。"],
-  "第 %d 關": ["Stage %d", "ステージ %d"]
+  "第 %d 關": ["Stage %d", "ステージ %d"],
+  "音樂：開": ["Music on", "音楽オン"],
+  "音樂：關": ["Music off", "音楽オフ"]
 }

@@ -243,6 +243,7 @@ var _dialog_title: Label
 
 func _ready() -> void:
 	BattleLink.prepare()
+	get_node("/root/Music").want("town")
 	rng.randomize()
 	get_tree().paused = false
 	# 讓角色、NPC 與地標依照上下位置決定誰畫在前面。

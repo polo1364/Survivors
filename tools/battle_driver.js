@@ -27,6 +27,8 @@ function artSlot(order,id,advanced){
 }
 let impacts = [];
 const castAudio = new Set();
+const castMoves = new Set();   // 看過施放的招，之後打到人不用再發聲
+const moveAudio = new Set();   // 進化天賦的職業：這一刻放了九招裡的哪幾招，每招有自己的音效
 function cardSlot(c){
   if(G?.grow&&growRows[c.id])return growSlot(c.id);
   const order=G?.grow?CLS_ORDER[heroClass()]:clsOrder();
@@ -74,8 +76,9 @@ function animateCasts(step){
   for(let i=0;i<ids.length;i++){
     const id=ids[i],sk=G.skills[id];
     if(!sk||sk.castT!==undefined||!(sk.cd>0))continue;
-    if(sk.cd>before[i]||before[i]===CAST_HOLD){
+    if(sk.cd>before[i]||before[i]>CAST_HOLD-1){   // 蓄勢中的冷卻固定在 CAST_HOLD，邊走邊放的招會再少一點點
       setAttack();if(id!=='basic')setCast();
+      if(G.grow&&id!=='basic'){moveAudio.add(order.skills.indexOf(id));castMoves.add(id);}
       const slot=resolvedSlot(order,id);
       pulse(slot,id==='basic'?76:slot>=14?175:132);
     }
@@ -88,6 +91,9 @@ hitEnemy = function(e,base,id,...args){
     const order=clsOrder();
     const slot=resolvedSlot(order,id);
     impact(e.x,e.y-15,slot);
+    // 沒有冷卻的招（飛劍、鐵蹄、殘影…）不會有施放的那一刻，改成打到人時發聲。
+    const sk=G.grow&&growRows[id]&&G.skills[id];
+    if(sk&&!(sk.cd>0)&&!castMoves.has(id))moveAudio.add(order.skills.indexOf(id));
     setStrike(e);
   }
   return result;
@@ -242,6 +248,7 @@ function barCooldown(id){
 }
 function attachAudio(frame){
   frame.sounds=[...sounds];
+  if(moveAudio.size)frame.moves=[...moveAudio];
   if(castAudio.size){
     frame.casts=[...castAudio];
     frame.weapon=weaponType(findItem(SAVE.equipped.weapon)||{base:CLASS_DEF[SAVE.cls]?.starter});
@@ -276,6 +283,7 @@ function cardLook(c){
 function advance(r){
   sounds.clear();
   castAudio.clear();
+  moveAudio.clear();
   if(Number.isInteger(r.minQ)&&r.minQ>=0&&r.minQ<=3)OPTS.minQ=r.minQ;
   if(typeof r.mergeDrops==='boolean')OPTS.compact=r.mergeDrops;
 
@@ -316,12 +324,13 @@ function advance(r){
   const count=Number.isInteger(r.ticks) && r.ticks>1 ? Math.min(8,r.ticks) : 1;
   let ticks=0,priorAudio;
   while(mode==='play' && ticks<count && r.dt>0){
-    if(ticks && (sounds.size || castAudio.size)){
+    if(ticks && (sounds.size || castAudio.size || moveAudio.size)){
       const cue={};
       attachAudio(cue);
       (priorAudio??=[]).push(cue);
       sounds.clear();
       castAudio.clear();
+      moveAudio.clear();
     }
     let dt=Math.min(0.1,r.dt);
     while(mode==='play' && dt>0){
@@ -344,6 +353,7 @@ function advance(r){
     blink:!p.dead && p.invuln>0 && Math.floor(p.invuln*20)%2===0,
     gems:G.gems.filter(near).map(g=>[g.x,g.y,g.exp>=20?2:g.exp>=5?1:0]),loot:G.loot.filter(near).map(o=>[o.x,o.y,o.kind,(o.kind==='equip'?o.data.base:o.data)||'']),goldDrops:points(G.golds),drops:points(G.drops),chests:points(G.chests),
     boss:G.boss&&!G.boss.dead?[G.boss.def.name,G.boss.hp,G.boss.maxHp]:null,
+    finale:!!(G.boss&&!G.boss.dead&&G.boss.rank==='boss'),
     fx:impacts,
     banner:bannerT>0?bannerText:'',pet:G.pet?G.petPos:null
   };
@@ -447,7 +457,7 @@ if(typeof module!=='undefined' && module.exports){
   window.rpgBattle=dispatch;
   window.rpgEndBattle=()=>{
     G=null;SAVE=defaultSave();ctx=null;cards=[];impacts=[];extra={};
-    sounds.clear();castAudio.clear();bannerText='';bannerT=0;
+    sounds.clear();castAudio.clear();moveAudio.clear();bannerText='';bannerT=0;
   };
   window.rpgPrepare=()=>{if(!warmed&&!G)setTimeout(prepareBattle,0)};
   // Use the WASM download window, even when resuming straight from the title.

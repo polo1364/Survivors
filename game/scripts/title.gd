@@ -30,6 +30,7 @@ func _ready() -> void:
 	BattleLink.prepare()
 	get_tree().paused = false
 	GameSettings.ensure_loaded()
+	get_node("/root/Music").want("town")
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_build()
 	# 有存檔時預設停在「讀取進度」，沒有就停在「新遊戲」。
@@ -231,7 +232,19 @@ func _build_settings() -> Control:
 		get_node("/root/Sounds").toggle()
 		update_sound.call())
 	update_sound.call()
-	column.add_child(sound)
+	var music := UiStyle.button("",18,UiStyle.PAPER_DARK,Vector2(210,44))
+	var update_music := func(): music.text = "音樂：開" if GameSettings.music else "音樂：關"
+	music.pressed.connect(func():
+		get_node("/root/Music").toggle()
+		update_music.call())
+	update_music.call()
+	var sounds := HBoxContainer.new()
+	sounds.add_theme_constant_override("separation",16)
+	sound.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	music.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sounds.add_child(music)
+	sounds.add_child(sound)
+	column.add_child(sounds)
 	var close_row := CenterContainer.new()
 	column.add_child(close_row)
 	var close := UiStyle.button("關閉（Esc）", 20, UiStyle.PAPER_DARK, Vector2(170, 46))

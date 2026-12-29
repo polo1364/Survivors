@@ -78,6 +78,7 @@ var basic: BasicAttack
 
 
 func _ready() -> void:
+	get_node("/root/Music").want("stage")
 	if seed_value == 0:
 		rng.randomize()
 	else:

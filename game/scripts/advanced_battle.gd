@@ -66,6 +66,7 @@ func _ready() -> void:
 	save = get_node("/root/SaveData")
 	player = get_parent().player
 	job = player.job_index
+	get_node("/root/Sounds").prepare(job)
 	# A single hit can drop several items and open a deal in the same frame.
 	for item in ["magnet","gold","chest","rage","haste"]:
 		SpriteLibrary.texture(RunItems.icon(item))
@@ -145,6 +146,7 @@ func _ready() -> void:
 	var edge := SafeArea.new()
 	layer.add_child(edge)
 	journal.sound_button.reparent(edge,false)
+	journal.music_button.reparent(edge,false)
 	step(Advancement.request(save))
 	save.pending_trial = ""
 
@@ -375,6 +377,7 @@ func step(request: Dictionary) -> void:
 	for cue in result.get("priorAudio",[]):
 		get_node("/root/Sounds").combat(cue,job)
 	get_node("/root/Sounds").combat(result,job)
+	if result.has("finale"): get_node("/root/Music").want("boss" if result.finale else "stage")
 	if result.mode=="cards" and state.get("mode")!="cards":
 		get_node("/root/Sounds").play("levelup" if result.levelPick or result.startPick else "chest")
 	if state.get("mode")=="cards" and result.mode=="play": first_tick_frame = -1
