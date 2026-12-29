@@ -8,8 +8,8 @@ var link := BattleLink.new()
 var aura := BattleEffects.new()
 var objects := Node2D.new()
 var gems := Node2D.new()
-var gem_shape := PackedVector2Array()
-var gem_colors := PackedColorArray()
+var gem_shapes: Array[PackedVector2Array] = []
+var gem_colors: Array[PackedColorArray] = []
 var gem_indices := PackedInt32Array()
 var loot_art := {}
 var hits := Node2D.new()
@@ -730,7 +730,6 @@ func update_walk_bands() -> void:
 			add_child(layer)
 		band_starts.append(i)
 		walk_bands[index].position.y = y
-		walk_bands[index].modulate = Color(0.70,0.74,0.81) if walk_rows.size()>=100 else Color.WHITE
 		walk_bands[index].show()
 		walk_bands[index].queue_redraw()
 	for i in range(band_starts.size(),walk_bands.size()): walk_bands[i].hide()
@@ -777,21 +776,29 @@ func point(o: Array) -> Vector2:
 
 # One draw call per gem is slow in the compatibility renderer. Submit every gem
 # as a dark diamond with four lit facets in a single triangle list per frame.
+# Three sizes by worth; the small ones are dimmed so they never outshine the fight.
 func draw_gems() -> void:
 	var count: int = state.gems.size()
 	if count==0: return
-	if gem_shape.is_empty():
+	if gem_shapes.is_empty():
 		var rim := [Vector2(0,-10),Vector2(8,0),Vector2(0,10),Vector2(-8,0)]
 		var facets := [Color("#4fc3ff"),Color("#1b7fd6"),Color("#2f9ff0"),Color("#c4f1ff")]
-		for i in 8:
-			var scale := 1.0 if i<4 else 0.74
-			gem_shape.append_array([Vector2.ZERO,rim[i%4]*scale,rim[(i+1)%4]*scale])
-			for k in 3: gem_colors.append(UiStyle.INK if i<4 else facets[i-4])
+		for tier in 3:
+			var shape := PackedVector2Array()
+			var paint := PackedColorArray()
+			for i in 8:
+				var scale: float = [0.62,0.82,1.1][tier]*(1.0 if i<4 else 0.74)
+				shape.append_array([Vector2.ZERO,rim[i%4]*scale,rim[(i+1)%4]*scale])
+				var hue: Color = UiStyle.INK if i<4 else facets[i-4].lerp(Color("#3d6f8f"),[0.45,0.2,0.0][tier])
+				hue.a = [0.7,0.88,1.0][tier]
+				for k in 3: paint.append(hue)
+			gem_shapes.append(shape)
+			gem_colors.append(paint)
 	var points := PackedVector2Array()
 	var colors := PackedColorArray()
 	for o in state.gems:
-		points.append_array(Transform2D(0,point(o))*gem_shape)
-		colors.append_array(gem_colors)
+		points.append_array(Transform2D(0,point(o))*gem_shapes[int(o[2])])
+		colors.append_array(gem_colors[int(o[2])])
 	while gem_indices.size()<points.size(): gem_indices.append(gem_indices.size())
 	RenderingServer.canvas_item_add_triangle_array(gems.get_canvas_item(),gem_indices.slice(0,points.size()),points,colors)
 

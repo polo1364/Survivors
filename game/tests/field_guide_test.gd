@@ -66,6 +66,7 @@ func _run() -> void:
 					_check(rect.get_area() > 500 and image.get_pixel(0, 0).a < 0.05, entry[1])
 					if tab < 2:
 						var baseline := 248 if entry[1].begins_with("npc_") else 233
+						if tab==0: baseline += 3 if i>=6 else 7   # 怪物的深色描邊比腳底多出來的厚度（tools/outline_mobs.py）
 						# 角色圖有幾格的腳底高 1 像素，畫面上看不出來。
 						_check(image.get_size() == Vector2i(256, 256) and absi(rect.end.y - baseline) <= 1, entry[1])
 		_check(names.size() == counts[tab], Data.TABS[tab] + "數量不符")

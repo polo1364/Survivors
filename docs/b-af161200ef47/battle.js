@@ -4785,15 +4785,17 @@ function killEnemy(e, byPlayer) {
     if (e.rank === 'boss') { G.won = true; G.endT = 0; if (!G.trial) G.lootT = LOOT_TIME; SFX.play('win'); }
   }
 }
+// 附近還沒被吸走的寶石合成一顆，地上不會被寶石蓋滿。n 記合了幾顆，撿起來時照顆數算效果（試煉要數顆數，不合併）。
 function dropGem(x, y, exp) {
+  const near = G.trial ? 0 : OPTS.compact ? 110 : 64;
+  for (const g of G.gems) if (!g.pull && Math.abs(g.x - x) < near && Math.abs(g.y - y) < near) { g.exp += exp; g.n = (g.n || 1) + 1; return; }
   if (G.gems.length >= 400) {
     // 上限：把離玩家最遠的那顆搬過來並合併經驗，經驗不會流失。
     let far = G.gems[0], fd = -1;
     for (const g of G.gems) { const d = (g.x - G.P.x) ** 2 + (g.y - G.P.y) ** 2; if (d > fd) { fd = d; far = g; } }
-    far.x = x; far.y = y; far.exp += exp; return;
+    far.x = x; far.y = y; far.exp += exp; far.n = (far.n || 1) + 1; return;
   }
-  if (OPTS.compact) for (const g of G.gems) if (!g.pull && Math.abs(g.x - x) < 46 && Math.abs(g.y - y) < 46) { g.exp += exp; return; }
-  G.gems.push({ x, y, exp, pull: false });
+  G.gems.push({ x, y, exp, n: 1, pull: false });
 }
 function addGold(x, y) {
   if (OPTS.compact) for (const g of G.golds) if (!g.pull && Math.abs(g.x - x) < 46 && Math.abs(g.y - y) < 46) { g.v++; return; }
@@ -6470,8 +6472,10 @@ function update(dt) {
     if (d <= st.pickup) g.pull = true;
     if (g.pull) {
       if (d < 14) {
-        gained += g.exp + fzGem(g.exp); g.exp = 0; SFX.play('gem'); starGem();
-        if (st.shieldMax > 0) P.shield = Math.min(st.shieldMax, P.shield + 0.5 * tl('wall', 'affinity'));   // 護盾充能
+        const n = g.n || 1; gained += g.exp; SFX.play('gem');
+        for (let i = 0; i < n; i++) { gained += fzGem(g.exp / n); starGem(); }
+        g.exp = 0;
+        if (st.shieldMax > 0) P.shield = Math.min(st.shieldMax, P.shield + 0.5 * n * tl('wall', 'affinity'));   // 護盾充能
         continue;
       }
       const v = Math.max(400, st.speed * 1.5) * dt;
@@ -21119,7 +21123,7 @@ function advance(r){
     heroSkills:Object.keys(G.skills).filter(k=>k!=='talent').map(k=>[SKILLS[k]?.name||'普攻',G.skills[k].level]).concat(Object.keys(G.passives).map(k=>[PASSIVES[k]?.name||k,G.passives[k].level])),
     mobs:G.enemies.filter(e=>(!e.dead||e.deadT<.45)&&e.state!=='split'&&(e.rank||near(e))).map(mobFrame),
     blink:!p.dead && p.invuln>0 && Math.floor(p.invuln*20)%2===0,
-    gems:points(G.gems),loot:G.loot.filter(near).map(o=>[o.x,o.y,o.kind,(o.kind==='equip'?o.data.base:o.data)||'']),goldDrops:points(G.golds),drops:points(G.drops),chests:points(G.chests),
+    gems:G.gems.filter(near).map(g=>[g.x,g.y,g.exp>=20?2:g.exp>=5?1:0]),loot:G.loot.filter(near).map(o=>[o.x,o.y,o.kind,(o.kind==='equip'?o.data.base:o.data)||'']),goldDrops:points(G.golds),drops:points(G.drops),chests:points(G.chests),
     boss:G.boss&&!G.boss.dead?[G.boss.def.name,G.boss.hp,G.boss.maxHp]:null,
     fx:impacts,
     banner:bannerT>0?bannerText:'',pet:G.pet?G.petPos:null

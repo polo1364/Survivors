@@ -342,7 +342,7 @@ function advance(r){
     heroSkills:Object.keys(G.skills).filter(k=>k!=='talent').map(k=>[SKILLS[k]?.name||'普攻',G.skills[k].level]).concat(Object.keys(G.passives).map(k=>[PASSIVES[k]?.name||k,G.passives[k].level])),
     mobs:G.enemies.filter(e=>(!e.dead||e.deadT<.45)&&e.state!=='split'&&(e.rank||near(e))).map(mobFrame),
     blink:!p.dead && p.invuln>0 && Math.floor(p.invuln*20)%2===0,
-    gems:points(G.gems),loot:G.loot.filter(near).map(o=>[o.x,o.y,o.kind,(o.kind==='equip'?o.data.base:o.data)||'']),goldDrops:points(G.golds),drops:points(G.drops),chests:points(G.chests),
+    gems:G.gems.filter(near).map(g=>[g.x,g.y,g.exp>=20?2:g.exp>=5?1:0]),loot:G.loot.filter(near).map(o=>[o.x,o.y,o.kind,(o.kind==='equip'?o.data.base:o.data)||'']),goldDrops:points(G.golds),drops:points(G.drops),chests:points(G.chests),
     boss:G.boss&&!G.boss.dead?[G.boss.def.name,G.boss.hp,G.boss.maxHp]:null,
     fx:impacts,
     banner:bannerT>0?bannerText:'',pet:G.pet?G.petPos:null
