@@ -47,7 +47,7 @@ function ncSwap(obj, key, mine) {
   Object.defineProperty(obj, key, { get: () => ncIs() ? mine : prev(), enumerable: true, configurable: true });
 }
 ncSwap(SKILLS.basic, 'icon', 'icon_necro_basic.webp');
-ncSwap(SKILLS.basic, 'desc', `朝最近的敵人射出一團冥火，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），射程 ${NC_RANGE}，傷害 ${NC_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
+ncSwap(SKILLS.basic, 'desc', `朝最近的敵人射出一團冥火，一次只打 1 個目標，射程 ${NC_RANGE}，傷害 ${NC_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
 for (const id of ['breath', 'daunt', 'stride', 'aegis']) ncSwap(SKILLS[id], 'school', '死靈法師');
 ncSwap(SKILLS.aegis, 'name', '骨甲'); ncSwap(SKILLS.aegis, 'icon', 'icon_sup_necro.webp');
 ncSwap(SKILLS.aegis, 'desc', `每 ${BASE_CD.aegis} 秒在身上凝出一層 ${AEGIS_BASE} 點的骨甲（臨時護盾，先扣這一層，不會疊加）`);

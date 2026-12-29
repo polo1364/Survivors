@@ -2620,24 +2620,24 @@ const LEGEND_BASE = 0.005;
 // 每一階：need 要幾分才到、name 名字、drop 一般掉落倍率、equip 永久裝備掉落倍率、legend 掉出來直接是傳說的機率、exp 結算經驗倍率。
 // 六條拉桿全部拉滿是 31.35 分。越後面的階要的分數差距越大，倍率也拉得越開。
 const DIFF_TIERS = [
-  { need: 0, name: '平常', drop: 1, equip: 1, legend: 0.005, exp: 1 },
-  { need: 0.5, name: '微蝕', drop: 1.2, equip: 1.3, legend: 0.006, exp: 1.15 },
-  { need: 1.5, name: '偏濃', drop: 1.5, equip: 1.8, legend: 0.007, exp: 1.4 },
-  { need: 3, name: '濃烈', drop: 2, equip: 2.6, legend: 0.009, exp: 1.8 },
-  { need: 5, name: '侵蝕', drop: 2.7, equip: 3.8, legend: 0.011, exp: 2.4 },
-  { need: 8, name: '窒息', drop: 3.6, equip: 5.4, legend: 0.014, exp: 3.2 },
-  { need: 12, name: '腐蝕', drop: 5, equip: 7.8, legend: 0.018, exp: 4.4 },
-  { need: 16, name: '蝕骨', drop: 6.5, equip: 10.5, legend: 0.023, exp: 5.6 },
-  { need: 21, name: '蝕心', drop: 8.5, equip: 14, legend: 0.029, exp: 7.2 },
-  { need: 26, name: '滅頂', drop: 11, equip: 18, legend: 0.036, exp: 9.5 },
+  { need: 0, name: '平常', drop: 1, equip: 1, set: 1, legend: 0.005, exp: 1 },
+  { need: 0.5, name: '微蝕', drop: 1.2, equip: 1.2, set: 1.3, legend: 0.006, exp: 1.15 },
+  { need: 1.5, name: '偏濃', drop: 1.5, equip: 1.4, set: 1.8, legend: 0.007, exp: 1.4 },
+  { need: 3, name: '濃烈', drop: 2, equip: 1.7, set: 2.6, legend: 0.009, exp: 1.8 },
+  { need: 5, name: '侵蝕', drop: 2.7, equip: 2, set: 3.8, legend: 0.011, exp: 2.4 },
+  { need: 8, name: '窒息', drop: 3.6, equip: 2.3, set: 5.4, legend: 0.014, exp: 3.2 },
+  { need: 12, name: '腐蝕', drop: 5, equip: 2.7, set: 7.8, legend: 0.018, exp: 4.4 },
+  { need: 16, name: '蝕骨', drop: 6.5, equip: 3.1, set: 10.5, legend: 0.023, exp: 5.6 },
+  { need: 21, name: '蝕心', drop: 8.5, equip: 3.5, set: 14, legend: 0.029, exp: 7.2 },
+  { need: 26, name: '滅頂', drop: 11, equip: 4, set: 18, legend: 0.036, exp: 9.5 },
 ];
 function diffTier(s) { let t = 0; for (let i = 0; i < DIFF_TIERS.length; i++) if (s >= DIFF_TIERS[i].need) t = i; return t; }   // 第幾階（0 是第 1 階）
-function diffReward(d) { const s = diffScore(d), t = diffTier(s), T = DIFF_TIERS[t]; return { score: s, tier: t, drop: T.drop, equip: T.equip, exp: T.exp, legend: T.legend }; }
+function diffReward(d) { const s = diffScore(d), t = diffTier(s), T = DIFF_TIERS[t]; return { score: s, tier: t, drop: T.drop, equip: T.equip, set: T.set, exp: T.exp, legend: T.legend }; }
 function diffName(s) { const t = diffTier(s); return DIFF_TIERS[t].name; }   // 只顯示名字，不顯示第幾階
 function diffTone(s) { return Math.min(4, Math.ceil(diffTier(s) / 2.25)); }
 function diffRewardText(d) {
   const r = diffReward(d), x = v => '×' + (Math.round(v * 10) / 10);
-  return r.tier <= 0 ? '掉落與經驗照原本計算' : `掉落 ${x(r.drop)}　裝備 ${x(r.equip)}　傳說率 ${(r.legend * 100).toFixed(1)}%　結算經驗 ${x(r.exp)}`;
+  return r.tier <= 0 ? '掉落與經驗照原本計算' : `掉落 ${x(r.drop)}　裝備 ${x(r.equip)}　結算經驗 ${x(r.exp)}`;
 }
 
 // ---------- 打到一半的那一局（關掉網頁或斷線後接續用） ----------
@@ -4106,7 +4106,7 @@ const NOVA_CD = 8, THORN_CD = 3;   // 聖盾爆發的間隔、荊棘反噬的最
 // 技能卡。ups 是升級時會抽到的強化項目與普通品階的量。
 const SHIELD_BASH_DMG = 0.2, SHIELD_BASH_KNOCK = 0.3;   // 有裝備盾牌時，重擊變成盾擊的加成
 const SKILLS = {
-  basic: { name: '普攻', school: '', role: '普攻', icon: 'icon_basic_sword.webp', desc: `朝最近的敵人揮劍，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 隻，沒有上限），攻擊距離 70，傷害 ${BASE_DMG.basic}，冷卻 ${BASE_CD.basic} 秒`, ups: { targets: 1, dmg: 0.2, cdr: 0.05, area: 0.1, crit: 0.05 } },
+  basic: { name: '普攻', school: '', role: '普攻', icon: 'icon_basic_sword.webp', desc: `朝最近的敵人揮劍，一次只打 1 個目標，攻擊距離 70，傷害 ${BASE_DMG.basic}，冷卻 ${BASE_CD.basic} 秒`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, crit: 0.05 } },
   whirl: { name: '迴旋斬', school: '旋風流', role: '主攻', icon: 'icon_whirl_slash.webp', desc: `以自己為中心環形揮砍，半徑 90，傷害 ${BASE_DMG.whirl}，冷卻 ${BASE_CD.whirl} 秒`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 } },
   cry: { name: '戰吼', school: '旋風流', role: '輔助', needs: 'whirl', icon: 'icon_war_cry.webp', desc: `每 ${BASE_CD.cry} 秒把半徑 200 內的敵人牽引到身邊（頭目不會被牽引）`, ups: { cdr: 0.06, area: 0.1 } },
   whirlM: { name: '旋風精通', school: '旋風流', role: '強化', needs: 'whirl', icon: 'icon_whirl_mastery.webp', desc: '迴旋斬半徑 +30%', ups: { area: 0.1 } },
@@ -4431,14 +4431,14 @@ function rollDamage(base, id, forceCrit, extra) {
   const v = base * (1 + st.phys) * (1 + s.b.dmg + (extra || 0) + talentDmg(id)) * (crit ? st.critDmg : 1);
   return { v, crit };
 }
-// 2026-12-03 命中隻數上限：普攻以外的每一招，一次出手（0.25 秒內算同一次）最多只打到這麼多隻不同的敵人。
-// 單體招（會穿透的飛行物）一開始 1 隻，靠「穿透」卡加；範圍招一開始 3 隻，靠「攻擊目標」卡加（一次 2～7 隻）。頭目一定打得到、不佔名額。
+// 命中隻數：範圍招沒有上限，範圍內有幾隻就打幾隻（2026-12-29）。
+// 只有單體招（會穿透的飛行物）有上限：一次出手（0.25 秒內算同一次）一開始 1 隻，靠「穿透」卡加。頭目一定打得到、不佔名額。
 // 超過上限時打最近的：敵人陣列在 update 開頭照離自己的距離排過。
 const HIT_BURST = 0.25;
 function hitSingle(id) { const u = SKILLS[id] && SKILLS[id].ups; return !!u && u.pierce !== undefined; }
 const HIT_PIERCE1 = { volley: 1, sbwave: 1, coinshot: 1 };   // 說明寫「可穿透 1 個敵人」的招：一開始就能打到 2 隻
 function hitBase(id) { return hitSingle(id) ? 1 + (HIT_PIERCE1[id] || 0) : 3; }
-// 「攻擊目標」（單體招是「穿透」）卡與星座多給的隻數。
+// 「穿透」卡、天賦與星座多給的隻數（舊存檔的局可能還帶著以前「攻擊目標」卡的隻數）。
 function hitMore(id) { const s = G.skills[id]; return (s ? (hitSingle(id) ? s.b.pierce || 0 : s.b.targets || 0) : 0) + starCap(id); }
 // 每一發（每一下）本來就只打得到固定隻數的招，寫真正的數字，不能跟範圍招一樣寫 3。
 const HIT_NAMED = { shadowbury: 5, skybolt: 6, timeprison: 6, windarrow: 6, barrage: 12, fangdance: 12, senjin: 8, hookstorm: 16 };   // 說明裡寫明「幾個敵人／幾支」的招
@@ -4472,26 +4472,22 @@ function hitExtraShots(id) {
 // 一次落下好幾個爆炸的招，每個爆炸各算各的名額：爆炸前先呼叫這個。
 function hitFresh(id) { if (G.hitN) delete G.hitN[id]; }
 // 說明、卡片上要不要寫「一次最多打到幾隻」。
-function hitCounted(id) { return id !== 'basic' && !SKILLS[id].noCap && (BASE_DMG[id] != null || SKILLS[id].role === '主攻'); }
+// 只有單體招，以及「挑幾隻、跳幾隻」的招才寫；範圍招範圍內全部打得到，不寫。
+const HIT_PICK = new Set(['chain', 'skybolt', 'curse', 'holychain', ...Object.keys(HIT_NAMED)]);
+function hitCounted(id) { return id !== 'basic' && !SKILLS[id].noCap && (hitSingle(id) || HIT_PICK.has(id)); }
 function hitCap(id) {
   if (id === 'curse') return hitBase(id) + hitMore(id);   // 詛咒只有「爆炸」會佔名額：蔓延多選的目標數不能連爆炸能炸到的隻數一起加
   const s = G.skills[id], shots = s && id !== 'chain' && !HIT_NAMED[id] ? (s.b.count || 0) + (id === 'wave' && G.skills.cross ? 3 : 0) : 0;
   return Math.max(hitBase(id), hitStart(id)) + hitMore(id) + shots + hitExtraShots(id);
 }
 function hitAllowed(e, id) {
-  if (id === 'basic' || !SKILLS[id] || SKILLS[id].noCap || e.rank || G.hitFree) return true;   // hitFree：持續傷害的結算、附帶的落雷，不算在這一招的名額裡
+  if (id === 'basic' || !SKILLS[id] || SKILLS[id].noCap || !hitSingle(id) || e.rank || G.hitFree) return true;   // hitFree：持續傷害的結算、附帶的落雷，不算在這一招的名額裡
   const key = G.hitKey && G.hitKey.startsWith(id + ':') ? G.hitKey : id;   // hitKey（招式:名稱）：留在地上的附帶傷害另外算名額，不搶本體的
   const all = G.hitN || (G.hitN = {}), h = all[key] || (all[key] = { t: -9, set: new Set() });
   if (G.t - h.t > HIT_BURST) { h.t = G.t; h.set.clear(); }
   if (h.set.has(e)) return true;
   if (h.set.size >= hitCap(id)) return false;
   h.set.add(e); return true;
-}
-// 會造成傷害的範圍招都補上「攻擊目標 +1」這個升級項目（只做一次）。
-let targetUpsDone = false;
-function addTargetUps() {
-  if (targetUpsDone) return; targetUpsDone = true;
-  for (const id in SKILLS) { const d = SKILLS[id]; if (d.ups && hitCounted(id) && !hitSingle(id) && d.ups.targets === undefined) d.ups.targets = 1; }
 }
 // 敵人頭上的傷害數字。燃燒、地面這種一下不到 1 點的小傷害，同一隻敵人累積到 1 點才跳一次，不會出現 0。
 const numRest = new WeakMap();
@@ -4747,31 +4743,32 @@ function killEnemy(e, byPlayer) {
     if (e.elite) addDrop(['magnet', 'rage', 'gale', 'guard'][Math.floor(Math.random() * 4)], e.x, e.y + 30);
     else addHeal(e.x, e.y + 30);
   } else {
-    if (Math.random() < 0.10 * drop) addGold(e.x + rand(-8, 8), e.y + rand(-8, 8));
+    if (Math.random() < 0.10 * drop * foeMult('reward')) addGold(e.x + rand(-8, 8), e.y + rand(-8, 8));
     const pity = G.P.hp < G.st.maxHp * 0.5 && G.t - G.lastHeal >= PITY_TIME;
-    if (pity || G.t - G.lastHeal >= HEAL_GAP && Math.random() < HEAL_CHANCE) addHeal(e.x, e.y);
-    if (Math.random() < 0.0005 * drop) addDrop('magnet', e.x, e.y);
-    if (Math.random() < 0.005 * drop) addChest(e.x, e.y, false);
+    if (pity || G.t - G.lastHeal >= HEAL_GAP && Math.random() < HEAL_CHANCE * foeMult('reward')) addHeal(e.x, e.y);
+    if (Math.random() < 0.0005 * drop * foeMult('reward')) addDrop('magnet', e.x, e.y);
+    if (Math.random() < 0.005 * drop * foeMult('reward')) addChest(e.x, e.y, false);
   }
   // 局外養成用的戰利品（GDD §7.3～§7.6）：永久裝備、卡片、寵物蛋、精煉石，都受掉落率影響。
-  const roll = p => Math.random() < p * drop, kind = e.kind;
-  const rollE = p => Math.random() < p * (1 + G.st.drop) * G.rw.equip;   // 永久裝備有自己的倍率
+  const less = e.rank ? 1 : foeMult(e.elite ? 'eliteLoot' : 'reward');
+  const roll = p => Math.random() < p * drop * less, kind = e.kind;
+  const rollE = p => Math.random() < p * (1 + G.st.drop) * G.rw.equip * less;   // 永久裝備有自己的倍率
   if (e.rank === 'boss') {
     addLoot('equip', runEquip(2), e);   // 首領必掉一件，至少精良
     for (let i = 0; i < 3; i++) addLoot('stone', 1, e);
     if (CARDS[kind] && roll(0.10)) addLoot('card', kind, e);
     if (PET_BY_SOURCE[kind] && roll(0.05)) addLoot('egg', PET_BY_SOURCE[kind], e);
   } else if (e.rank) {
-    if (rollE(0.5)) addLoot('equip', runEquip(0), e);
+    if (rollE(0.3)) addLoot('equip', runEquip(0), e);
     addLoot('stone', 1, e);
     if (CARDS[kind] && roll(0.05)) addLoot('card', kind, e);   // 小頭目卡
   } else if (e.elite) {
-    if (rollE(0.15)) addLoot('equip', runEquip(0), e);
+    if (rollE(0.08)) addLoot('equip', runEquip(0), e);
     if (CARDS[kind] && roll(0.02)) addLoot('card', kind, e);
     if (PET_BY_SOURCE[kind] && roll(0.01)) addLoot('egg', PET_BY_SOURCE[kind], e);
-    addLoot('stone', 1, e);
+    if (Math.random() < less) addLoot('stone', 1, e);
   } else {
-    if (rollE(0.0005)) addLoot('equip', runEquip(0), e);
+    if (rollE(0.0001)) addLoot('equip', runEquip(0), e);
     if (CARDS[kind] && roll(0.0002)) addLoot('card', kind, e);
     if (PET_BY_SOURCE[kind] && roll(0.0001)) addLoot('egg', PET_BY_SOURCE[kind], e);
     if (roll(0.0002)) addLoot('stone', 1, e);
@@ -4846,14 +4843,17 @@ function hurtPlayer(amount, magic) {
 }
 
 // ---------- 敵人 ----------
+// 2026-12-29：天賦改版後角色變強，敵人跟著調強調多（星座試煉維持自己的設計）。count 同場數量、hp／dmg 生命與傷害、boss 頭目生命、elite 菁英間隔秒數、reward 一般敵人的經驗、金幣與所有掉落機率，eliteLoot 菁英的裝備、卡片、蛋、精煉石機率（數量變多，每隻少給一點，每場拿到的量才不會變多）。
+const FOE = { count: 1.4, hp: 1.5, dmg: 1.3, boss: 2, elite: 65, reward: 0.5, eliteLoot: 0.7 };
+function foeMult(key, plain = 1) { return G.trial ? plain : FOE[key]; }
 function spawnEnemy(kind, x, y, elite) {
   const def = ENEMIES[kind];
   const growth = def.rank ? 1 : 1 + 0.12 * (G.t / 60), sd = stageData();
   const e = {
     kind, def, x, y, rank: def.rank || null, elite: !!elite,
     r: def.radius * (elite ? 1.8 : 1),
-    hp: def.hp * growth * (elite ? 15 : 1) * G.diff.hp * diffLvMult(G.diff) * sd.hp,
-    speed: def.speed * G.diff.speed, damage: def.damage * sd.dmg * (elite ? 1.5 : 1) * (def.rank ? 1 : 1 + DMG_GROWTH * (G.t / 60)), exp: def.exp * (elite ? 10 : 1),
+    hp: def.hp * growth * (elite ? 15 : 1) * G.diff.hp * diffLvMult(G.diff) * sd.hp * foeMult(def.rank ? 'boss' : 'hp'),
+    speed: def.speed * G.diff.speed, damage: def.damage * sd.dmg * foeMult('dmg') * (elite ? 1.5 : 1) * (def.rank ? 1 : 1 + DMG_GROWTH * (G.t / 60)), exp: def.exp * (elite ? 10 : def.rank ? 1 : foeMult('reward')),
     animT: rand(0, 1), hurtT: 9, atkT: 9, dead: false, deadT: 0, flip: false,
     shootT: 2.5, fuse: -1, kb: null, pull: null, state: 'chase', stateT: 0, timers: {},
   };
@@ -4877,10 +4877,13 @@ function spawnKinds() {
   for (const row of sd.kinds) if (p >= row[0]) k.push(...row.slice(1));
   return k;
 }
-// 這個時間點「想要」的敵人數量；場上實際最多 FIELD_CAP 隻，超過的部分讓補怪變快。
+// 這個時間點場上要有幾隻敵人：照時間慢慢往上加，只增不減；死掉的馬上補。實際最多 FIELD_CAP 隻。
+const SPAWN_CURVE = [[0, 15], [0.10, 40], [0.25, 80], [0.45, 120], [0.65, 180], [0.85, 250], [1, 280]];
 function spawnWant() {
   const p = G.t / stageData().bossTime;
-  return Math.round((p < 0.10 ? 15 : p < 0.25 ? 40 : p < 0.45 ? 80 : p < 0.65 ? 120 : p < 0.85 ? 180 : 250) * G.diff.count);
+  if (G.trial) return Math.round((p < 0.10 ? 15 : p < 0.25 ? 40 : p < 0.45 ? 80 : p < 0.65 ? 120 : p < 0.85 ? 180 : 250) * G.diff.count);
+  const i = SPAWN_CURVE.findIndex(r => p < r[0]), b = SPAWN_CURVE[i], a = SPAWN_CURVE[i - 1];
+  return Math.round((b ? a[1] + (b[1] - a[1]) * (p - a[0]) / (b[0] - a[0]) : SPAWN_CURVE.at(-1)[1]) * G.diff.count * FOE.count);
 }
 function spawnTarget() { return Math.min(FIELD_CAP, spawnWant()); }
 function updateSpawner(dt) {
@@ -4896,16 +4899,16 @@ function updateSpawner(dt) {
     SFX.play(b.def.roar || (b.rank === 'boss' ? 'boss' : 'miniboss'));
     banner(b.rank === 'boss' ? `首領　${b.def.name}　出現！` : `小頭目　${b.def.name}　出現！`);
   }
-  if (G.bossOut) return;
-  if (G.t >= G.eliteNext) {
-    G.eliteNext += (G.trial && TR().eliteEvery) || 90 / G.diff.elite;
+  if (G.bossOut && G.trial) return;
+  if (!G.bossOut && G.t >= G.eliteNext) {   // 首領出場後不再出菁英，一般敵人照補
+    G.eliteNext += (G.trial && TR().eliteEvery) || foeMult('elite', 90) / G.diff.elite;
     const kinds = spawnKinds(), pos = ringPosition();
     spawnEnemy(kinds[Math.floor(Math.random() * kinds.length)], pos.x, pos.y, true);
     SFX.play('elite');
   }
   G.spawnT -= dt;
   if (G.spawnT > 0) return;
-  G.spawnT = clamp(FIELD_CAP / spawnWant(), 0.15, 1);
+  G.spawnT = G.trial ? clamp(FIELD_CAP / spawnWant(), 0.15, 1) : 0.1;
   const count = {}; let alive = 0;
   for (const e of G.enemies) if (!e.dead && !e.rank) { alive++; count[e.kind] = (count[e.kind] || 0) + 1; }
   const target = spawnTarget(), kinds = spawnKinds();
@@ -6124,11 +6127,10 @@ function rollUpgrade(id) {
   let keys = Object.keys(ups).filter(k => k !== 'cdr' || !cdMaxed(id));
   if (!keys.length) keys = Object.keys(ups);
   const names = keys.sort(() => Math.random() - 0.5).slice(0, tier === 5 ? 2 : 1);
-  const gains = names.map(k => ({ key: k, amount: k === 'count' ? (tier >= 4 ? 2 : 1) * (ups[k] > 1 ? ups[k] : 1) : k === 'targets' && id !== 'basic' ? 2 + tier : k === 'targets' || k === 'pierce' ? 1 : ups[k] * T.mult }));   // 範圍招的「攻擊目標」一次加 2～7 隻（普通 2、優良 3、精良 4、稀有 5、史詩 6、傳說 7；會累加，所以不能給太多）；普攻與穿透一次加 1
+  const gains = names.map(k => ({ key: k, amount: k === 'count' ? (tier >= 4 ? 2 : 1) * (ups[k] > 1 ? ups[k] : 1) : k === 'pierce' ? 1 : ups[k] * T.mult }));
   return { tier, gains };
 }
 function buildPool() {
-  addTargetUps();
   const S = G.skills, pool = [];
   // 普攻、技能卡、被動卡都沒有等級上限。
   pool.push({ type: 'up', id: 'basic', w: 1 });
@@ -6741,7 +6743,7 @@ function skillTip(id) {
   if (BASE_CD[id]) rows.push(skTipRow('目前冷卻', `${cooldown(id).toFixed(2)} 秒`));
   if (castable(id)) rows.push(skTipRow('吟唱時間', `${castTime(id).toFixed(2)} 秒`, s.castT !== undefined ? '吟唱中' : ''));
   let foot = '';
-  if (hitCounted(id)) { rows.push(skTipRow('一次最多打到', `${hitShown(id)} 個敵人`, id === 'corpse' ? `爆炸 ${hitCap(id)} 個敵人` : '')); foot = hitSingle(id) ? '抽到「穿透」可以增加目標數；頭目不算在內' : '抽到「攻擊目標」可以增加目標數；頭目不算在內'; }
+  if (hitCounted(id)) { rows.push(skTipRow('一次最多打到', `${hitShown(id)} 個敵人`, id === 'corpse' ? `爆炸 ${hitCap(id)} 個敵人` : '')); if (hitSingle(id)) foot = '抽到「穿透」可以增加目標數；頭目不算在內'; }
   if (s.dealt > 0) rows.push(skTipRow('本局傷害', Math.round(s.dealt)));
   let ult = '';
   if (ULTS[id]) {
@@ -7177,7 +7179,7 @@ const STARS = {
   dipper: { name: '北斗七星', glyph: '斗', group: 's', color: '#3d6cb0', base: 1, step: 0.25, text: v => `每第 7 次命中，那一下的傷害 +${pct(v)}`, short: v => '+' + pct(v),
     trial: { goal: 'spots', ordered: true, pts: [[-400, -180], [-225, -250], [-70, -180], [70, -90], [110, 140], [360, 180], [380, -70]], text: '依照斗杓的順序踩亮七顆星，限時 3 分鐘', ground: 'ground_star_dipper.webp', base: '#4a4036' },
     pts: [[5, 30], [25, 22], [42, 30], [58, 40], [62, 66], [90, 70], [92, 42]], lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]], big: 6 },
-  andromeda: { name: '仙女座星系', glyph: '仙', group: 's', color: '#7a5cc7', ring: true, val: t => 2 + t, text: v => `範圍技能一次多打 ${v} 隻；範圍 +10%`, short: v => '+' + v + ' 隻',
+  andromeda: { name: '仙女座星系', glyph: '仙', group: 's', color: '#7a5cc7', ring: true, base: 0.15, step: 0.05, text: v => `所有技能的範圍 +${pct(v)}`, short: v => '+' + pct(v),
     trial: { goal: 'multikill', k: 5, n: 8, text: '一秒內連續擊倒 5 隻，3 分鐘內達成 8 次', ground: 'ground_star_andromeda.webp', base: '#352e5a' },
     pts: [[50, 50], [34, 42], [66, 58], [18, 56], [82, 44], [30, 74], [70, 26]], lines: [[3, 1], [1, 0], [0, 2], [2, 4]], big: 0 },
   milkyway: { name: '銀河', glyph: '河', group: 's', color: '#5a6ab8', base: 0.40, step: 0.10, text: v => `拾取範圍 +${pct(v)}；每撿 60 顆經驗，放出一道星河打周圍所有敵人`, short: v => '+' + pct(v),
@@ -7231,7 +7233,7 @@ function starStats(st) {
   else if (id === 'aquarius') st.atkSpeed += 0.06;
   else if (id === 'pisces') st.lifesteal += 0.02;
   else if (id === 'milkyway') st.pickup *= 1 + v;
-  else if (id === 'andromeda') st.area *= 1.10;
+  else if (id === 'andromeda') st.area *= 1 + starVal();
 }
 // 依目標狀態給的增傷（加在 talentHitMult 裡，和天賦的增傷加在一起）。
 function starHit(e) {
@@ -7283,7 +7285,6 @@ function starOverheal(over) {
 function starCap(id) {
   if (!G.sign) return 0;
   if (G.sign.id === 'orion') return hitSingle(id) ? starVal() : 0;
-  if (G.sign.id === 'andromeda') return hitSingle(id) ? 0 : starVal();
   return 0;
 }
 function starTierLuck() { return starIs('virgo') && Math.random() < starVal(); }
@@ -8409,7 +8410,7 @@ CLS_ORDER.ranger = { skills: ['volley', 'multi', 'volleyM', 'barrage', 'snipe', 
 function rgIs() { return heroClass() === 'ranger'; }
 function rgSwap(obj, key, mine) { const base = obj[key]; Object.defineProperty(obj, key, { get: () => rgIs() ? mine : base, enumerable: true, configurable: true }); }
 rgSwap(SKILLS.basic, 'icon', 'icon_basic_bow.webp');
-rgSwap(SKILLS.basic, 'desc', `朝最近的敵人射一箭，一次只射 1 個目標（每抽到一張「攻擊目標」多射 1 個，沒有上限），射程 ${RG_RANGE}，傷害 ${RG_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
+rgSwap(SKILLS.basic, 'desc', `朝最近的敵人射一箭，一次只射 1 個目標，射程 ${RG_RANGE}，傷害 ${RG_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
 for (const id of ['breath', 'daunt', 'stride', 'aegis']) rgSwap(SKILLS[id], 'school', '遊俠');
 // 劍士的「劍氣護體」在遊俠身上是「風障」：做法一樣（一層臨時護盾），名字、圖示、說明不同。
 rgSwap(SKILLS.aegis, 'name', '風障'); rgSwap(SKILLS.aegis, 'icon', 'icon_sup_windguard.webp');
@@ -8825,7 +8826,7 @@ function mgSwap(obj, key, mine) {
   Object.defineProperty(obj, key, { get: () => mgIs() ? mine : prev(), enumerable: true, configurable: true });
 }
 mgSwap(SKILLS.basic, 'icon', 'icon_basic_staff.webp');
-mgSwap(SKILLS.basic, 'desc', `朝最近的敵人射出一顆魔彈，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），射程 ${MG_RANGE}，傷害 ${MG_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
+mgSwap(SKILLS.basic, 'desc', `朝最近的敵人射出一顆魔彈，一次只打 1 個目標，射程 ${MG_RANGE}，傷害 ${MG_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
 for (const id of ['breath', 'daunt', 'stride', 'aegis']) mgSwap(SKILLS[id], 'school', '法師');
 mgSwap(SKILLS.aegis, 'name', '魔力護盾'); mgSwap(SKILLS.aegis, 'icon', 'icon_sup_manashield.webp');
 mgSwap(SKILLS.aegis, 'desc', `每 ${BASE_CD.aegis} 秒在身上凝出一層 ${AEGIS_BASE} 點的魔力護盾（臨時護盾，先扣這一層，不會疊加）`);
@@ -9231,7 +9232,7 @@ function asSwap(obj, key, mine) {
   Object.defineProperty(obj, key, { get: () => asIs() ? mine : prev(), enumerable: true, configurable: true });
 }
 asSwap(SKILLS.basic, 'icon', 'icon_basic_dagger.webp');
-asSwap(SKILLS.basic, 'desc', `用匕首快速斬擊身前的敵人，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），傷害 ${AS_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
+asSwap(SKILLS.basic, 'desc', `用匕首快速斬擊身前的敵人，一次只打 1 個目標，傷害 ${AS_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
 for (const id of ['breath', 'daunt', 'stride', 'aegis']) asSwap(SKILLS[id], 'school', '刺客');
 asSwap(SKILLS.aegis, 'name', '影幕'); asSwap(SKILLS.aegis, 'icon', 'icon_sup_shadowveil.webp');
 asSwap(SKILLS.aegis, 'desc', `每 ${BASE_CD.aegis} 秒在身上凝出一層 ${AEGIS_BASE} 點的影幕（臨時護盾，先扣這一層，不會疊加）`);
@@ -9655,7 +9656,7 @@ function bsSwap(obj, key, mine) {
   Object.defineProperty(obj, key, { get: () => bsIs() ? mine : prev(), enumerable: true, configurable: true });
 }
 bsSwap(SKILLS.basic, 'icon', 'icon_bladesaint_basic.webp');
-bsSwap(SKILLS.basic, 'desc', `用太刀快速斬擊身前的敵人，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），傷害 ${BS_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
+bsSwap(SKILLS.basic, 'desc', `用太刀快速斬擊身前的敵人，一次只打 1 個目標，傷害 ${BS_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
 for (const id of ['breath', 'daunt', 'stride', 'aegis']) bsSwap(SKILLS[id], 'school', '劍聖');
 bsSwap(SKILLS.aegis, 'name', '刀氣護身'); bsSwap(SKILLS.aegis, 'icon', 'icon_sup_bladesaint.webp');
 bsSwap(SKILLS.aegis, 'desc', `每 ${BASE_CD.aegis} 秒在身上凝出一層 ${AEGIS_BASE} 點的刀氣（臨時護盾，先扣這一層，不會疊加）`);
@@ -9993,7 +9994,7 @@ function chSwap(obj, key, mine) {
   Object.defineProperty(obj, key, { get: () => chIs() ? mine : prev(), enumerable: true, configurable: true });
 }
 chSwap(SKILLS.basic, 'icon', 'icon_chrono_basic.webp');
-chSwap(SKILLS.basic, 'desc', `朝最近的敵人射出一顆時光彈，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），射程 ${CH_RANGE}，傷害 ${CH_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
+chSwap(SKILLS.basic, 'desc', `朝最近的敵人射出一顆時光彈，一次只打 1 個目標，射程 ${CH_RANGE}，傷害 ${CH_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
 for (const id of ['breath', 'daunt', 'stride', 'aegis']) chSwap(SKILLS[id], 'school', '時空法師');
 chSwap(SKILLS.aegis, 'name', '時之障壁'); chSwap(SKILLS.aegis, 'icon', 'icon_sup_chrono.webp');
 chSwap(SKILLS.aegis, 'desc', `每 ${BASE_CD.aegis} 秒在身上凝出一層 ${AEGIS_BASE} 點的時之障壁（臨時護盾，先扣這一層，不會疊加）`);
@@ -10362,7 +10363,7 @@ function bzSwap(obj, key, mine) {
   Object.defineProperty(obj, key, { get: () => bzIs() ? mine : prev(), enumerable: true, configurable: true });
 }
 bzSwap(SKILLS.basic, 'icon', 'icon_berserker_basic.webp');
-bzSwap(SKILLS.basic, 'desc', `用戰斧劈向身前的敵人，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），傷害 ${BZ_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
+bzSwap(SKILLS.basic, 'desc', `用戰斧劈向身前的敵人，一次只打 1 個目標，傷害 ${BZ_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
 for (const id of ['breath', 'daunt', 'stride', 'aegis']) bzSwap(SKILLS[id], 'school', '狂戰士');
 bzSwap(SKILLS.aegis, 'name', '鬥氣護體'); bzSwap(SKILLS.aegis, 'icon', 'icon_sup_berserker.webp');
 bzSwap(SKILLS.aegis, 'desc', `每 ${BASE_CD.aegis} 秒在身上凝出一層 ${AEGIS_BASE} 點的鬥氣（臨時護盾，先扣這一層，不會疊加）`);
@@ -10431,7 +10432,7 @@ function bzLine(x, y, ang, len, w, base, id, extra) {
 // 一道裂地斬（含兩側、地裂、岩刺）。ratio 是這一道的傷害倍率。
 function bzQuake(ang, ratio) {
   const P = G.P, S = G.skills, s = S.quakeslash, st = G.st;
-  const len = BZ_QUAKE_LEN * (1 + s.b.range) * (1 + 0.06 * tl('earth', 'expand')), w = BZ_QUAKE_W * st.area, extra = bzExtra('quakeslash');
+  const len = BZ_QUAKE_LEN * (1 + s.b.range) * (1 + 0.06 * tl('earth', 'expand')), w = BZ_QUAKE_W * st.area * (1 + (s.b.area || 0)), extra = bzExtra('quakeslash');
   const lines = [[ang, 1]];
   if (S.quakeM) lines.push([ang - 0.35, 0.4 * (1 + S.quakeM.b.dmg) * (1 + talentEff('quakeM'))], [ang + 0.35, 0.4 * (1 + S.quakeM.b.dmg) * (1 + talentEff('quakeM'))]);
   let n = 0;
@@ -10729,7 +10730,7 @@ function ncSwap(obj, key, mine) {
   Object.defineProperty(obj, key, { get: () => ncIs() ? mine : prev(), enumerable: true, configurable: true });
 }
 ncSwap(SKILLS.basic, 'icon', 'icon_necro_basic.webp');
-ncSwap(SKILLS.basic, 'desc', `朝最近的敵人射出一團冥火，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），射程 ${NC_RANGE}，傷害 ${NC_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
+ncSwap(SKILLS.basic, 'desc', `朝最近的敵人射出一團冥火，一次只打 1 個目標，射程 ${NC_RANGE}，傷害 ${NC_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
 for (const id of ['breath', 'daunt', 'stride', 'aegis']) ncSwap(SKILLS[id], 'school', '死靈法師');
 ncSwap(SKILLS.aegis, 'name', '骨甲'); ncSwap(SKILLS.aegis, 'icon', 'icon_sup_necro.webp');
 ncSwap(SKILLS.aegis, 'desc', `每 ${BASE_CD.aegis} 秒在身上凝出一層 ${AEGIS_BASE} 點的骨甲（臨時護盾，先扣這一層，不會疊加）`);
@@ -11154,7 +11155,7 @@ function plSwap(obj, key, mine) {
   Object.defineProperty(obj, key, { get: () => plIs() ? mine : prev(), enumerable: true, configurable: true });
 }
 plSwap(SKILLS.basic, 'icon', 'icon_paladin_basic.webp');
-plSwap(SKILLS.basic, 'desc', `用戰錘砸向身前的敵人，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），傷害 ${PL_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
+plSwap(SKILLS.basic, 'desc', `用戰錘砸向身前的敵人，一次只打 1 個目標，傷害 ${PL_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
 for (const id of ['breath', 'daunt', 'stride', 'aegis']) plSwap(SKILLS[id], 'school', '聖騎士');
 plSwap(SKILLS.aegis, 'name', '聖光護體'); plSwap(SKILLS.aegis, 'icon', 'icon_sup_paladin.webp');
 plSwap(SKILLS.aegis, 'desc', `每 ${BASE_CD.aegis} 秒在身上凝出一層 ${AEGIS_BASE} 點的聖光（臨時護盾，先扣這一層，不會疊加）`);
@@ -11572,7 +11573,7 @@ function mkSwap(obj, key, mine) {
 }
 mkSwap(BASE_CD, 'basic', MK_BASIC_CD);   // 拳頭比武器快：普攻的冷卻短
 mkSwap(SKILLS.basic, 'icon', 'icon_monk_basic.webp');
-mkSwap(SKILLS.basic, 'desc', `用拳頭打身前的敵人，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），傷害 ${MK_BASIC}，冷卻 ${MK_BASIC_CD} 秒`);
+mkSwap(SKILLS.basic, 'desc', `用拳頭打身前的敵人，一次只打 1 個目標，傷害 ${MK_BASIC}，冷卻 ${MK_BASIC_CD} 秒`);
 for (const id of ['breath', 'daunt', 'stride', 'aegis']) mkSwap(SKILLS[id], 'school', '武鬥家');
 mkSwap(SKILLS.aegis, 'name', '金鐘罩'); mkSwap(SKILLS.aegis, 'icon', 'icon_sup_monk.webp');
 mkSwap(SKILLS.aegis, 'desc', `每 ${BASE_CD.aegis} 秒在身上凝出一層 ${AEGIS_BASE} 點的真氣（臨時護盾，先扣這一層，不會疊加）`);
@@ -12018,7 +12019,7 @@ function knSwap(obj, key, mine) {
   Object.defineProperty(obj, key, { get: () => knIs() ? mine : prev(), enumerable: true, configurable: true });
 }
 knSwap(SKILLS.basic, 'icon', 'icon_knight_basic.webp');
-knSwap(SKILLS.basic, 'desc', `用長槍往前刺，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），距離 ${KN_RANGE}，傷害 ${KN_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
+knSwap(SKILLS.basic, 'desc', `用長槍往前刺，一次只打 1 個目標，距離 ${KN_RANGE}，傷害 ${KN_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
 for (const id of ['breath', 'daunt', 'stride', 'aegis']) knSwap(SKILLS[id], 'school', '重騎士');
 knSwap(SKILLS.aegis, 'name', '鋼鐵護壁'); knSwap(SKILLS.aegis, 'icon', 'icon_sup_knight.webp');
 knSwap(SKILLS.aegis, 'desc', `每 ${BASE_CD.aegis} 秒在身前立起一層 ${AEGIS_BASE} 點的鋼鐵護壁（臨時護盾，先扣這一層，不會疊加）`);
@@ -12465,7 +12466,7 @@ function wlSwap(obj, key, mine) {
   Object.defineProperty(obj, key, { get: () => wlIs() ? mine : prev(), enumerable: true, configurable: true });
 }
 wlSwap(SKILLS.basic, 'icon', 'icon_warlock_basic.webp');
-wlSwap(SKILLS.basic, 'desc', `朝最近的敵人擲出一張咒符，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），射程 ${WL_RANGE}，傷害 ${WL_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
+wlSwap(SKILLS.basic, 'desc', `朝最近的敵人擲出一張咒符，一次只打 1 個目標，射程 ${WL_RANGE}，傷害 ${WL_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
 for (const id of ['breath', 'daunt', 'stride', 'aegis']) wlSwap(SKILLS[id], 'school', '咒術師');
 wlSwap(SKILLS.aegis, 'name', '咒縛結界'); wlSwap(SKILLS.aegis, 'icon', 'icon_sup_warlock.webp');
 wlSwap(SKILLS.aegis, 'desc', `每 ${BASE_CD.aegis} 秒在身邊張開一層 ${AEGIS_BASE} 點的咒縛結界（臨時護盾，先扣這一層，不會疊加）`);
@@ -12897,7 +12898,7 @@ function thSwap(obj, key, mine) {
   Object.defineProperty(obj, key, { get: () => thIs() ? mine : prev(), enumerable: true, configurable: true });
 }
 thSwap(SKILLS.basic, 'icon', 'icon_thief_basic.webp');
-thSwap(SKILLS.basic, 'desc', `朝最近的敵人甩出鉤刃再拉回來，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），距離 ${TH_RANGE}，傷害 ${TH_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
+thSwap(SKILLS.basic, 'desc', `朝最近的敵人甩出鉤刃再拉回來，一次只打 1 個目標，距離 ${TH_RANGE}，傷害 ${TH_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
 for (const id of ['breath', 'daunt', 'stride', 'aegis']) thSwap(SKILLS[id], 'school', '盜賊');
 thSwap(SKILLS.aegis, 'name', '障眼法'); thSwap(SKILLS.aegis, 'icon', 'icon_sup_thief.webp');
 thSwap(SKILLS.aegis, 'desc', `每 ${BASE_CD.aegis} 秒用障眼法替自己擋下 ${AEGIS_BASE} 點傷害（臨時護盾，先扣這一層，不會疊加）`);
@@ -13361,7 +13362,7 @@ function enSwap(obj, key, mine) {
   Object.defineProperty(obj, key, { get: () => enIs() ? mine : prev(), enumerable: true, configurable: true });
 }
 enSwap(SKILLS.basic, 'icon', 'icon_engineer_basic.webp');
-enSwap(SKILLS.basic, 'desc', `用手槍射擊最近的敵人，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），射程 ${EN_RANGE}，傷害 ${EN_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
+enSwap(SKILLS.basic, 'desc', `用手槍射擊最近的敵人，一次只打 1 個目標，射程 ${EN_RANGE}，傷害 ${EN_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
 for (const id of ['breath', 'daunt', 'stride', 'aegis']) enSwap(SKILLS[id], 'school', '機械師');
 enSwap(SKILLS.aegis, 'name', '能量護盾'); enSwap(SKILLS.aegis, 'icon', 'icon_sup_engineer.webp');
 enSwap(SKILLS.aegis, 'desc', `每 ${BASE_CD.aegis} 秒啟動一層 ${AEGIS_BASE} 點的能量護盾（臨時護盾，先扣這一層，不會疊加）`);
@@ -13844,7 +13845,7 @@ function sbSwap(obj, key, mine) {
   Object.defineProperty(obj, key, { get: () => sbIs() ? mine : prev(), enumerable: true, configurable: true });
 }
 sbSwap(SKILLS.basic, 'icon', 'icon_spellblade_basic.webp');
-sbSwap(SKILLS.basic, 'desc', `用魔劍砍最近的敵人（物理傷害），一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），距離 ${SB_RANGE}，傷害 ${SB_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
+sbSwap(SKILLS.basic, 'desc', `用魔劍砍最近的敵人（物理傷害），一次只打 1 個目標，距離 ${SB_RANGE}，傷害 ${SB_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
 for (const id of ['breath', 'daunt', 'stride', 'aegis']) sbSwap(SKILLS[id], 'school', '魔劍士');
 sbSwap(SKILLS.aegis, 'name', '魔紋護體'); sbSwap(SKILLS.aegis, 'icon', 'icon_sup_spellblade.webp');
 sbSwap(SKILLS.aegis, 'desc', `每 ${BASE_CD.aegis} 秒用魔紋替自己擋下 ${AEGIS_BASE} 點傷害（臨時護盾，先扣這一層，不會疊加）`);
@@ -14483,22 +14484,22 @@ function bossTip(name, id, time, isBoss, stage) {
   if (!d) return tipCard({ kind: 'lock', icon: '<span class="tci q">？</span>', title: name, sub: `${sub}・第 ${stage} 站`, foot: '這一站還沒開放，招式與數值之後才會有。' });
   const rows = isBoss
     ? [{ icon: 'equip_iron_sword.webp', text: '<b>永久裝備</b>必掉一件，至少精良' }, { icon: 'refine_stone.webp', text: '<b>精煉石</b>3 顆' }]
-    : [{ icon: 'chest_gold.webp', text: '<b>免費寶箱</b>必掉' }, { icon: 'equip_iron_sword.webp', text: '<b>永久裝備</b>五成機率' }, { icon: 'refine_stone.webp', text: '<b>精煉石</b>1 顆' }, { icon: 'pickup_potion.webp', text: '<b>回復藥水</b>必掉' }];
-  if (CARDS[id]) rows.push({ icon: 'card_icon.webp', text: `<b>${CARDS[id].name}</b>${isBoss ? '10%' : '5%'} 機率・${cardText(id)}（${cardSlotName(id)}）` });
-  if (isBoss && PET_BY_SOURCE[id]) { const pt = PETS[PET_BY_SOURCE[id]]; rows.push({ icon: eggIcon(PET_BY_SOURCE[id]), text: `<b>${pt.name}的蛋</b>5% 機率・每級${statText(pt.stat, pt.per)}` }); }
+    : [{ icon: 'chest_gold.webp', text: '<b>免費寶箱</b>必掉' }, { icon: 'equip_iron_sword.webp', text: '<b>永久裝備</b>有機會掉落' }, { icon: 'refine_stone.webp', text: '<b>精煉石</b>1 顆' }, { icon: 'pickup_potion.webp', text: '<b>回復藥水</b>必掉' }];
+  if (CARDS[id]) rows.push({ icon: 'card_icon.webp', text: `<b>${CARDS[id].name}</b>${cardText(id)}（${cardSlotName(id)}）` });
+  if (isBoss && PET_BY_SOURCE[id]) { const pt = PETS[PET_BY_SOURCE[id]]; rows.push({ icon: eggIcon(PET_BY_SOURCE[id]), text: `<b>${pt.name}的蛋</b>每級${statText(pt.stat, pt.per)}` }); }
   return tipCard({ kind: isBoss ? 'boss' : 'mini', icon: sprTile(d.sprite, 'move', 'tci'), title: d.name, sub,
     chips: [`生命 ${Math.round(d.hp * (STAGE_DATA[stage - 1] || STAGE_DATA[0]).hp).toLocaleString()}`, d.speed ? `移速 ${d.speed}` : '不會移動', `接觸 ${Math.round(d.damage * (STAGE_DATA[stage - 1] || STAGE_DATA[0]).dmg)}`, `經驗 ${d.exp}`],
     lines: BOSS_MOVES[id], rows, foot: '不會被牽引、擊退、定身；緩速效果減半。' });
 }
 
 return [...st.mobs.map(([n,id],k)=>mobTip(n,id,k,index+1)),...st.minis.map(([n,t,id])=>bossTip(n,id,t,false,index+1)),bossTip(...st.boss,st.bossTime,true,index+1)]}
-function lootPages(st){const tipCard=o=>[o.title,[o.sub,...o.lines,"◆ "+o.rowsTitle,...o.rows.map(r=>clean(r.text.replace("</b>","   ")))].join("\n")];
+function lootPages(st){const tipCard=o=>[o.title,[o.sub,...o.lines,"◆ "+o.rowsTitle,...o.rows.map(r=>clean(r.text.replace("</b>","   ")).trimEnd())].join("\n")];
 const lootCard = (icon, title, sub, lines, rowsTitle, rows) => tipCard({ kind: 'item', icon: `<img class="tci" src="${ASSET + icon}" alt="">`, title, sub, lines, rowsTitle, rows: rows.map(t => ({ text: t })) });
   const lootTips = {
-    equip: lootCard('equip_iron_sword.webp', `第 ${st.tier} 階永久裝備`, '局外養成・永久保留', [`基礎數值是第 1 階的 ${TIER_MULT[st.tier]} 倍。`, '24 種基底、六種品階，掉落時隨機。', '卡槽數量也是隨機的：品階越高越多；武器最多 4 個，其餘部位最多 2 個。'], '掉落機率', ['<b>一般敵人</b>0.05%', '<b>精英怪</b>15%', '<b>小頭目</b>50%', '<b>首領</b>必掉，至少精良']),
-    card: lootCard('card_icon.webp', '怪物卡片', '插在裝備的卡槽裡生效', ['每種敵人各一張，每張卡只能插在指定部位的裝備上。', '可以免費拆下換到別件同部位的裝備；同名的卡片最多 3 張有效。'], '掉落機率', ['<b>一般敵人</b>0.02%', '<b>精英版</b>2%', '<b>小頭目</b>5%', '<b>首領</b>10%']),
-    stone: lootCard('refine_stone.webp', '精煉石', '找鐵匠精煉裝備時用', ['每精煉一次消耗 1 顆。'], '來源', ['<b>一般敵人</b>0.02%', '<b>精英怪、小頭目</b>必掉 1 顆', '<b>首領</b>必掉 3 顆', '<b>分解稀有以上的裝備</b>1 顆']),
-    egg: lootCard('pet_egg.webp', '寵物蛋', '結算時孵化', ['由對應的敵人掉落。', '已經有的寵物再拿到蛋，換成 200 金幣。'], '掉落機率', ['<b>一般敵人</b>0.01%', '<b>精英版</b>1%', '<b>首領</b>5%']),
+    equip: lootCard('equip_iron_sword.webp', `第 ${st.tier} 階永久裝備`, '局外養成・永久保留', [`基礎數值是第 1 階的 ${TIER_MULT[st.tier]} 倍。`, '24 種基底、六種品階，掉落時隨機。', '卡槽數量也是隨機的：品階越高越多；武器最多 4 個，其餘部位最多 2 個。'], '來源', ['<b>一般敵人</b>', '<b>精英怪</b>', '<b>小頭目</b>', '<b>首領</b>必掉，至少精良']),
+    card: lootCard('card_icon.webp', '怪物卡片', '插在裝備的卡槽裡生效', ['每種敵人各一張，每張卡只能插在指定部位的裝備上。', '可以免費拆下換到別件同部位的裝備；同名的卡片最多 3 張有效。'], '來源', ['<b>一般敵人</b>', '<b>精英怪</b>', '<b>小頭目</b>', '<b>首領</b>']),
+    stone: lootCard('refine_stone.webp', '精煉石', '找鐵匠精煉裝備時用', ['每精煉一次消耗 1 顆。'], '來源', ['<b>一般敵人</b>', '<b>精英怪</b>', '<b>小頭目</b>必掉 1 顆', '<b>首領</b>必掉 3 顆', '<b>分解稀有以上的裝備</b>1 顆']),
+    egg: lootCard('pet_egg.webp', '寵物蛋', '結算時孵化', ['由對應的敵人掉落。', '已經有的寵物再拿到蛋，換成 200 金幣。'], '來源', ['<b>一般敵人</b>', '<b>精英怪</b>', '<b>首領</b>']),
   };
 return Object.values(lootTips)}
 // 職業套裝：第 1 關就會掉、不用轉職，穿 3、6、全部件數各有一種效果。效果強度 = 關卡 × 職業等級。
@@ -14950,7 +14951,7 @@ takeLoot = function (l) {
 };
 function setChance(e) {
   const base = e.rank === 'boss' ? SET_DROP.boss : e.rank ? SET_DROP.mini : e.elite ? SET_DROP.elite : SET_DROP.normal;
-  return base * (1 + G.st.drop) * G.rw.equip;   // 和一般裝備吃一樣的加成
+  return base * (e.rank ? 1 : foeMult(e.elite ? 'eliteLoot' : 'reward')) * (1 + G.st.drop) * G.rw.set;   // 套裝有自己的難度倍率
 }
 killEnemy = function (e, byPlayer) {
   const done = e.dead, cursed = wlCursed(e);
@@ -15014,8 +15015,7 @@ upgradeText = function (key, amount, id) {
 function skillLine(id, key, tier) {
   const own = SKILLS[id].ups[key], m = LINE_MULT[tier];
   if (key === 'count') return { key, amount: (tier >= 4 ? 2 : 1) * (own > 1 ? own : 1) };
-  if (key === 'targets' && id !== 'basic') return { key, amount: Math.max(1, tier + Math.floor(Math.random() * 3)) };   // 範圍招：普通 1～2、傳說 5～7
-  if (key === 'targets' || key === 'pierce') return { key, amount: 1 };
+  if (key === 'pierce') return { key, amount: 1 };
   const v = (own ?? (key === 'dmg' ? 0.15 : EXTRA_UP[key] ?? AID_UP[key])) * m * swing();
   return { key, amount: key === 'shield' || key === 'def' ? Math.max(1, Math.round(v)) : Math.round(v * 1000) / 1000 };
 }
@@ -15137,24 +15137,23 @@ passiveTip = function (id) {
 
 // ---- 每張輔助配每一招主動技能 ----
 // when：什麼時候生效；k：強度（生效時間越短越強）；own：配同流派主攻時的傷害；其餘依 list 的順序，一招拿一種，盡量不重複。
-const PULL = ['targets', 'area', 'count', 'crit', 'cdr', 'boss'], FIELD = ['area', 'dmg', 'cdr', 'crit', 'count', 'boss'];
+const PULL = ['area', 'count', 'crit', 'cdr', 'boss'], FIELD = ['area', 'dmg', 'cdr', 'crit', 'count', 'boss'];
 const PASSIVE_LISTS = [['crit', 'area', 'cdr', 'boss', 'cdm'], ['cdr', 'boss', 'crit', 'cdm', 'area'], ['cdm', 'crit', 'boss', 'cdr', 'area']];
 const COMBO_KIND = {
-  cry: { when: 'after', t: 4, k: 1.5, own: 0.4, list: PULL }, taunt: { when: 'after', t: 4, k: 1.3, own: 0.35, list: PULL }, charge: { when: 'after', t: 4, k: 1.5, own: 0.4, list: ['crit', 'area', 'dmg', 'count', 'cdm'] }, mine: { when: 'after', t: 2, k: 1.2, own: 0.3, list: ['targets', 'dmg', 'area', 'cdr', 'crit'] },
+  cry: { when: 'after', t: 4, k: 1.5, own: 0.4, list: PULL }, taunt: { when: 'after', t: 4, k: 1.3, own: 0.35, list: PULL }, charge: { when: 'after', t: 4, k: 1.5, own: 0.4, list: ['crit', 'area', 'dmg', 'count', 'cdm'] }, mine: { when: 'after', t: 2, k: 1.2, own: 0.3, list: ['dmg', 'area', 'cdr', 'crit'] },
   aegis: { when: 'shield', k: 0.7, list: ['dmg', 'area', 'boss', 'cdr', 'crit', 'cdm'] }, breath: { when: 'hp', k: 0.6, list: ['crit', 'cdr', 'dmg', 'cdm', 'area', 'boss'] },
-  daunt: { when: 'after', t: 4, k: 1, list: ['cdm', 'dmg', 'targets', 'crit', 'area', 'boss'] }, stride: { when: 'after', t: 3, k: 1.3, list: ['cdr', 'count', 'dmg', 'targets', 'area', 'crit'] },
+  daunt: { when: 'after', t: 4, k: 1, list: ['cdm', 'dmg', 'crit', 'area', 'boss'] }, stride: { when: 'after', t: 3, k: 1.3, list: ['cdr', 'count', 'dmg', 'area', 'crit'] },
 };
 const COMBO_BASE = { dmg: 0.2, area: 0.2, crit: 0.1, cdm: 0.3, cdr: 0.12, boss: 0.25 };
-const COMBO_TEXT = { dmg: '傷害', area: '範圍', crit: '爆擊率', cdm: '爆擊傷害', cdr: '冷卻縮減', boss: '對頭目傷害', targets: '攻擊目標', count: '數量' };
+const COMBO_TEXT = { dmg: '傷害', area: '範圍', crit: '爆擊率', cdm: '爆擊傷害', cdr: '冷卻縮減', boss: '對頭目傷害', count: '數量' };
 // 卡面的搭配條放不下長名稱，用短的。
-const COMBO_SHORT = { dmg: '傷害', area: '範圍', crit: '爆擊', cdm: '爆傷', cdr: '冷卻', boss: '打頭目', targets: '目標', count: '數量' };
+const COMBO_SHORT = { dmg: '傷害', area: '範圍', crit: '爆擊', cdm: '爆傷', cdr: '冷卻', boss: '打頭目', count: '數量' };
 const comboKind = id => COMBO_KIND[id] || (BASE_CD[id] > 10 ? { when: 'after', t: 5, k: 1.6, list: FIELD } : { when: 'always', k: 0.5, own: 0.15, list: PASSIVE_LISTS[Math.max(0, clsBranchIds().indexOf(SKILL_BRANCH[id])) % 3] });
 const comboMains = () => [...clsOrder().skills, ...clsOrder().saint].filter(id => SKILLS[id].role === '主攻');
 let comboTable = {}, comboFor = '';
 // 輔助 sup 配上 main 的效果：{ key, amount }
 function comboOf(sup, main) {
   if (comboFor !== heroClass()) { comboFor = heroClass(); comboTable = {}; }
-  addTargetUps();
   if (!comboTable[sup]) {
     const kind = comboKind(sup), row = comboTable[sup] = {}, used = new Set();
     const can = (id, key) => key === 'dmg' || key === 'boss' || (key === 'crit' || key === 'cdm' ? !NO_CRIT.has(id) : SKILLS[id].ups[key] !== undefined);
@@ -15164,7 +15163,7 @@ function comboOf(sup, main) {
     for (const id of order) {
       const key = kind.list.find(k => can(id, k) && !used.has(k)) || kind.list.find(k => can(id, k)) || 'dmg';
       used.add(key);
-      row[id] = { key, amount: key === 'targets' ? (kind.k >= 1 ? 3 : 2) : key === 'count' ? 1 : Math.round(COMBO_BASE[key] * kind.k * 100) / 100 };
+      row[id] = { key, amount: key === 'count' ? 1 : Math.round(COMBO_BASE[key] * kind.k * 100) / 100 };
     }
     for (const id of comboMains()) row[id] ||= { key: 'dmg', amount: kind.own };
   }
@@ -15178,7 +15177,7 @@ function comboOn(id) {
   if (d.when === 'hp') return P.hp >= G.st.maxHp * 0.8;
   return s.supAt !== undefined && G.t - s.supAt < comboSpan(id);
 }
-const comboEffect = (c, name = COMBO_TEXT) => c.key === 'targets' || c.key === 'count' ? `${name[c.key]} +${c.amount}` : `${name[c.key]} ${name === COMBO_SHORT && c.key === 'cdr' ? '−' : '+'}${pct1(c.amount)}`;
+const comboEffect = (c, name = COMBO_TEXT) => c.key === 'count' ? `${name[c.key]} +${c.amount}` : `${name[c.key]} ${name === COMBO_SHORT && c.key === 'cdr' ? '−' : '+'}${pct1(c.amount)}`;
 const comboWhen = id => ({ always: '隨時有效', shield: '有臨時護盾時', hp: '生命 80% 以上時' })[comboKind(id).when] || `施放後 ${secText(comboSpan(id))} 秒內`;
 // 這張卡和手上的卡能湊成的搭配：[對方, 效果, 條件看哪張輔助]
 function comboPairs(id) {
@@ -15292,7 +15291,7 @@ cardView = function (c) {
 // 只有新版會用到，接在 battle_combos.js 後面執行。技能的進化存在 G.skills[id].evo，道具存在 G.items[id].evo。
 const EVO_LEVELS = 3, EVO_COLOR = '#8e2f4a', EVO_ITEM_LV = 5;
 const EVO_NAME = { repeat: '連發', huge: '巨大化', blast: '引爆', king: '獵王', more: '增員' };
-const EVO_REPEAT = 0.35, EVO_AREA = 0.6, EVO_TARGETS = 3, EVO_BLAST = 0.3, EVO_BLAST_R = 90, EVO_KING = 0.6;
+const EVO_REPEAT = 0.35, EVO_AREA = 0.6, EVO_BLAST = 0.3, EVO_BLAST_R = 90, EVO_KING = 0.6;
 // 這些招放完還要持續一陣子，或同時只能有一個，立刻再放一次只會蓋掉自己。
 const EVO_ONCE = new Set(['frostfield', 'axespin', 'starfist', 'fallhammer', 'timebeam', 'railgun', 'elemstorm', 'mgturret', 'raise', 'ghostgate', 'thornmail', 'ironhoof', 'drone', 'shade', 'curse']);
 const EVO_SUMMON = new Set(['mgturret', 'raise']);
@@ -15312,7 +15311,7 @@ const minusText = v => `−${pct1(v)}`;
 // 一種進化的說明：[效果, 代價或補充]
 function evoText(id, kind) {
   if (kind === 'repeat') return [`${pct1(EVO_REPEAT)} 機率立刻再放一次`, `代價：每下傷害 ${minusText(0.1)}`];
-  if (kind === 'huge') return [`${upgradeText(evoReach(id), EVO_AREA, id)}${SKILLS[id].ups.targets !== undefined ? `<br>攻擊目標 +${EVO_TARGETS}` : ''}`, evoSlow(id) ? '代價：冷卻時間 +20%' : `代價：每下傷害 ${minusText(0.1)}`];
+  if (kind === 'huge') return [upgradeText(evoReach(id), EVO_AREA, id), evoSlow(id) ? '代價：冷卻時間 +20%' : `代價：每下傷害 ${minusText(0.1)}`];
   if (kind === 'blast') return [`打倒的敵人會爆炸，<br>傷害是這一招的 ${pct1(EVO_BLAST)}`, '爆炸不會再引發爆炸'];
   if (kind === 'king') return [`對頭目傷害 +${pct1(EVO_KING)}`, `代價：對其他敵人傷害 ${minusText(0.1)}`];
   if (id === 'mgturret') return ['每次架設 2 座，<br>同時最多 5 座', `代價：每下傷害 ${minusText(evoLoss(id))}`];
@@ -15473,7 +15472,7 @@ applyCard = function (c) {
     const s = G.skills[c.id];
     s.evo = c.kind; G.evoN = (G.evoN || 0) + 1;
     // 直接加在這一招的數值裡，畫面、說明和存檔才會一致。
-    if (c.kind === 'huge') { s.b[evoReach(c.id)] += EVO_AREA; if (SKILLS[c.id].ups.targets !== undefined) s.b.targets = (s.b.targets || 0) + EVO_TARGETS; }
+    if (c.kind === 'huge') s.b[evoReach(c.id)] += EVO_AREA;
     if (c.kind === 'more' && !EVO_SUMMON.has(c.id)) s.b.count += EVO_COUNT[c.id] || 1;
   } else if (c.type === 'itemevo') G.items[c.id].evo = c.kind;
   if (c.type === 'evo' || c.type === 'itemevo') { addRing(G.P.x, G.P.y, 20, 200, 0.5, '#ffd23a', 8, true); return applyCardBeforeEvo({ type: 'done' }); }
@@ -15528,7 +15527,7 @@ kheal|2:2|癒,Mend,癒|{S}每打倒 10 個敵人，回復一點生命|Every 10 e
 kfast|10:5|促,Quicken,促|{S}打倒敵人後，下一次會更快|After {S} defeats an enemy, the next one comes sooner|{S}で敵を倒すと、次が早くなる
 kpull|10:12|聚,Collapse,集|被{S}打倒的敵人，會把旁邊的敵人吸過來|Enemies defeated by {S} suck in the ones beside them|{S}で倒した敵が、隣の敵を吸い寄せる
 wide|0:3|廣,Reach,広|{S}的範圍更大|{S} covers a larger area|{S}の範囲が広がる
-far|7:4|遠,Far,遠|{S}打得更遠，也多打 2 個敵人|{S} reaches farther and hits 2 more enemies|{S}がより遠くまで届き、さらに敵2体に当たる
+far|7:4|遠,Far,遠|{S}打得更遠，也更痛一點|{S} reaches farther and hits a little harder|{S}がより遠くまで届き、威力も少し上がる
 more|12:11|增,More,増|{S}一次的數量變多|{S} strikes with more at once|{S}の数が増える
 long|10:10|延,Last,延|{S}持續得更久|{S} lasts longer|{S}がより長く続く
 pierce|0:6|穿,Pierce,穿|{S}可以多穿過 1 個敵人|{S} passes through 1 more enemy|{S}がさらに敵を1体貫く
@@ -16268,7 +16267,7 @@ gainSkill = function (id) {
   if (SKILLS[id]?.ups) for (const { t, set } of G.nd || []) {
     if (t.skill !== id) continue;
     if (set.has('wide')) b.area += 0.25;
-    if (set.has('far')) { b.range += 0.3; b.targets = (b.targets || 0) + 2; }
+    if (set.has('far')) { b.range += 0.3; b.dmg += 0.1; }
     if (set.has('more')) b.count += EVO_COUNT[t.skill] || 1;
     if (set.has('long')) b.dur += t.field ? 2 : ({ mire: 2, sanctum: 2, tempest: 1.2 })[t.skill] ?? 1;
     if (set.has('pierce')) b.pierce += 1;
@@ -16536,12 +16535,13 @@ const GROW_STATS = {
 const GROW_TREES = {}, GROW_NODES = {};   // GROW_NODES：樹 id → 節點 [{id, r, c, stat, skill, max, from}]；同一頁同一種屬性不會重複，所以內容就是節點的 id
 const GROW_MOVES = {}, GROW_HOOK = {};   // 每個職業自己的檔案（growth_職業.js）把招式和戰鬥效果放進來
 const growTreeId = (b, t) => b + (t ? t + 1 : '');
+// 每一格：排 欄 屬性:第幾招 上限 箭頭來源 [代號]。改掉屬性時用最後一欄留住舊代號，已經點的點數才不會不見。
 function addGrowTrees(cls, pages) {
   GROW_TREES[cls] = pages;
   pages.forEach((page, t) => { for (const b in page) {
     const [pre, ...rows] = page[b].split('|');
-    GROW_NODES[growTreeId(b, t)] = { cls, b, t, pre: pre.split(' ').map(Number), nodes: rows.map(row => { const [r, c, what, max, from] = row.split(' '), [stat, i] = what.split(':');
-      return { id: what.replace(':', ''), r: +r, c: +c, step: /^s\d$/.test(stat) ? +stat[1] - 1 : -1, stat, skill: i === undefined ? -1 : +i, max: +max, from: from === 'P' ? null : [+from[0], +from[1]] }; }) };
+    GROW_NODES[growTreeId(b, t)] = { cls, b, t, pre: pre.split(' ').map(Number), nodes: rows.map(row => { const [r, c, what, max, from, id] = row.split(' '), [stat, i] = what.split(':');
+      return { id: id || what.replace(':', ''), r: +r, c: +c, step: /^s\d$/.test(stat) ? +stat[1] - 1 : -1, stat, skill: i === undefined ? -1 : +i, max: +max, from: from === 'P' ? null : [+from[0], +from[1]] }; }) };
   } });
 }
 addGrowTrees('mage', [{
@@ -16656,43 +16656,43 @@ Object.assign(GROW_STATS, {
 });
 GROW_MOVES.swordsman = {
   whirl: [
-    { skill: 'whirl', art: 'whirl', base: 1.17, step: 0.875, name: ['迴旋斬', 'Whirl Slash', '回転斬り'], text: ['轉一圈，砍身邊的敵人', 'Spin once and cut everyone around you', '一回転して周りの敵を斬る'], steps: [
+    { skill: 'whirl', art: 'whirl', base: 1.2, step: 0.875, name: ['迴旋斬', 'Whirl Slash', '回転斬り'], text: ['轉一圈，砍身邊的敵人', 'Spin once and cut everyone around you', '一回転して周りの敵を斬る'], steps: [
       ['hurricane', ['颶風斬', 'Hurricane Slash', '颶風斬り'], ['砍完再繼續轉 1 秒', 'Keep spinning for another second', '斬った後、さらに1秒回り続ける']],
       [17, ['暴風眼', 'Eye of the Storm', '嵐の目'], ['多轉 1 秒，還會把敵人吸過來', 'Spin 1 second longer and pull enemies in', 'さらに1秒回り、敵を引き寄せる']],
       [18, ['破天旋', 'Sky Breaker', '破天旋'], ['轉完炸開一大圈風，把敵人震飛', 'Ends in a huge blast that throws enemies back', '回り終わりに大きな風が爆発し、敵を吹き飛ばす']]] },
-    { skill: 'windblade', free: true, art: 19, like: 'whirlM', cd: 3, dmg: 22, base: 0.675, step: 1.03, ups: { dmg: 0.2, cdr: 0.05, count: 1, area: 0.1 }, name: ['風刃', 'Wind Blade', '風刃'], text: ['丟出會飛回來的風刃，去回都能砍', 'A blade that flies out and back, cutting both ways', '戻ってくる風刃を投げ、行きも帰りも斬る'], steps: [
+    { skill: 'windblade', free: true, art: 19, like: 'whirlM', cd: 3, dmg: 22, base: 0.674, step: 1.03, ups: { dmg: 0.2, cdr: 0.05, count: 1, area: 0.1 }, name: ['風刃', 'Wind Blade', '風刃'], text: ['丟出會飛回來的風刃，去回都能砍', 'A blade that flies out and back, cutting both ways', '戻ってくる風刃を投げ、行きも帰りも斬る'], steps: [
       [20, ['懸停風刃', 'Hovering Blade', '滞空の風刃'], ['飛到最遠處會停下來一直轉', 'Stops at the far end and keeps spinning', '一番遠くで止まり、回り続ける']],
       [21, ['三向風刃', 'Triple Blade', '三方の風刃'], ['一次往三個方向丟', 'Throws in three directions at once', '一度に3方向へ投げる']],
       [22, ['護身刃環', 'Blade Ring', '護りの刃'], ['飛回來後繞著你轉，還會打掉子彈', 'Returning blades circle you and destroy shots', '戻った刃が周りを回り、弾を消す']]] },
-    { skill: 'tempest', art: 'tempest', base: 1.26, step: 1.05, name: ['龍捲風', 'Tornado', '竜巻'], text: ['放出往前走的龍捲風，持續 3.5 秒', 'A tornado that moves forward for 3.5 seconds', '前へ進む竜巻を放つ（3.5秒）'], steps: [
+    { skill: 'tempest', art: 'tempest', base: 1.37, step: 1.05, name: ['龍捲風', 'Tornado', '竜巻'], text: ['放出往前走的龍捲風，持續 3.5 秒', 'A tornado that moves forward for 3.5 seconds', '前へ進む竜巻を放つ（3.5秒）'], steps: [
       [23, ['裂風龍捲', 'Razor Tornado', '裂風の竜巻'], ['一路往旁邊甩出風刃', 'Flings wind blades as it moves', '進みながら風刃を飛ばす']],
       [24, ['巨龍捲', 'Giant Tornado', '巨大竜巻'], ['越走越大，捲進更多敵人', 'Grows as it travels, catching more enemies', '進むほど大きくなり、多くの敵を巻き込む']],
       [25, ['三頭龍捲', 'Split Tornado', '三つの竜巻'], ['消失時分成 3 道，各自追敵人', 'Splits into 3 that chase enemies', '消えるときに3つに分かれ、敵を追う']]] },
   ],
   wave: [
-    { skill: 'wave', art: 'wave', base: 1.11, step: 0.814, name: ['劍氣斬', 'Sword Wave', '剣気斬り'], text: ['往前劈出一道劍氣', 'Slashes a wave of energy forward', '前へ剣気を放つ'], steps: [
+    { skill: 'wave', art: 'wave', base: 1.15, step: 0.814, name: ['劍氣斬', 'Sword Wave', '剣気斬り'], text: ['往前劈出一道劍氣', 'Slashes a wave of energy forward', '前へ剣気を放つ'], steps: [
       ['cross', ['十字劍氣', 'Cross Wave', '十字剣気'], ['同時劈向前後左右', 'Slashes in all four directions', '前後左右へ同時に放つ']],
       [26, ['巨刃劍氣', 'Great Wave', '巨刃の剣気'], ['劍氣變成兩倍寬，穿過所有敵人', 'Twice as wide, and passes through everyone', '2倍の幅になり、すべての敵を貫く']],
       [27, ['月輪', 'Moon Wheel', '月輪'], ['每第 3 次再劈出一輪大月牙，連子彈都掃掉', 'Every 3rd cast adds a giant moon that clears shots', '3回ごとに大きな三日月を放ち、弾も消す']]] },
-    { skill: 'skyblade', art: 'skyblade', base: 1.11, step: 0.836, name: ['天墜劍', 'Falling Swords', '天墜剣'], text: ['3 把劍從天上砸向敵人', '3 swords fall on enemies', '3本の剣が敵に落ちる'], steps: [
+    { skill: 'skyblade', art: 'skyblade', base: 1.09, step: 0.836, name: ['天墜劍', 'Falling Swords', '天墜剣'], text: ['3 把劍從天上砸向敵人', '3 swords fall on enemies', '3本の剣が敵に落ちる'], steps: [
       [28, ['插地劍', 'Planted Sword', '突き立つ剣'], ['劍插在地上 3 秒，持續割傷旁邊的敵人', 'Swords stay for 3 seconds and cut enemies nearby', '剣が3秒残り、近くの敵を斬り続ける']],
       [29, ['劍陣', 'Sword Array', '剣陣'], ['劍和劍之間連起光線，碰到就受傷', 'Beams link the swords and hurt enemies', '剣と剣を光が結び、触れた敵を傷つける']],
       [30, ['天劍', 'Heavenly Sword', '天剣'], ['最後落下一把巨劍，地上的劍一起炸開', 'A giant sword falls and all swords explode', '最後に巨剣が落ち、地面の剣がすべて爆発する']]] },
-    { skill: 'riftcut', art: 31, like: 'charge', cd: 3.4, dmg: 34, base: 1.11, step: 0.846, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['破空斬', 'Sky Cutter', '破空斬'], text: ['一刀劃過前方，線上的敵人全砍到', 'One cut that hits everyone in a line', '一太刀で前方の一直線を斬る'], steps: [
+    { skill: 'riftcut', art: 31, like: 'charge', cd: 3.4, dmg: 34, base: 1.02, step: 0.846, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['破空斬', 'Sky Cutter', '破空斬'], text: ['一刀劃過前方，線上的敵人全砍到', 'One cut that hits everyone in a line', '一太刀で前方の一直線を斬る'], steps: [
       [32, ['裂空', 'Rift', '裂空'], ['空中留下一道裂縫，持續割傷敵人', 'Leaves a rift in the air that keeps cutting', '空に裂け目が残り、敵を斬り続ける']],
       [33, ['吞噬裂縫', 'Devouring Rift', '呑み込む裂け目'], ['裂縫會把敵人吸進去', 'The rift pulls enemies in', '裂け目が敵を吸い込む']],
       [34, ['空間崩裂', 'Rift Collapse', '空間崩壊'], ['裂縫消失時大爆炸', 'The rift explodes when it closes', '裂け目が消えるときに大爆発する']]] },
   ],
   wall: [
-    { skill: 'bash', art: 44, base: 1.3, step: 0.902, name: ['盾擊', 'Shield Bash', '盾撃'], text: ['往前猛撞，打退敵人；有拿盾牌會更痛', 'Smash forward and knock back; stronger with a shield', '前へ突撃して敵を押し返す。盾があるとさらに強い'], steps: [
+    { skill: 'bash', art: 44, base: 1.42, step: 0.902, name: ['盾擊', 'Shield Bash', '盾撃'], text: ['往前猛撞，打退敵人；有拿盾牌會更痛', 'Smash forward and knock back; stronger with a shield', '前へ突撃して敵を押し返す。盾があるとさらに強い'], steps: [
       [35, ['震地擊', 'Ground Shock', '震地撃'], ['再震出一圈，身邊的敵人都會暈', 'A shock ring stuns everyone around you', '衝撃波が広がり、周りの敵を気絶させる']],
       [36, ['三連擊', 'Triple Bash', '三連撃'], ['再追加 2 下，自己轉向別的敵人', '2 more hits that turn to other enemies', 'さらに2回、別の敵へ向けて打つ']],
       [37, ['崩山', 'Mountain Break', '崩山'], ['最後一下砸裂地面，往六個方向裂開', 'The last hit splits the ground in 6 directions', '最後の一撃で地面が6方向に裂ける']]] },
-    { skill: 'shieldthrow', free: true, art: 38, like: 'counter', cd: 3.2, dmg: 26, base: 0.434, step: 1.05, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['飛盾', 'Shield Throw', '飛盾'], text: ['丟出盾牌，在敵人之間彈 3 次再飛回來', 'A shield that bounces 3 times and returns', '盾を投げ、敵の間を3回跳ねて戻る'], steps: [
+    { skill: 'shieldthrow', free: true, art: 38, like: 'counter', cd: 3.2, dmg: 26, base: 0.428, step: 1.05, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['飛盾', 'Shield Throw', '飛盾'], text: ['丟出盾牌，在敵人之間彈 3 次再飛回來', 'A shield that bounces 3 times and returns', '盾を投げ、敵の間を3回跳ねて戻る'], steps: [
       [39, ['光輪盾', 'Halo Shield', '光輪の盾'], ['每次打中都會炸出一圈光', 'Each hit bursts into a ring of light', '当たるたびに光の輪が広がる']],
       [40, ['雙飛盾', 'Twin Shields', '双飛盾'], ['往前後各丟一面', 'Throws one forward and one back', '前と後ろへ1枚ずつ投げる']],
       [41, ['天盾', 'Falling Aegis', '天盾'], ['再從天上砸下一面巨盾，壓暈一群敵人', 'A giant shield also falls and stuns a crowd', 'さらに空から巨大な盾が落ち、群れを気絶させる']]] },
-    { skill: 'bulwark', free: 0, art: 'wall', like: 'wall', cd: 6, dmg: 40, base: 1.3, step: 0.871, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['護壁', 'Bulwark', '護壁'], text: ['得到護盾，並把身邊的敵人推開', 'Gain a shield and push enemies away', 'シールドを得て、周りの敵を押し返す'], steps: [
+    { skill: 'bulwark', free: 0, art: 'wall', like: 'wall', cd: 6, dmg: 40, base: 1.41, step: 0.871, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['護壁', 'Bulwark', '護壁'], text: ['得到護盾，並把身邊的敵人推開', 'Gain a shield and push enemies away', 'シールドを得て、周りの敵を押し返す'], steps: [
       [42, ['反射壁', 'Reflect Wall', '反射の壁'], ['盾牌繞身 3 秒，把子彈彈回去', 'Shields circle you for 3 seconds and reflect shots', '盾が3秒間回り、弾をはね返す']],
       [43, ['反震壁', 'Shock Guard', '反震の壁'], ['這段時間內，靠近的敵人一直被震開', 'Meanwhile, enemies close to you are blasted back', 'その間、近づく敵を何度も弾き返す']],
       ['domain', ['聖域', 'Sanctuary', '聖域'], ['腳下展開聖域，敵人變慢，還會被聖光打', 'Holy ground slows enemies and strikes them with light', '足元に聖域が広がり、敵を遅くして聖光を落とす']]] },
@@ -16985,7 +16985,7 @@ GROW_ART.swordsman = {
 // 劍聖的進化天賦：連斬流（紅楓）、居合流（墨色）、劍舞流（翠玉飛劍）。
 // 共用零件（swRing、swLive、swEvery、thickest、nearLine…）在 growth_swordsman.js。
 addGrowTrees('bladesaint', [{
-  rapid: '0 2 3|0 0 crit 5 P|0 2 dmg:1 5 P|0 3 count:2 1 P|1 0 s1 1 00|1 2 s2 1 02|1 3 dmg:2 5 03|2 0 dmg:0 5 10|2 1 haste 3 20|2 3 s3 1 13|3 1 critd 5 21|3 2 cdr:1 3 12|4 0 area:0 3 20|4 2 boss 3 32|4 3 cdr:2 3 23',
+  rapid: '0 2 3|0 0 crit 5 P|0 2 dmg:1 5 P|0 3 area:2 1 P count2|1 0 s1 1 00|1 2 s2 1 02|1 3 dmg:2 5 03|2 0 dmg:0 5 10|2 1 haste 3 20|2 3 s3 1 13|3 1 critd 5 21|3 2 cdr:1 3 12|4 0 area:0 3 20|4 2 boss 3 32|4 3 cdr:2 3 23',
   iaido: '0 1 3|0 0 dmg:0 5 P|0 1 cdr:1 3 P|0 3 dmg:2 5 P|1 1 dur:1 3 01|1 3 s3 1 03|2 0 s1 1 00|2 1 s2 1 11|2 2 critd 5 21|3 0 crit 5 20|3 1 dmg:1 5 21|3 3 cdr:2 3 13|4 0 cdr:0 3 30|4 2 def 3 22|4 3 boss 3 33',
   sworddance: '1 2 3|0 1 dmg:0 5 P|0 2 dur:1 3 P|0 3 area:2 3 P|1 0 haste 3 11|1 1 s1 1 01|1 2 s2 1 02|1 3 dmg:2 5 03|2 1 count:0 1 11|2 3 s3 1 13|3 0 hp 3 10|3 2 dmg:1 5 12|3 3 dur:2 3 23|4 0 shield 3 30|4 1 area:0 3 21|4 2 crit 5 32',
 }, {
@@ -16993,7 +16993,7 @@ addGrowTrees('bladesaint', [{
   iaido: '0 2 3|0 0 cdr:0 3 P|0 2 eyeT 3 P|0 3 breakV 3 P|1 0 dmg:0 5 00|1 2 s2 1 02|1 3 s3 1 03|2 0 s1 1 10|2 1 critd 5 20|2 2 eyeR 3 12|2 3 dmg:2 5 13|3 0 inkD 5 20|3 1 crit 5 21|3 3 boss 3 23|4 0 inkT 3 30|4 1 haste 3 31|4 2 dmg:1 5 22',
   sworddance: '0 1 2|0 0 dmg:0 5 P|0 1 dmg:1 5 P|0 2 spikeN 2 P|1 0 s1 1 00|1 2 s3 1 02|1 3 pull 3 12|2 0 dartD 5 10|2 1 s2 1 01|2 2 dmg:2 5 12|3 0 ringB 1 20|3 1 shardN 1 21|3 2 cdr:2 3 22|3 3 def 3 13|4 1 crit 5 31|4 2 boss 3 32|4 3 hp 3 33',
 }, {
-  rapid: '0 2 3|0 0 dmg:0 5 P|0 2 birdT 2 P|0 3 count:2 2 P|1 0 crit 5 00|1 2 dmg:1 5 02|1 3 dmg:2 5 03|2 0 s1 1 10|2 2 s2 1 12|2 3 s3 1 13|3 0 cutsN 3 20|3 1 critd 5 30|3 2 fireR 3 22|3 3 scarR 3 23|4 0 cdr:0 3 30|4 2 boss 5 32',
+  rapid: '0 2 3|0 0 dmg:0 5 P|0 2 birdT 2 P|0 3 area:2 2 P count2|1 0 crit 5 00|1 2 dmg:1 5 02|1 3 dmg:2 5 03|2 0 s1 1 10|2 2 s2 1 12|2 3 s3 1 13|3 0 cutsN 3 20|3 1 critd 5 30|3 2 fireR 3 22|3 3 scarR 3 23|4 0 cdr:0 3 30|4 2 boss 5 32',
   iaido: '0 1 3|0 0 inkD 5 P|0 1 dmg:1 5 P|0 3 rowW 3 P|1 0 dmg:0 5 00|1 1 eyeT 3 01|1 3 s3 1 03|2 0 s1 1 10|2 1 s2 1 11|2 2 boss 5 23|2 3 skyR 3 13|3 0 cutW 3 20|3 1 mirrorD 5 21|3 2 crit 5 22|3 3 dmg:2 5 23|4 1 critd 5 31|4 3 cdr:2 3 33',
   sworddance: '0 2 3|0 0 ringB 2 P|0 2 shardN 1 P|0 3 spikeN 2 P|1 0 s1 1 00|1 2 dmg:1 5 02|1 3 danceT 3 03|2 0 myriad 2 10|2 2 s2 1 12|2 3 s3 1 13|3 0 dmg:0 5 20|3 1 crit 5 30|3 2 dragonN 3 22|3 3 cageD 5 23|4 0 dartD 5 30|4 1 critd 5 31|4 3 boss 5 33',
 }]);
@@ -17010,43 +17010,43 @@ Object.assign(GROW_STATS, {
 Object.assign(HIT_NAMED, { bladescar: 4, ironcut: 1 });   // 說明寫明隻數的招
 GROW_MOVES.bladesaint = {
   rapid: [
-    { skill: 'flurry', art: 'flurry', base: 1.57, step: 1.06, name: ['疾風連斬', 'Gale Flurry', '疾風連斬'], text: ['很快地一直往前砍', 'Very fast cuts at the enemies in front', '目の前の敵を素早く斬り続ける'], steps: [
+    { skill: 'flurry', art: 'flurry', base: 1.63, step: 1.06, name: ['疾風連斬', 'Gale Flurry', '疾風連斬'], text: ['很快地一直往前砍', 'Very fast cuts at the enemies in front', '目の前の敵を素早く斬り続ける'], steps: [
       ['afterimage', ['殘像斬', 'Echo Slash', '残像斬り'], ['殘影跟著再砍一次', 'An echo repeats every cut', '残像がもう一度斬る']],
       [17, ['紅葉亂斬', 'Maple Storm', '紅葉乱れ斬り'], ['每第 4 刀改成砍一整圈，紅葉四散', 'Every 4th cut sweeps a full circle of leaves', '4回ごとに紅葉を散らして周りを斬る']],
       ['senjin', ['千刃', 'Thousand Blades', '千刃'], ['每第 10 刀，瞬間對身邊的敵人連斬 8 刀', 'Every 10th cut unleashes 8 instant slashes', '10回ごとに、周りの敵を一瞬で8回斬る']]] },
-    { skill: 'swallow', art: 18, like: 'flurryM', cd: 2.4, dmg: 24, base: 1.02, step: 0.873, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['燕返', 'Swallow Return', '燕返し'], text: ['先往前砍，馬上回身再砍背後', 'Cut forward, then turn and cut behind you', '前を斬り、すぐに振り向いて後ろも斬る'], steps: [
+    { skill: 'swallow', art: 18, like: 'flurryM', cd: 2.4, dmg: 24, base: 0.994, step: 0.873, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['燕返', 'Swallow Return', '燕返し'], text: ['先往前砍，馬上回身再砍背後', 'Cut forward, then turn and cut behind you', '前を斬り、すぐに振り向いて後ろも斬る'], steps: [
       [19, ['飛燕', 'Flying Swallow', '飛燕'], ['刀光變成 2 隻飛燕，自己追敵人', 'The slashes become 2 swallows that chase enemies', '斬撃が2羽の燕になり、敵を追う']],
       [20, ['穿燕', 'Darting Swallow', '穿ち燕'], ['飛燕打中後會轉向下一個，最多 3 次', 'Swallows turn to a new enemy up to 3 times', '燕は当たると次の敵へ、最大3回向きを変える']],
       [21, ['火鳳', 'Fire Phoenix', '火の鳳凰'], ['每第 3 次放出火鳳凰，一路燒過去', 'Every 3rd cast sends a phoenix that burns its path', '3回ごとに鳳凰が飛び、通り道を燃やす']]] },
-    { skill: 'bladescar', art: 22, like: 'flurry', cd: 2.6, dmg: 18, base: 1.06, step: 0.84, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['刀痕', 'Blade Scar', '刀痕'], text: ['砍中附近 4 個敵人，刀痕過 1 秒再裂開', 'Marks 4 nearby enemies; scars split after 1 second', '近くの4体に傷を刻み、1秒後に裂ける'], steps: [
+    { skill: 'bladescar', art: 22, like: 'flurry', cd: 2.6, dmg: 18, base: 0.977, step: 0.84, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['刀痕', 'Blade Scar', '刀痕'], text: ['砍中附近的敵人，刀痕過 1 秒再裂開', 'Marks all nearby enemies; scars split after 1 second', '近くの敵に傷を刻み、1秒後に裂ける'], steps: [
       [23, ['裂痕', 'Splitting Scar', '裂ける傷'], ['裂開時連旁邊的敵人一起傷到', 'Splitting scars also hurt enemies nearby', '裂けるとき、近くの敵も傷つける']],
       [24, ['傳痕', 'Spreading Scar', '伝う傷'], ['帶著刀痕倒下，刀痕會傳給旁邊 2 個', 'Fallen enemies pass the scar to 2 others', '傷のある敵が倒れると、近くの2体に移る']],
       [25, ['百痕齊裂', 'Hundred Scars', '百の傷'], ['每第 3 次替一大群刻上刀痕，全部一起炸開', 'Every 3rd cast scars a whole crowd and bursts them all', '3回ごとに群れ全体へ傷を刻み、一斉に裂く']]] },
   ],
   iaido: [
-    { skill: 'iai', art: 'iai', base: 1.28, step: 0.908, name: ['居合', 'Iai Draw', '居合'], text: ['拔刀斬出一條很長的直線', 'Draws and cuts one very long line', '抜刀して長い一直線を斬る'], steps: [
+    { skill: 'iai', art: 'iai', base: 1.35, step: 0.908, name: ['居合', 'Iai Draw', '居合'], text: ['拔刀斬出一條很長的直線', 'Draws and cuts one very long line', '抜刀して長い一直線を斬る'], steps: [
       ['iaiM', ['返刀', 'Return Cut', '返し刀'], ['沿著原路再斬回來一次', 'Cuts back along the same line', '同じ道をもう一度斬り返す']],
       [26, ['墨痕', 'Ink Trail', '墨痕'], ['斬過的地方留下墨痕，踩到就受傷', 'Leaves an ink line that hurts whoever stands on it', '斬った跡に墨が残り、踏んだ敵を傷つける']],
       ['danku', ['斷空', 'Sky Sever', '断空'], ['每第 3 次改成斬斷整個畫面的一刀', 'Every 3rd cast cuts across the whole screen', '3回ごとに画面全体を断ち斬る']]] },
-    { skill: 'mindeye', art: 27, like: 'calm', cd: 5, dmg: 16, base: 0.679, step: 0.753, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, dur: 0.4 }, name: ['心眼', "Mind's Eye", '心眼'], text: ['進入心眼 2 秒，靠近的敵人自動被斬', 'For 2 seconds, enemies who come close are cut', '2秒間、近づく敵を自動で斬る'], steps: [
+    { skill: 'mindeye', art: 27, like: 'calm', cd: 5, dmg: 16, base: 0.635, step: 0.753, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, dur: 0.4 }, name: ['心眼', "Mind's Eye", '心眼'], text: ['進入心眼 2 秒，靠近的敵人自動被斬', 'For 2 seconds, enemies who come close are cut', '2秒間、近づく敵を自動で斬る'], steps: [
       [28, ['斬彈', 'Shot Cutter', '弾斬り'], ['子彈也斬掉，還會飛出一道刀氣', 'Also cuts shots and answers with a blade wave', '弾も斬り、刃の波を返す']],
       [29, ['無念', 'No Thought', '無念'], ['每斬中 5 次就延長時間、範圍變大', 'Every 5 cuts add time and reach', '5回斬るごとに時間と範囲が伸びる']],
       [30, ['明鏡止水', 'Still Water', '明鏡止水'], ['結束時敵人全部定住，再被同時斬過', 'It ends by freezing everyone, then cutting them all at once', '終わりに敵を止め、一斉に斬る']]] },
-    { skill: 'ironcut', art: 31, like: 'iai', cd: 3.6, dmg: 70, base: 1.02, step: 0.665, ups: { dmg: 0.2, cdr: 0.05 }, name: ['斬鐵', 'Iron Cutter', '斬鉄'], text: ['挑附近最強的敵人，重重砍一刀', 'One heavy cut on the strongest enemy nearby', '近くで一番強い敵に重い一太刀'], steps: [
+    { skill: 'ironcut', art: 31, like: 'iai', cd: 3.6, dmg: 70, base: 0.903, step: 0.665, ups: { dmg: 0.2, cdr: 0.05 }, name: ['斬鐵', 'Iron Cutter', '斬鉄'], text: ['挑附近最強的敵人，重重砍一刀', 'One heavy cut on the strongest enemy nearby', '近くで一番強い敵に重い一太刀'], steps: [
       [32, ['破甲', 'Armor Break', '破甲'], ['碎甲飛濺傷到旁邊，砍中的敵人 4 秒內受傷加重', 'Shards hit nearby enemies; the target takes more damage for 4 seconds', '破片が周りに当たり、斬られた敵は4秒間もろくなる']],
       [33, ['一刀兩斷', 'Clean Cut', '一刀両断'], ['砍穿後面一整排，血少的直接倒下', 'Cuts through the row behind and finishes weak enemies', '後ろの列まで斬り抜き、弱った敵を倒す']],
       [34, ['天地一刀', 'Heaven Splitter', '天地一刀'], ['每第 3 次從天上劈下巨大的一刀', 'Every 3rd cast brings a colossal slash from the sky', '3回ごとに天から巨大な一太刀が落ちる']]] },
   ],
   sworddance: [
-    { skill: 'flysword', art: 'flysword', base: 1.44, step: 0.923, name: ['飛劍', 'Flying Swords', '飛剣'], text: ['2 把劍一直繞著你轉', '2 swords always circle you', '2本の剣が周りを回り続ける'], steps: [
+    { skill: 'flysword', art: 'flysword', base: 1.53, step: 0.923, name: ['飛劍', 'Flying Swords', '飛剣'], text: ['2 把劍一直繞著你轉', '2 swords always circle you', '2本の剣が周りを回り続ける'], steps: [
       ['swordarray', ['雙環', 'Twin Rings', '二重の輪'], ['外圈再多 2 把，反方向轉', '2 more swords circle farther out, the other way', '外側にもう2本、逆向きに回る']],
       ['swordrain', ['御劍', 'Sword Command', '御剣'], ['飛劍輪流射向敵人', 'Swords take turns shooting at enemies', '剣が順番に敵へ飛ぶ']],
       [35, ['萬劍歸宗', 'Myriad Swords', '万剣帰宗'], ['每 7 秒往四面八方射出 16 把劍再飛回來', 'Every 7 seconds, 16 swords burst out and return', '7秒ごとに16本の剣が四方へ飛び、戻ってくる']]] },
-    { skill: 'swordspirit', free: true, art: 36, like: 'swordarray', cd: 8, dmg: 16, base: 0.168, step: 1.37, ups: { dmg: 0.2, cdr: 0.05, dur: 0.6 }, name: ['劍靈', 'Sword Spirit', '剣の精'], text: ['召出會自己砍敵人的劍，持續 5 秒', 'Summons a sword that fights on its own for 5 seconds', '自分で敵を斬る剣を呼ぶ（5秒）'], steps: [
+    { skill: 'swordspirit', free: true, art: 36, like: 'swordarray', cd: 8, dmg: 16, base: 0.201, step: 1.37, ups: { dmg: 0.2, cdr: 0.05, dur: 0.6 }, name: ['劍靈', 'Sword Spirit', '剣の精'], text: ['召出會自己砍敵人的劍，持續 5 秒', 'Summons a sword that fights on its own for 5 seconds', '自分で敵を斬る剣を呼ぶ（5秒）'], steps: [
       [37, ['雙靈', 'Twin Spirits', '双剣の精'], ['一次召出 2 把', 'Summons 2 at once', '一度に2本呼ぶ']],
       [38, ['分光', 'Split Light', '分光'], ['每次砍中再分出 2 把小光劍', 'Each hit splits off 2 blades of light', '斬るたびに小さな光の剣が2本飛ぶ']],
       [39, ['劍龍', 'Sword Dragon', '剣龍'], ['再召出一條由劍組成的龍，在敵人之間穿梭', 'Also calls a dragon made of swords that sweeps the field', 'さらに剣でできた龍が敵の間を駆ける']]] },
-    { skill: 'bladedance', art: 'bladefield', like: 'swordrain', cd: 7, dmg: 14, base: 0.761, step: 1.07, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, dur: 0.5 }, name: ['刀陣', 'Blade Field', '刀陣'], text: ['展開跟著你的刀陣 3 秒，割傷並減慢敵人', 'A field that follows you for 3 seconds, cutting and slowing', '3秒間ついてくる陣が敵を斬り、遅くする'], steps: [
+    { skill: 'bladedance', art: 'bladefield', like: 'swordrain', cd: 7, dmg: 14, base: 0.972, step: 1.07, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, dur: 0.5 }, name: ['刀陣', 'Blade Field', '刀陣'], text: ['展開跟著你的刀陣 3 秒，割傷並減慢敵人', 'A field that follows you for 3 seconds, cutting and slowing', '3秒間ついてくる陣が敵を斬り、遅くする'], steps: [
       [40, ['地劍', 'Rising Swords', '地剣'], ['陣裡的地面不斷刺出劍', 'Swords keep bursting up inside the field', '陣の地面から剣が次々に突き出る']],
       [41, ['絕陣', 'Sealed Field', '絶陣'], ['進到陣裡的敵人會被拉住，逃不出去', 'Enemies inside are held and cannot leave', '陣に入った敵を引き止め、逃がさない']],
       [42, ['劍獄', 'Sword Prison', '剣獄'], ['結束時一整圈劍往中間刺', 'It ends with a ring of swords stabbing inward', '終わりに周りの剣が一斉に中央を貫く']]] },
@@ -17097,10 +17097,10 @@ function tickPhoenix(dt) {
 // 刀痕：gen 是傳了幾手，最多傳 3 手。
 const addScar = (e, dur = 1, gen = 0) => { const list = growList('scars'); if (e && !e.dead && list.length < 60 && !list.some(s => s.e === e && !s.gone)) list.push({ e, t: 0, dur, gen }); };
 function castScar() {
-  const s = G.skills.bladescar, P = G.P, near = foesNear(230 * G.st.area).sort((a, b) => farOf(a, P.x, P.y) - farOf(b, P.x, P.y));
+  const s = G.skills.bladescar, P = G.P, near = foesNear(230 * swArea('bladescar')).sort((a, b) => farOf(a, P.x, P.y) - farOf(b, P.x, P.y));
   if (!near.length) return;
   const all = grown('bladescar', 3) && (s.n = (s.n || 0) + 1) % 3 === 0;
-  for (const e of near.slice(0, hitShown('bladescar'))) { hitEnemy(e, BASE_DMG.bladescar * 0.5, 'bladescar'); art('redcut', e.x, e.y - 14, 74, 0.24, { gap: 0.02 }); addScar(e); }
+  for (const [i, e] of near.entries()) { hitEnemy(e, BASE_DMG.bladescar * 0.5, 'bladescar'); if (i < 14) art('redcut', e.x, e.y - 14, 74, 0.24, { gap: 0.02 }); addScar(e); }
   if (all) { for (const e of near.slice(0, 26)) addScar(e, 0.55); treeState().scars.forEach((c, i) => { c.t = 0; c.dur = 0.5 + i * 0.025; c.big = true; }); shake(3); }
   SFX.play('katana'); s.cd = cooldown('bladescar'); faceTo(near[0]);
 }
@@ -17147,8 +17147,8 @@ function tickEye(dt) {
   if (!o || !G.skills.mindeye) return;
   o.t += dt;
   if (swEvery(o, 'tick', 0.26, dt)) {
-    const near = foesNear(o.r).sort((a, b) => (o.hit.get(a) ?? -9) - (o.hit.get(b) ?? -9)).slice(0, hitShown('mindeye'));
-    for (const e of near) { o.hit.set(e, G.t); art('inkcut', e.x, e.y - 14, 92, 0.26); hitEnemy(e, v, 'mindeye'); o.n++; }
+    const near = foesNear(o.r).sort((a, b) => (o.hit.get(a) ?? -9) - (o.hit.get(b) ?? -9));
+    for (const [i, e] of near.entries()) { o.hit.set(e, G.t); if (i < 8) art('inkcut', e.x, e.y - 14, 92, 0.26); hitEnemy(e, v, 'mindeye'); o.n++; }
     if (near.length) { P.atkT = 0; if (growReady('eyeSound', 0.3)) SFX.play('katana'); }
     if (grown('mindeye', 2) && o.n >= 5) { o.n -= 5; if (o.more < 4) { o.more++; o.dur += 0.35; o.r *= 1.06; } }
   }
@@ -17331,7 +17331,7 @@ GROW_ART.bladesaint = {
 addGrowTrees('berserker', [{
   blood: '0 1 2|0 0 area:0 3 P|0 1 dmg:1 5 P|0 2 cdr:2 3 P|1 0 dmg:0 5 00|1 1 s2 1 01|1 2 s3 1 02|1 3 haste 3 12|2 0 s1 1 10|2 2 dmg:2 5 12|3 0 cdr:0 3 20|3 1 area:1 3 11|3 3 hp 3 13|4 1 crit 5 31|4 2 area:2 3 22|4 3 shield 3 33',
   cyclone: '0 2 3|0 0 dmg:0 5 P|0 2 cdr:1 3 P|0 3 dmg:2 5 P|1 0 s1 1 00|1 2 dmg:1 5 02|2 1 critd 5 22|2 2 s2 1 12|2 3 s3 1 03|3 0 area:0 3 10|3 2 count:1 1 22|3 3 crit 5 23|4 0 boss 3 30|4 1 haste 3 21|4 3 dur:2 3 33',
-  earth: '0 1 3|0 0 targets:0 1 P|0 1 dmg:1 5 P|0 3 crit 5 P|1 0 dmg:0 5 00|1 1 s2 1 01|1 3 s3 1 03|2 0 s1 1 10|2 2 haste 3 23|2 3 dmg:2 5 13|3 1 cdr:1 3 11|3 2 critd 5 22|4 0 cdr:0 3 20|4 1 boss 3 31|4 3 area:2 3 23',
+  earth: '0 1 3|0 0 area:0 1 P targets0|0 1 dmg:1 5 P|0 3 crit 5 P|1 0 dmg:0 5 00|1 1 s2 1 01|1 3 s3 1 03|2 0 s1 1 10|2 2 haste 3 23|2 3 dmg:2 5 13|3 1 cdr:1 3 11|3 2 critd 5 22|4 0 cdr:0 3 20|4 1 boss 3 31|4 3 area:2 3 23',
 }, {
   blood: '1 2 3|0 1 dmg:0 5 P|0 2 dmg:1 5 P|0 3 dmg:2 5 P|1 0 def 3 11|1 1 s1 1 01|1 3 s3 1 03|2 1 bleedD 5 11|2 2 s2 1 02|2 3 guardN 3 13|3 0 hp 3 10|3 1 cdr:0 3 21|3 2 wolfT 3 22|3 3 furyT 3 23|4 0 critd 5 30|4 1 boss 3 31|4 2 crit 5 32',
   cyclone: '0 1 3|0 0 dur:0 3 P|0 1 dmg:1 5 P|0 3 cdr:2 3 P|1 0 s1 1 00|1 1 s2 1 01|1 3 dmg:2 5 03|2 0 chainD 5 10|2 1 splitD 5 11|2 2 critd 5 23|2 3 s3 1 13|3 0 boss 3 20|3 2 crit 5 22|3 3 trackT 3 23|4 1 cdr:1 3 21|4 2 haste 3 32|4 3 trackD 5 33',
@@ -17354,43 +17354,43 @@ Object.assign(GROW_STATS, {
 });
 GROW_MOVES.berserker = {
   blood: [
-    { skill: 'rageslash', art: 'rageslash', base: 1.22, step: 0.826, name: ['血怒斬', 'Rage Slash', '血怒斬'], text: ['掄起斧頭，劈開身前一大片', 'A huge axe swing in front of you', '斧で目の前を大きくなぎ払う'], steps: [
+    { skill: 'rageslash', art: 'rageslash', base: 1.05, step: 0.826, name: ['血怒斬', 'Rage Slash', '血怒斬'], text: ['掄起斧頭，劈開身前一大片', 'A huge axe swing in front of you', '斧で目の前を大きくなぎ払う'], steps: [
       ['bloodbath', ['浴血', 'Bloodbath', '血浴び'], ['每第 3 刀劈一整圈，生命低於一半時每刀都是', 'Every 3rd swing hits all around; below half HP, every swing does', '3回ごとに周り全部を斬る。HP半分以下なら毎回']],
       [17, ['血潮', 'Blood Tide', '血潮'], ['砍中會流血，流血的敵人倒下會爆開', 'Enemies bleed, and burst when they fall', '斬られた敵は出血し、倒れると破裂する']],
       ['bloodrite', ['血祭', 'Blood Rite', '血祭'], ['每第 5 刀引爆四周的血，並回復生命', 'Every 5th swing erupts blood all around and heals you', '5回ごとに周りの血を爆発させ、HPを回復']]] },
-    { skill: 'bloodclaw', art: 18, like: 'bloodlust', cd: 2.6, dmg: 24, base: 1.42, step: 0.806, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['血爪', 'Blood Claw', '血の爪'], text: ['往前抓出三道長長的血痕', 'Tears three long claw marks ahead', '前方に3本の長い爪痕を刻む'], steps: [
+    { skill: 'bloodclaw', art: 18, like: 'bloodlust', cd: 2.6, dmg: 24, base: 1.45, step: 0.806, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['血爪', 'Blood Claw', '血の爪'], text: ['往前抓出三道長長的血痕', 'Tears three long claw marks ahead', '前方に3本の長い爪痕を刻む'], steps: [
       [19, ['撕裂', 'Rend', '引き裂き'], ['再交叉抓一次', 'Claws again across the first', '交差するようにもう一度かく']],
       [20, ['血狼', 'Blood Wolves', '血の狼'], ['血痕變成 2 隻血狼，追著敵人咬', 'The marks become 2 wolves that hunt enemies', '爪痕が2匹の狼になり、敵を追って噛む']],
       [21, ['狼王', 'Alpha Wolf', '狼王'], ['每第 3 次衝出一頭巨狼，撞開整排敵人', 'Every 3rd cast an alpha charges through, throwing enemies aside', '3回ごとに巨大な狼が突進し、敵をはね飛ばす']]] },
-    { skill: 'bloodroar', art: 22, like: 'laststand', cd: 5, dmg: 34, base: 1.52, step: 1.01, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['怒吼', 'War Roar', '怒号'], text: ['大吼一聲，震傷並震退四周的敵人', 'A roar that hurts and pushes back everyone around', '雄叫びで周りの敵を傷つけ、押し返す'], steps: [
+    { skill: 'bloodroar', art: 22, like: 'laststand', cd: 5, dmg: 34, base: 1.32, step: 1.01, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['怒吼', 'War Roar', '怒号'], text: ['大吼一聲，震傷並震退四周的敵人', 'A roar that hurts and pushes back everyone around', '雄叫びで周りの敵を傷つけ、押し返す'], steps: [
       [23, ['狂怒', 'Fury', '狂怒'], ['吼完 4 秒內，攻擊速度 +25%', 'Attack speed +25% for 4 seconds', '4秒間、攻撃速度 +25%']],
       [24, ['血盾', 'Blood Shield', '血の盾'], ['震到越多敵人，身上的血盾越厚', 'The more enemies hit, the thicker your shield', '当てた敵が多いほど、血の盾が厚くなる']],
       [25, ['血魔', 'Blood Demon', '血魔'], ['身後站起一尊血魔，掄斧連砸 3 次', 'A blood demon rises and smashes 3 times', '背後に血魔が現れ、斧で3回叩きつける']]] },
   ],
   cyclone: [
-    { skill: 'axespin', art: 'axespin', base: 1.37, step: 1.05, name: ['旋風斧', 'Axe Spin', '旋風斧'], text: ['掄著斧頭旋轉 3 秒', 'Spin with your axe for 3 seconds', '斧を振り回して3秒間回転する'], steps: [
+    { skill: 'axespin', art: 'axespin', base: 1.04, step: 1.05, name: ['旋風斧', 'Axe Spin', '旋風斧'], text: ['掄著斧頭旋轉 3 秒', 'Spin with your axe for 3 seconds', '斧を振り回して3秒間回転する'], steps: [
       ['endless', ['無盡旋風', 'Endless Spin', '終わらぬ旋風'], ['旋轉時打倒敵人，就能轉更久', 'Every kill keeps you spinning longer', '回転中に敵を倒すほど長く回る']],
       [26, ['鏈斧', 'Chain Axes', '鎖斧'], ['再甩出 3 把鐵鍊斧，打到更外圈', '3 chained axes sweep an outer ring', '鎖つきの斧3本がさらに外側をなぎ払う']],
       [27, ['斧暴', 'Axe Storm', '斧の嵐'], ['轉完把 8 把斧頭甩向四面八方', 'It ends by hurling 8 axes in every direction', '終わりに8本の斧を四方へ投げる']]] },
-    { skill: 'throwaxe', art: 'throwaxe', base: 4.16, step: 1.1, name: ['擲斧', 'Axe Throw', '投げ斧'], text: ['丟出斧頭，飛到底再飛回來', 'Throws an axe that flies out and returns', '斧を投げ、飛んで戻ってくる'], steps: [
+    { skill: 'throwaxe', art: 'throwaxe', base: 4.07, step: 1.1, name: ['擲斧', 'Axe Throw', '投げ斧'], text: ['丟出斧頭，飛到底再飛回來', 'Throws an axe that flies out and returns', '斧を投げ、飛んで戻ってくる'], steps: [
       [28, ['雙斧', 'Twin Axes', '双斧'], ['左右再各丟一把', 'Throws one more on each side', '左右にもう1本ずつ投げる']],
       [29, ['裂斧', 'Splitting Axe', '裂け斧'], ['飛到底時裂成 3 把，一起飛回來', 'At the far end it splits into 3 that all return', '端で3本に分かれ、まとめて戻る']],
       [30, ['巨斧', 'Colossal Axe', '巨斧'], ['每第 2 次丟出巨大的斧頭，慢慢輾過去', 'Every 2nd throw is a colossal axe that grinds forward', '2回ごとに巨大な斧がゆっくり敵をひき潰す']]] },
-    { skill: 'axewheel', free: true, art: 31, like: 'spinM', cd: 5, dmg: 16, base: 0.525, step: 0.993, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['斧輪', 'Axe Wheel', '斧輪'], text: ['放出滾動的斧輪，自己追敵人 4 秒', 'A rolling blade wheel chases enemies for 4 seconds', '転がる斧輪が4秒間、敵を追う'], steps: [
+    { skill: 'axewheel', free: true, art: 31, like: 'spinM', cd: 5, dmg: 16, base: 0.455, step: 0.993, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['斧輪', 'Axe Wheel', '斧輪'], text: ['放出滾動的斧輪，自己追敵人 4 秒', 'A rolling blade wheel chases enemies for 4 seconds', '転がる斧輪が4秒間、敵を追う'], steps: [
       [32, ['雙輪', 'Twin Wheels', '双輪'], ['一次放出 2 個', 'Releases 2 at once', '一度に2つ放つ']],
       [33, ['火軌', 'Fire Track', '火の跡'], ['滾過的地方留下火', 'Leaves fire wherever it rolls', '転がった跡に火が残る']],
       [34, ['爆輪', 'Wheel Burst', '爆輪'], ['最後炸開，鋼刃四射', 'It ends in a burst of flying steel', '最後に爆発し、鋼の刃が飛び散る']]] },
   ],
   earth: [
-    { skill: 'quakeslash', art: 'quakeslash', base: 1.02, step: 0.895, name: ['裂地斬', 'Earth Splitter', '裂地斬'], text: ['往前劈出一條裂地的衝擊波', 'Splits the ground in a long line', '地面を一直線に割る'], steps: [
+    { skill: 'quakeslash', art: 'quakeslash', base: 0.941, step: 0.895, name: ['裂地斬', 'Earth Splitter', '裂地斬'], text: ['往前劈出一條裂地的衝擊波', 'Splits the ground in a long line', '地面を一直線に割る'], steps: [
       ['quakeM', ['三裂', 'Triple Split', '三つ裂き'], ['兩側再各裂出一條', 'Splits one more line on each side', '左右にも1本ずつ割れる']],
       ['cleft', ['地裂', 'Fissure', '地割れ'], ['裂縫湧出熔岩，踩到就燒傷', 'Lava fills the cracks and burns whoever stands there', '割れ目に溶岩が満ち、踏んだ敵を焼く']],
       [35, ['熔岩噴發', 'Lava Eruption', '溶岩噴出'], ['裂縫過一會往上噴出熔岩柱', 'Pillars of lava erupt along the crack', '割れ目から溶岩の柱が噴き上がる']]] },
-    { skill: 'rockfist', art: 36, like: 'quakeM', cd: 3.4, dmg: 36, base: 1.06, step: 0.796, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['岩拳', 'Rock Fist', '岩拳'], text: ['敵人最多的地方，從地下轟出一顆岩拳', 'A stone fist punches up under the thickest crowd', '敵が一番多い場所に岩の拳を突き上げる'], steps: [
+    { skill: 'rockfist', art: 36, like: 'quakeM', cd: 3.4, dmg: 36, base: 0.881, step: 0.796, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['岩拳', 'Rock Fist', '岩拳'], text: ['敵人最多的地方，從地下轟出一顆岩拳', 'A stone fist punches up under the thickest crowd', '敵が一番多い場所に岩の拳を突き上げる'], steps: [
       [37, ['連環岩拳', 'Fist Barrage', '連続岩拳'], ['往前再連轟 2 拳', '2 more fists follow in a line', '続けて前方へもう2発']],
       [38, ['石化', 'Petrify', '石化'], ['打中的敵人變成石頭，接著碎開', 'Enemies turn to stone, then shatter', '当たった敵は石になり、砕ける']],
       [39, ['泰坦之掌', 'Titan Hands', '巨人の手'], ['每第 3 次，兩隻巨掌把一整群敵人拍扁', 'Every 3rd cast, two giant hands crush a whole crowd', '3回ごとに2つの巨大な手が群れを挟み潰す']]] },
-    { skill: 'warbanner', art: 40, like: 'daze', cd: 7, dmg: 18, base: 1.11, step: 0.995, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, dur: 0.5 }, name: ['戰旗', 'War Banner', '戦旗'], text: ['插下戰旗 4 秒，附近的敵人受傷並變慢', 'A banner that hurts and slows nearby enemies for 4 seconds', '4秒間、旗の近くの敵を傷つけて遅くする'], steps: [
+    { skill: 'warbanner', art: 40, like: 'daze', cd: 7, dmg: 18, base: 0.787, step: 0.995, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, dur: 0.5 }, name: ['戰旗', 'War Banner', '戦旗'], text: ['插下戰旗 4 秒，附近的敵人受傷並變慢', 'A banner that hurts and slows nearby enemies for 4 seconds', '4秒間、旗の近くの敵を傷つけて遅くする'], steps: [
       [41, ['震地', 'Tremor', '地鳴り'], ['戰旗每秒震一次地面', 'The banner shakes the ground every second', '旗が1秒ごとに地面を揺らす']],
       ['warfield', ['戰意', 'Battle Spirit', '戦意'], ['站在旗子附近，攻擊速度 +20%、不停回血', 'Near the banner: attack speed +20% and steady healing', '旗の近くで攻撃速度 +20%、HPが回復し続ける']],
       [42, ['火山', 'Volcano', '火山'], ['最後戰旗下面爆出火山，岩漿彈四射', 'It ends in a volcano that throws lava rocks', '最後に火山が噴き、溶岩弾が飛び散る']]] },
@@ -17516,7 +17516,7 @@ function quakeAfter(c) {
   for (const k of all) {
     const c1 = Math.cos(k.ang), s1 = Math.sin(k.ang), side = k !== c;
     if (grown('quakeslash', 2)) growList('rifts').push({ x: k.x, y: k.y, ang: k.ang, len: k.len, x2: k.x + c1 * k.len, y2: k.y + s1 * k.len, w: k.w, t: 0, dur: 2.6 + swUp('earth', 'lavaT'), tick: 0.4, k: side ? 0.5 : 1 });
-    if (grown('quakeslash', 3)) for (const [i, f] of (side ? [0.7] : [0.3, 0.6, 0.9]).entries()) later(0.55 + i * 0.13, () => { const x = k.x + c1 * k.len * f, y = k.y + s1 * k.len * f, R = 62 * G.st.area * (1 + swUp('earth', 'eruptR')); swRing(x, y, R, v * 0.8, 'quakeslash'); art('lava', x, y + 12, 170, 0.5, { stand: true }); SFX.play('fireboom'); });
+    if (grown('quakeslash', 3)) for (const [i, f] of (side ? [0.7] : [0.3, 0.6, 0.9]).entries()) later(0.55 + i * 0.13, () => { const x = k.x + c1 * k.len * f, y = k.y + s1 * k.len * f, R = 62 * swArea('quakeslash') * (1 + swUp('earth', 'eruptR')); swRing(x, y, R, v * 0.8, 'quakeslash'); art('lava', x, y + 12, 170, 0.5, { stand: true }); SFX.play('fireboom'); });
   }
 }
 function bzTickRifts(dt) {
@@ -17636,43 +17636,43 @@ Object.assign(GROW_STATS, {
 EVO_COUNT.cavalry = 2;   // 增員：一次多 2 名騎兵
 GROW_MOVES.knight = {
   thorns: [
-    { skill: 'thornmail', art: 'thornmail', dmg: 20, base: 1.36, step: 0.861, name: ['荊棘甲', 'Thornmail', '茨の鎧'], text: ['碰到你的敵人會被刺傷，生命越多刺得越痛', 'Enemies touching you are pricked; more max HP, more damage', '触れた敵を刺す。最大HPが高いほど痛い'], steps: [
+    { skill: 'thornmail', art: 'thornmail', dmg: 20, base: 1.17, step: 0.861, name: ['荊棘甲', 'Thornmail', '茨の鎧'], text: ['碰到你的敵人會被刺傷，生命越多刺得越痛', 'Enemies touching you are pricked; more max HP, more damage', '触れた敵を刺す。最大HPが高いほど痛い'], steps: [
       ['thornM', ['飛刺', 'Thorn Volley', '飛び棘'], ['每 1.6 秒往四面八方射出尖刺', 'Shoots thorns in every direction every 1.6 seconds', '1.6秒ごとに四方へトゲを飛ばす']],
       [17, ['荊棘叢', 'Brambles', '茨の茂み'], ['腳下長出跟著你的荊棘叢，踩到會受傷、變慢', 'A bramble patch follows you, hurting and slowing enemies', '足元の茨がついてきて、敵を傷つけて遅くする']],
       ['spite', ['怒刺', 'Spite', '怒棘'], ['每 4 秒爆開一大圈巨刺，被打會更快爆', 'Huge thorns burst every 4 seconds, sooner when you are hit', '4秒ごとに巨大なトゲが弾ける。攻撃されると早まる']]] },
-    { skill: 'spikering', art: 'spikering', dmg: 40, base: 1.63, step: 0.953, name: ['鋼棘陣', 'Steel Spikes', '鋼棘陣'], text: ['腳下刺出一圈鋼棘，把敵人頂開', 'A ring of steel spikes stabs up and shoves enemies away', '足元から鋼のトゲが突き出し、敵を押し返す'], steps: [
+    { skill: 'spikering', art: 'spikering', dmg: 40, base: 1.82, step: 0.953, name: ['鋼棘陣', 'Steel Spikes', '鋼棘陣'], text: ['腳下刺出一圈鋼棘，把敵人頂開', 'A ring of steel spikes stabs up and shoves enemies away', '足元から鋼のトゲが突き出し、敵を押し返す'], steps: [
       [18, ['雙重棘陣', 'Double Ring', '二重棘陣'], ['外面再刺出更大的一圈', 'A second, larger ring follows', '外側にもう一回り大きく突き出す']],
       [19, ['棘籠', 'Spike Cage', '棘の檻'], ['鋼棘留下 3 秒，外面的敵人進不來', 'The spikes stay 3 seconds and keep enemies out', 'トゲが3秒残り、外の敵を入れない']],
       [20, ['擎天巨棘', 'Great Thorn', '天突く巨棘'], ['每第 2 次，怪堆裡竄出一根巨棘', 'Every 2nd cast, a colossal thorn erupts under a crowd', '2回ごとに群れの中から巨大なトゲが突き出る']]] },
-    { skill: 'vinewhip', art: 21, like: 'taunt', cd: 2.8, dmg: 26, base: 2.29, step: 0.84, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['荊棘鞭', 'Thorn Whip', '茨の鞭'], text: ['甩出荊棘長鞭，把敵人勾到身邊', 'Lashes a long vine and drags enemies to you', '茨の長い鞭で敵を引き寄せる'], steps: [
+    { skill: 'vinewhip', art: 21, like: 'taunt', cd: 2.8, dmg: 26, base: 2.39, step: 0.84, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['荊棘鞭', 'Thorn Whip', '茨の鞭'], text: ['甩出荊棘長鞭，把敵人勾到身邊', 'Lashes a long vine and drags enemies to you', '茨の長い鞭で敵を引き寄せる'], steps: [
       [22, ['雙鞭', 'Twin Whips', '双鞭'], ['背後也同時甩出一鞭', 'Lashes behind you as well', '背後にも同時に振るう']],
       [23, ['纏繞', 'Entangle', '絡みつき'], ['被打中的敵人被藤蔓綁住，持續受傷', 'Struck enemies are bound by vines and keep taking damage', '当たった敵を蔓で縛り、傷つけ続ける']],
       [24, ['食人花', 'Man-Eater', '人食い花'], ['種下一朵食人花，一直咬附近的敵人', 'Plants a flower that keeps biting nearby enemies', '人食い花を植え、近くの敵を噛み続ける']]] },
   ],
   seism: [
-    { skill: 'earthquake', art: 'earthquake', base: 1.64, step: 0.745, name: ['大地震擊', 'Earthquake', '大地震撃'], text: ['重踏地面，震傷四周的敵人', 'Stomps the ground and hurts everyone around', '地面を踏み鳴らし、周りの敵を傷つける'], steps: [
+    { skill: 'earthquake', art: 'earthquake', base: 1.5, step: 0.745, name: ['大地震擊', 'Earthquake', '大地震撃'], text: ['重踏地面，震傷四周的敵人', 'Stomps the ground and hurts everyone around', '地面を踏み鳴らし、周りの敵を傷つける'], steps: [
       ['aftershock', ['餘震', 'Aftershock', '余震'], ['過一會再震一次，範圍更大', 'A second, wider quake follows', '少し後に、より広くもう一度揺れる']],
       [25, ['石林', 'Stone Pillars', '石林'], ['外圈竄起 8 根石柱，把敵人撞暈', '8 pillars rise around the edge and stun enemies', '外側に8本の石柱が突き出し、敵を気絶させる']],
       [26, ['落石', 'Rockfall', '落石'], ['震完從天上砸下一堆巨石', 'Boulders rain down after the quake', '揺れた後、空から巨岩が降る']]] },
-    { skill: 'skyhammer', art: 'fallhammer', like: 'fallhammer', cd: 4.4, dmg: 54, base: 1.64, step: 0.745, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['天降巨鎚', 'Sky Hammer', '天降る大槌'], text: ['敵人最多的地方，從天上砸下巨鎚', 'A giant hammer drops on the thickest crowd', '敵が一番多い場所に大槌を落とす'], steps: [
+    { skill: 'skyhammer', art: 'fallhammer', like: 'fallhammer', cd: 4.4, dmg: 54, base: 1.39, step: 0.745, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['天降巨鎚', 'Sky Hammer', '天降る大槌'], text: ['敵人最多的地方，從天上砸下巨鎚', 'A giant hammer drops on the thickest crowd', '敵が一番多い場所に大槌を落とす'], steps: [
       [27, ['連環鎚', 'Hammer Chain', '連続大槌'], ['接著再砸 2 把，各找不同的敵人', '2 more hammers fall on other enemies', '続けて2本、別の敵に落ちる']],
       [28, ['共鳴', 'Resonance', '共鳴'], ['巨鎚插在地上 3 秒，不停震動', 'The hammer stays planted 3 seconds and keeps pulsing', '大槌が3秒間突き立ち、震え続ける']],
       [29, ['泰坦巨鎚', 'Titan Hammer', '巨人の大槌'], ['每第 3 次砸下特大的巨鎚，震暈一大片', 'Every 3rd cast drops a titanic hammer that stuns a huge area', '3回ごとに特大の槌が落ち、広範囲を気絶させる']]] },
-    { skill: 'stonewall', free: 0, art: 30, like: 'heavystep', cd: 5.5, dmg: 34, base: 2.38, step: 0.987, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['城牆', 'Castle Wall', '城壁'], text: ['身前升起城牆 3.5 秒，擋住敵人和子彈', 'Raises a wall for 3.5 seconds that blocks enemies and shots', '3.5秒間、敵と弾を防ぐ城壁を立てる'], steps: [
+    { skill: 'stonewall', free: 0, art: 30, like: 'heavystep', cd: 5.5, dmg: 34, base: 2.56, step: 0.987, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['城牆', 'Castle Wall', '城壁'], text: ['身前升起城牆 3.5 秒，擋住敵人和子彈', 'Raises a wall for 3.5 seconds that blocks enemies and shots', '3.5秒間、敵と弾を防ぐ城壁を立てる'], steps: [
       [31, ['推進', 'Advance', '前進'], ['城牆往前推，把敵人一路推開', 'The wall marches forward, shoving enemies along', '城壁が前へ進み、敵を押していく']],
       [32, ['箭塔', 'Arrow Tower', '矢塔'], ['城牆上的箭塔不停射箭', 'A tower on the wall keeps shooting arrows', '城壁の塔が矢を撃ち続ける']],
       [33, ['崩城', 'Wall Collapse', '崩城'], ['最後城牆崩塌，巨石往前滾', 'It ends by collapsing into rolling boulders', '最後に崩れ、巨石が前へ転がる']]] },
   ],
   lancer: [
-    { skill: 'ironhoof', art: 'ironhoof', base: 1.58, step: 0.84, name: ['鐵蹄', 'Iron Hoof', '鉄蹄'], text: ['移動時撞傷並撞開敵人', 'Ram and push enemies while you move', '移動中、敵にぶつかって押しのける'], steps: [
+    { skill: 'ironhoof', art: 'ironhoof', base: 1.6, step: 0.84, name: ['鐵蹄', 'Iron Hoof', '鉄蹄'], text: ['移動時撞傷並撞開敵人', 'Ram and push enemies while you move', '移動中、敵にぶつかって押しのける'], steps: [
       [34, ['蹄火', 'Hoof Fire', '蹄火'], ['跑過的地方留下藍火蹄印', 'Leaves burning blue hoofprints behind you', '走った跡に青い炎の蹄跡が残る']],
       ['trample', ['踐踏', 'Trample', '踏みつけ'], ['每撞 8 下，就重踏一次地面', 'Every 8 hits, a heavy stomp shakes the ground', '8回ぶつかるごとに地面を強く踏む']],
       [35, ['破陣槍尖', 'Lance Wedge', '破陣の槍先'], ['跑 1.5 秒後身前凝成槍尖，撞飛一切還能擋子彈', 'After 1.5 seconds of running, a wedge rams everything and blocks shots', '1.5秒走ると槍先の光が現れ、すべてをはね飛ばし弾も防ぐ']]] },
-    { skill: 'lancethrust', art: 36, like: 'chargeM', cd: 1.8, dmg: 34, base: 1.69, step: 0.84, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['長槍突刺', 'Lance Thrust', '長槍突き'], text: ['往前刺出一條長長的直線', 'Stabs a long straight line ahead', '前方へまっすぐ長く突く'], steps: [
+    { skill: 'lancethrust', art: 36, like: 'chargeM', cd: 1.8, dmg: 34, base: 1.77, step: 0.84, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['長槍突刺', 'Lance Thrust', '長槍突き'], text: ['往前刺出一條長長的直線', 'Stabs a long straight line ahead', '前方へまっすぐ長く突く'], steps: [
       [37, ['三連刺', 'Triple Thrust', '三段突き'], ['左右再各刺一下', 'Stabs once more to each side', '左右にも一突きずつ']],
       [38, ['飛槍', 'Flying Lance', '飛槍'], ['槍飛出去，貫穿一整排敵人', 'The lance flies out and pierces a whole row', '槍が飛び、一列の敵を貫く']],
       [39, ['槍雨', 'Lance Rain', '槍の雨'], ['每第 3 次，天上落下一陣長槍', 'Every 3rd cast, lances rain from the sky', '3回ごとに空から長槍が降り注ぐ']]] },
-    { skill: 'cavalry', free: true, art: 40, like: 'gallop', cd: 6, dmg: 40, base: 0.628, step: 1.15, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['騎兵衝鋒', 'Cavalry Charge', '騎兵突撃'], text: ['召來 3 名幽靈騎兵，橫越戰場衝過去', '3 ghost riders charge across the field', '3騎の幽霊騎兵が戦場を駆け抜ける'], steps: [
+    { skill: 'cavalry', free: true, art: 40, like: 'gallop', cd: 6, dmg: 40, base: 0.769, step: 1.15, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['騎兵衝鋒', 'Cavalry Charge', '騎兵突撃'], text: ['召來 3 名幽靈騎兵，橫越戰場衝過去', '3 ghost riders charge across the field', '3騎の幽霊騎兵が戦場を駆け抜ける'], steps: [
       [41, ['夾擊', 'Pincer', '挟み撃ち'], ['另一邊也衝來一隊', 'Another squad charges from the other side', '反対側からも一隊が突撃する']],
       [42, ['拖行', 'Drag', '引きずり'], ['撞到的敵人被一路拖著走', 'Enemies hit are dragged along', 'ぶつかった敵を引きずっていく']],
       [43, ['鐵騎洪流', 'Stampede', '鉄騎の奔流'], ['後面再衝來 2 波騎兵', '2 more waves of riders follow', '続けて2波の騎兵が押し寄せる']]] },
@@ -17906,43 +17906,43 @@ Object.assign(HIT_NAMED, { holychain: 4 });
 EVO_COUNT.lightwing = 2;   // 增員：一次多 2 片光羽
 GROW_MOVES.paladin = {
   radiant: [
-    { skill: 'holyshock', art: 'holyshock', base: 1.32, step: 1.02, name: ['聖光衝擊', 'Holy Shock', '聖光衝撃'], text: ['往四周震出聖光，身上有護盾時更痛', 'Light bursts around you; stronger while shielded', '周囲へ聖光を放つ。シールド中は強くなる'], steps: [
+    { skill: 'holyshock', art: 'holyshock', base: 1.23, step: 1.02, name: ['聖光衝擊', 'Holy Shock', '聖光衝撃'], text: ['往四周震出聖光，身上有護盾時更痛', 'Light bursts around you; stronger while shielded', '周囲へ聖光を放つ。シールド中は強くなる'], steps: [
       [17, ['餘暉', 'Afterglow', '残光'], ['過一會原地再震一次，範圍更大', 'A second, wider burst follows in the same spot', '少し後、同じ場所でより広くもう一度']],
       ['prayer', ['聖盾回復', 'Mending Light', '癒しの光盾'], ['每震到一個敵人，光盾就厚一點', 'Each enemy hit thickens your light shield', '敵に当てるたび、光の盾が厚くなる']],
       ['holynova', ['聖光新星', 'Holy Nova', '聖光新星'], ['每第 3 次爆出巨大的星芒', 'Every 3rd cast bursts into a giant star', '3回ごとに巨大な星の光が弾ける']]] },
-    { skill: 'lightwing', free: true, art: 18, like: 'shieldM', cd: 2.4, dmg: 17, base: 0.754, step: 1.02, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['光翼', 'Wings of Light', '光の翼'], text: ['往前射出一扇 5 片光羽', 'Fires a fan of 5 feathers of light', '前方へ光の羽を5枚放つ'], steps: [
+    { skill: 'lightwing', free: true, art: 18, like: 'shieldM', cd: 2.4, dmg: 17, base: 0.852, step: 1.02, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['光翼', 'Wings of Light', '光の翼'], text: ['往前射出一扇 5 片光羽', 'Fires a fan of 5 feathers of light', '前方へ光の羽を5枚放つ'], steps: [
       [19, ['雙翼', 'Both Wings', '双翼'], ['背後也射出一扇', 'Fires a second fan behind you', '背後にも同じように放つ']],
       [20, ['爆羽', 'Bursting Quill', '爆ぜる羽'], ['光羽插在敵人身上，過一會爆開', 'Feathers stick to enemies, then burst', '羽が敵に刺さり、少し後に弾ける']],
       [21, ['熾天使', 'Seraph', '熾天使'], ['每第 3 次，熾天使降臨揮劍', 'Every 3rd cast, a seraph descends and swings its sword', '3回ごとに熾天使が降臨し、剣を振るう']]] },
-    { skill: 'holycrest', free: true, art: 22, like: 'prayer', cd: 6.5, dmg: 16, base: 0.376, step: 1.29, ups: { dmg: 0.2, cdr: 0.05, count: 1, dur: 0.5 }, name: ['聖徽', 'Holy Crests', '聖紋'], text: ['3 面聖徽繞著你轉 4 秒，撞傷敵人', '3 crests circle you for 4 seconds, hurting enemies', '3つの聖紋が4秒間周りを回り、敵を傷つける'], steps: [
+    { skill: 'holycrest', free: true, art: 22, like: 'prayer', cd: 6.5, dmg: 16, base: 0.353, step: 1.29, ups: { dmg: 0.2, cdr: 0.05, count: 1, dur: 0.5 }, name: ['聖徽', 'Holy Crests', '聖紋'], text: ['3 面聖徽繞著你轉 4 秒，撞傷敵人', '3 crests circle you for 4 seconds, hurting enemies', '3つの聖紋が4秒間周りを回り、敵を傷つける'], steps: [
       [23, ['擋彈', 'Warding Crests', '弾よけ'], ['聖徽會打掉子彈', 'Crests destroy enemy shots', '聖紋が敵の弾を消す']],
       [24, ['聖光彈', 'Radiant Bolts', '光弾'], ['聖徽一邊轉一邊射出光彈', 'Crests shoot bolts of light as they circle', '回りながら光の弾を撃つ']],
       [25, ['聖徽爆散', 'Crest Burst', '聖紋爆散'], ['最後往外飛出去，各自爆炸', 'They end by flying outward and exploding', '最後に外へ飛び、それぞれ爆発する']]] },
   ],
   verdict: [
-    { skill: 'judgehammer', art: 'judgehammer', base: 0.86, step: 1.06, name: ['審判之錘', 'Judgement Hammer', '審判の槌'], text: ['丟出戰錘，飛到底再飛回來', 'Throws a hammer that flies out and returns', '槌を投げ、飛んで戻ってくる'], steps: [
+    { skill: 'judgehammer', art: 'judgehammer', base: 0.888, step: 1.06, name: ['審判之錘', 'Judgement Hammer', '審判の槌'], text: ['丟出戰錘，飛到底再飛回來', 'Throws a hammer that flies out and returns', '槌を投げ、飛んで戻ってくる'], steps: [
       ['twinhammer', ['三錘', 'Triple Hammer', '三つの槌'], ['左右再各丟一把', 'Throws one more on each side', '左右にもう1本ずつ投げる']],
       ['spinhammer', ['旋轉聖錘', 'Circling Hammers', '回る聖槌'], ['飛回來後繞著你轉 3 秒', 'Returning hammers circle you for 3 seconds', '戻った後、3秒間周りを回る']],
       [26, ['聖雷', 'Holy Lightning', '聖雷'], ['戰錘飛到底時，引來一道聖雷', 'Calls down holy lightning at the far end', '端まで飛ぶと、聖なる雷を呼ぶ']]] },
-    { skill: 'heavenhammer', art: 'heavenhammer', base: 1.8, step: 1.01, name: ['天罰之錘', "Heaven's Hammer", '天罰の槌'], text: ['丟出巨大光錘，穿過敵人後爆炸', 'A giant hammer passes through enemies, then explodes', '巨大な光の槌が敵を貫き、最後に爆発する'], steps: [
+    { skill: 'heavenhammer', art: 'heavenhammer', base: 1.83, step: 1.01, name: ['天罰之錘', "Heaven's Hammer", '天罰の槌'], text: ['丟出巨大光錘，穿過敵人後爆炸', 'A giant hammer passes through enemies, then explodes', '巨大な光の槌が敵を貫き、最後に爆発する'], steps: [
       [27, ['十字爆', 'Cross Burst', '十字爆発'], ['爆炸變成巨大的十字聖光', 'The blast becomes a giant cross of light', '爆発が巨大な十字の光になる']],
       [28, ['光路', 'Path of Light', '光の道'], ['飛過的路上落下一排光柱', 'Pillars of light strike along its path', '通った道に光柱が次々と落ちる']],
       [29, ['萬錘', 'Hammer Storm', '万の槌'], ['爆炸後分裂成 6 把小錘飛散', 'Splits into 6 small hammers', '爆発後、6本の小さな槌に分かれて飛び散る']]] },
-    { skill: 'holychain', art: 30, like: 'hammerM', cd: 4, dmg: 26, base: 1.72, step: 1.01, ups: { dmg: 0.2, cdr: 0.05 }, name: ['聖鏈', 'Holy Chain', '聖鎖'], text: ['光鏈一個接一個，鎖住 4 個敵人', 'A chain of light binds 4 enemies in a row', '光の鎖が次々と4体の敵を縛る'], steps: [
+    { skill: 'holychain', art: 30, like: 'hammerM', cd: 4, dmg: 26, base: 2.1, step: 1.01, ups: { dmg: 0.2, cdr: 0.05 }, name: ['聖鏈', 'Holy Chain', '聖鎖'], text: ['光鏈一個接一個，鎖住 4 個敵人', 'A chain of light binds 4 enemies in a row', '光の鎖が次々と4体の敵を縛る'], steps: [
       [31, ['長鏈', 'Long Chain', '長い鎖'], ['再多鎖住 4 個敵人', 'Binds 4 more enemies', 'さらに4体を縛る']],
       [32, ['收鏈', 'Reel In', '引き締め'], ['光鏈收緊，把他們拉成一團', 'The chain tightens and drags them together', '鎖が締まり、敵を一か所に集める']],
       [33, ['最終審判', 'Final Judgement', '最後の審判'], ['每第 3 次，審判天秤降下重擊', 'Every 3rd cast, the scales of judgement strike', '3回ごとに審判の天秤が降り、強打する']]] },
   ],
   sanct: [
-    { skill: 'sanctum', art: 'sanctum', base: 3.44, step: 0.972, name: ['聖域', 'Sanctum', '聖域'], text: ['腳下展開聖域 6 秒，裡面的敵人持續受傷', 'Holy ground for 6 seconds that hurts enemies inside', '足元に6秒間の聖域。中の敵を傷つけ続ける'], steps: [
+    { skill: 'sanctum', art: 'sanctum', base: 4.36, step: 0.972, name: ['聖域', 'Sanctum', '聖域'], text: ['腳下展開聖域 6 秒，裡面的敵人持續受傷', 'Holy ground for 6 seconds that hurts enemies inside', '足元に6秒間の聖域。中の敵を傷つけ続ける'], steps: [
       ['refuge', ['庇護', 'Refuge', '庇護'], ['站在聖域裡會回血，光盾也越來越厚', 'Standing inside heals you and builds a light shield', '中にいるとHPが回復し、光の盾が厚くなる']],
       ['holyland', ['神聖領域', 'Holy Domain', '神聖領域'], ['聖域變大，還會跟著你走', 'The sanctum grows and follows you', '聖域が広がり、ついてくる']],
       [34, ['聖殿', 'Temple', '聖殿'], ['升起 6 根聖柱，不停落下光柱，最後爆成十字', '6 columns rise, light keeps striking, then a cross bursts', '6本の聖柱が立ち、光柱が降り続け、最後に十字に弾ける']]] },
-    { skill: 'smite', art: 'smite', base: 0.859, step: 0.89, name: ['聖裁', 'Smite', '聖裁'], text: ['一道光柱落在敵人身上', 'A pillar of light strikes an enemy', '敵に光の柱を落とす'], steps: [
+    { skill: 'smite', art: 'smite', base: 0.948, step: 0.89, name: ['聖裁', 'Smite', '聖裁'], text: ['一道光柱落在敵人身上', 'A pillar of light strikes an enemy', '敵に光の柱を落とす'], steps: [
       [35, ['三重聖裁', 'Triple Smite', '三重の聖裁'], ['再打 2 道，各找不同的敵人', '2 more pillars strike other enemies', 'さらに2本、別の敵に落ちる']],
       [36, ['巡行光柱', 'Roaming Pillar', '巡る光柱'], ['光柱不會消失，自己追著敵人走', 'The pillar stays and walks toward enemies', '光柱が残り、敵を追って動く']],
       [37, ['天門', "Heaven's Gate", '天の門'], ['每第 3 次打開天門，落下一大片光柱', "Every 3rd cast opens heaven's gate and pillars pour down", '3回ごとに天の門が開き、光柱が降り注ぐ']]] },
-    { skill: 'holybell', art: 38, like: 'sanctM', cd: 6.2, dmg: 22, base: 1.38, step: 0.839, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['聖鐘', 'Holy Bell', '聖なる鐘'], text: ['頭上的聖鐘敲 3 下，每下都震傷四周', 'A bell above you tolls 3 times, hurting those around', '頭上の鐘が3回鳴り、周りの敵を傷つける'], steps: [
+    { skill: 'holybell', art: 38, like: 'sanctM', cd: 6.2, dmg: 22, base: 1.4, step: 0.839, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['聖鐘', 'Holy Bell', '聖なる鐘'], text: ['頭上的聖鐘敲 3 下，每下都震傷四周', 'A bell above you tolls 3 times, hurting those around', '頭上の鐘が3回鳴り、周りの敵を傷つける'], steps: [
       [39, ['震耳', 'Deafening Toll', '轟く鐘'], ['每一下都把敵人震暈', 'Every toll stuns', '鳴るたびに敵を気絶させる']],
       [40, ['破防鐘聲', 'Weakening Toll', '守り崩しの鐘'], ['被震到的敵人，受到的傷害提高 15%', 'Enemies hit take 15% more damage', '当たった敵の受けるダメージ +15%']],
       [41, ['巨鐘', 'Great Bell', '大鐘'], ['敲完後，巨鐘砸進怪堆', 'It ends with a colossal bell crashing into a crowd', '鳴り終わると、巨大な鐘が群れに落ちる']]] },
@@ -18146,43 +18146,43 @@ Object.assign(GROW_STATS, {
 Object.assign(HIT_NAMED, { deathmark: 4 });
 GROW_MOVES.assassin = {
   kill: [
-    { skill: 'ambush', art: 'ambush', base: 1.19, step: 0.904, name: ['影襲', 'Ambush', '影襲'], text: ['瞬間斬擊最近的敵人，旁邊的也會受傷', 'Instantly slashes the nearest enemy and those beside it', '一番近い敵を瞬時に斬り、周りも傷つける'], steps: [
+    { skill: 'ambush', art: 'ambush', base: 0.965, step: 0.904, name: ['影襲', 'Ambush', '影襲'], text: ['瞬間斬擊最近的敵人，旁邊的也會受傷', 'Instantly slashes the nearest enemy and those beside it', '一番近い敵を瞬時に斬り、周りも傷つける'], steps: [
       ['lethal', ['致命一擊', 'Lethal Strike', '致命の一撃'], ['敵人生命低於 30% 時，補上重重的一刀', 'Enemies below 30% health take a second, brutal cut', 'HP30%以下の敵に、さらに重い一太刀を加える']],
       ['killM', ['連環影襲', 'Chain Ambush', '連環影襲'], ['斬完立刻閃到下一個，再斬 3 個敵人', 'Flashes on to slash 3 more enemies in a row', '斬った後、続けて3体の敵を斬る']],
       [17, ['血月', 'Blood Moon', '血月'], ['每第 3 次，斬出一輪巨大的血月', 'Every 3rd cast cuts a giant blood moon', '3回ごとに巨大な血の月を描いて斬る']]] },
-    { skill: 'throwdagger', free: true, art: 18, like: 'killM', cd: 1.6, dmg: 20, base: 0.332, step: 1.18, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['飛刀', 'Throwing Daggers', '投げナイフ'], text: ['丟出 3 把飛刀，各找不同的敵人', 'Throws 3 daggers at different enemies', '3本のナイフを別々の敵に投げる'], steps: [
+    { skill: 'throwdagger', free: true, art: 18, like: 'killM', cd: 1.6, dmg: 20, base: 0.306, step: 1.18, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['飛刀', 'Throwing Daggers', '投げナイフ'], text: ['丟出 3 把飛刀，各找不同的敵人', 'Throws 3 daggers at different enemies', '3本のナイフを別々の敵に投げる'], steps: [
       [19, ['回刃', 'Returning Blade', '戻り刃'], ['飛刀飛到底會折回來，再割一次', 'Daggers fly back and cut again', 'ナイフが戻ってきて、もう一度斬る']],
       [20, ['彈射', 'Ricochet', '跳弾'], ['打中後彈向別的敵人，最多 3 次', 'Bounces to other enemies up to 3 times', '当たると別の敵へ跳ね、最大3回']],
       [21, ['刃雨', 'Rain of Blades', '刃の雨'], ['每第 3 次，怪堆上空落下一陣刀雨', 'Every 3rd cast rains daggers on a crowd', '3回ごとに群れの上から刃が降り注ぐ']]] },
-    { skill: 'deathmark', art: 22, like: 'weak', cd: 4.5, dmg: 34, base: 0.867, step: 0.849, ups: { dmg: 0.2, cdr: 0.05 }, name: ['死亡印記', 'Death Mark', '死の刻印'], text: ['在 4 個敵人身上刻印記，1 秒後引爆', 'Marks 4 enemies, then the marks detonate after 1 second', '4体の敵に刻印し、1秒後に弾ける'], steps: [
+    { skill: 'deathmark', art: 22, like: 'weak', cd: 4.5, dmg: 34, base: 0.61, step: 0.849, ups: { dmg: 0.2, cdr: 0.05 }, name: ['死亡印記', 'Death Mark', '死の刻印'], text: ['在附近的敵人身上刻印記，1 秒後引爆', 'Marks nearby enemies, then the marks detonate after 1 second', '近くの敵に刻印し、1秒後に弾ける'], steps: [
       [23, ['蔓延', 'Spreading Mark', '広がる刻印'], ['引爆時，印記會跳到旁邊 2 個敵人身上', 'When it detonates, the mark jumps to 2 nearby enemies', '弾けると、近くの2体に刻印が移る']],
       [24, ['處刑', 'Execution', '処刑'], ['引爆變成十字斬，連旁邊一起砍', 'Detonation becomes a cross slash that hits everyone nearby', '弾けると十字斬りになり、周りも斬る']],
       [25, ['死神', 'Reaper', '死神'], ['每第 3 次，死神現身橫掃一大片', 'Every 3rd cast a reaper appears and sweeps a huge area', '3回ごとに死神が現れ、広範囲を刈り取る']]] },
   ],
   venom: [
-    { skill: 'pblade', art: 'pblade', base: 1.14, step: 1.27, name: ['毒刃', 'Poison Blade', '毒刃'], text: ['斬擊身前的敵人，讓他們中毒', 'Slashes ahead and poisons those hit', '前方を斬り、当たった敵を毒にする'], steps: [
+    { skill: 'pblade', art: 'pblade', base: 0.912, step: 1.27, name: ['毒刃', 'Poison Blade', '毒刃'], text: ['斬擊身前的敵人，讓他們中毒', 'Slashes ahead and poisons those hit', '前方を斬り、当たった敵を毒にする'], steps: [
       ['miasma', ['毒霧', 'Miasma', '毒霧'], ['斬過的地方留下一片毒霧', 'Leaves a cloud of poison where you slashed', '斬った場所に毒の霧が残る']],
       ['toxic', ['毒爆', 'Toxic Burst', '毒爆'], ['中毒的敵人倒下時炸開，把毒傳給旁邊', 'Poisoned enemies burst when they fall, poisoning others', '毒の敵が倒れると弾け、周りにも毒が移る']],
       [26, ['巨蛇', 'Great Serpent', '大蛇'], ['每第 4 次，放出一條毒蛇往前衝', 'Every 4th cast sends a giant serpent charging ahead', '4回ごとに毒の大蛇が前へ突進する']]] },
-    { skill: 'poisonflask', art: 27, like: 'venomM', cd: 3, dmg: 18, base: 0.31, step: 1.25, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['毒瓶', 'Poison Flask', '毒瓶'], text: ['往怪堆丟毒瓶，留下 3 秒毒池', 'Throws a flask at a crowd, leaving a poison pool for 3 seconds', '群れに毒瓶を投げ、3秒間の毒だまりを残す'], steps: [
+    { skill: 'poisonflask', art: 27, like: 'venomM', cd: 3, dmg: 18, base: 0.251, step: 1.25, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['毒瓶', 'Poison Flask', '毒瓶'], text: ['往怪堆丟毒瓶，留下 3 秒毒池', 'Throws a flask at a crowd, leaving a poison pool for 3 seconds', '群れに毒瓶を投げ、3秒間の毒だまりを残す'], steps: [
       [28, ['連瓶', 'Triple Flask', '三連瓶'], ['一次丟 3 瓶，各砸不同的地方', 'Throws 3 flasks at different spots', '3本を別々の場所へ投げる']],
       [29, ['酸蝕', 'Acid', '酸'], ['毒池裡的敵人變慢，受到的傷害提高 15%', 'Enemies in the pool slow down and take 15% more damage', '毒だまりの敵は遅くなり、受けるダメージ +15%']],
       [30, ['毒泉', 'Venom Geyser', '毒泉'], ['毒池最後噴發成一道毒泉', 'The pool ends by erupting into a geyser', '毒だまりが最後に噴き上がる']]] },
-    { skill: 'spiderweb', art: 31, like: 'miasma', cd: 5, dmg: 16, base: 0.342, step: 1.29, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['蛛網', 'Spider Web', '蜘蛛の巣'], text: ['在怪堆張開蛛網 3 秒，踩到的敵人走不快', 'Spreads a web for 3 seconds that hurts and slows enemies', '群れに3秒間の蜘蛛の巣を張り、敵を遅くする'], steps: [
+    { skill: 'spiderweb', art: 31, like: 'miasma', cd: 5, dmg: 16, base: 0.339, step: 1.29, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['蛛網', 'Spider Web', '蜘蛛の巣'], text: ['在怪堆張開蛛網 3 秒，踩到的敵人走不快', 'Spreads a web for 3 seconds that hurts and slows enemies', '群れに3秒間の蜘蛛の巣を張り、敵を遅くする'], steps: [
       [32, ['毒蛛', 'Venom Spiders', '毒蜘蛛'], ['網裡爬出 3 隻毒蛛，自己去咬敵人', '3 spiders crawl out and hunt enemies', '巣から3匹の毒蜘蛛が出て、敵を襲う']],
       [33, ['收網', 'Reel In', '引き網'], ['最後蛛網收緊，把敵人拉成一團', 'The web tightens at the end and drags enemies together', '最後に巣が締まり、敵を一か所に集める']],
       [34, ['蛛后', 'Spider Queen', '蜘蛛の女王'], ['每第 2 次，蛛后從天而降撲咬', 'Every 2nd cast the spider queen drops down and bites', '2回ごとに蜘蛛の女王が降ってきて噛みつく']]] },
   ],
   shade: [
-    { skill: 'shade', art: 'shade', base: 1.57, step: 0.81, name: ['殘影', 'Shade', '残影'], text: ['走過的地方會留下殘影，殘影會刺向敵人', 'You leave shades behind that stab at enemies', '通った場所に残影が残り、敵を突く'], steps: [
+    { skill: 'shade', art: 'shade', base: 1.29, step: 0.81, name: ['殘影', 'Shade', '残影'], text: ['走過的地方會留下殘影，殘影會刺向敵人', 'You leave shades behind that stab at enemies', '通った場所に残影が残り、敵を突く'], steps: [
       ['clone', ['影分身', 'Shadow Clone', '影分身'], ['殘影刺完不消失，還會再刺 2 次', 'Shades stay to stab 2 more times', '残影が消えず、さらに2回突く']],
       [35, ['影爆', 'Shadow Burst', '影爆'], ['每次突刺都炸出一團暗影', 'Every stab bursts into shadow', '突くたびに影が弾ける']],
       [36, ['影陣', 'Shadow Formation', '影陣'], ['每刺 6 次，三道影子同時斬過怪堆', 'Every 6 stabs, three shadows cut through a crowd at once', '6回突くごとに、三つの影が群れを斬り抜ける']]] },
-    { skill: 'smokebomb', art: 37, like: 'dashstep', cd: 6, dmg: 14, base: 0.535, step: 1.24, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['煙霧彈', 'Smoke Bomb', '煙玉'], text: ['腳下炸開煙霧 3 秒，嗆傷裡面的敵人並讓他們變慢', 'Smoke fills the area for 3 seconds, choking and slowing enemies', '足元に3秒間の煙幕。中の敵を傷つけ、遅くする'], steps: [
+    { skill: 'smokebomb', art: 37, like: 'dashstep', cd: 6, dmg: 14, base: 0.459, step: 1.24, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['煙霧彈', 'Smoke Bomb', '煙玉'], text: ['腳下炸開煙霧 3 秒，嗆傷裡面的敵人並讓他們變慢', 'Smoke fills the area for 3 seconds, choking and slowing enemies', '足元に3秒間の煙幕。中の敵を傷つけ、遅くする'], steps: [
       [38, ['藏刃', 'Hidden Blades', '隠し刃'], ['煙霧裡不停飛出影刃', 'Shadow blades keep flying out of the smoke', '煙の中から影の刃が飛び続ける']],
       [39, ['隨身煙幕', 'Moving Smoke', '動く煙幕'], ['煙霧跟著你走，在裡面能打掉子彈', 'The smoke follows you and swallows enemy shots', '煙幕がついてきて、敵の弾を消す']],
       [40, ['爆燃', 'Ignition', '爆燃'], ['煙霧散去前猛烈爆炸', 'The smoke explodes violently at the end', '煙が消える前に激しく爆発する']]] },
-    { skill: 'nightcrow', free: true, art: 41, like: 'shadeM', cd: 5.5, dmg: 13, base: 0.223, step: 1.52, ups: { dmg: 0.2, cdr: 0.05, count: 1, dur: 0.5 }, name: ['夜鴉', 'Night Crows', '夜鴉'], text: ['放出 3 隻夜鴉，追著敵人啄 4 秒', '3 crows hunt enemies for 4 seconds', '3羽の夜鴉が4秒間、敵を追ってつつく'], steps: [
+    { skill: 'nightcrow', free: true, art: 41, like: 'shadeM', cd: 5.5, dmg: 13, base: 0.23, step: 1.52, ups: { dmg: 0.2, cdr: 0.05, count: 1, dur: 0.5 }, name: ['夜鴉', 'Night Crows', '夜鴉'], text: ['放出 3 隻夜鴉，追著敵人啄 4 秒', '3 crows hunt enemies for 4 seconds', '3羽の夜鴉が4秒間、敵を追ってつつく'], steps: [
       [42, ['鴉群', 'Murder of Crows', '鴉の群れ'], ['再多 3 隻夜鴉', '3 more crows join', 'さらに3羽増える']],
       [43, ['啄目', 'Eye Peck', '目つぶし'], ['被啄到的敵人會暈眩', 'Pecked enemies are stunned', 'つつかれた敵が気絶する']],
       ['nightveil', ['鴉王', 'Crow King', '鴉王'], ['每第 2 次，巨大的鴉王俯衝而過', 'Every 2nd cast a giant crow swoops across the field', '2回ごとに巨大な鴉王が急降下して駆け抜ける']]] },
@@ -18227,7 +18227,7 @@ const addMark = (e, gen) => { const M = growList('marks'); if (e.dead || M.lengt
 function castMark() {
   const s = G.skills.deathmark, foes = foesNear(320).sort((a, b) => !!b.rank - !!a.rank || b.hp - a.hp);
   if (!foes.length) return;
-  for (const e of foes.slice(0, hitShown('deathmark'))) addMark(e, 0);
+  for (const e of foes) addMark(e, 0);
   if (grown('deathmark', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) later(0.5, () => { const c = thickest(320, 130) || nearest(320); if (!c) return; const { x, y } = c, R = 165 * swArea('deathmark') * (1 + swUp('kill', 'aReap')); art('reaper', x, y + 24, 250, 0.9, { stand: true }); later(0.5, () => { swRing(x, y, R, BASE_DMG.deathmark * 2.2, 'deathmark'); SFX.play('ambush'); shake(6); }); });
   SFX.play('veil'); s.cd = cooldown('deathmark'); faceTo(foes[0]);
 }
@@ -18404,43 +18404,43 @@ Object.assign(GROW_STATS, {
 });
 GROW_MOVES.monk = {
   fist: [
-    { skill: 'combo', art: 'combo', base: 1.72, step: 0.895, name: ['連環拳', 'Combo Punch', '連環拳'], text: ['對身前的敵人快速出拳', 'Rapid punches at enemies in front', '前方の敵に素早く拳を打つ'], steps: [
+    { skill: 'combo', art: 'combo', base: 1.8, step: 0.895, name: ['連環拳', 'Combo Punch', '連環拳'], text: ['對身前的敵人快速出拳', 'Rapid punches at enemies in front', '前方の敵に素早く拳を打つ'], steps: [
       [17, ['拳影', 'Phantom Fists', '拳影'], ['每第 2 拳，打出一道貫穿怪群的拳影', 'Every 2nd punch sends a phantom fist through the crowd', '2発ごとに群れを貫く拳影を放つ']],
       ['inch', ['寸勁', 'Inch Punch', '寸勁'], ['每第 6 拳蓄滿寸勁，打穿一整排並擊退', 'Every 6th punch blasts through a whole row and knocks it back', '6発ごとに寸勁で一列を打ち抜き、吹き飛ばす']],
       ['hundred', ['百裂', 'Hundred Fists', '百裂'], ['每 6 秒爆發 1.5 秒，拳頭往四面八方亂打', 'Every 6 seconds, fists fly in every direction for 1.5 seconds', '6秒ごとに1.5秒間、四方へ拳を連打する']]] },
-    { skill: 'risekick', art: 18, like: 'comboM', cd: 2.4, dmg: 30, base: 1.58, step: 0.76, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['升空踢', 'Rising Kick', '昇り蹴り'], text: ['往上踢出一道弧形氣浪，把敵人踢開', 'Kicks up an arc of wind that launches enemies back', '弧を描く風を蹴り上げ、敵を吹き飛ばす'], steps: [
+    { skill: 'risekick', art: 18, like: 'comboM', cd: 2.4, dmg: 30, base: 1.83, step: 0.76, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['升空踢', 'Rising Kick', '昇り蹴り'], text: ['往上踢出一道弧形氣浪，把敵人踢開', 'Kicks up an arc of wind that launches enemies back', '弧を描く風を蹴り上げ、敵を吹き飛ばす'], steps: [
       [19, ['迴旋踢', 'Spinning Kick', '回し蹴り'], ['接著再轉身踢一整圈', 'Follows with a full spinning kick', '続けて一回転の蹴りを放つ']],
       [20, ['龍捲腿', 'Whirlwind Legs', '竜巻脚'], ['踢出一道龍捲風，捲著敵人往前走', 'Kicks out a whirlwind that carries enemies along', '敵を巻き込んで進む竜巻を蹴り出す']],
       [21, ['升龍', 'Rising Dragon', '昇龍'], ['每第 3 次，火龍從地面衝上天', 'Every 3rd cast a fire dragon bursts from the ground', '3回ごとに火の龍が地面から天へ昇る']]] },
-    { skill: 'tigerclaw', free: true, art: 22, like: 'inch', cd: 3, dmg: 34, base: 0.529, step: 1.08, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['虎爪', 'Tiger Claw', '虎爪'], text: ['放出虎靈往前撲，抓傷一整排敵人', 'A tiger spirit pounces ahead and claws a whole row', '虎の霊が前へ飛びかかり、一列を引き裂く'], steps: [
+    { skill: 'tigerclaw', free: true, art: 22, like: 'inch', cd: 3, dmg: 34, base: 0.484, step: 1.08, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['虎爪', 'Tiger Claw', '虎爪'], text: ['放出虎靈往前撲，抓傷一整排敵人', 'A tiger spirit pounces ahead and claws a whole row', '虎の霊が前へ飛びかかり、一列を引き裂く'], steps: [
       [23, ['三虎', 'Three Tigers', '三虎'], ['左右再各撲出一隻', 'One more pounces on each side', '左右からも1頭ずつ飛びかかる']],
       [24, ['撕裂', 'Rend', '引き裂き'], ['被抓到的敵人 3 秒內持續流血', 'Clawed enemies bleed for 3 seconds', '引き裂かれた敵は3秒間出血する']],
       [25, ['虎嘯', 'Tiger Roar', '虎の咆哮'], ['每第 3 次，虎嘯震暈四周的敵人', 'Every 3rd cast a roar stuns everyone around', '3回ごとに咆哮で周りの敵を気絶させる']]] },
   ],
   qi: [
-    { skill: 'qiball', art: 'qiball', base: 1.58, step: 0.97, name: ['氣功彈', 'Chi Blast', '気功弾'], text: ['往敵人打出一顆會穿透的氣彈', 'Fires a piercing ball of chi', '貫通する気の弾を放つ'], steps: [
+    { skill: 'qiball', art: 'qiball', base: 1.53, step: 0.97, name: ['氣功彈', 'Chi Blast', '気功弾'], text: ['往敵人打出一顆會穿透的氣彈', 'Fires a piercing ball of chi', '貫通する気の弾を放つ'], steps: [
       ['qiM', ['氣爆', 'Chi Burst', '気爆'], ['氣功彈每打中一個敵人就炸開', 'Explodes on every enemy it hits', '敵に当たるたびに弾ける']],
       ['gather', ['蓄氣', 'Gathered Chi', '蓄気'], ['每第 3 發，再推出一顆緩慢的巨大氣團', 'Every 3rd shot also pushes out a huge slow orb', '3発ごとに、ゆっくり進む巨大な気団も放つ']],
       ['qicannon', ['氣功砲', 'Chi Cannon', '気功砲'], ['每第 5 發，射出貫穿全場的光束', 'Every 5th shot fires a beam across the field', '5発ごとに戦場を貫く光線を放つ']]] },
-    { skill: 'qilotus', art: 26, like: 'gather', cd: 5, dmg: 16, base: 0.821, step: 0.935, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['氣蓮', 'Chi Lotus', '気蓮'], text: ['腳下綻放氣蓮 4 秒，灼傷踩上來的敵人', 'A lotus blooms at your feet for 4 seconds, hurting enemies on it', '足元に4秒間の気蓮が咲き、踏んだ敵を傷つける'], steps: [
+    { skill: 'qilotus', art: 26, like: 'gather', cd: 5, dmg: 16, base: 0.745, step: 0.935, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['氣蓮', 'Chi Lotus', '気蓮'], text: ['腳下綻放氣蓮 4 秒，灼傷踩上來的敵人', 'A lotus blooms at your feet for 4 seconds, hurting enemies on it', '足元に4秒間の気蓮が咲き、踏んだ敵を傷つける'], steps: [
       [27, ['飛瓣', 'Flying Petals', '舞う花びら'], ['蓮花不停往外射出花瓣', 'The lotus keeps shooting petals outward', '蓮が花びらを外へ放ち続ける']],
       [28, ['淨化', 'Purify', '浄化'], ['站在蓮花上會回血、凝出氣盾，還會消掉子彈', 'Standing on it heals you, builds a chi shield and erases shots', '蓮の上でHPが回復し、気の盾が張られ、弾も消える']],
       [29, ['千葉蓮', 'Thousand-Petal Lotus', '千葉蓮'], ['凋謝時綻放成巨蓮，炸開一大圈', 'It ends by bursting into a giant lotus', '最後に巨大な蓮となって弾ける']]] },
-    { skill: 'qidragon', free: true, art: 30, like: 'qiM', cd: 5.5, dmg: 18, base: 0.356, step: 0.996, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['遊龍', 'Chi Dragon', '遊龍'], text: ['放出氣龍，自己追著敵人咬 3.5 秒', 'A chi dragon hunts enemies for 3.5 seconds', '気の龍が3.5秒間、敵を追って噛みつく'], steps: [
+    { skill: 'qidragon', free: true, art: 30, like: 'qiM', cd: 5.5, dmg: 18, base: 0.392, step: 0.996, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['遊龍', 'Chi Dragon', '遊龍'], text: ['放出氣龍，自己追著敵人咬 3.5 秒', 'A chi dragon hunts enemies for 3.5 seconds', '気の龍が3.5秒間、敵を追って噛みつく'], steps: [
       [31, ['雙龍', 'Twin Dragons', '双龍'], ['再多一條氣龍', 'A second dragon joins', '気の龍がもう1匹増える']],
       [32, ['龍息', 'Dragon Breath', '龍の息'], ['氣龍飛過的地方留下青色火焰', 'Leaves blue flames where it flies', '飛んだ跡に青い炎が残る']],
       [33, ['歸元', 'Return to Origin', '帰元'], ['消失前捲起敵人，再猛烈爆開', 'Before fading it gathers enemies and explodes', '消える前に敵を巻き込み、激しく弾ける']]] },
   ],
   tremor: [
-    { skill: 'stomp', art: 'stomp', base: 2.75, step: 0.667, name: ['震腳', 'Stomp', '震脚'], text: ['重踏地面，震開四周的敵人', 'Stomps the ground and knocks back everyone around', '地面を踏み、周りの敵を吹き飛ばす'], steps: [
+    { skill: 'stomp', art: 'stomp', base: 3.28, step: 0.667, name: ['震腳', 'Stomp', '震脚'], text: ['重踏地面，震開四周的敵人', 'Stomps the ground and knocks back everyone around', '地面を踏み、周りの敵を吹き飛ばす'], steps: [
       ['stompM', ['震波', 'Tremor', '震波'], ['地面繼續震動 2.5 秒', 'The ground keeps shaking for 2.5 seconds', '地面が2.5秒間揺れ続ける']],
       ['rumble', ['裂地', 'Fissures', '地割れ'], ['往 4 個方向裂開，沿路竄出石筍', 'The ground splits 4 ways and spikes burst out', '4方向に地が割れ、石筍が突き出す']],
       [34, ['石筍陣', 'Ring of Spikes', '石筍の陣'], ['每第 3 次，外圈竄起一整圈石筍，撞暈敵人', 'Every 3rd cast raises a ring of spikes that stuns', '3回ごとに外側へ石筍の輪が突き出し、気絶させる']]] },
-    { skill: 'goldpalm', free: true, art: 35, like: 'vajra', cd: 3.8, dmg: 36, base: 0.509, step: 1.02, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['金剛掌', 'Golden Palm', '金剛掌'], text: ['推出一隻金色巨掌，把敵人一路推走', 'A giant golden palm pushes enemies away', '黄金の巨大な掌が敵を押し流す'], steps: [
+    { skill: 'goldpalm', free: true, art: 35, like: 'vajra', cd: 3.8, dmg: 36, base: 0.477, step: 1.02, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['金剛掌', 'Golden Palm', '金剛掌'], text: ['推出一隻金色巨掌，把敵人一路推走', 'A giant golden palm pushes enemies away', '黄金の巨大な掌が敵を押し流す'], steps: [
       [36, ['推山', 'Move Mountains', '推山'], ['巨掌推到底時猛烈爆開', 'The palm explodes at the end of its path', '巨大な掌が端まで進むと激しく弾ける']],
       [37, ['雙掌', 'Twin Palms', '双掌'], ['背後也同時推出一掌', 'Pushes another palm behind you', '背後にも同時に掌を放つ']],
       [38, ['如來神掌', 'Divine Palm', '如来神掌'], ['每第 3 次，天上壓下特大的神掌', 'Every 3rd cast a colossal palm crashes from the sky', '3回ごとに天から特大の掌が落ちる']]] },
-    { skill: 'rollstone', free: true, art: 39, like: 'stompM', cd: 3, dmg: 28, base: 0.826, step: 0.792, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['踢石', 'Boulder Kick', '岩蹴り'], text: ['踢出一顆巨石，輾過一整排敵人', 'Kicks a boulder that rolls over a whole row', '巨石を蹴り、一列の敵をひき潰す'], steps: [
+    { skill: 'rollstone', free: true, art: 39, like: 'stompM', cd: 3, dmg: 28, base: 0.859, step: 0.792, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['踢石', 'Boulder Kick', '岩蹴り'], text: ['踢出一顆巨石，輾過一整排敵人', 'Kicks a boulder that rolls over a whole row', '巨石を蹴り、一列の敵をひき潰す'], steps: [
       [40, ['碎石', 'Shatter', '砕石'], ['巨石停下時碎成 6 塊飛散', 'It shatters into 6 flying pieces', '止まると6つに砕けて飛び散る']],
       [41, ['彈石', 'Bouncing Boulder', '跳ね岩'], ['巨石會在敵人之間彈跳 3 次', 'It bounces between enemies 3 times', '敵の間を3回跳ね回る']],
       [42, ['隕石', 'Meteor', '隕石'], ['每第 3 次，天上砸下一顆火隕石', 'Every 3rd cast calls down a burning meteor', '3回ごとに燃える隕石が落ちる']]] },
@@ -18650,43 +18650,43 @@ Object.assign(GROW_STATS, {
 });
 GROW_MOVES.ranger = {
   volley: [
-    { skill: 'volley', art: 'volley', base: 1.01, step: 1.1, name: ['連射', 'Rapid Shot', '連射'], text: ['朝最近的敵人快速射箭，可穿透', 'Quickly fires piercing arrows at the nearest enemy', '一番近い敵へ貫通する矢を素早く放つ'], steps: [
+    { skill: 'volley', art: 'volley', base: 0.859, step: 1.1, name: ['連射', 'Rapid Shot', '連射'], text: ['朝最近的敵人快速射箭，可穿透', 'Quickly fires piercing arrows at the nearest enemy', '一番近い敵へ貫通する矢を素早く放つ'], steps: [
       ['multi', ['散射', 'Spread Shot', '散射'], ['每第 2 次，往兩側再多射 4 箭', 'Every 2nd shot fires 4 more arrows to the sides', '2回ごとに左右へさらに4本放つ']],
       ['windarrow', ['追風箭', 'Wind Arrow', '追風矢'], ['每次連射再放 1 支會自己追敵人的風箭', 'Each shot also releases an arrow that hunts enemies', '毎回、敵を追う風の矢も1本放つ']],
       ['barrage', ['箭幕', 'Barrage', '矢幕'], ['每第 5 次，向四周射出一整圈箭', 'Every 5th shot fires a full ring of arrows', '5回ごとに全方向へ矢を放つ']]] },
-    { skill: 'splitarrow', free: true, art: 17, like: 'multi', cd: 1.7, dmg: 18, base: 1.22, step: 1.05, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['裂羽箭', 'Splinter Arrow', '裂羽の矢'], text: ['射中敵人後，箭會裂成 3 片羽刃飛散', 'On hit the arrow splits into 3 feather blades', '当たると矢が3枚の羽の刃に裂ける'], steps: [
+    { skill: 'splitarrow', free: true, art: 17, like: 'multi', cd: 1.7, dmg: 18, base: 1.29, step: 1.05, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['裂羽箭', 'Splinter Arrow', '裂羽の矢'], text: ['射中敵人後，箭會裂成 3 片羽刃飛散', 'On hit the arrow splits into 3 feather blades', '当たると矢が3枚の羽の刃に裂ける'], steps: [
       [18, ['再分裂', 'Double Split', '再分裂'], ['羽刃打中敵人時會再裂一次', 'Feather blades split once more on hit', '羽の刃が当たると、もう一度裂ける']],
       [19, ['回羽', 'Feather Return', '戻り羽'], ['羽刃飛完會收回手上，沿路再割一次', 'Feathers fly back to you, cutting again', '羽の刃が手元へ戻り、途中の敵をまた斬る']],
       [20, ['千羽', 'Feather Storm', '千羽'], ['每第 3 次，身邊炸開一大圈羽毛', 'Every 3rd cast bursts a storm of feathers around you', '3回ごとに周囲へ無数の羽が弾ける']]] },
-    { skill: 'windstep', free: true, art: 21, like: 'volleyM', cd: 1.6, dmg: 15, base: 0.636, step: 0.999, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['風行箭', 'Windstep Shot', '風歩の矢'], text: ['自動射 2 個敵人；移動時射得更快', 'Shoots 2 enemies; fires much faster while moving', '2体を自動で射る。移動中は連射が速くなる'], steps: [
+    { skill: 'windstep', free: true, art: 21, like: 'volleyM', cd: 1.6, dmg: 15, base: 0.578, step: 0.999, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['風行箭', 'Windstep Shot', '風歩の矢'], text: ['自動射 2 個敵人；移動時射得更快', 'Shoots 2 enemies; fires much faster while moving', '2体を自動で射る。移動中は連射が速くなる'], steps: [
       [22, ['疾風', 'Gale', '疾風'], ['射完 2 秒內，攻擊速度提高 15%', 'Attack speed +15% for 2 seconds after firing', '射った後2秒間、攻撃速度 +15%']],
       [23, ['風刃', 'Wind Blades', '風刃'], ['同時往左右斬出兩道風刃', 'Also cuts a wind blade to each side', '同時に左右へ風の刃を放つ']],
       [24, ['風鹿', 'Wind Stag', '風鹿'], ['每第 4 次，召喚風鹿往前衝撞', 'Every 4th cast a wind stag charges ahead', '4回ごとに風の鹿が前へ突進する']]] },
   ],
   snipe: [
-    { skill: 'snipe', art: 'snipe', base: 1.31, step: 1.01, name: ['貫穿箭', 'Piercing Arrow', '貫通の矢'], text: ['射出一支貫穿整條線的重箭', 'A heavy arrow that pierces everything in line', '一直線上の敵をすべて貫く重い矢'], steps: [
+    { skill: 'snipe', art: 'snipe', base: 1.42, step: 1.01, name: ['貫穿箭', 'Piercing Arrow', '貫通の矢'], text: ['射出一支貫穿整條線的重箭', 'A heavy arrow that pierces everything in line', '一直線上の敵をすべて貫く重い矢'], steps: [
       [40, ['回馬箭', 'Turnback Arrow', '返し矢'], ['箭飛到底會折回來，再貫穿一次', 'The arrow turns back and pierces again', '矢が折り返し、もう一度貫く']],
       ['heartshot', ['穿心', 'Heartshot', '穿心'], ['每射穿一個敵人就炸開，越後面越痛', 'Bursts on each enemy pierced, growing stronger each time', '貫くたびに弾け、後の敵ほど大ダメージ']],
       ['skyshot', ['穹光矢', 'Sky Arrow', '穹光の矢'], ['每第 3 次，射出貫穿全場的光束', 'Every 3rd cast fires a beam across the field', '3回ごとに戦場を貫く光を放つ']]] },
-    { skill: 'falconhunt', art: 25, like: 'eagle', cd: 3.8, dmg: 34, base: 0.417, step: 0.961, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['獵鷹', 'Hunting Hawk', '鷹狩り'], text: ['獵鷹先撲最強的敵人，連續俯衝 3 個', 'A hawk dives on 3 enemies, strongest first', '鷹が強い敵から順に3体へ急降下する'], steps: [
+    { skill: 'falconhunt', art: 25, like: 'eagle', cd: 3.8, dmg: 34, base: 0.473, step: 0.961, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['獵鷹', 'Hunting Hawk', '鷹狩り'], text: ['獵鷹先撲最強的敵人，連續俯衝 3 個', 'A hawk dives on 3 enemies, strongest first', '鷹が強い敵から順に3体へ急降下する'], steps: [
       [26, ['風切', 'Wing Slash', '風切り'], ['每次俯衝都捲起風刃，連旁邊一起割', 'Each dive whips up blades that cut everyone nearby', '急降下のたびに風が巻き起こり、周りも斬る']],
       ['eagle', ['獵標', 'Prey Mark', '獲物の印'], ['被抓過的敵人 4 秒內多受 15% 傷害', 'Clawed enemies take 15% more damage for 4 seconds', '爪を受けた敵は4秒間、受けるダメージ +15%']],
       [27, ['鷹王', 'Eagle King', '鷹王'], ['每第 2 次，巨鷹降臨，拍翅震暈一大片', 'Every 2nd cast a giant eagle lands and stuns a wide area', '2回ごとに巨大な鷹が舞い降り、広範囲を気絶させる']]] },
-    { skill: 'bombarrow', free: true, art: 28, like: 'snipeM', cd: 3.2, dmg: 28, base: 0.329, step: 1.1, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['爆破箭', 'Bomb Arrow', '爆破の矢'], text: ['箭插在敵人身上，稍後炸傷一片', 'Sticks to an enemy, then blows up everyone around', '敵に刺さり、少し後に周りごと爆発する'], steps: [
+    { skill: 'bombarrow', free: true, art: 28, like: 'snipeM', cd: 3.2, dmg: 28, base: 0.434, step: 1.1, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['爆破箭', 'Bomb Arrow', '爆破の矢'], text: ['箭插在敵人身上，稍後炸傷一片', 'Sticks to an enemy, then blows up everyone around', '敵に刺さり、少し後に周りごと爆発する'], steps: [
       [29, ['連爆', 'Cluster Bombs', '連爆'], ['爆炸時再噴出 4 顆小炸彈', 'The blast throws out 4 small bombs', '爆発で小さな爆弾を4つばらまく']],
       [30, ['引力', 'Gravity Fuse', '引力'], ['爆炸前先把周圍的敵人吸過來', 'Drags enemies in before it explodes', '爆発の前に周りの敵を引き寄せる']],
       [31, ['鳳凰', 'Phoenix', '鳳凰'], ['每第 3 次，放出鳳凰一路燒過去', 'Every 3rd cast a phoenix flies ahead, burning its path', '3回ごとに鳳凰が飛び、通り道を燃やす']]] },
   ],
   rain: [
-    { skill: 'rain', art: 'rain', base: 2.58, step: 0.848, name: ['箭雨', 'Arrow Rain', '矢の雨'], text: ['往怪最多的地方射下一陣箭雨', 'Rains arrows on the thickest crowd', '敵が一番多い所に矢の雨を降らせる'], steps: [
+    { skill: 'rain', art: 'rain', base: 2.27, step: 0.848, name: ['箭雨', 'Arrow Rain', '矢の雨'], text: ['往怪最多的地方射下一陣箭雨', 'Rains arrows on the thickest crowd', '敵が一番多い所に矢の雨を降らせる'], steps: [
       ['ember', ['火箭', 'Fire Arrows', '火矢'], ['箭雨落地後，地面燃燒 3 秒', 'The ground burns for 3 seconds', '落ちた場所が3秒間燃える']],
       ['storm', ['暴風箭雨', 'Arrow Storm', '嵐の矢'], ['再連下 3 波，每波追著怪堆落下', '3 more waves follow the crowd', 'さらに3波、敵の群れを追って降る']],
       ['starfield', ['星隕', 'Falling Stars', '星隕'], ['每第 3 次，天上砸下 6 顆流星', 'Every 3rd cast calls down 6 falling stars', '3回ごとに6つの流星が落ちる']]] },
-    { skill: 'seedarrow', free: true, art: 32, like: 'ember', cd: 4.6, dmg: 13, base: 0.966, step: 0.948, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['種子箭', 'Seed Arrow', '種の矢'], text: ['在怪堆種出荊花，射刺 5 秒', 'Plants a thorn flower that shoots for 5 seconds', '敵の群れに茨の花を植え、5秒間トゲを放つ'], steps: [
+    { skill: 'seedarrow', free: true, art: 32, like: 'ember', cd: 4.6, dmg: 13, base: 0.905, step: 0.948, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['種子箭', 'Seed Arrow', '種の矢'], text: ['在怪堆種出荊花，射刺 5 秒', 'Plants a thorn flower that shoots for 5 seconds', '敵の群れに茨の花を植え、5秒間トゲを放つ'], steps: [
       [33, ['花叢', 'Flower Patch', '花畑'], ['一次種下 3 朵', 'Plants 3 flowers at once', '一度に3輪植える']],
       [34, ['孢子', 'Spores', '胞子'], ['花會噴出孢子，傷害並拖慢旁邊的敵人', 'Flowers puff spores that hurt and slow enemies', '花が胞子を出し、周りの敵を傷つけて遅くする']],
       [35, ['巨木', 'Great Tree', '巨木'], ['花謝時長成巨木，撞開一大片敵人', 'Flowers end by bursting into a great tree', '花が枯れると巨木になり、周りの敵を吹き飛ばす']]] },
-    { skill: 'huntring', art: 36, like: 'rainM', cd: 5.2, dmg: 18, base: 0.451, step: 1.2, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['圍獵陣', 'Hunting Ring', '囲い狩り'], text: ['用箭圍住怪堆 3 秒，裡面的敵人持續受傷', 'Rings a crowd with arrows for 3 seconds, hurting all inside', '敵の群れを3秒間矢で囲み、中の敵を傷つけ続ける'], steps: [
+    { skill: 'huntring', art: 36, like: 'rainM', cd: 5.2, dmg: 18, base: 0.498, step: 1.2, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['圍獵陣', 'Hunting Ring', '囲い狩り'], text: ['用箭圍住怪堆 3 秒，裡面的敵人持續受傷', 'Rings a crowd with arrows for 3 seconds, hurting all inside', '敵の群れを3秒間矢で囲み、中の敵を傷つけ続ける'], steps: [
       [37, ['收攏', 'Closing In', '包囲'], ['圈子越縮越小，把敵人趕到中間', 'The ring shrinks and herds enemies to the middle', '輪が縮み、敵を真ん中へ追い込む']],
       [38, ['獵網', 'Hunting Net', '狩りの網'], ['開場先撒網，定住敵人 0.8 秒', 'Opens with a net that holds enemies for 0.8 seconds', '最初に網を投げ、敵を0.8秒止める']],
       [39, ['萬箭歸心', 'Convergence', '万矢帰心'], ['結束時所有的箭一起射向中心', 'All arrows shoot to the centre at the end', '最後にすべての矢が中心へ飛ぶ']]] },
@@ -18911,11 +18911,11 @@ Object.assign(GROW_STATS, {
 });
 GROW_MOVES.thief = {
   hook: [
-    { skill: 'hooksweep', art: 'hooksweep', base: 1.26, step: 1.13, name: ['鉤刃掃', 'Hook Sweep', '鉤刃払い'], text: ['朝最近的敵人甩出 3 道鉤刃，穿過敵人', 'Flings 3 piercing hooks at the nearest enemy', '一番近い敵へ貫通する鉤刃を3本放つ'], steps: [
+    { skill: 'hooksweep', art: 'hooksweep', base: 1, step: 1.13, name: ['鉤刃掃', 'Hook Sweep', '鉤刃払い'], text: ['朝最近的敵人甩出 3 道鉤刃，穿過敵人', 'Flings 3 piercing hooks at the nearest enemy', '一番近い敵へ貫通する鉤刃を3本放つ'], steps: [
       ['backhook', ['回鉤', 'Backhook', '戻り鉤'], ['鉤刃拉回來時，沿路再割一次', 'Hooks cut again on the way back', '鉤刃が戻る時、もう一度斬る']],
       ['chainhook', ['連環鉤', 'Chain Hook', '連鎖鉤'], ['打中後彈向旁邊 3 個敵人', 'On hit it jumps to 3 nearby enemies', '当たると近くの3体へ跳ねる']],
       ['hookstorm', ['千鉤', 'Hook Storm', '千鉤'], ['每第 4 次，向四周甩出一整圈鉤刃', 'Every 4th cast flings hooks in every direction', '4回ごとに全方向へ鉤刃を放つ']]] },
-    { skill: 'grapple', free: true, art: 17, like: 'backhook', cd: 3, dmg: 26, base: 0.421, step: 1.34, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['飛索', 'Grapple', '飛び縄'], text: ['射出飛索，把整條線的敵人拖回來', 'Fires a grapple that drags a whole line of enemies to you', '縄を放ち、一列の敵を引き寄せる'], steps: [
+    { skill: 'grapple', free: true, art: 17, like: 'backhook', cd: 3, dmg: 26, base: 0.443, step: 1.34, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['飛索', 'Grapple', '飛び縄'], text: ['射出飛索，把整條線的敵人拖回來', 'Fires a grapple that drags a whole line of enemies to you', '縄を放ち、一列の敵を引き寄せる'], steps: [
       [18, ['絆倒', 'Trip', '転倒'], ['被拖來的敵人會跌倒 0.7 秒', 'Dragged enemies are stunned for 0.7 seconds', '引き寄せた敵が0.7秒転ぶ']],
       [19, ['三索', 'Triple Grapple', '三本縄'], ['左右再各射出一條飛索', 'Fires one more grapple on each side', '左右にも1本ずつ縄を放つ']],
       [20, ['甩鎖', 'Chain Whirl', '鎖回し'], ['每第 2 次，抓著鎖鏈狠甩兩整圈', 'Every 2nd cast swings the chain around you twice', '2回ごとに鎖を2周振り回す']]] },
@@ -18925,29 +18925,29 @@ GROW_MOVES.thief = {
       [24, ['巨輪', 'Giant Saw', '巨輪'], ['每第 3 次，巨大鋸輪一路輾過去', 'Every 3rd cast a giant saw rolls across the field', '3回ごとに巨大なのこぎり輪が駆け抜ける']]] },
   ],
   trap: [
-    { skill: 'beartrap', art: 'beartrap', base: 2.26, step: 0.841, name: ['捕獸夾', 'Bear Trap', 'トラバサミ'], text: ['在腳下放夾子，夾住踩到的敵人', 'Drops traps that snap on whoever steps in', '足元に罠を置き、踏んだ敵を捕らえる'], steps: [
+    { skill: 'beartrap', art: 'beartrap', base: 1.78, step: 0.841, name: ['捕獸夾', 'Bear Trap', 'トラバサミ'], text: ['在腳下放夾子，夾住踩到的敵人', 'Drops traps that snap on whoever steps in', '足元に罠を置き、踏んだ敵を捕らえる'], steps: [
       ['bait', ['誘餌', 'Bait', '誘い餌'], ['夾子會一直把旁邊的敵人引過來', 'Traps keep luring nearby enemies in', '罠が周りの敵を誘い寄せ続ける']],
       ['chaintrap', ['連環爆', 'Chain Blast', '連鎖爆発'], ['夾子夾住敵人就爆炸，其他夾子也跟著炸', 'Traps explode when they snap, setting off all the others', '罠が作動すると爆発し、他の罠も誘爆する']],
       ['blasttrap', ['爆破', 'Demolition', '爆破'], ['每放第 3 個，往怪堆丟出 3 顆炸彈', 'Every 3rd trap also throws 3 bombs at a crowd', '3つ置くごとに、群れへ爆弾を3つ投げる']]] },
-    { skill: 'powderkeg', free: true, art: 25, like: 'trapM', cd: 3.6, dmg: 30, base: 0.63, step: 0.967, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['火藥桶', 'Powder Keg', '火薬樽'], text: ['把火藥桶滾向怪堆，滾到就炸', 'Rolls a keg into the crowd and blows it up', '火薬樽を群れへ転がして爆発させる'], steps: [
+    { skill: 'powderkeg', free: true, art: 25, like: 'trapM', cd: 3.6, dmg: 30, base: 0.571, step: 0.967, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['火藥桶', 'Powder Keg', '火薬樽'], text: ['把火藥桶滾向怪堆，滾到就炸', 'Rolls a keg into the crowd and blows it up', '火薬樽を群れへ転がして爆発させる'], steps: [
       [26, ['火油', 'Oil Trail', '火の油'], ['滾過的地方留下燃燒的火油', 'Leaves burning oil where it rolls', '転がった跡に燃える油が残る']],
       [27, ['連桶', 'Keg Cluster', '連なる樽'], ['爆炸時再噴出 3 個小火藥桶', 'The blast throws out 3 small kegs', '爆発で小さな樽が3つ飛び出す']],
       [28, ['火藥庫', 'Stockpile', '火薬庫'], ['每第 3 次，天上砸下一整堆火藥桶', 'Every 3rd cast drops a whole pile of kegs', '3回ごとに樽の山が空から落ちる']]] },
-    { skill: 'caltrops', art: 29, like: 'bait', cd: 4.8, dmg: 9, base: 0.54, step: 0.967, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['鐵蒺藜', 'Caltrops', '撒菱'], text: ['在身邊撒一地尖刺 4 秒，踩到會受傷變慢', 'Scatters spikes for 4 seconds that hurt and slow enemies', '周りに4秒間トゲを撒き、踏んだ敵を傷つけ遅くする'], steps: [
+    { skill: 'caltrops', art: 29, like: 'bait', cd: 4.8, dmg: 9, base: 0.554, step: 0.967, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['鐵蒺藜', 'Caltrops', '撒菱'], text: ['在身邊撒一地尖刺 4 秒，踩到會受傷變慢', 'Scatters spikes for 4 seconds that hurt and slow enemies', '周りに4秒間トゲを撒き、踏んだ敵を傷つけ遅くする'], steps: [
       [30, ['割傷', 'Laceration', '裂傷'], ['踩到的敵人離開後還會流血 3 秒', 'Enemies bleed for 3 seconds after stepping on them', '踏んだ敵は3秒間出血する']],
       [31, ['彈刺', 'Spring Spikes', '跳ね棘'], ['每 1.3 秒從地面彈起一排鐵刺', 'Every 1.3 seconds spikes spring up from the ground', '1.3秒ごとに地面から鉄の棘が跳ね上がる']],
       [32, ['地刃', 'Floor Blades', '地刃'], ['每第 2 次，腳下轉出一圈刀輪跟著你走', 'Every 2nd cast a ring of blades spins and follows you', '2回ごとに刃の輪が足元で回り、ついてくる']]] },
   ],
   loot: [
-    { skill: 'coinshot', art: 'coinshot', base: 2.66, step: 1.02, name: ['金幣彈', 'Coin Shot', '金貨弾'], text: ['彈出一枚金幣，可以打穿敵人', 'Flicks a piercing coin at the nearest enemy', '貫通する金貨を弾き飛ばす'], steps: [
+    { skill: 'coinshot', art: 'coinshot', base: 2.95, step: 1.02, name: ['金幣彈', 'Coin Shot', '金貨弾'], text: ['彈出一枚金幣，可以打穿敵人', 'Flicks a piercing coin at the nearest enemy', '貫通する金貨を弾き飛ばす'], steps: [
       ['plunder', ['噴金', 'Coin Burst', '金貨散り'], ['打倒的敵人會噴出 3 枚金幣彈', 'Defeated enemies burst into 3 flying coins', '倒した敵から金貨弾が3枚飛び出す']],
       ['coinM', ['散財', 'Scatter', '散財'], ['每第 3 次，往八方彈出金幣', 'Every 3rd shot scatters coins in 8 directions', '3回ごとに八方へ金貨を放つ']],
       ['goldrain', ['黃金雨', 'Golden Rain', '黄金の雨'], ['每第 5 次，怪堆上空落下黃金雨', 'Every 5th shot rains gold on a crowd', '5回ごとに群れの上へ黄金の雨が降る']]] },
-    { skill: 'dicethrow', free: true, art: 33, like: 'coinM', cd: 3, dmg: 20, base: 0.452, step: 1.12, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['骰子', 'Lucky Dice', 'サイコロ'], text: ['往怪堆丟骰子，骰到幾點就炸幾次', 'Throws a die that explodes once per pip', '群れにサイコロを投げ、出た目の数だけ爆発する'], steps: [
+    { skill: 'dicethrow', free: true, art: 33, like: 'coinM', cd: 3, dmg: 20, base: 0.429, step: 1.12, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['骰子', 'Lucky Dice', 'サイコロ'], text: ['往怪堆丟骰子，骰到幾點就炸幾次', 'Throws a die that explodes once per pip', '群れにサイコロを投げ、出た目の数だけ爆発する'], steps: [
       [34, ['雙骰', 'Double Dice', '二つ振り'], ['一次丟兩顆', 'Throws two dice', '一度に2つ投げる']],
       [35, ['好手氣', 'Lucky Hand', '幸運の手'], ['最少 3 點；骰到 6 還會噴出黃金噴泉', 'Never below 3, and a 6 erupts in a fountain of gold', '最低でも3。6が出ると黄金の噴水が湧く']],
       [36, ['巨骰', 'Giant Die', '巨大サイコロ'], ['每第 3 次，一顆巨骰砸下來震暈敵人', 'Every 3rd cast a giant die crashes down and stuns', '3回ごとに巨大なサイコロが落ち、敵を気絶させる']]] },
-    { skill: 'mimicbox', free: true, art: 37, like: 'plunder', cd: 6, dmg: 15, base: 0.452, step: 1.16, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['寶箱怪', 'Mimic', 'ミミック'], text: ['丟出寶箱怪，自己追著敵人咬 4 秒', 'Throws a mimic that chases and bites enemies for 4 seconds', 'ミミックを放ち、4秒間敵を追って噛みつく'], steps: [
+    { skill: 'mimicbox', free: true, art: 37, like: 'plunder', cd: 6, dmg: 15, base: 0.403, step: 1.16, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['寶箱怪', 'Mimic', 'ミミック'], text: ['丟出寶箱怪，自己追著敵人咬 4 秒', 'Throws a mimic that chases and bites enemies for 4 seconds', 'ミミックを放ち、4秒間敵を追って噛みつく'], steps: [
       [38, ['吐金', 'Coin Spit', '金吐き'], ['邊咬邊往外吐金幣', 'Spits coins while it bites', '噛みながら金貨を吐き出す']],
       [39, ['吞噬', 'Gulp', '丸呑み'], ['會把旁邊的敵人吸到嘴邊', 'Sucks nearby enemies toward its mouth', '周りの敵を口元へ吸い寄せる']],
       [40, ['寶箱王', 'Mimic King', '宝箱王'], ['每第 2 次，丟出的是巨大的寶箱王', 'Every 2nd cast throws a giant Mimic King', '2回ごとに巨大な宝箱王を放つ']]] },
@@ -19167,43 +19167,43 @@ Object.assign(GROW_STATS, {
 });
 GROW_MOVES.chrono = {
   stasis: [
-    { skill: 'stopfield', art: 'stopfield', base: 2.44, step: 1.1, name: ['時停場', 'Time Field', '時停の場'], text: ['在怪堆展開時停場 4 秒，裡面的敵人變慢並持續受傷', 'Opens a 4-second field that slows and hurts enemies inside', '敵の群れに4秒間の場を張り、中の敵を遅くして傷つける'], steps: [
+    { skill: 'stopfield', art: 'stopfield', base: 1.78, step: 1.1, name: ['時停場', 'Time Field', '時停の場'], text: ['在怪堆展開時停場 4 秒，裡面的敵人變慢並持續受傷', 'Opens a 4-second field that slows and hurts enemies inside', '敵の群れに4秒間の場を張り、中の敵を遅くして傷つける'], steps: [
       ['freezeT', ['時間凍結', 'Time Freeze', '時間凍結'], ['展開的瞬間，凍住裡面的敵人 1 秒', 'Freezes everyone inside for 1 second when it opens', '張った瞬間、中の敵を1秒凍らせる']],
       ['stillness', ['碎時', 'Time Shatter', '砕時'], ['消失時整個場碎裂，炸傷裡面的敵人', 'The field shatters at the end, hurting all inside', '消える時に場が砕け、中の敵を傷つける']],
       ['timeprison', ['時之牢', 'Time Prison', '時の牢'], ['每第 2 次，把 6 個敵人關進冰牢，1.2 秒後爆開', 'Every 2nd cast cages 6 enemies, bursting after 1.2 seconds', '2回ごとに6体を氷の牢に閉じ込め、1.2秒後に爆発']]] },
-    { skill: 'clockhand', free: true, art: 17, like: 'stasisM', cd: 3.6, dmg: 26, base: 0.329, step: 1.43, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['時鐘指針', 'Clock Hand', '時計の針'], text: ['巨大的指針繞著你掃一整圈', 'A giant clock hand sweeps a full circle around you', '巨大な針が周りをぐるりと一周なぎ払う'], steps: [
+    { skill: 'clockhand', free: true, art: 17, like: 'stasisM', cd: 3.6, dmg: 26, base: 0.29, step: 1.43, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['時鐘指針', 'Clock Hand', '時計の針'], text: ['巨大的指針繞著你掃一整圈', 'A giant clock hand sweeps a full circle around you', '巨大な針が周りをぐるりと一周なぎ払う'], steps: [
       [18, ['雙針', 'Twin Hands', '双針'], ['再加一支反方向轉的分針', 'Adds a second hand sweeping the other way', '逆向きに回る分針も加わる']],
       [19, ['整點鐘聲', 'Striking Hour', '時の鐘'], ['掃完敲響大鐘，震退周圍的敵人', 'A bell rings at the end, knocking enemies back', '払い終わると鐘が鳴り、周りの敵を押し返す']],
       [20, ['大鐘樓', 'Great Clock Tower', '大時計塔'], ['每第 3 次，一座大鐘樓從天砸下，震暈敵人', 'Every 3rd cast a clock tower crashes down and stuns', '3回ごとに大時計塔が落ち、敵を気絶させる']]] },
-    { skill: 'hourglass', free: true, art: 21, like: 'stillness', cd: 4.6, dmg: 12, base: 0.292, step: 1.41, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['沙漏', 'Hourglass', '砂時計'], text: ['放下大沙漏 3 秒，流沙拖慢並磨傷敵人，漏完時炸開', 'Drops an hourglass for 3 seconds: sand slows and grinds, then bursts', '3秒間の砂時計。砂が敵を遅くして削り、最後に弾ける'], steps: [
+    { skill: 'hourglass', free: true, art: 21, like: 'stillness', cd: 4.6, dmg: 12, base: 0.204, step: 1.41, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['沙漏', 'Hourglass', '砂時計'], text: ['放下大沙漏 3 秒，流沙拖慢並磨傷敵人，漏完時炸開', 'Drops an hourglass for 3 seconds: sand slows and grinds, then bursts', '3秒間の砂時計。砂が敵を遅くして削り、最後に弾ける'], steps: [
       [22, ['流沙', 'Quicksand', '流砂'], ['會把周圍的敵人吸向沙漏', 'Sucks nearby enemies toward the hourglass', '周りの敵を砂時計へ吸い寄せる']],
       [23, ['翻轉', 'Flip', '反転'], ['漏完後自己翻過來，再流一次', 'Turns itself over and runs once more', '砂が尽きるとひっくり返り、もう一度流れる']],
       [24, ['沙龍捲', 'Sand Tornado', '砂の竜巻'], ['每第 2 次，放出沙龍捲追著敵人跑', 'Every 2nd cast a sand tornado chases enemies', '2回ごとに砂の竜巻が敵を追いかける']]] },
   ],
   accel: [
-    { skill: 'timebolt', art: 'timebolt', base: 2.45, step: 0.898, name: ['時光彈', 'Time Bolt', '時光弾'], text: ['快速射出時光彈打最近的敵人', 'Rapidly fires time bolts at the nearest enemy', '一番近い敵へ時光弾を素早く放つ'], steps: [
+    { skill: 'timebolt', art: 'timebolt', base: 2.32, step: 0.898, name: ['時光彈', 'Time Bolt', '時光弾'], text: ['快速射出時光彈打最近的敵人', 'Rapidly fires time bolts at the nearest enemy', '一番近い敵へ時光弾を素早く放つ'], steps: [
       ['accelM', ['齊射', 'Time Volley', '斉射'], ['每第 3 次，同時多射 3 發', 'Every 3rd shot fires 3 more bolts at once', '3回ごとに同時に3発多く放つ']],
       ['quicken', ['殘響', 'Echo', '残響'], ['打中的地方 0.4 秒後再爆一次', 'Hits burst again 0.4 seconds later', '当たった場所が0.4秒後にもう一度弾ける']],
       ['timebeam', ['時光洪流', 'Time Torrent', '時光の奔流'], ['每第 8 次，放出一道持續 1.6 秒、會轉向的光束', 'Every 8th shot fires a turning beam for 1.6 seconds', '8回ごとに1.6秒間、敵を追う光線を放つ']]] },
-    { skill: 'gearblade', free: true, art: 25, like: 'quicken', cd: 2.4, dmg: 20, base: 1.02, step: 0.854, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['飛旋齒輪', 'Flying Gear', '飛び歯車'], text: ['丟出齒輪，在敵人之間連彈 5 次', 'Throws a gear that bounces between enemies 5 times', '歯車を投げ、敵の間を5回跳ね回る'], steps: [
+    { skill: 'gearblade', free: true, art: 25, like: 'quicken', cd: 2.4, dmg: 20, base: 0.779, step: 0.854, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['飛旋齒輪', 'Flying Gear', '飛び歯車'], text: ['丟出齒輪，在敵人之間連彈 5 次', 'Throws a gear that bounces between enemies 5 times', '歯車を投げ、敵の間を5回跳ね回る'], steps: [
       [26, ['崩齒', 'Broken Teeth', '欠け歯'], ['每彈一次，噴出 2 片小齒輪', 'Each bounce throws off 2 small gears', '跳ねるたびに小さな歯車が2つ飛び散る']],
       [27, ['咬合', 'Meshing Gears', '噛み合い'], ['最後一下停在原地，再磨 1.5 秒', 'Stays on the last target, grinding for 1.5 seconds', '最後の敵の所に留まり、1.5秒削り続ける']],
       [28, ['時光列車', 'Time Train', '時光列車'], ['每第 3 次，黃金列車從你身邊衝過去', 'Every 3rd cast a golden train charges past you', '3回ごとに黄金の列車が駆け抜ける']]] },
-    { skill: 'clockowl', free: true, art: 29, like: 'accelM', cd: 9, dmg: 13, base: 1.52, step: 0.872, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['機械梟', 'Clockwork Owl', '機械の梟'], text: ['召喚機械梟跟著你 5 秒，自動射擊敵人', 'A clockwork owl follows you for 5 seconds and shoots enemies', '機械の梟が5秒間ついてきて、敵を撃つ'], steps: [
+    { skill: 'clockowl', free: true, art: 29, like: 'accelM', cd: 9, dmg: 13, base: 1.54, step: 0.872, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['機械梟', 'Clockwork Owl', '機械の梟'], text: ['召喚機械梟跟著你 5 秒，自動射擊敵人', 'A clockwork owl follows you for 5 seconds and shoots enemies', '機械の梟が5秒間ついてきて、敵を撃つ'], steps: [
       [30, ['雙梟', 'Twin Owls', '双梟'], ['一次召喚兩隻', 'Summons two owls', '一度に2羽呼び出す']],
       [31, ['報時', 'Hoot', '時報'], ['每 2 秒鳴叫，音波震傷並拖慢一群敵人', 'Hoots every 2 seconds, hurting and slowing a crowd', '2秒ごとに鳴き、音波で敵の群れを傷つけて遅くする']],
       [32, ['梟群', 'Owl Flock', '梟の群れ'], ['每第 2 次，一大群機械梟向四周飛出', 'Every 2nd cast a flock of owls bursts out all around', '2回ごとに機械の梟の群れが四方へ飛び出す']]] },
   ],
   rift: [
-    { skill: 'riftgate', art: 'riftgate', base: 2.71, step: 0.872, name: ['時空裂隙', 'Time Rift', '時空の裂け目'], text: ['在怪最多的地方打開裂隙，1.5 秒後爆發', 'Opens a rift in the crowd that bursts after 1.5 seconds', '敵の群れに裂け目を開き、1.5秒後に爆発させる'], steps: [
+    { skill: 'riftgate', art: 'riftgate', base: 2.94, step: 0.872, name: ['時空裂隙', 'Time Rift', '時空の裂け目'], text: ['在怪最多的地方打開裂隙，1.5 秒後爆發', 'Opens a rift in the crowd that bursts after 1.5 seconds', '敵の群れに裂け目を開き、1.5秒後に爆発させる'], steps: [
       ['gravity', ['引力', 'Gravity', '引力'], ['爆發前一直把周圍的敵人拉進來', 'Keeps dragging enemies in before it bursts', '爆発するまで周りの敵を引き込み続ける']],
       ['riftM', ['餘震', 'Aftershock', '余震'], ['爆發後 0.6 秒，同一個地方再爆一次', 'Bursts again in the same spot 0.6 seconds later', '爆発の0.6秒後、同じ場所でもう一度爆発する']],
       ['blackhole', ['黑洞', 'Black Hole', 'ブラックホール'], ['每第 3 次，爆發處留下黑洞 2 秒，不停吸怪並磨傷', 'Every 3rd rift leaves a black hole for 2 seconds', '3回ごとに2秒間のブラックホールが残り、敵を吸い込んで削る']]] },
-    { skill: 'crystalfall', free: true, art: 33, like: 'riftM', cd: 3.4, dmg: 20, base: 0.392, step: 1.29, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['晶隕', 'Crystal Meteor', '晶隕'], text: ['從天上砸下 3 顆紫晶隕石', 'Drops 3 violet crystal meteors', '空から3つの紫晶の隕石を落とす'], steps: [
+    { skill: 'crystalfall', free: true, art: 33, like: 'riftM', cd: 3.4, dmg: 20, base: 0.337, step: 1.29, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['晶隕', 'Crystal Meteor', '晶隕'], text: ['從天上砸下 3 顆紫晶隕石', 'Drops 3 violet crystal meteors', '空から3つの紫晶の隕石を落とす'], steps: [
       [34, ['碎晶', 'Splintering', '砕晶'], ['落地彈出 2 顆小晶石，再炸一次', 'Each throws out 2 smaller crystals that burst again', '落ちると小さな晶石が2つ跳ね、また弾ける']],
       [35, ['晶簇', 'Crystal Cluster', '晶簇'], ['落點長出水晶 2.5 秒，刺傷並拖慢敵人', 'Crystals grow there for 2.5 seconds, hurting and slowing', '落ちた所に2.5秒間水晶が生え、敵を刺して遅くする']],
       [36, ['星球墜落', 'Falling Planet', '惑星落下'], ['每第 3 次，一整顆星球砸下來', 'Every 3rd cast a whole planet comes crashing down', '3回ごとに惑星がまるごと落ちてくる']]] },
-    { skill: 'voidarm', free: true, art: 37, like: 'gravity', cd: 5, dmg: 13, base: 0.346, step: 1.32, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['虛空觸手', 'Void Tentacle', '虚空の触手'], text: ['裂縫裡伸出觸手，抽打周圍的敵人 4 秒', 'A tentacle rises from a rift and lashes out for 4 seconds', '裂け目から触手が伸び、4秒間周りの敵を打つ'], steps: [
+    { skill: 'voidarm', free: true, art: 37, like: 'gravity', cd: 5, dmg: 13, base: 0.326, step: 1.32, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['虛空觸手', 'Void Tentacle', '虚空の触手'], text: ['裂縫裡伸出觸手，抽打周圍的敵人 4 秒', 'A tentacle rises from a rift and lashes out for 4 seconds', '裂け目から触手が伸び、4秒間周りの敵を打つ'], steps: [
       [38, ['群觸', 'Many Arms', '群れる触手'], ['一次伸出 3 根', 'Three tentacles rise at once', '一度に3本伸びる']],
       [39, ['纏繞', 'Bind', '巻きつき'], ['抽到的敵人被纏住 0.3 秒，拖向裂縫', 'Struck enemies are held for 0.3 seconds and dragged in', '打たれた敵を0.3秒縛り、裂け目へ引きずる']],
       [40, ['深淵巨口', 'Abyssal Maw', '深淵の大口'], ['每第 2 次，地面張開巨口，一口咬下', 'Every 2nd cast a giant maw opens and bites down', '2回ごとに地面から大口が開き、噛みつく']]] },
@@ -19415,43 +19415,43 @@ Object.assign(GROW_STATS, {
 });
 GROW_MOVES.necro = {
   undead: [
-    { skill: 'raise', art: 'raise', base: 1.54, step: 0.87, name: ['喚靈', 'Raise Dead', '喚霊'], text: ['召喚骷髏僕從替你打架，存在 15 秒', 'Raises a skeleton that fights for you for 15 seconds', '骸骨の従者を呼び、15秒間戦わせる'], steps: [
+    { skill: 'raise', art: 'raise', base: 1.67, step: 0.87, name: ['喚靈', 'Raise Dead', '喚霊'], text: ['召喚骷髏僕從替你打架，存在 15 秒', 'Raises a skeleton that fights for you for 15 seconds', '骸骨の従者を呼び、15秒間戦わせる'], steps: [
       ['legion', ['亡靈軍勢', 'Undead Legion', '亡霊の軍勢'], ['每次多召喚 1 隻，上限也多 2 隻', 'Raises 1 more each time, and 2 more can fight at once', '一度に1体多く呼び、上限も2体増える']],
       [41, ['殉爆', 'Last Blast', '殉爆'], ['僕從消失時炸開綠火，燒傷一片敵人', 'Minions explode in green fire when they vanish', '従者は消える時、緑の炎で爆発する']],
       ['giant', ['骸骨巨兵', 'Bone Giant', '骸骨の巨兵'], ['每第 4 次，召喚出一隻骸骨巨兵', 'Every 4th cast raises a bone giant', '4回ごとに骸骨の巨兵を呼び出す']]] },
-    { skill: 'ghostwisp', free: true, art: 17, like: 'legion', cd: 5, dmg: 12, base: 0.257, step: 1.33, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['幽魂', 'Ghosts', '幽魂'], text: ['放出 3 隻幽魂，追著敵人穿來穿去 4 秒', 'Three ghosts chase and pass through enemies for 4 seconds', '3体の幽魂が4秒間敵を追い、すり抜けて傷つける'], steps: [
+    { skill: 'ghostwisp', free: true, art: 17, like: 'legion', cd: 5, dmg: 12, base: 0.341, step: 1.33, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['幽魂', 'Ghosts', '幽魂'], text: ['放出 3 隻幽魂，追著敵人穿來穿去 4 秒', 'Three ghosts chase and pass through enemies for 4 seconds', '3体の幽魂が4秒間敵を追い、すり抜けて傷つける'], steps: [
       [18, ['尖嘯', 'Wail', '叫び'], ['幽魂定時尖叫，震傷並拖慢周圍敵人', 'Ghosts wail now and then, hurting and slowing enemies nearby', '幽魂が時々叫び、周りの敵を傷つけて遅くする']],
       [19, ['附身', 'Possession', '憑依'], ['消失前鑽進敵人身體炸開', 'They dive into enemies and explode at the end', '消える前に敵に入り込み、爆発する']],
       [20, ['幽靈船', 'Ghost Ship', '幽霊船'], ['每第 3 次，一艘幽靈船橫衝過去', 'Every 3rd cast a ghost ship sails through', '3回ごとに幽霊船が突き進む']]] },
-    { skill: 'gravestone', free: true, art: 21, like: 'undeadM', cd: 5.2, dmg: 12, base: 0.347, step: 1.24, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['墓碑', 'Tombstone', '墓石'], text: ['立起墓碑 4 秒，地下伸出枯手抓傷、拖慢敵人', 'A tombstone for 4 seconds: hands from below claw and slow enemies', '4秒間の墓石。地面から手が伸び、敵を引っかいて遅くする'], steps: [
+    { skill: 'gravestone', free: true, art: 21, like: 'undeadM', cd: 5.2, dmg: 12, base: 0.391, step: 1.24, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['墓碑', 'Tombstone', '墓石'], text: ['立起墓碑 4 秒，地下伸出枯手抓傷、拖慢敵人', 'A tombstone for 4 seconds: hands from below claw and slow enemies', '4秒間の墓石。地面から手が伸び、敵を引っかいて遅くする'], steps: [
       [22, ['墓園', 'Graveyard', '墓地'], ['一次立起 3 座', 'Raises three at once', '一度に3基立てる']],
       [23, ['爬出', 'Rise Up', '這い出し'], ['每次都會爬出一隻骷髏，替你打 6 秒', 'A skeleton climbs out and fights for 6 seconds', '骸骨が1体這い出し、6秒間戦う']],
       [24, ['亡者行軍', 'Dead March', '亡者の行軍'], ['每第 2 次，一排骸骨騎兵衝過去', 'Every 2nd cast a line of skeleton riders charges', '2回ごとに骸骨の騎兵が一列で突撃する']]] },
   ],
   bone: [
-    { skill: 'bonespear', art: 'bonespear', base: 1.15, step: 0.984, name: ['骨矛', 'Bone Spear', '骨の矛'], text: ['射出骨矛，貫穿一整條線', 'A bone spear that pierces everything in line', '一直線の敵をすべて貫く骨の矛'], steps: [
+    { skill: 'bonespear', art: 'bonespear', base: 1.22, step: 0.984, name: ['骨矛', 'Bone Spear', '骨の矛'], text: ['射出骨矛，貫穿一整條線', 'A bone spear that pierces everything in line', '一直線の敵をすべて貫く骨の矛'], steps: [
       ['bonespur', ['骨刺', 'Bone Spurs', '骨棘'], ['每刺穿一個敵人，就濺出骨刺傷到旁邊', 'Each enemy pierced splashes spurs onto others', '貫くたびに骨の棘が飛び、周りも傷つける']],
       ['boneM', ['扇矛', 'Spear Fan', '扇矛'], ['每第 2 次，多射 2 支成扇形', 'Every 2nd cast adds 2 more spears in a fan', '2回ごとに扇状に2本多く放つ']],
       ['bonestorm', ['骨之雨', 'Bone Rain', '骨の雨'], ['每第 3 次，怪堆上空落下 8 支骨矛', 'Every 3rd cast rains 8 spears on a crowd', '3回ごとに群れの上へ8本の骨矛が降る']]] },
-    { skill: 'bonespine', free: true, art: 25, like: 'bonespur', cd: 2.8, dmg: 22, base: 0.359, step: 1.46, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['地骨刺', 'Bone Spikes', '地骨棘'], text: ['骨刺沿著地面一路冒出來，刺向敵人', 'Bone spikes erupt in a line toward the enemy', '骨の棘が地面を走り、敵を突き刺す'], steps: [
+    { skill: 'bonespine', free: true, art: 25, like: 'bonespur', cd: 2.8, dmg: 22, base: 0.374, step: 1.46, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['地骨刺', 'Bone Spikes', '地骨棘'], text: ['骨刺沿著地面一路冒出來，刺向敵人', 'Bone spikes erupt in a line toward the enemy', '骨の棘が地面を走り、敵を突き刺す'], steps: [
       [26, ['三岔', 'Three Paths', '三つ又'], ['左右再各冒出一排', 'Adds one more line on each side', '左右にも1列ずつ生える']],
       [27, ['骨牢', 'Bone Cage', '骨の牢'], ['終點升起骨牢，關住敵人 1 秒', 'A bone cage at the end holds enemies for 1 second', '終点に骨の牢が立ち、敵を1秒閉じ込める']],
       [28, ['骨龍', 'Bone Dragon', '骨竜'], ['每第 3 次，骨龍破土而出，噴出綠火', 'Every 3rd cast a bone dragon rises and breathes green fire', '3回ごとに骨竜が現れ、緑の炎を吐く']]] },
-    { skill: 'skullorbit', free: true, art: 29, like: 'boneM', cd: 9, dmg: 11, base: 0.531, step: 1.24, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['骷髏環', 'Skull Ring', '髑髏の輪'], text: ['3 顆燃燒的骷髏頭繞著你轉 5 秒', 'Three burning skulls circle you for 5 seconds', '燃える髑髏が3つ、5秒間周りを回る'], steps: [
+    { skill: 'skullorbit', free: true, art: 29, like: 'boneM', cd: 9, dmg: 11, base: 0.675, step: 1.24, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['骷髏環', 'Skull Ring', '髑髏の輪'], text: ['3 顆燃燒的骷髏頭繞著你轉 5 秒', 'Three burning skulls circle you for 5 seconds', '燃える髑髏が3つ、5秒間周りを回る'], steps: [
       [30, ['咬擊', 'Skull Bite', '噛みつき'], ['定時飛出一顆骷髏頭，追著敵人咬', 'Now and then a skull flies out to bite enemies', '時々髑髏が飛び出し、敵を追って噛みつく']],
       [31, ['骨盾', 'Bone Guard', '骨の盾'], ['會擋下敵人的子彈，並甩出碎骨', 'The ring blocks enemy shots and flings bone chips', '敵の弾を防ぎ、骨のかけらを飛ばす']],
       [32, ['骷髏王', 'Skull King', '髑髏王'], ['每第 2 次，巨大的骷髏王壓向敵人', 'Every 2nd cast a giant Skull King crashes down', '2回ごとに巨大な髑髏王が敵を押しつぶす']]] },
   ],
   plague: [
-    { skill: 'corpse', art: 'corpse', base: 2.09, step: 1.14, name: ['屍爆', 'Corpse Burst', '屍爆'], text: ['射出骨片；打倒的敵人有機會爆炸', 'Fires bone shards; defeated enemies may explode', '骨片を放つ。倒した敵は爆発することがある'], steps: [
+    { skill: 'corpse', art: 'corpse', base: 2.05, step: 1.14, name: ['屍爆', 'Corpse Burst', '屍爆'], text: ['射出骨片；打倒的敵人有機會爆炸', 'Fires bone shards; defeated enemies may explode', '骨片を放つ。倒した敵は爆発することがある'], steps: [
       ['chainblast', ['連環爆', 'Chain Burst', '連鎖爆'], ['爆炸機率多 25%', 'Explosion chance +25%', '爆発する確率 +25%']],
       ['corpseM', ['碎骨', 'Shrapnel', '砕骨'], ['每次爆炸向四周射出 6 片骨片', 'Each explosion fires 6 bone shards', '爆発のたびに骨片を6つ放つ']],
       ['pestburst', ['瘟疫爆', 'Plague Burst', '疫病爆'], ['爆炸的地方留下毒池 3 秒', 'Explosions leave a poison pool for 3 seconds', '爆発した場所に3秒間毒沼が残る']]] },
-    { skill: 'bugswarm', free: true, art: 33, like: 'chainblast', cd: 5.4, dmg: 9, base: 0.376, step: 1.41, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['蟲群', 'Insect Swarm', '蟲の群れ'], text: ['放出一團毒蟲，追著敵人啃咬 4 秒', 'A swarm chases and gnaws enemies for 4 seconds', '毒蟲の群れが4秒間敵を追って噛む'], steps: [
+    { skill: 'bugswarm', free: true, art: 33, like: 'chainblast', cd: 5.4, dmg: 9, base: 0.395, step: 1.41, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['蟲群', 'Insect Swarm', '蟲の群れ'], text: ['放出一團毒蟲，追著敵人啃咬 4 秒', 'A swarm chases and gnaws enemies for 4 seconds', '毒蟲の群れが4秒間敵を追って噛む'], steps: [
       [34, ['分群', 'Split Swarm', '分かれ群れ'], ['一次放出兩團', 'Releases two swarms', '一度に2つ放つ']],
       [35, ['產卵', 'Hatching', '産卵'], ['蟲子打倒敵人時，會孵出一小團新的', 'Enemies killed by insects hatch a small new swarm', '蟲が敵を倒すと、小さな群れが新しく生まれる']],
       [36, ['蝗災', 'Locust Plague', '蝗害'], ['每第 3 次，一整排蝗群掃過戰場', 'Every 3rd cast a wall of locusts sweeps the field', '3回ごとに蝗の大群が戦場を横切る']]] },
-    { skill: 'witchpot', free: true, art: 37, like: 'corpseM', cd: 5.6, dmg: 12, base: 0.32, step: 1.57, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['毒湯大鍋', 'Witch Cauldron', '毒の大釜'], text: ['架起大鍋 4 秒，滾出毒湯燙傷周圍的敵人', 'A cauldron for 4 seconds, boiling over onto enemies nearby', '4秒間大釜を置き、あふれる毒で周りの敵を焼く'], steps: [
+    { skill: 'witchpot', free: true, art: 37, like: 'corpseM', cd: 5.6, dmg: 12, base: 0.394, step: 1.57, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['毒湯大鍋', 'Witch Cauldron', '毒の大釜'], text: ['架起大鍋 4 秒，滾出毒湯燙傷周圍的敵人', 'A cauldron for 4 seconds, boiling over onto enemies nearby', '4秒間大釜を置き、あふれる毒で周りの敵を焼く'], steps: [
       [38, ['沸騰', 'Boiling Over', '沸騰'], ['不停往外噴出毒泡，落地爆開', 'Keeps throwing poison bubbles that burst', '毒の泡を次々と飛ばし、落ちると弾ける']],
       [39, ['腐蝕', 'Corrosion', '腐食'], ['被燙到的敵人 3 秒內多受 15% 傷害', 'Scalded enemies take 15% more damage for 3 seconds', '焼かれた敵は3秒間、受けるダメージ +15%']],
       [40, ['毒潮', 'Poison Tide', '毒潮'], ['每第 2 次，大鍋最後翻倒，湧出一大圈毒潮', 'Every 2nd cauldron tips over in a great wave of poison', '2回ごとに大釜が倒れ、大きな毒の波が広がる']]] },
@@ -19640,43 +19640,43 @@ Object.assign(GROW_STATS, {
 });
 GROW_MOVES.warlock = {
   hex: [
-    { skill: 'curse', art: 'curse', base: 0.738, step: 0.809, name: ['詛咒', 'Curse', '呪い'], text: ['詛咒附近的敵人，5 秒內持續受傷', 'Curses nearby enemies, hurting them for 5 seconds', '近くの敵を呪い、5秒間傷つけ続ける'], steps: [
+    { skill: 'curse', art: 'curse', base: 0.764, step: 0.809, name: ['詛咒', 'Curse', '呪い'], text: ['詛咒附近的敵人，5 秒內持續受傷', 'Curses nearby enemies, hurting them for 5 seconds', '近くの敵を呪い、5秒間傷つけ続ける'], steps: [
       ['contagion', ['蔓延', 'Contagion', '蔓延'], ['中咒的敵人倒下時，再多傳給 2 個敵人', 'When a cursed enemy falls, the curse jumps to 2 more', '呪われた敵が倒れると、さらに2体へ広がる']],
       ['hexM', ['咒爆', 'Hex Burst', '呪爆'], ['中咒的敵人倒下時會爆開', 'Cursed enemies explode when they fall', '呪われた敵は倒れる時に爆発する']],
       [41, ['邪眼', 'Evil Eye', '邪眼'], ['每第 4 次，怪堆上空睜開邪眼，看到的全部中咒', 'Every 4th cast an evil eye opens and curses all it sees', '4回ごとに群れの上で邪眼が開き、見た敵をすべて呪う']]] },
-    { skill: 'voodoo', free: true, art: 17, like: 'hexM', cd: 5.6, dmg: 14, base: 0.345, step: 1.38, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['巫毒娃娃', 'Voodoo Doll', '呪いの人形'], text: ['放下娃娃 4 秒，針一扎，周圍的敵人都會痛', 'A doll for 4 seconds: each pin hurts every enemy around it', '4秒間人形を置く。針が刺さるたび周りの敵が傷つく'], steps: [
+    { skill: 'voodoo', free: true, art: 17, like: 'hexM', cd: 5.6, dmg: 14, base: 0.425, step: 1.38, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['巫毒娃娃', 'Voodoo Doll', '呪いの人形'], text: ['放下娃娃 4 秒，針一扎，周圍的敵人都會痛', 'A doll for 4 seconds: each pin hurts every enemy around it', '4秒間人形を置く。針が刺さるたび周りの敵が傷つく'], steps: [
       [18, ['釘魂', 'Soul Pin', '魂縫い'], ['扎針時把敵人釘在原地一下', 'Each pin also nails enemies in place for a moment', '針が刺さるたび、敵を一瞬縫い止める']],
       [19, ['飛針', 'Needle Burst', '飛び針'], ['娃娃最後炸開，向四周射出 10 根針', 'The doll bursts at the end and shoots 10 needles', '最後に人形が弾け、周りに針を10本飛ばす']],
       [20, ['巨偶', 'Giant Idol', '巨大人形'], ['每第 2 次，巨大的娃娃從天上壓下來', 'Every 2nd cast a giant doll crashes down', '2回ごとに巨大な人形が空から落ちる']]] },
-    { skill: 'papercharm', free: true, art: 21, like: 'curse', cd: 2.8, dmg: 20, base: 0.37, step: 1.38, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['飛符', 'Flying Charms', '飛び札'], text: ['丟出 3 張咒符貼在敵人身上，隨後爆開', 'Three charms stick to enemies, then explode', '3枚の札が敵に貼り付き、少しして爆発する'], steps: [
+    { skill: 'papercharm', free: true, art: 21, like: 'curse', cd: 2.8, dmg: 20, base: 0.362, step: 1.38, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['飛符', 'Flying Charms', '飛び札'], text: ['丟出 3 張咒符貼在敵人身上，隨後爆開', 'Three charms stick to enemies, then explode', '3枚の札が敵に貼り付き、少しして爆発する'], steps: [
       [22, ['連符', 'Linked Charms', '連符'], ['爆開後，再飛出 2 張貼到旁邊的敵人', 'Each blast sends 2 more charms to others nearby', '爆発すると、さらに2枚が近くの敵へ飛ぶ']],
       [23, ['定身符', 'Binding Charm', '金縛り札'], ['被貼到的敵人動不了', 'Enemies with a charm cannot move', '札を貼られた敵は動けない']],
       [24, ['百符陣', 'Charm Storm', '百符陣'], ['每第 3 次，滿天咒符繞著你飛 3 秒', 'Every 3rd cast a storm of charms circles you for 3 seconds', '3回ごとに無数の札が3秒間周りを舞う']]] },
   ],
   wraith: [
-    { skill: 'wraithbolt', art: 'wraithbolt', base: 1.68, step: 0.795, name: ['怨靈彈', 'Wraith Bolt', '怨霊弾'], text: ['放出怨靈，自己追著敵人撞上去炸開', 'A wraith that hunts an enemy and bursts on it', '怨霊が敵を追いかけ、ぶつかって弾ける'], steps: [
+    { skill: 'wraithbolt', art: 'wraithbolt', base: 1.61, step: 0.795, name: ['怨靈彈', 'Wraith Bolt', '怨霊弾'], text: ['放出怨靈，自己追著敵人撞上去炸開', 'A wraith that hunts an enemy and bursts on it', '怨霊が敵を追いかけ、ぶつかって弾ける'], steps: [
       ['grudge', ['分魂', 'Split Souls', '分霊'], ['炸開後分出 2 個小怨靈，去追別的敵人', 'Each burst splits into 2 small wraiths that hunt others', '弾けると小さな怨霊が2体生まれ、別の敵を追う']],
       ['wraithM', ['穿魂', 'Soul Pierce', '貫霊'], ['撞到敵人不會消失，再多追 2 個', 'It does not vanish, and hunts 2 more enemies', '当たっても消えず、さらに2体を追う']],
       [42, ['厲鬼', 'Vengeful Fiend', '悪霊'], ['每第 4 次，放出巨大的厲鬼到處撕咬', 'Every 4th cast unleashes a giant fiend that mauls enemies', '4回ごとに巨大な悪霊が敵を食い荒らす']]] },
-    { skill: 'ghostlamp', free: true, art: 25, like: 'hundredghost', cd: 8, dmg: 12, base: 0.455, step: 1.33, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['鬼燈籠', 'Ghost Lantern', '鬼提灯'], text: ['燈籠飄向敵人，5 秒內用鬼火燒傷身邊的一切', 'A lantern drifts to enemies and burns all near it for 5 seconds', '提灯が敵へ漂い、5秒間鬼火で周りを焼く'], steps: [
+    { skill: 'ghostlamp', free: true, art: 25, like: 'hundredghost', cd: 8, dmg: 12, base: 0.491, step: 1.33, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['鬼燈籠', 'Ghost Lantern', '鬼提灯'], text: ['燈籠飄向敵人，5 秒內用鬼火燒傷身邊的一切', 'A lantern drifts to enemies and burns all near it for 5 seconds', '提灯が敵へ漂い、5秒間鬼火で周りを焼く'], steps: [
       [26, ['鬼火', 'Ghost Fire', '鬼火'], ['不停向四周甩出鬼火', 'Keeps flinging ghost fires all around', '周りへ鬼火を次々と飛ばす']],
       [27, ['勾魂', 'Soul Lure', '魂寄せ'], ['敵人會被燈光勾過去，走得很慢', 'Its light draws enemies in and slows them', '灯りが敵を引き寄せ、足を遅くする']],
       [28, ['燈籠妖', 'Lantern Demon', '提灯お化け'], ['每第 2 次，燈籠妖現身，噴出一大片藍火', 'Every 2nd cast a lantern demon breathes a sea of blue fire', '2回ごとに提灯お化けが現れ、青い炎を吐く']]] },
-    { skill: 'ghostmirror', free: true, art: 29, like: 'grudge', cd: 7, dmg: 16, base: 0.638, step: 1.28, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['鬼鏡', 'Ghost Mirror', '鬼鏡'], text: ['立起鬼鏡 4 秒，不停射出貫穿一整條線的幽光', 'A mirror for 4 seconds that fires piercing beams', '4秒間鏡が立ち、一直線を貫く幽光を放つ'], steps: [
+    { skill: 'ghostmirror', free: true, art: 29, like: 'grudge', cd: 7, dmg: 16, base: 0.793, step: 1.28, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['鬼鏡', 'Ghost Mirror', '鬼鏡'], text: ['立起鬼鏡 4 秒，不停射出貫穿一整條線的幽光', 'A mirror for 4 seconds that fires piercing beams', '4秒間鏡が立ち、一直線を貫く幽光を放つ'], steps: [
       [30, ['雙鏡', 'Twin Mirrors', '双鏡'], ['另一邊再立起一面', 'A second mirror stands on the other side', '反対側にもう1枚立つ']],
       [31, ['碎鏡', 'Shattered Mirror', '砕け鏡'], ['消失時碎裂，碎片向四周飛射', 'It shatters at the end, sending shards everywhere', '消える時に砕け、破片が周りへ飛ぶ']],
       [32, ['鏡中鬼手', 'Hand Beyond', '鏡の鬼の手'], ['每第 2 次，巨大的鬼手抓住怪堆，一把捏碎', 'Every 2nd cast a giant ghost hand crushes a crowd', '2回ごとに巨大な鬼の手が群れを握りつぶす']]] },
   ],
   bog: [
-    { skill: 'mire', free: true, art: 'mire', base: 0.824, step: 1.19, name: ['毒沼', 'Poison Bog', '毒沼'], text: ['在怪堆腳下放出毒沼 5 秒，踩到就受傷', 'A bog under a crowd that hurts for 5 seconds', '群れの足元に5秒間毒沼を作る'], steps: [
+    { skill: 'mire', free: true, art: 'mire', base: 1.08, step: 1.19, name: ['毒沼', 'Poison Bog', '毒沼'], text: ['在怪堆腳下放出毒沼 5 秒，踩到就受傷', 'A bog under a crowd that hurts for 5 seconds', '群れの足元に5秒間毒沼を作る'], steps: [
       ['mireM', ['泥淖', 'Quagmire', '泥濘'], ['敵人會陷進沼中央，走不太動', 'Enemies sink toward the middle and can barely move', '敵は沼の中心へ沈み、ほとんど進めない']],
       ['fester', ['潰爛', 'Fester', '腐乱'], ['沼裡的敵人多受 15% 傷害', 'Enemies in the bog take 15% more damage', '沼の中の敵は受けるダメージ +15%']],
       [43, ['巨鱷', 'Bog Crocodile', '沼の巨大ワニ'], ['每第 2 次，巨鱷從沼裡撲出來咬', 'Every 2nd bog a giant crocodile lunges out', '2回ごとに沼から巨大なワニが飛び出して噛みつく']]] },
-    { skill: 'toad', free: true, art: 33, like: 'mireM', cd: 8, dmg: 22, base: 0.379, step: 1.25, ups: { dmg: 0.2, cdr: 0.05, dur: 0.8 }, name: ['毒蟾蜍', 'Poison Toad', '毒ガマ'], text: ['叫出大蟾蜍 5 秒，一直跳進怪堆裡砸', 'A big toad hops onto crowds for 5 seconds', '大きなガマが5秒間、群れへ跳んで押しつぶす'], steps: [
+    { skill: 'toad', free: true, art: 33, like: 'mireM', cd: 8, dmg: 22, base: 0.409, step: 1.25, ups: { dmg: 0.2, cdr: 0.05, dur: 0.8 }, name: ['毒蟾蜍', 'Poison Toad', '毒ガマ'], text: ['叫出大蟾蜍 5 秒，一直跳進怪堆裡砸', 'A big toad hops onto crowds for 5 seconds', '大きなガマが5秒間、群れへ跳んで押しつぶす'], steps: [
       [34, ['長舌', 'Long Tongue', '長い舌'], ['落地後吐出長舌，把遠處的敵人捲過來', 'After landing, its tongue yanks in a distant enemy', '着地すると長い舌で遠くの敵を巻き取る']],
       [35, ['小蛙', 'Froglets', '子蛙'], ['每次落地蹦出 2 隻小蛙，跳開後爆掉', 'Each landing drops 2 froglets that hop off and burst', '着地のたびに子蛙が2匹跳ね、弾ける']],
       [36, ['蛙王', 'Toad King', '蛙王'], ['每第 2 次，超大的蛙王從天上砸下來', 'Every 2nd cast the huge Toad King lands on a crowd', '2回ごとに巨大な蛙王が空から落ちる']]] },
-    { skill: 'poisonrain', free: true, art: 37, like: 'rotmire', cd: 6.4, dmg: 9, base: 0.444, step: 1.23, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['毒雨', 'Poison Rain', '毒の雨'], text: ['毒雲追著怪堆，下 4 秒毒雨', 'A cloud follows crowds and rains poison for 4 seconds', '毒の雲が群れを追い、4秒間毒の雨を降らせる'], steps: [
+    { skill: 'poisonrain', free: true, art: 37, like: 'rotmire', cd: 6.4, dmg: 9, base: 0.465, step: 1.23, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['毒雨', 'Poison Rain', '毒の雨'], text: ['毒雲追著怪堆，下 4 秒毒雨', 'A cloud follows crowds and rains poison for 4 seconds', '毒の雲が群れを追い、4秒間毒の雨を降らせる'], steps: [
       [38, ['積水', 'Puddles', '毒だまり'], ['下過雨的地方留下毒水窪', 'Leaves poison puddles where it rained', '雨の降った場所に毒の水たまりが残る']],
       [39, ['雙雲', 'Twin Clouds', '双雲'], ['一次飄出兩朵', 'Two clouds at once', '一度に2つの雲が出る']],
       [40, ['泥石流', 'Mudslide', '土石流'], ['每第 3 次，毒泥巨浪橫掃過去', 'Every 3rd cast a wave of poison mud sweeps through', '3回ごとに毒の泥の大波が押し流す']]] },
@@ -19896,43 +19896,43 @@ Object.assign(GROW_STATS, {
 });
 GROW_MOVES.spellblade = {
   mblade: [
-    { skill: 'sbwave', art: 'sbwave', base: 0.803, step: 0.798, name: ['魔刃波', 'Blade Wave', '魔刃波'], text: ['射出劍氣，物理和魔法輪流', 'Fires sword waves, physical and magic in turn', '物理と魔法が交互の剣気を放つ'], steps: [
+    { skill: 'sbwave', art: 'sbwave', base: 0.896, step: 0.798, name: ['魔刃波', 'Blade Wave', '魔刃波'], text: ['射出劍氣，物理和魔法輪流', 'Fires sword waves, physical and magic in turn', '物理と魔法が交互の剣気を放つ'], steps: [
       ['twinblade', ['交錯', 'Crossing Waves', '交錯'], ['每第 2 次，左右再各射一道', 'Every 2nd cast adds one more wave on each side', '2回ごとに左右へもう1本ずつ放つ']],
       ['resonance', ['回刃', 'Returning Blade', '返し刃'], ['劍氣飛到底會再飛回來', 'Each wave flies back from the far end', '剣気は端まで飛ぶと戻ってくる']],
       ['aurora', ['極光斬', 'Aurora Slash', '極光斬'], ['每第 3 次，斬出一道巨大的極光', 'Every 3rd cast unleashes a giant aurora slash', '3回ごとに巨大な極光を斬り放つ']]] },
-    { skill: 'twinpole', free: true, art: 17, like: 'resonance', cd: 6, dmg: 14, base: 0.273, step: 1.43, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['雙極磁場', 'Twin Poles', '双極磁場'], text: ['紅、藍兩把魔劍插在怪堆兩側，中間通電 4 秒', 'A red and a blue sword flank a crowd, linked by lightning for 4 seconds', '赤と青の魔剣が群れを挟み、4秒間電流が走る'], steps: [
+    { skill: 'twinpole', free: true, art: 17, like: 'resonance', cd: 6, dmg: 14, base: 0.336, step: 1.43, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['雙極磁場', 'Twin Poles', '双極磁場'], text: ['紅、藍兩把魔劍插在怪堆兩側，中間通電 4 秒', 'A red and a blue sword flank a crowd, linked by lightning for 4 seconds', '赤と青の魔剣が群れを挟み、4秒間電流が走る'], steps: [
       [18, ['三角陣', 'Triangle', '三角陣'], ['多插一把，連成三角形', 'A third sword turns it into a triangle', 'もう1本加わり、三角形につながる']],
       [19, ['相吸', 'Attraction', '引き合い'], ['結束時魔劍互相吸住，撞在一起爆開', 'At the end the swords slam together and explode', '最後に魔剣が引き合い、ぶつかって爆発する']],
       [20, ['磁核', 'Magnetic Core', '磁核'], ['每第 2 次，中央生出磁核，把敵人吸進去電', 'Every 2nd cast a core forms, pulling in and shocking enemies', '2回ごとに中央に磁核が生まれ、敵を吸い込む']]] },
-    { skill: 'prismblade', free: true, art: 21, like: 'sbwaveM', cd: 5.6, dmg: 18, base: 0.562, step: 1.33, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['彈刃', 'Ricochet Blade', '跳ね刃'], text: ['丟出光刃，在你周圍彈來彈去 4 秒', 'A blade of light bounces around you for 4 seconds', '光の刃が4秒間、周りを跳ね回る'], steps: [
+    { skill: 'prismblade', free: true, art: 21, like: 'sbwaveM', cd: 5.6, dmg: 18, base: 0.525, step: 1.33, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['彈刃', 'Ricochet Blade', '跳ね刃'], text: ['丟出光刃，在你周圍彈來彈去 4 秒', 'A blade of light bounces around you for 4 seconds', '光の刃が4秒間、周りを跳ね回る'], steps: [
       [22, ['分光', 'Split Light', '分光'], ['每彈一次，分出一把小光刃', 'Each bounce splits off a small blade', '跳ねるたびに小さな刃が分かれる']],
       [23, ['雙刃', 'Twin Blades', '双刃'], ['紅、藍兩把一起丟出去', 'Throws a red and a blue blade together', '赤と青の2本を一緒に投げる']],
       [24, ['稜光匯聚', 'Prism Collapse', '稜光収束'], ['每第 2 次，8 把光刃從四面八方斬向怪堆', 'Every 2nd cast 8 blades strike a crowd from all sides', '2回ごとに8本の刃が四方から群れを斬る']]] },
   ],
   enchant: [
-    { skill: 'enchslash', art: 'enchslash', base: 1.08, step: 1.04, name: ['附魔斬', 'Enchanted Slash', '付呪斬り'], text: ['砍向身前，砍中的地方引發元素爆發', 'A slash that sets off an elemental burst', '前を斬り、当たった場所で元素が爆発する'], steps: [
+    { skill: 'enchslash', art: 'enchslash', base: 1.33, step: 1.04, name: ['附魔斬', 'Enchanted Slash', '付呪斬り'], text: ['砍向身前，砍中的地方引發元素爆發', 'A slash that sets off an elemental burst', '前を斬り、当たった場所で元素が爆発する'], steps: [
       [41, ['三相', 'Three Elements', '三相'], ['爆發輪流變成火、冰、雷：燃燒、變慢、多受傷害', 'Bursts turn to fire, ice, then lightning, each with its own effect', '爆発が火・氷・雷と順に変わり、効果も変わる']],
       ['chainburst', ['連爆', 'Chain Burst', '連爆'], ['原地馬上再爆一次', 'It bursts again on the same spot', '同じ場所ですぐにもう一度爆発する']],
       ['elemstorm', ['元素風暴', 'Elemental Storm', '元素の嵐'], ['每第 3 次，捲起火冰雷風暴，追著敵人跑', 'Every 3rd cast a storm of three elements chases enemies', '3回ごとに火氷雷の嵐が巻き起こり、敵を追う']]] },
-    { skill: 'elemorb', free: true, art: 25, like: 'infuse', cd: 3, dmg: 24, base: 0.301, step: 1.26, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['元素彈', 'Elemental Orb', '元素弾'], text: ['輪流丟出火、冰、雷：燒地板、凍住、電旁邊', 'Throws fire, ice, then lightning: burns, freezes or arcs', '火・氷・雷を順に投げ、燃やし、凍らせ、感電させる'], steps: [
+    { skill: 'elemorb', free: true, art: 25, like: 'infuse', cd: 3, dmg: 24, base: 0.374, step: 1.26, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['元素彈', 'Elemental Orb', '元素弾'], text: ['輪流丟出火、冰、雷：燒地板、凍住、電旁邊', 'Throws fire, ice, then lightning: burns, freezes or arcs', '火・氷・雷を順に投げ、燃やし、凍らせ、感電させる'], steps: [
       [26, ['同發', 'Double Throw', '同時投げ'], ['一次丟出兩種元素', 'Throws two elements at once', '一度に2種類を投げる']],
       [27, ['元素反應', 'Reaction', '元素反応'], ['中過別種元素的敵人，再中會額外爆炸', 'Enemies already hit by another element explode', '別の元素を受けた敵に当たると、さらに爆発する']],
       [28, ['三元彗星', 'Trinity Comet', '三元彗星'], ['每第 3 次，火冰雷合成彗星砸下來', 'Every 3rd cast all three fuse into a falling comet', '3回ごとに三つの元素が彗星となって落ちる']]] },
-    { skill: 'elemsword', free: true, art: 29, like: 'enchM', cd: 9, dmg: 16, base: 0.593, step: 1.38, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['元素劍', 'Elemental Swords', '元素の剣'], text: ['火、冰、雷三把劍浮在身後，輪流刺敵人 5 秒', 'Three elemental swords float behind you and stab for 5 seconds', '火・氷・雷の剣が背後に浮かび、5秒間敵を突く'], steps: [
+    { skill: 'elemsword', free: true, art: 29, like: 'enchM', cd: 9, dmg: 16, base: 0.858, step: 1.38, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['元素劍', 'Elemental Swords', '元素の剣'], text: ['火、冰、雷三把劍浮在身後，輪流刺敵人 5 秒', 'Three elemental swords float behind you and stab for 5 seconds', '火・氷・雷の剣が背後に浮かび、5秒間敵を突く'], steps: [
       [30, ['元素爆', 'Element Break', '元素爆発'], ['刺中時爆出該元素：火燒一片、冰凍住、雷電旁邊', 'Each stab breaks into fire, frost or arcs', '突くと火の爆発、凍結、感電が起こる']],
       [31, ['六劍', 'Six Swords', '六剣'], ['變成 6 把，一次刺出兩把', 'Six swords that strike two at a time', '6本になり、一度に2本で突く']],
       [32, ['元素龍', 'Elemental Dragon', '元素竜'], ['每第 2 次，三劍合成元素龍衝過戰場', 'Every 2nd cast the swords become a dragon that charges', '2回ごとに剣が竜となり、戦場を駆け抜ける']]] },
   ],
   gsword: [
-    { skill: 'risesword', free: true, art: 'risesword', base: 0.492, step: 1.02, name: ['地劍', 'Rising Sword', '地剣'], text: ['魔劍從 3 個敵人腳下刺出來', 'Magic swords thrust up under 3 enemies', '3体の敵の足元から魔剣が突き出る'], steps: [
+    { skill: 'risesword', free: true, art: 'risesword', base: 0.573, step: 1.02, name: ['地劍', 'Rising Sword', '地剣'], text: ['魔劍從 3 個敵人腳下刺出來', 'Magic swords thrust up under 3 enemies', '3体の敵の足元から魔剣が突き出る'], steps: [
       ['scar', ['劍痕', 'Sword Scar', '剣痕'], ['刺過的地面裂開 2 秒，踩到會受傷', 'The ground stays cracked for 2 seconds, hurting enemies', '突いた地面が2秒間裂け、踏むと傷つく']],
       ['riseM', ['劍林', 'Sword Grove', '剣林'], ['怪最多的地方再刺出 3 把', '3 more swords rise in the thickest crowd', '敵の多い場所にさらに3本突き出る']],
       [42, ['擎天巨劍', 'Titan Sword', '巨剣'], ['每第 3 次，巨大的魔劍破土而出', 'Every 3rd cast a titanic sword bursts from the ground', '3回ごとに巨大な魔剣が地面を破る']]] },
-    { skill: 'swordring', free: true, art: 33, like: 'riseM', cd: 4.6, dmg: 26, base: 1.17, step: 1.09, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['劍環', 'Sword Ring', '剣の輪'], text: ['一圈魔劍從你周圍的地面刺出來', 'A ring of swords thrusts up around you', '周りの地面から魔剣が輪になって突き出る'], steps: [
+    { skill: 'swordring', free: true, art: 33, like: 'riseM', cd: 4.6, dmg: 26, base: 1.22, step: 1.09, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['劍環', 'Sword Ring', '剣の輪'], text: ['一圈魔劍從你周圍的地面刺出來', 'A ring of swords thrusts up around you', '周りの地面から魔剣が輪になって突き出る'], steps: [
       [34, ['外環', 'Outer Ring', '外輪'], ['外面再刺出更大的一圈', 'A second, wider ring follows', '外側にさらに大きな輪が続く']],
       [35, ['劍欄', 'Sword Fence', '剣の柵'], ['劍留在原地 2 秒，擋住並割傷敵人', 'The swords stay 2 seconds, blocking and cutting enemies', '剣が2秒残り、敵を阻んで切り裂く']],
       [36, ['萬劍朝宗', 'Sword Exodus', '万剣乱舞'], ['每第 3 次，所有的劍拔地而起，射向四周', 'Every 3rd cast all the swords fly out in every direction', '3回ごとにすべての剣が抜け、四方へ飛ぶ']]] },
-    { skill: 'runecircle', free: true, art: 37, like: 'swordtomb', cd: 3.6, dmg: 32, base: 0.543, step: 1.14, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['魔紋陣', 'Rune Circle', '魔紋陣'], text: ['在怪堆腳下畫出魔紋，隨後光柱沖天', 'Draws a rune under a crowd, then a pillar of light erupts', '群れの足元に魔紋を描き、光の柱が噴き上がる'], steps: [
+    { skill: 'runecircle', free: true, art: 37, like: 'swordtomb', cd: 3.6, dmg: 32, base: 0.733, step: 1.14, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['魔紋陣', 'Rune Circle', '魔紋陣'], text: ['在怪堆腳下畫出魔紋，隨後光柱沖天', 'Draws a rune under a crowd, then a pillar of light erupts', '群れの足元に魔紋を描き、光の柱が噴き上がる'], steps: [
       [38, ['引陣', 'Drawing Circle', '引き寄せの陣'], ['發動前把敵人吸進陣裡', 'Pulls enemies in before it erupts', '発動前に敵を陣へ引き込む']],
       [39, ['連陣', 'Linked Circles', '連陣'], ['旁邊再畫出 2 個小魔紋', '2 smaller circles appear beside it', '隣に小さな魔紋が2つ現れる']],
       [40, ['天地大陣', 'Grand Circle', '天地大陣'], ['每第 3 次，畫出超大魔紋，光柱吞沒一切', 'Every 3rd cast a grand circle engulfs everything in light', '3回ごとに巨大な魔紋が光ですべてを飲み込む']]] },
@@ -20128,43 +20128,43 @@ Object.assign(GROW_STATS, {
 });
 GROW_MOVES.engineer = {
   turret: [
-    { skill: 'mgturret', art: 'mgturret', base: 0.806, step: 0.829, name: ['機槍塔', 'Gun Turret', '機関銃タワー'], text: ['在原地架一座機槍塔，射擊附近的敵人 10 秒', 'A turret that shoots nearby enemies for 10 seconds', '近くの敵を10秒間撃つ機関銃を設置する'], steps: [
+    { skill: 'mgturret', art: 'mgturret', base: 0.659, step: 0.829, name: ['機槍塔', 'Gun Turret', '機関銃タワー'], text: ['在原地架一座機槍塔，射擊附近的敵人 10 秒', 'A turret that shoots nearby enemies for 10 seconds', '近くの敵を10秒間撃つ機関銃を設置する'], steps: [
       ['turretM', ['雙管', 'Twin Barrels', '双管'], ['同時射擊兩個敵人', 'Shoots two enemies at once', '同時に2体の敵を撃つ']],
       ['heavygun', ['重砲', 'Heavy Shells', '重砲'], ['每第 4 發改成砲彈，落地爆炸', 'Every 4th shot is a shell that explodes', '4発ごとに爆発する砲弾を撃つ']],
       ['railgun', ['軌道砲', 'Rail Cannon', 'レール砲'], ['每第 2 次再架一座軌道砲，光束貫穿整排敵人', 'Every 2nd cast adds a rail cannon with piercing beams', '2回ごとに敵を貫くレール砲も設置する']]] },
-    { skill: 'flametower', free: true, art: 17, like: 'mgturret', cd: 8, dmg: 10, base: 0.403, step: 1.14, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['火焰塔', 'Flame Tower', '火炎タワー'], text: ['在怪堆架起火焰塔，噴火轉圈 5 秒', 'A tower in the crowd sprays a turning flame for 5 seconds', '群れの中に設置し、5秒間炎を回しながら噴く'], steps: [
+    { skill: 'flametower', free: true, art: 17, like: 'mgturret', cd: 8, dmg: 10, base: 0.366, step: 1.14, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['火焰塔', 'Flame Tower', '火炎タワー'], text: ['在怪堆架起火焰塔，噴火轉圈 5 秒', 'A tower in the crowd sprays a turning flame for 5 seconds', '群れの中に設置し、5秒間炎を回しながら噴く'], steps: [
       [18, ['雙噴口', 'Twin Nozzles', '双噴口'], ['前後同時噴火', 'Sprays fire from both sides', '前後から同時に炎を噴く']],
       [19, ['熔地', 'Molten Ground', '溶ける床'], ['火掃過的地面會繼續燒', 'The ground keeps burning where the flame passes', '炎が通った地面が燃え続ける']],
       [20, ['熔爐爆發', 'Furnace Eruption', '溶鉱炉の噴火'], ['結束時火焰塔噴發，炸開一大圈', 'The tower erupts at the end', '最後にタワーが噴火し、周りを吹き飛ばす']]] },
-    { skill: 'teslacoil', free: true, art: 21, like: 'turretM', cd: 7, dmg: 16, base: 0.403, step: 1.07, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['電磁塔', 'Tesla Coil', '電磁タワー'], text: ['在怪堆架起電磁塔，5 秒內不停電擊 4 個敵人', 'A coil in the crowd zaps 4 enemies at a time for 5 seconds', '群れの中に設置し、5秒間4体ずつ感電させる'], steps: [
+    { skill: 'teslacoil', free: true, art: 21, like: 'turretM', cd: 7, dmg: 16, base: 0.296, step: 1.07, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['電磁塔', 'Tesla Coil', '電磁タワー'], text: ['在怪堆架起電磁塔，5 秒內不停電擊 4 個敵人', 'A coil in the crowd zaps 4 enemies at a time for 5 seconds', '群れの中に設置し、5秒間4体ずつ感電させる'], steps: [
       [22, ['導電', 'Conduction', '導電'], ['電會再跳到旁邊的敵人', 'The current jumps on to another enemy', '電気が隣の敵へさらに跳ねる']],
       [23, ['磁力線圈', 'Magnet Coil', '磁力コイル'], ['把附近的敵人吸過來', 'Pulls nearby enemies towards it', '近くの敵を引き寄せる']],
       [24, ['超載', 'Overload', '過負荷'], ['結束時電爆一大圈，敵人被電暈', 'It blows up at the end and stuns enemies', '最後に大放電し、敵を気絶させる']]] },
   ],
   bomb: [
-    { skill: 'grenade', art: 'grenade', base: 1.02, step: 0.93, name: ['榴彈', 'Grenade', 'グレネード'], text: ['拋向一群敵人，落地爆炸', 'Lobbed at a crowd and explodes on landing', '敵の群れに投げ、着地で爆発する'], steps: [
+    { skill: 'grenade', art: 'grenade', base: 1.04, step: 0.93, name: ['榴彈', 'Grenade', 'グレネード'], text: ['拋向一群敵人，落地爆炸', 'Lobbed at a crowd and explodes on landing', '敵の群れに投げ、着地で爆発する'], steps: [
       ['cluster', ['集束彈', 'Cluster Bomb', '集束弾'], ['爆炸後散出 4 顆小炸彈', 'Scatters 4 bomblets when it explodes', '爆発すると4つの子爆弾が飛び散る']],
       ['bombM', ['燃燒彈', 'Fire Bomb', '焼夷弾'], ['爆炸的地面會燒 3 秒', 'The ground burns for 3 seconds', '爆発した地面が3秒間燃える']],
       [25, ['超級炸彈', 'Super Bomb', 'スーパー爆弾'], ['每第 4 次，丟出超大炸彈，炸暈整群敵人', 'Every 4th throw is a super bomb that stuns the crowd', '4回ごとに超大型爆弾を投げ、群れを気絶させる']]] },
-    { skill: 'windupbomb', free: true, art: 26, like: 'mine', cd: 4.6, dmg: 26, base: 0.563, step: 0.893, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['發條炸彈', 'Wind-up Bomb', 'ゼンマイ爆弾'], text: ['放出 3 個發條炸彈，自己走向敵人爆炸', '3 bombs march to enemies and explode', '3体の爆弾が敵へ歩いて爆発する'], steps: [
+    { skill: 'windupbomb', free: true, art: 26, like: 'mine', cd: 4.6, dmg: 26, base: 0.562, step: 0.893, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['發條炸彈', 'Wind-up Bomb', 'ゼンマイ爆弾'], text: ['放出 3 個發條炸彈，自己走向敵人爆炸', '3 bombs march to enemies and explode', '3体の爆弾が敵へ歩いて爆発する'], steps: [
       [27, ['連環爆', 'Double Blast', '連続爆発'], ['每個炸彈會爆兩次', 'Each bomb explodes twice', '爆弾が1体につき2回爆発する']],
       [28, ['小發條', 'Mini Bombs', '小ゼンマイ'], ['爆開後跳出 2 個小發條，繼續找敵人', '2 mini bombs hop out and hunt on', '爆発から小さな爆弾が2体飛び出し、敵を追う']],
       [29, ['發條王', 'Wind-up King', 'ゼンマイ王'], ['每第 3 次，巨大的發條王走進怪堆爆炸', 'Every 3rd cast a giant bomb marches into the crowd', '3回ごとに巨大なゼンマイ王が群れで爆発する']]] },
-    { skill: 'drillbomb', free: true, art: 30, like: 'cluster', cd: 4.4, dmg: 24, base: 0.614, step: 0.958, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['鑽地彈', 'Drill Bomb', 'ドリル爆弾'], text: ['鑽頭貼地衝過敵人，最後爆炸', 'A drill tears through enemies, then explodes', 'ドリルが敵を突き抜け、最後に爆発する'], steps: [
+    { skill: 'drillbomb', free: true, art: 30, like: 'cluster', cd: 4.4, dmg: 24, base: 0.756, step: 0.958, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['鑽地彈', 'Drill Bomb', 'ドリル爆弾'], text: ['鑽頭貼地衝過敵人，最後爆炸', 'A drill tears through enemies, then explodes', 'ドリルが敵を突き抜け、最後に爆発する'], steps: [
       [31, ['碎石', 'Rock Burst', '岩砕き'], ['一路掀起碎石，打到兩旁的敵人', 'Throws up rocks that hit both sides', '通り道に岩が噴き上がり、両側の敵に当たる']],
       [32, ['三連鑽', 'Triple Drill', '三連ドリル'], ['一次射出 3 個鑽頭', 'Fires 3 drills at once', '一度に3つのドリルを放つ']],
       [33, ['巨鑽破土', 'Titan Drill', '巨大ドリル'], ['每第 3 次，巨大鑽頭從怪堆腳下衝出來', 'Every 3rd cast a titan drill bursts up under a crowd', '3回ごとに巨大ドリルが群れの足元から突き出る']]] },
   ],
   wing: [
-    { skill: 'drone', art: 'drone', base: 1.08, step: 1.02, name: ['浮游砲', 'Gun Drone', '浮遊砲'], text: ['一架浮游砲跟著你，自動射擊敵人', 'A drone follows you and shoots enemies', '浮遊砲がついてきて、自動で敵を撃つ'], steps: [
+    { skill: 'drone', art: 'drone', base: 1.2, step: 1.02, name: ['浮游砲', 'Gun Drone', '浮遊砲'], text: ['一架浮游砲跟著你，自動射擊敵人', 'A drone follows you and shoots enemies', '浮遊砲がついてきて、自動で敵を撃つ'], steps: [
       ['formation', ['編隊', 'Formation', '編隊'], ['浮游砲變成 2 架', 'You get 2 drones', '浮遊砲が2機になる']],
       ['droneM', ['光束砲', 'Beam Cannon', 'ビーム砲'], ['每第 5 發改成貫穿光束', 'Every 5th shot is a piercing beam', '5発ごとに貫通ビームを撃つ']],
       ['hive', ['蜂群', 'Bee Swarm', '蜂の群れ'], ['每 6 秒放出 6 架小蜂機，撞向敵人爆炸', 'Every 6 seconds 6 bee drones dive and explode', '6秒ごとに6機の蜂型機が突っ込み爆発する']]] },
-    { skill: 'sawdrone', free: true, art: 34, like: 'droneM', cd: 7, dmg: 16, base: 0.542, step: 1.1, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['鋸輪機', 'Saw Drone', '丸鋸ドローン'], text: ['放出鋸輪，追著敵人切 4 秒', 'A saw chases and cuts enemies for 4 seconds', '丸鋸が4秒間敵を追って切り続ける'], steps: [
+    { skill: 'sawdrone', free: true, art: 34, like: 'droneM', cd: 7, dmg: 16, base: 0.48, step: 1.1, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['鋸輪機', 'Saw Drone', '丸鋸ドローン'], text: ['放出鋸輪，追著敵人切 4 秒', 'A saw chases and cuts enemies for 4 seconds', '丸鋸が4秒間敵を追って切り続ける'], steps: [
       [35, ['火花', 'Hot Sparks', '火花'], ['切到敵人時噴出火花，燙傷旁邊的敵人', 'Each cut sprays sparks on enemies nearby', '切るたびに火花が散り、周りの敵を焼く']],
       [36, ['雙鋸', 'Twin Saws', '双鋸'], ['一次放出 2 個鋸輪', 'Releases 2 saws at once', '一度に2つの丸鋸を放つ']],
       [37, ['巨鋸', 'Giant Saw', '巨大丸鋸'], ['每第 2 次，巨大的鋸輪輾過戰場', 'Every 2nd cast a giant saw rolls across the field', '2回ごとに巨大な丸鋸が戦場を転がる']]] },
-    { skill: 'bomberplane', free: true, art: 'carpet', like: 'hive', cd: 6, dmg: 22, base: 0.542, step: 1.15, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['轟炸機', 'Bomber', '爆撃機'], text: ['轟炸機飛過怪堆，沿路丟下 7 顆炸彈', 'A plane flies over the crowd and drops 7 bombs', '爆撃機が群れの上を飛び、7発の爆弾を落とす'], steps: [
+    { skill: 'bomberplane', free: true, art: 'carpet', like: 'hive', cd: 6, dmg: 22, base: 0.514, step: 1.15, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['轟炸機', 'Bomber', '爆撃機'], text: ['轟炸機飛過怪堆，沿路丟下 7 顆炸彈', 'A plane flies over the crowd and drops 7 bombs', '爆撃機が群れの上を飛び、7発の爆弾を落とす'], steps: [
       [38, ['雙機交叉', 'Cross Raid', '交差爆撃'], ['另一架從對面飛來一起轟炸', 'A second plane bombs from the other side', '反対側からもう1機が爆撃する']],
       [39, ['機槍掃射', 'Strafing Run', '機銃掃射'], ['飛機一邊飛，一邊用機槍掃射', 'Planes also fire machine guns as they fly', '飛びながら機銃でも撃つ']],
       [40, ['空中堡壘', 'Sky Fortress', '空中要塞'], ['每第 3 次，飛船停在怪堆上空，連續轟炸 4 秒', 'Every 3rd cast an airship bombs the crowd for 4 seconds', '3回ごとに飛行船が現れ、4秒間爆撃を続ける']]] },
@@ -20405,7 +20405,7 @@ const GROW_FREE = ['aegis', 'breath', 'daunt'];
 // 每一招進化附帶的傷害再乘這個，模擬後調整。
 const GROW_K = {};
 // 基本招本身的傷害倍率：九招拿來比，不要有一招特別強或特別弱。
-const GROW_BASE = { skybolt: 0.744, aura: 2.08, frostfield: 1.53, skyfire: 1.37, flamering: 1.2, chain: 1.04, ballbolt: 1.09, fireball: 1.09, icelance: 1.09 };
+const GROW_BASE = { skybolt: 0.928, aura: 1.93, frostfield: 1.37, skyfire: 1.26, flamering: 1.2, chain: 1.27, ballbolt: 1.04, fireball: 1.15, icelance: 1.05 };
 // 每進化一段再乘一次：進化和屬性一起點滿時，三派差不多強，也和其他職業差不多。
 const GROW_STEP = { fireball: 0.86, skyfire: 0.93, flamering: 0.91, aura: 1.08, icelance: 1.07, frostfield: 1.06, chain: 0.78, skybolt: 0.74, ballbolt: 0.85 };
 RUN_FIELDS.push('grow', 'startList');
@@ -20444,8 +20444,8 @@ function dressGrowth() {
   for (const id of clsOrder().skills) {
     const o = growRows[id], got = o.steps.slice(0, growStep(id)), last = got.at(-1);
     Object.assign(SKILLS[id], { role: '主攻', school: GROW_PLAIN[clsOrder().skills.find(k => growRows[k].b === o.b)].school, name: (last ? last[1] : o.name)[0], icon: (GROW_PLAIN[last?.[0]] || SKILLS[last?.[0]] || GROW_PLAIN[id]).icon, desc: [last ? null : o.text[0], ...got.map(s => s[2][0])].filter(Boolean).join('<br>') });
-    if (o.free !== undefined) SKILLS[id].noCap = o.free || !got.length;   // free：範圍內全部打得到（0＝只有還沒進化時），不出「攻擊目標」卡
-    if (o.ups) SKILLS[id].ups = { ...o.ups, ...(hitSingle(id) || SKILLS[id].noCap ? {} : { targets: 1 }) };
+    if (o.free !== undefined) SKILLS[id].noCap = o.free || !got.length;   // free：每一發都打得到，不算隻數（0＝只有還沒進化時）
+    if (o.ups) SKILLS[id].ups = { ...o.ups };
   }
 }
 // 圖示表裡的位置：新招和進化後的招借用原本那幾招的圖。
@@ -20692,8 +20692,8 @@ function tickBalls(dt) {
     if (!e || farOf(e, b.x, b.y) > 26) { const v = e ? 150 : 95; b.x += Math.cos(b.ang) * v * dt; b.y += Math.sin(b.ang) * v * dt; }
     if (b.tick <= 0) {
       b.tick += 0.35;
-      const near = G.enemies.filter(o => !o.dead && !o.under && farOf(o, b.x, b.y) <= b.r + o.r).sort((p, q) => farOf(p, b.x, b.y) - farOf(q, b.x, b.y)).slice(0, 2 + (G.skills.ballbolt?.b.targets || 0));
-      freely(() => { for (const o of near) { mgZap(b.x, b.y - 26, o.x, o.y - o.h * 0.5); art('zaphit', o.x, o.y - o.h * 0.5, 56, 0.25, { gap: 0.1 }); hitEnemy(o, BASE_DMG.ballbolt * b.k, 'ballbolt'); } });
+      const near = G.enemies.filter(o => !o.dead && !o.under && farOf(o, b.x, b.y) <= b.r + o.r);
+      freely(() => { for (const [i, o] of near.entries()) { if (i < 6) mgZap(b.x, b.y - 26, o.x, o.y - o.h * 0.5); if (i < 6) art('zaphit', o.x, o.y - o.h * 0.5, 56, 0.25, { gap: 0.1 }); hitEnemy(o, BASE_DMG.ballbolt * b.k, 'ballbolt'); } });
     }
     if (b.t >= b.dur && grown('ballbolt', 3)) { growBoom(b.x, b.y, 135 * G.st.area * (1 + boltUp('coreR')), BASE_DMG.ballbolt * 1.8 * (b.k < 1 ? 0.7 : 1), 'ballbolt', 'ice', { stun: 0.5, art: 'zapburst', look: { dur: 0.5 } }); shake(4); SFX.play('thunder'); }
   }
@@ -21212,7 +21212,7 @@ if(typeof module!=='undefined' && module.exports){
     return {cells:Object.fromEntries(mapCells),size:MAP_CELL,props:MAP_PROPS,decals:MAP_DECALS};
   },catalog:{talents:{trees:talentCatalog(),text:NODE_TEXT,paths:PATH_NAMES,art:ART,floor:FLOOR,solo:SOLO_AT,mix:MIX_AT},growth:growthCatalog(),classSets:CLASS_SETS,statFormat:STATS,rankPower:RANK_POWER,rollRange:[ROLL_MIN,ROLL_MAX,FINE_ROLL],sets:SAINT_SET,pieces:SAINT_BASES.map(b=>[b.id,b.name,b.cls]),classGear:CLASS_GEAR,twoHand:TWO_HAND,offhandAtk:OFFHAND_ATK,tips:weaponTips,grips:weaponGrips,weaponTypes:WEAPON_TYPE,skillArt:Object.fromEntries(Object.entries(CLS_ORDER).map(([key,order])=>[key,order.saint.map(id=>({id,name:SKILLS[id].name,slot:artSlot(order,id,true),icon:SKILLS[id].icon,role:SKILLS[id].role}))])),stages:STAGES,encounters:STAGES.map(encounterPages),lootPages:STAGES.map(lootPages),
     petSources:Object.fromEntries(Object.entries(PETS).map(([key,p])=>[key,[p.fromName,!!ENEMIES[p.from]?.rank,PET_EVO_BASE.map((_,e)=>PET_AFF.map((_,i)=>statText(p.stat,p.per*petMult(e,i+1)))),PET_EVO_NAMES[key]]])),
-    cardSources:Object.fromEntries(Object.entries(CARDS).map(([key,c])=>[key,[ENEMIES[key]?.name,c.boss?'10%':c.mini?'5%':'0.02% · 精英 2%',STAGES.find(s=>s.mobs.some(m=>m[1]===key)||s.minis.some(m=>m[2]===key)||s.boss[1]===key)?.name,fxLines(c.fx).join(' · ')]])),difficulty:DIFF,rewards:DIFF_TIERS,permanent:Object.fromEntries(Object.entries(PERM).map(([k,v])=>[k,{name:v.name,per:v.per,totals:Array.from({length:11},(_,i)=>v.total(i))}])),rates:PERM_RATE,cost:PERM_COST,dropFrom:PERM_DROP_FROM,starLevel:STAR_LEVEL,stars:Object.fromEntries(STAR_IDS.map(id=>{
+    cardSources:Object.fromEntries(Object.entries(CARDS).map(([key,c])=>[key,[ENEMIES[key]?.name,c.boss?'boss':c.mini?'mini':'',STAGES.find(s=>s.mobs.some(m=>m[1]===key)||s.minis.some(m=>m[2]===key)||s.boss[1]===key)?.name,fxLines(c.fx).join(' · ')]])),difficulty:DIFF,rewards:DIFF_TIERS,permanent:Object.fromEntries(Object.entries(PERM).map(([k,v])=>[k,{name:v.name,per:v.per,totals:Array.from({length:11},(_,i)=>v.total(i))}])),rates:PERM_RATE,cost:PERM_COST,dropFrom:PERM_DROP_FROM,starLevel:STAR_LEVEL,stars:Object.fromEntries(STAR_IDS.map(id=>{
     const d=STARS[id];return [id,{name:d.name,desc:d.soon||d.text(starValue(id,0)),trial:d.trial?.text||'',tiers:d.soon?[]:[0,1,2,3,4].map(i=>d.short(starValue(id,i)))}]
   })),bases:Object.fromEntries(Object.entries(BASE_BY_ID).map(([id,b])=>[id,{stat:b.stat,trait:b.trait||"",extra:b.extra||"",attack:b.apower||1,power:b.power||1,cls:b.cls||"",set:b.set||"",saint:!!b.job3}])),jobs:CLASS_DEF,trees:ADV_BRANCHES,affixes:Object.fromEntries(Object.entries(AFFIX).map(([k,v])=>[k,{...v,desc:v.text(v.v[0]),template:v.text(0.1234567).replace("12.3%","@%").replace("0.1234567","@")}])),cards:CARD_SP,fusions:FUSE}};
   if(require.main===module) require('node:readline').createInterface({input:process.stdin}).on('line',s=>{

@@ -26,43 +26,43 @@ Object.assign(GROW_STATS, {
 });
 GROW_MOVES.warlock = {
   hex: [
-    { skill: 'curse', art: 'curse', base: 0.738, step: 0.809, name: ['詛咒', 'Curse', '呪い'], text: ['詛咒附近的敵人，5 秒內持續受傷', 'Curses nearby enemies, hurting them for 5 seconds', '近くの敵を呪い、5秒間傷つけ続ける'], steps: [
+    { skill: 'curse', art: 'curse', base: 0.764, step: 0.809, name: ['詛咒', 'Curse', '呪い'], text: ['詛咒附近的敵人，5 秒內持續受傷', 'Curses nearby enemies, hurting them for 5 seconds', '近くの敵を呪い、5秒間傷つけ続ける'], steps: [
       ['contagion', ['蔓延', 'Contagion', '蔓延'], ['中咒的敵人倒下時，再多傳給 2 個敵人', 'When a cursed enemy falls, the curse jumps to 2 more', '呪われた敵が倒れると、さらに2体へ広がる']],
       ['hexM', ['咒爆', 'Hex Burst', '呪爆'], ['中咒的敵人倒下時會爆開', 'Cursed enemies explode when they fall', '呪われた敵は倒れる時に爆発する']],
       [41, ['邪眼', 'Evil Eye', '邪眼'], ['每第 4 次，怪堆上空睜開邪眼，看到的全部中咒', 'Every 4th cast an evil eye opens and curses all it sees', '4回ごとに群れの上で邪眼が開き、見た敵をすべて呪う']]] },
-    { skill: 'voodoo', free: true, art: 17, like: 'hexM', cd: 5.6, dmg: 14, base: 0.345, step: 1.38, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['巫毒娃娃', 'Voodoo Doll', '呪いの人形'], text: ['放下娃娃 4 秒，針一扎，周圍的敵人都會痛', 'A doll for 4 seconds: each pin hurts every enemy around it', '4秒間人形を置く。針が刺さるたび周りの敵が傷つく'], steps: [
+    { skill: 'voodoo', free: true, art: 17, like: 'hexM', cd: 5.6, dmg: 14, base: 0.425, step: 1.38, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['巫毒娃娃', 'Voodoo Doll', '呪いの人形'], text: ['放下娃娃 4 秒，針一扎，周圍的敵人都會痛', 'A doll for 4 seconds: each pin hurts every enemy around it', '4秒間人形を置く。針が刺さるたび周りの敵が傷つく'], steps: [
       [18, ['釘魂', 'Soul Pin', '魂縫い'], ['扎針時把敵人釘在原地一下', 'Each pin also nails enemies in place for a moment', '針が刺さるたび、敵を一瞬縫い止める']],
       [19, ['飛針', 'Needle Burst', '飛び針'], ['娃娃最後炸開，向四周射出 10 根針', 'The doll bursts at the end and shoots 10 needles', '最後に人形が弾け、周りに針を10本飛ばす']],
       [20, ['巨偶', 'Giant Idol', '巨大人形'], ['每第 2 次，巨大的娃娃從天上壓下來', 'Every 2nd cast a giant doll crashes down', '2回ごとに巨大な人形が空から落ちる']]] },
-    { skill: 'papercharm', free: true, art: 21, like: 'curse', cd: 2.8, dmg: 20, base: 0.37, step: 1.38, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['飛符', 'Flying Charms', '飛び札'], text: ['丟出 3 張咒符貼在敵人身上，隨後爆開', 'Three charms stick to enemies, then explode', '3枚の札が敵に貼り付き、少しして爆発する'], steps: [
+    { skill: 'papercharm', free: true, art: 21, like: 'curse', cd: 2.8, dmg: 20, base: 0.362, step: 1.38, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['飛符', 'Flying Charms', '飛び札'], text: ['丟出 3 張咒符貼在敵人身上，隨後爆開', 'Three charms stick to enemies, then explode', '3枚の札が敵に貼り付き、少しして爆発する'], steps: [
       [22, ['連符', 'Linked Charms', '連符'], ['爆開後，再飛出 2 張貼到旁邊的敵人', 'Each blast sends 2 more charms to others nearby', '爆発すると、さらに2枚が近くの敵へ飛ぶ']],
       [23, ['定身符', 'Binding Charm', '金縛り札'], ['被貼到的敵人動不了', 'Enemies with a charm cannot move', '札を貼られた敵は動けない']],
       [24, ['百符陣', 'Charm Storm', '百符陣'], ['每第 3 次，滿天咒符繞著你飛 3 秒', 'Every 3rd cast a storm of charms circles you for 3 seconds', '3回ごとに無数の札が3秒間周りを舞う']]] },
   ],
   wraith: [
-    { skill: 'wraithbolt', art: 'wraithbolt', base: 1.68, step: 0.795, name: ['怨靈彈', 'Wraith Bolt', '怨霊弾'], text: ['放出怨靈，自己追著敵人撞上去炸開', 'A wraith that hunts an enemy and bursts on it', '怨霊が敵を追いかけ、ぶつかって弾ける'], steps: [
+    { skill: 'wraithbolt', art: 'wraithbolt', base: 1.61, step: 0.795, name: ['怨靈彈', 'Wraith Bolt', '怨霊弾'], text: ['放出怨靈，自己追著敵人撞上去炸開', 'A wraith that hunts an enemy and bursts on it', '怨霊が敵を追いかけ、ぶつかって弾ける'], steps: [
       ['grudge', ['分魂', 'Split Souls', '分霊'], ['炸開後分出 2 個小怨靈，去追別的敵人', 'Each burst splits into 2 small wraiths that hunt others', '弾けると小さな怨霊が2体生まれ、別の敵を追う']],
       ['wraithM', ['穿魂', 'Soul Pierce', '貫霊'], ['撞到敵人不會消失，再多追 2 個', 'It does not vanish, and hunts 2 more enemies', '当たっても消えず、さらに2体を追う']],
       [42, ['厲鬼', 'Vengeful Fiend', '悪霊'], ['每第 4 次，放出巨大的厲鬼到處撕咬', 'Every 4th cast unleashes a giant fiend that mauls enemies', '4回ごとに巨大な悪霊が敵を食い荒らす']]] },
-    { skill: 'ghostlamp', free: true, art: 25, like: 'hundredghost', cd: 8, dmg: 12, base: 0.455, step: 1.33, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['鬼燈籠', 'Ghost Lantern', '鬼提灯'], text: ['燈籠飄向敵人，5 秒內用鬼火燒傷身邊的一切', 'A lantern drifts to enemies and burns all near it for 5 seconds', '提灯が敵へ漂い、5秒間鬼火で周りを焼く'], steps: [
+    { skill: 'ghostlamp', free: true, art: 25, like: 'hundredghost', cd: 8, dmg: 12, base: 0.491, step: 1.33, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['鬼燈籠', 'Ghost Lantern', '鬼提灯'], text: ['燈籠飄向敵人，5 秒內用鬼火燒傷身邊的一切', 'A lantern drifts to enemies and burns all near it for 5 seconds', '提灯が敵へ漂い、5秒間鬼火で周りを焼く'], steps: [
       [26, ['鬼火', 'Ghost Fire', '鬼火'], ['不停向四周甩出鬼火', 'Keeps flinging ghost fires all around', '周りへ鬼火を次々と飛ばす']],
       [27, ['勾魂', 'Soul Lure', '魂寄せ'], ['敵人會被燈光勾過去，走得很慢', 'Its light draws enemies in and slows them', '灯りが敵を引き寄せ、足を遅くする']],
       [28, ['燈籠妖', 'Lantern Demon', '提灯お化け'], ['每第 2 次，燈籠妖現身，噴出一大片藍火', 'Every 2nd cast a lantern demon breathes a sea of blue fire', '2回ごとに提灯お化けが現れ、青い炎を吐く']]] },
-    { skill: 'ghostmirror', free: true, art: 29, like: 'grudge', cd: 7, dmg: 16, base: 0.638, step: 1.28, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['鬼鏡', 'Ghost Mirror', '鬼鏡'], text: ['立起鬼鏡 4 秒，不停射出貫穿一整條線的幽光', 'A mirror for 4 seconds that fires piercing beams', '4秒間鏡が立ち、一直線を貫く幽光を放つ'], steps: [
+    { skill: 'ghostmirror', free: true, art: 29, like: 'grudge', cd: 7, dmg: 16, base: 0.793, step: 1.28, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['鬼鏡', 'Ghost Mirror', '鬼鏡'], text: ['立起鬼鏡 4 秒，不停射出貫穿一整條線的幽光', 'A mirror for 4 seconds that fires piercing beams', '4秒間鏡が立ち、一直線を貫く幽光を放つ'], steps: [
       [30, ['雙鏡', 'Twin Mirrors', '双鏡'], ['另一邊再立起一面', 'A second mirror stands on the other side', '反対側にもう1枚立つ']],
       [31, ['碎鏡', 'Shattered Mirror', '砕け鏡'], ['消失時碎裂，碎片向四周飛射', 'It shatters at the end, sending shards everywhere', '消える時に砕け、破片が周りへ飛ぶ']],
       [32, ['鏡中鬼手', 'Hand Beyond', '鏡の鬼の手'], ['每第 2 次，巨大的鬼手抓住怪堆，一把捏碎', 'Every 2nd cast a giant ghost hand crushes a crowd', '2回ごとに巨大な鬼の手が群れを握りつぶす']]] },
   ],
   bog: [
-    { skill: 'mire', free: true, art: 'mire', base: 0.824, step: 1.19, name: ['毒沼', 'Poison Bog', '毒沼'], text: ['在怪堆腳下放出毒沼 5 秒，踩到就受傷', 'A bog under a crowd that hurts for 5 seconds', '群れの足元に5秒間毒沼を作る'], steps: [
+    { skill: 'mire', free: true, art: 'mire', base: 1.08, step: 1.19, name: ['毒沼', 'Poison Bog', '毒沼'], text: ['在怪堆腳下放出毒沼 5 秒，踩到就受傷', 'A bog under a crowd that hurts for 5 seconds', '群れの足元に5秒間毒沼を作る'], steps: [
       ['mireM', ['泥淖', 'Quagmire', '泥濘'], ['敵人會陷進沼中央，走不太動', 'Enemies sink toward the middle and can barely move', '敵は沼の中心へ沈み、ほとんど進めない']],
       ['fester', ['潰爛', 'Fester', '腐乱'], ['沼裡的敵人多受 15% 傷害', 'Enemies in the bog take 15% more damage', '沼の中の敵は受けるダメージ +15%']],
       [43, ['巨鱷', 'Bog Crocodile', '沼の巨大ワニ'], ['每第 2 次，巨鱷從沼裡撲出來咬', 'Every 2nd bog a giant crocodile lunges out', '2回ごとに沼から巨大なワニが飛び出して噛みつく']]] },
-    { skill: 'toad', free: true, art: 33, like: 'mireM', cd: 8, dmg: 22, base: 0.379, step: 1.25, ups: { dmg: 0.2, cdr: 0.05, dur: 0.8 }, name: ['毒蟾蜍', 'Poison Toad', '毒ガマ'], text: ['叫出大蟾蜍 5 秒，一直跳進怪堆裡砸', 'A big toad hops onto crowds for 5 seconds', '大きなガマが5秒間、群れへ跳んで押しつぶす'], steps: [
+    { skill: 'toad', free: true, art: 33, like: 'mireM', cd: 8, dmg: 22, base: 0.409, step: 1.25, ups: { dmg: 0.2, cdr: 0.05, dur: 0.8 }, name: ['毒蟾蜍', 'Poison Toad', '毒ガマ'], text: ['叫出大蟾蜍 5 秒，一直跳進怪堆裡砸', 'A big toad hops onto crowds for 5 seconds', '大きなガマが5秒間、群れへ跳んで押しつぶす'], steps: [
       [34, ['長舌', 'Long Tongue', '長い舌'], ['落地後吐出長舌，把遠處的敵人捲過來', 'After landing, its tongue yanks in a distant enemy', '着地すると長い舌で遠くの敵を巻き取る']],
       [35, ['小蛙', 'Froglets', '子蛙'], ['每次落地蹦出 2 隻小蛙，跳開後爆掉', 'Each landing drops 2 froglets that hop off and burst', '着地のたびに子蛙が2匹跳ね、弾ける']],
       [36, ['蛙王', 'Toad King', '蛙王'], ['每第 2 次，超大的蛙王從天上砸下來', 'Every 2nd cast the huge Toad King lands on a crowd', '2回ごとに巨大な蛙王が空から落ちる']]] },
-    { skill: 'poisonrain', free: true, art: 37, like: 'rotmire', cd: 6.4, dmg: 9, base: 0.444, step: 1.23, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['毒雨', 'Poison Rain', '毒の雨'], text: ['毒雲追著怪堆，下 4 秒毒雨', 'A cloud follows crowds and rains poison for 4 seconds', '毒の雲が群れを追い、4秒間毒の雨を降らせる'], steps: [
+    { skill: 'poisonrain', free: true, art: 37, like: 'rotmire', cd: 6.4, dmg: 9, base: 0.465, step: 1.23, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['毒雨', 'Poison Rain', '毒の雨'], text: ['毒雲追著怪堆，下 4 秒毒雨', 'A cloud follows crowds and rains poison for 4 seconds', '毒の雲が群れを追い、4秒間毒の雨を降らせる'], steps: [
       [38, ['積水', 'Puddles', '毒だまり'], ['下過雨的地方留下毒水窪', 'Leaves poison puddles where it rained', '雨の降った場所に毒の水たまりが残る']],
       [39, ['雙雲', 'Twin Clouds', '双雲'], ['一次飄出兩朵', 'Two clouds at once', '一度に2つの雲が出る']],
       [40, ['泥石流', 'Mudslide', '土石流'], ['每第 3 次，毒泥巨浪橫掃過去', 'Every 3rd cast a wave of poison mud sweeps through', '3回ごとに毒の泥の大波が押し流す']]] },

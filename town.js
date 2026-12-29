@@ -402,9 +402,9 @@ function bossTip(name, id, time, isBoss, stage) {
   if (!d) return tipCard({ kind: 'lock', icon: '<span class="tci q">？</span>', title: name, sub: `${sub}・第 ${stage} 站`, foot: '這一站還沒開放，招式與數值之後才會有。' });
   const rows = isBoss
     ? [{ icon: 'equip_iron_sword.webp', text: '<b>永久裝備</b>必掉一件，至少精良' }, { icon: 'refine_stone.webp', text: '<b>精煉石</b>3 顆' }]
-    : [{ icon: 'chest_gold.webp', text: '<b>免費寶箱</b>必掉' }, { icon: 'equip_iron_sword.webp', text: '<b>永久裝備</b>五成機率' }, { icon: 'refine_stone.webp', text: '<b>精煉石</b>1 顆' }, { icon: 'pickup_potion.webp', text: '<b>回復藥水</b>必掉' }];
-  if (CARDS[id]) rows.push({ icon: 'card_icon.webp', text: `<b>${CARDS[id].name}</b>${isBoss ? '10%' : '5%'} 機率・${cardText(id)}（${cardSlotName(id)}）` });
-  if (isBoss && PET_BY_SOURCE[id]) { const pt = PETS[PET_BY_SOURCE[id]]; rows.push({ icon: eggIcon(PET_BY_SOURCE[id]), text: `<b>${pt.name}的蛋</b>5% 機率・每級${statText(pt.stat, pt.per)}` }); }
+    : [{ icon: 'chest_gold.webp', text: '<b>免費寶箱</b>必掉' }, { icon: 'equip_iron_sword.webp', text: '<b>永久裝備</b>有機會掉落' }, { icon: 'refine_stone.webp', text: '<b>精煉石</b>1 顆' }, { icon: 'pickup_potion.webp', text: '<b>回復藥水</b>必掉' }];
+  if (CARDS[id]) rows.push({ icon: 'card_icon.webp', text: `<b>${CARDS[id].name}</b>${cardText(id)}（${cardSlotName(id)}）` });
+  if (isBoss && PET_BY_SOURCE[id]) { const pt = PETS[PET_BY_SOURCE[id]]; rows.push({ icon: eggIcon(PET_BY_SOURCE[id]), text: `<b>${pt.name}的蛋</b>每級${statText(pt.stat, pt.per)}` }); }
   return tipCard({ kind: isBoss ? 'boss' : 'mini', icon: sprTile(d.sprite, 'move', 'tci'), title: d.name, sub,
     chips: [`生命 ${Math.round(d.hp * (STAGE_DATA[stage - 1] || STAGE_DATA[0]).hp).toLocaleString()}`, d.speed ? `移速 ${d.speed}` : '不會移動', `接觸 ${Math.round(d.damage * (STAGE_DATA[stage - 1] || STAGE_DATA[0]).dmg)}`, `經驗 ${d.exp}`],
     lines: BOSS_MOVES[id], rows, foot: '不會被牽引、擊退、定身；緩速效果減半。' });
@@ -478,7 +478,7 @@ function diffBlock() {
 // 十階的階梯：目前在哪一階、還差幾分到下一階；滑鼠移到每一格看那一階的倍率。
 function diffTiersHtml(score) {
   const t = diffTier(score), nx = DIFF_TIERS[t + 1], x = v => '×' + v;
-  return `<p class="df-next">難度分 <b>${score}</b>${nx ? `　再 <b>${Math.round((nx.need - score) * 100) / 100}</b> 分升到「${nx.name}」（掉落 ${x(nx.drop)}、裝備 ${x(nx.equip)}、傳說率 ${(nx.legend * 100).toFixed(1)}%、經驗 ${x(nx.exp)}）` : '　已經是最高的濃度'}</p>`;
+  return `<p class="df-next">難度分 <b>${score}</b>${nx ? `　再 <b>${Math.round((nx.need - score) * 100) / 100}</b> 分升到「${nx.name}」（掉落 ${x(nx.drop)}、裝備 ${x(nx.equip)}、經驗 ${x(nx.exp)}）` : '　已經是最高的濃度'}</p>`;
 }
 // 建議裝備分數那一行：濃度調高了，建議分數跟著變，並標出平常是多少。
 function recCheck(st, score) {
@@ -520,10 +520,10 @@ function openExpedition() {
   const pets = st.pets ? st.pets.map(id => `<img class="loot" src="${ASSET + PETS[id].icon}"${tipKey(petTip(id))} alt="">`).join('') : `<span class="chip"${tipKey(tipCard({ kind: 'lock', icon: `<img class="tci" src="${ASSET}pet_egg.webp" alt="">`, title: '這一站的寵物', sub: `第 ${i + 1} 站`, lines: [st.petNames], foot: '這一站還沒開放。' }))}>${st.petNames}</span>`;
   const lootCard = (icon, title, sub, lines, rowsTitle, rows) => tipCard({ kind: 'item', icon: `<img class="tci" src="${ASSET + icon}" alt="">`, title, sub, lines, rowsTitle, rows: rows.map(t => ({ text: t })) });
   const lootTips = {
-    equip: lootCard('equip_iron_sword.webp', `第 ${st.tier} 階永久裝備`, '局外養成・永久保留', [`基礎數值是第 1 階的 ${TIER_MULT[st.tier]} 倍。`, '24 種基底、六種品階，掉落時隨機。', '卡槽數量也是隨機的：品階越高越多；武器最多 4 個，其餘部位最多 2 個。'], '掉落機率', ['<b>一般敵人</b>0.05%', '<b>精英怪</b>15%', '<b>小頭目</b>50%', '<b>首領</b>必掉，至少精良']),
-    card: lootCard('card_icon.webp', '怪物卡片', '插在裝備的卡槽裡生效', ['每種敵人各一張，每張卡只能插在指定部位的裝備上。', '可以免費拆下換到別件同部位的裝備；同名的卡片最多 3 張有效。'], '掉落機率', ['<b>一般敵人</b>0.02%', '<b>精英版</b>2%', '<b>小頭目</b>5%', '<b>首領</b>10%']),
-    stone: lootCard('refine_stone.webp', '精煉石', '找鐵匠精煉裝備時用', ['每精煉一次消耗 1 顆。'], '來源', ['<b>一般敵人</b>0.02%', '<b>精英怪、小頭目</b>必掉 1 顆', '<b>首領</b>必掉 3 顆', '<b>分解稀有以上的裝備</b>1 顆']),
-    egg: lootCard('pet_egg.webp', '寵物蛋', '結算時孵化', ['由對應的敵人掉落。', '已經有的寵物再拿到蛋，換成 200 金幣。'], '掉落機率', ['<b>一般敵人</b>0.01%', '<b>精英版</b>1%', '<b>首領</b>5%']),
+    equip: lootCard('equip_iron_sword.webp', `第 ${st.tier} 階永久裝備`, '局外養成・永久保留', [`基礎數值是第 1 階的 ${TIER_MULT[st.tier]} 倍。`, '24 種基底、六種品階，掉落時隨機。', '卡槽數量也是隨機的：品階越高越多；武器最多 4 個，其餘部位最多 2 個。'], '來源', ['<b>一般敵人</b>', '<b>精英怪</b>', '<b>小頭目</b>', '<b>首領</b>必掉，至少精良']),
+    card: lootCard('card_icon.webp', '怪物卡片', '插在裝備的卡槽裡生效', ['每種敵人各一張，每張卡只能插在指定部位的裝備上。', '可以免費拆下換到別件同部位的裝備；同名的卡片最多 3 張有效。'], '來源', ['<b>一般敵人</b>', '<b>精英怪</b>', '<b>小頭目</b>', '<b>首領</b>']),
+    stone: lootCard('refine_stone.webp', '精煉石', '找鐵匠精煉裝備時用', ['每精煉一次消耗 1 顆。'], '來源', ['<b>一般敵人</b>', '<b>精英怪</b>', '<b>小頭目</b>必掉 1 顆', '<b>首領</b>必掉 3 顆', '<b>分解稀有以上的裝備</b>1 顆']),
+    egg: lootCard('pet_egg.webp', '寵物蛋', '結算時孵化', ['由對應的敵人掉落。', '已經有的寵物再拿到蛋，換成 200 金幣。'], '來源', ['<b>一般敵人</b>', '<b>精英怪</b>', '<b>首領</b>']),
   };
   journal('expedition', {
     npc: 'npc_captain', title: '遠征手札', quote: '「準備好了就出發。病灶不會等人。」', route: true, listTitle: '路線：從背脊到心臟',
@@ -1301,12 +1301,12 @@ function openCardBox() {
   const cells = shown.map(id => {
     const c = CARDS[id], n = cnt[id], own = has(id);
     return `<button class="cd-cell ${id === cardUI.sel ? 'sel' : ''} ${own ? '' : 'none'}" data-act="cd-sel" data-arg="${id}"${tipKey(cardTip(id))}>${cardFace(id)}<b>${c.name.replace(/卡$/, '')}</b>${n.loose ? `<em>${n.loose}</em>` : ''}${n.used ? `<i>插 ${n.used}</i>` : ''}</button>`;
-  }).join('') || `<p class="cd-empty">${cardUI.tab === 'all' ? '還沒有卡片。' : `還沒有${CARD_TABS.find(t => t[0] === cardUI.tab)[1]}用的卡片。`}打倒敵人有機會掉落牠的卡片（一般 0.02%、精英版 2%、小頭目 5%、首領 10%），各站會掉哪些卡可以在遠征手札裡看。</p>`;
+  }).join('') || `<p class="cd-empty">${cardUI.tab === 'all' ? '還沒有卡片。' : `還沒有${CARD_TABS.find(t => t[0] === cardUI.tab)[1]}用的卡片。`}打倒敵人有機會掉落牠的卡片，各站會掉哪些卡可以在遠征手札裡看。</p>`;
   let detail = '<p class="cd-empty">點選卡片即可查看效果。</p>';
   if (cardUI.sel) {
     const id = cardUI.sel, c = CARDS[id], n = cnt[id], en = ENEMIES[id], si = cardStage(id), own = has(id);
     const fx = fxLines(c.fx).map(x => `<li>${x}</li>`).join('');
-    const src = en ? `<b>${en.name}</b>${si >= 0 ? `（第 ${si + 1} 站　${STAGES[si].name}）` : ''}<br>${c.boss ? '擊敗首領時 10%' : c.mini ? '擊敗小頭目時 5%' : '一般 0.02%、精英版 2%'}` : '—';
+    const src = en ? `<b>${en.name}</b>${si >= 0 ? `（第 ${si + 1} 站　${STAGES[si].name}）` : ''}` : '—';
     const onList = n.on.length ? n.on.map(it => `<li><span style="color:${TIERS[it.q].color}">${equipName(it)}</span>${slotOf(it.uid) ? '<small>穿戴中</small>' : ''}</li>`).join('') : '<li class="dim">還沒有插在任何裝備上</li>';
     const total = n.loose + n.used;
     detail = `<div class="cd-top">${cardFace(id, 'big' + (own ? '' : ' none'))}<div><h3>${c.name}</h3><span class="chip">${c.boss ? '首領卡' : c.mini ? '小頭目卡' : '怪物卡'}</span><span class="chip">${cardSlotName(id)}</span>
@@ -1418,7 +1418,7 @@ function itemTip(it) {
     secs.push([`${CLASS_DEF[base.cls].tiers[2]}天裝（${nn} / ${setB.length} 件）${SAVE.job3 && mine ? '' : `・${mine ? '三轉後才能穿' : '這個職業不能穿'}`}`,
       `<div class="tx-pieces">${setB.map(b => `<span class="${mine && wornIds.includes(b.id) ? 'on' : ''}">${b.name}</span>`).join('')}</div>`
       + SAINT_SET.map(st => `<div class="tx-set ${nn >= st[0] ? 'on' : ''}"><b>${st[0]} 件</b>${st[2]}</div>`).join('')
-      + '<div class="tx-line dim">第 5、6 關掉落（每件裝備有 12% 機率換成天裝）</div>']);
+      + '<div class="tx-line dim">第 5、6 關掉落</div>']);
   }
   const ns = itemSlots(it);
   if (ns) {
@@ -1444,7 +1444,7 @@ function cardTip(id) {
   const c = CARDS[id], en = ENEMIES[id], n = cardCounts()[id], si = cardStage(id), total = n.loose + n.used;
   const kind = c.boss ? '首領卡' : c.mini ? '小頭目卡' : '怪物卡', color = c.boss ? '#c9562b' : c.mini ? '#c98a1e' : '#5a8f3a';
   const fx = fxLines(c.fx).map(x => ({ text: x }));
-  const secs = [CARD_SP[id] ? ['特殊效果', `<div class="tx-line"><b style="background:${CARD_SP[id].color};color:#2a1d0a;padding:0 6px;border-radius:5px;border:1.5px solid #2a1d0a">◆ ${CARD_SP[id].name}</b></div><div class="tx-line">${CARD_SP[id].text}</div><div class="tx-line dim">同一張卡插幾張，特殊效果都只算一次</div>`] : null, ['來源', en ? `<div class="tx-line"><b>${en.name}</b>${si >= 0 ? `　第 ${si + 1} 站・${STAGES[si].name}` : ''}</div><div class="tx-line dim">${c.boss ? '擊敗首領時 10%' : c.mini ? '擊敗小頭目時 5%' : '一般 0.02%、精英版 2%'}</div>` : '']];
+  const secs = [CARD_SP[id] ? ['特殊效果', `<div class="tx-line"><b style="background:${CARD_SP[id].color};color:#2a1d0a;padding:0 6px;border-radius:5px;border:1.5px solid #2a1d0a">◆ ${CARD_SP[id].name}</b></div><div class="tx-line">${CARD_SP[id].text}</div><div class="tx-line dim">同一張卡插幾張，特殊效果都只算一次</div>`] : null, ['來源', en ? `<div class="tx-line"><b>${en.name}</b>${si >= 0 ? `　第 ${si + 1} 站・${STAGES[si].name}` : ''}</div><div class="tx-line dim">${c.boss ? '擊敗首領時 10%' : c.mini ? '擊敗小頭目時 5%' : '一般 0.01%、精英版 1.4%'}</div>` : '']];
   if (n.on.length) secs.push(['插在這些裝備上', n.on.slice(0, 4).map(it => `<div class="tx-line"><b style="color:${TIERS[it.q].color}">${equipName(it)}</b>${slotOf(it.uid) ? '　穿戴中' : ''}</div>`).join('') + (n.on.length > 4 ? `<div class="tx-line dim">……共 ${n.on.length} 件</div>` : '')]);
   return richTip({ color, icon: en ? sprTile(en.sprite, 'move') : `<img src="${ASSET}card_icon.webp" alt="">`, title: c.name, sub: `${kind}・插在${cardSlotName(id)}`,
     badge: [total, '持有'], tags: [[kind, 'q'], [cardSlotName(id)], [total ? `卡片匣 ${n.loose}・已插 ${n.used}` : '尚未取得', total ? '' : 'bad']],
@@ -1457,7 +1457,7 @@ function petTipCard(id) {
   const pips = PET_AFF.map((a, k) => `<i class="${k < lv ? 'on' : ''}"><b>Lv ${k + 1}</b>${splitStat(statText(pt.stat, petValue(id, evo, k + 1)))[1]}</i>`).join('');
   const next = own ? PET_AFF[lv] : 0, prev = own ? PET_AFF[lv - 1] : 0;
   const secs = [['各等級的加成', `<div class="tx-pips">${pips}</div>`]];
-  secs.push(['蛋的來源', `<div class="tx-line"><b>${pt.fromName}</b></div><div class="tx-line dim">${en && en.rank ? '擊敗首領時 5%' : '一般 0.01%、精英版 1%'}</div>`]);
+  secs.push(['蛋的來源', `<div class="tx-line"><b>${pt.fromName}</b></div>`]);
   return richTip({ color: '#3f8f8a', icon: `<img src="${ASSET + (own ? petIcon(id) : eggIcon(id))}" alt="">`, title: own ? petName(id) + (evo ? ' ' + '★'.repeat(evo) : '') : '還沒孵出來的蛋', sub: own ? `${pt.fromName}的${PET_EVO_TAG[evo]}` : `蛋由「${pt.fromName}」掉落`,
     badge: own ? [lv, '等級'] : null, tags: [['寵物', 'q'], own ? [active ? '出戰中' : '休息中', active ? 'ok' : ''] : ['尚未取得', 'bad']],
     main: { label: (own ? '目前加成　' : '1 級的加成　') + ms[0], value: ms[1], pct: own ? (next ? (own.aff - prev) / (next - prev) * 100 : 100) : undefined, note: own ? `親密度 ${own.aff}${next ? ` / ${next}` : evo >= PET_EVO_MAX ? '・已滿級' : '・已滿，可以找寵物管理員進化'}（帶牠出戰，每存活 1 分鐘 +1）` : '拿到蛋之後，結算時就會孵化' },

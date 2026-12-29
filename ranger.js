@@ -48,7 +48,7 @@ CLS_ORDER.ranger = { skills: ['volley', 'multi', 'volleyM', 'barrage', 'snipe', 
 function rgIs() { return heroClass() === 'ranger'; }
 function rgSwap(obj, key, mine) { const base = obj[key]; Object.defineProperty(obj, key, { get: () => rgIs() ? mine : base, enumerable: true, configurable: true }); }
 rgSwap(SKILLS.basic, 'icon', 'icon_basic_bow.webp');
-rgSwap(SKILLS.basic, 'desc', `朝最近的敵人射一箭，一次只射 1 個目標（每抽到一張「攻擊目標」多射 1 個，沒有上限），射程 ${RG_RANGE}，傷害 ${RG_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
+rgSwap(SKILLS.basic, 'desc', `朝最近的敵人射一箭，一次只射 1 個目標，射程 ${RG_RANGE}，傷害 ${RG_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
 for (const id of ['breath', 'daunt', 'stride', 'aegis']) rgSwap(SKILLS[id], 'school', '遊俠');
 // 劍士的「劍氣護體」在遊俠身上是「風障」：做法一樣（一層臨時護盾），名字、圖示、說明不同。
 rgSwap(SKILLS.aegis, 'name', '風障'); rgSwap(SKILLS.aegis, 'icon', 'icon_sup_windguard.webp');

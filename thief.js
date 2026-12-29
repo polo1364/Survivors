@@ -42,7 +42,7 @@ function thSwap(obj, key, mine) {
   Object.defineProperty(obj, key, { get: () => thIs() ? mine : prev(), enumerable: true, configurable: true });
 }
 thSwap(SKILLS.basic, 'icon', 'icon_thief_basic.webp');
-thSwap(SKILLS.basic, 'desc', `朝最近的敵人甩出鉤刃再拉回來，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），距離 ${TH_RANGE}，傷害 ${TH_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
+thSwap(SKILLS.basic, 'desc', `朝最近的敵人甩出鉤刃再拉回來，一次只打 1 個目標，距離 ${TH_RANGE}，傷害 ${TH_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
 for (const id of ['breath', 'daunt', 'stride', 'aegis']) thSwap(SKILLS[id], 'school', '盜賊');
 thSwap(SKILLS.aegis, 'name', '障眼法'); thSwap(SKILLS.aegis, 'icon', 'icon_sup_thief.webp');
 thSwap(SKILLS.aegis, 'desc', `每 ${BASE_CD.aegis} 秒用障眼法替自己擋下 ${AEGIS_BASE} 點傷害（臨時護盾，先扣這一層，不會疊加）`);

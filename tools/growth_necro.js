@@ -26,43 +26,43 @@ Object.assign(GROW_STATS, {
 });
 GROW_MOVES.necro = {
   undead: [
-    { skill: 'raise', art: 'raise', base: 1.54, step: 0.87, name: ['喚靈', 'Raise Dead', '喚霊'], text: ['召喚骷髏僕從替你打架，存在 15 秒', 'Raises a skeleton that fights for you for 15 seconds', '骸骨の従者を呼び、15秒間戦わせる'], steps: [
+    { skill: 'raise', art: 'raise', base: 1.67, step: 0.87, name: ['喚靈', 'Raise Dead', '喚霊'], text: ['召喚骷髏僕從替你打架，存在 15 秒', 'Raises a skeleton that fights for you for 15 seconds', '骸骨の従者を呼び、15秒間戦わせる'], steps: [
       ['legion', ['亡靈軍勢', 'Undead Legion', '亡霊の軍勢'], ['每次多召喚 1 隻，上限也多 2 隻', 'Raises 1 more each time, and 2 more can fight at once', '一度に1体多く呼び、上限も2体増える']],
       [41, ['殉爆', 'Last Blast', '殉爆'], ['僕從消失時炸開綠火，燒傷一片敵人', 'Minions explode in green fire when they vanish', '従者は消える時、緑の炎で爆発する']],
       ['giant', ['骸骨巨兵', 'Bone Giant', '骸骨の巨兵'], ['每第 4 次，召喚出一隻骸骨巨兵', 'Every 4th cast raises a bone giant', '4回ごとに骸骨の巨兵を呼び出す']]] },
-    { skill: 'ghostwisp', free: true, art: 17, like: 'legion', cd: 5, dmg: 12, base: 0.257, step: 1.33, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['幽魂', 'Ghosts', '幽魂'], text: ['放出 3 隻幽魂，追著敵人穿來穿去 4 秒', 'Three ghosts chase and pass through enemies for 4 seconds', '3体の幽魂が4秒間敵を追い、すり抜けて傷つける'], steps: [
+    { skill: 'ghostwisp', free: true, art: 17, like: 'legion', cd: 5, dmg: 12, base: 0.341, step: 1.33, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['幽魂', 'Ghosts', '幽魂'], text: ['放出 3 隻幽魂，追著敵人穿來穿去 4 秒', 'Three ghosts chase and pass through enemies for 4 seconds', '3体の幽魂が4秒間敵を追い、すり抜けて傷つける'], steps: [
       [18, ['尖嘯', 'Wail', '叫び'], ['幽魂定時尖叫，震傷並拖慢周圍敵人', 'Ghosts wail now and then, hurting and slowing enemies nearby', '幽魂が時々叫び、周りの敵を傷つけて遅くする']],
       [19, ['附身', 'Possession', '憑依'], ['消失前鑽進敵人身體炸開', 'They dive into enemies and explode at the end', '消える前に敵に入り込み、爆発する']],
       [20, ['幽靈船', 'Ghost Ship', '幽霊船'], ['每第 3 次，一艘幽靈船橫衝過去', 'Every 3rd cast a ghost ship sails through', '3回ごとに幽霊船が突き進む']]] },
-    { skill: 'gravestone', free: true, art: 21, like: 'undeadM', cd: 5.2, dmg: 12, base: 0.347, step: 1.24, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['墓碑', 'Tombstone', '墓石'], text: ['立起墓碑 4 秒，地下伸出枯手抓傷、拖慢敵人', 'A tombstone for 4 seconds: hands from below claw and slow enemies', '4秒間の墓石。地面から手が伸び、敵を引っかいて遅くする'], steps: [
+    { skill: 'gravestone', free: true, art: 21, like: 'undeadM', cd: 5.2, dmg: 12, base: 0.391, step: 1.24, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['墓碑', 'Tombstone', '墓石'], text: ['立起墓碑 4 秒，地下伸出枯手抓傷、拖慢敵人', 'A tombstone for 4 seconds: hands from below claw and slow enemies', '4秒間の墓石。地面から手が伸び、敵を引っかいて遅くする'], steps: [
       [22, ['墓園', 'Graveyard', '墓地'], ['一次立起 3 座', 'Raises three at once', '一度に3基立てる']],
       [23, ['爬出', 'Rise Up', '這い出し'], ['每次都會爬出一隻骷髏，替你打 6 秒', 'A skeleton climbs out and fights for 6 seconds', '骸骨が1体這い出し、6秒間戦う']],
       [24, ['亡者行軍', 'Dead March', '亡者の行軍'], ['每第 2 次，一排骸骨騎兵衝過去', 'Every 2nd cast a line of skeleton riders charges', '2回ごとに骸骨の騎兵が一列で突撃する']]] },
   ],
   bone: [
-    { skill: 'bonespear', art: 'bonespear', base: 1.15, step: 0.984, name: ['骨矛', 'Bone Spear', '骨の矛'], text: ['射出骨矛，貫穿一整條線', 'A bone spear that pierces everything in line', '一直線の敵をすべて貫く骨の矛'], steps: [
+    { skill: 'bonespear', art: 'bonespear', base: 1.22, step: 0.984, name: ['骨矛', 'Bone Spear', '骨の矛'], text: ['射出骨矛，貫穿一整條線', 'A bone spear that pierces everything in line', '一直線の敵をすべて貫く骨の矛'], steps: [
       ['bonespur', ['骨刺', 'Bone Spurs', '骨棘'], ['每刺穿一個敵人，就濺出骨刺傷到旁邊', 'Each enemy pierced splashes spurs onto others', '貫くたびに骨の棘が飛び、周りも傷つける']],
       ['boneM', ['扇矛', 'Spear Fan', '扇矛'], ['每第 2 次，多射 2 支成扇形', 'Every 2nd cast adds 2 more spears in a fan', '2回ごとに扇状に2本多く放つ']],
       ['bonestorm', ['骨之雨', 'Bone Rain', '骨の雨'], ['每第 3 次，怪堆上空落下 8 支骨矛', 'Every 3rd cast rains 8 spears on a crowd', '3回ごとに群れの上へ8本の骨矛が降る']]] },
-    { skill: 'bonespine', free: true, art: 25, like: 'bonespur', cd: 2.8, dmg: 22, base: 0.359, step: 1.46, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['地骨刺', 'Bone Spikes', '地骨棘'], text: ['骨刺沿著地面一路冒出來，刺向敵人', 'Bone spikes erupt in a line toward the enemy', '骨の棘が地面を走り、敵を突き刺す'], steps: [
+    { skill: 'bonespine', free: true, art: 25, like: 'bonespur', cd: 2.8, dmg: 22, base: 0.374, step: 1.46, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['地骨刺', 'Bone Spikes', '地骨棘'], text: ['骨刺沿著地面一路冒出來，刺向敵人', 'Bone spikes erupt in a line toward the enemy', '骨の棘が地面を走り、敵を突き刺す'], steps: [
       [26, ['三岔', 'Three Paths', '三つ又'], ['左右再各冒出一排', 'Adds one more line on each side', '左右にも1列ずつ生える']],
       [27, ['骨牢', 'Bone Cage', '骨の牢'], ['終點升起骨牢，關住敵人 1 秒', 'A bone cage at the end holds enemies for 1 second', '終点に骨の牢が立ち、敵を1秒閉じ込める']],
       [28, ['骨龍', 'Bone Dragon', '骨竜'], ['每第 3 次，骨龍破土而出，噴出綠火', 'Every 3rd cast a bone dragon rises and breathes green fire', '3回ごとに骨竜が現れ、緑の炎を吐く']]] },
-    { skill: 'skullorbit', free: true, art: 29, like: 'boneM', cd: 9, dmg: 11, base: 0.531, step: 1.24, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['骷髏環', 'Skull Ring', '髑髏の輪'], text: ['3 顆燃燒的骷髏頭繞著你轉 5 秒', 'Three burning skulls circle you for 5 seconds', '燃える髑髏が3つ、5秒間周りを回る'], steps: [
+    { skill: 'skullorbit', free: true, art: 29, like: 'boneM', cd: 9, dmg: 11, base: 0.675, step: 1.24, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['骷髏環', 'Skull Ring', '髑髏の輪'], text: ['3 顆燃燒的骷髏頭繞著你轉 5 秒', 'Three burning skulls circle you for 5 seconds', '燃える髑髏が3つ、5秒間周りを回る'], steps: [
       [30, ['咬擊', 'Skull Bite', '噛みつき'], ['定時飛出一顆骷髏頭，追著敵人咬', 'Now and then a skull flies out to bite enemies', '時々髑髏が飛び出し、敵を追って噛みつく']],
       [31, ['骨盾', 'Bone Guard', '骨の盾'], ['會擋下敵人的子彈，並甩出碎骨', 'The ring blocks enemy shots and flings bone chips', '敵の弾を防ぎ、骨のかけらを飛ばす']],
       [32, ['骷髏王', 'Skull King', '髑髏王'], ['每第 2 次，巨大的骷髏王壓向敵人', 'Every 2nd cast a giant Skull King crashes down', '2回ごとに巨大な髑髏王が敵を押しつぶす']]] },
   ],
   plague: [
-    { skill: 'corpse', art: 'corpse', base: 2.09, step: 1.14, name: ['屍爆', 'Corpse Burst', '屍爆'], text: ['射出骨片；打倒的敵人有機會爆炸', 'Fires bone shards; defeated enemies may explode', '骨片を放つ。倒した敵は爆発することがある'], steps: [
+    { skill: 'corpse', art: 'corpse', base: 2.05, step: 1.14, name: ['屍爆', 'Corpse Burst', '屍爆'], text: ['射出骨片；打倒的敵人有機會爆炸', 'Fires bone shards; defeated enemies may explode', '骨片を放つ。倒した敵は爆発することがある'], steps: [
       ['chainblast', ['連環爆', 'Chain Burst', '連鎖爆'], ['爆炸機率多 25%', 'Explosion chance +25%', '爆発する確率 +25%']],
       ['corpseM', ['碎骨', 'Shrapnel', '砕骨'], ['每次爆炸向四周射出 6 片骨片', 'Each explosion fires 6 bone shards', '爆発のたびに骨片を6つ放つ']],
       ['pestburst', ['瘟疫爆', 'Plague Burst', '疫病爆'], ['爆炸的地方留下毒池 3 秒', 'Explosions leave a poison pool for 3 seconds', '爆発した場所に3秒間毒沼が残る']]] },
-    { skill: 'bugswarm', free: true, art: 33, like: 'chainblast', cd: 5.4, dmg: 9, base: 0.376, step: 1.41, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['蟲群', 'Insect Swarm', '蟲の群れ'], text: ['放出一團毒蟲，追著敵人啃咬 4 秒', 'A swarm chases and gnaws enemies for 4 seconds', '毒蟲の群れが4秒間敵を追って噛む'], steps: [
+    { skill: 'bugswarm', free: true, art: 33, like: 'chainblast', cd: 5.4, dmg: 9, base: 0.395, step: 1.41, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['蟲群', 'Insect Swarm', '蟲の群れ'], text: ['放出一團毒蟲，追著敵人啃咬 4 秒', 'A swarm chases and gnaws enemies for 4 seconds', '毒蟲の群れが4秒間敵を追って噛む'], steps: [
       [34, ['分群', 'Split Swarm', '分かれ群れ'], ['一次放出兩團', 'Releases two swarms', '一度に2つ放つ']],
       [35, ['產卵', 'Hatching', '産卵'], ['蟲子打倒敵人時，會孵出一小團新的', 'Enemies killed by insects hatch a small new swarm', '蟲が敵を倒すと、小さな群れが新しく生まれる']],
       [36, ['蝗災', 'Locust Plague', '蝗害'], ['每第 3 次，一整排蝗群掃過戰場', 'Every 3rd cast a wall of locusts sweeps the field', '3回ごとに蝗の大群が戦場を横切る']]] },
-    { skill: 'witchpot', free: true, art: 37, like: 'corpseM', cd: 5.6, dmg: 12, base: 0.32, step: 1.57, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['毒湯大鍋', 'Witch Cauldron', '毒の大釜'], text: ['架起大鍋 4 秒，滾出毒湯燙傷周圍的敵人', 'A cauldron for 4 seconds, boiling over onto enemies nearby', '4秒間大釜を置き、あふれる毒で周りの敵を焼く'], steps: [
+    { skill: 'witchpot', free: true, art: 37, like: 'corpseM', cd: 5.6, dmg: 12, base: 0.394, step: 1.57, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['毒湯大鍋', 'Witch Cauldron', '毒の大釜'], text: ['架起大鍋 4 秒，滾出毒湯燙傷周圍的敵人', 'A cauldron for 4 seconds, boiling over onto enemies nearby', '4秒間大釜を置き、あふれる毒で周りの敵を焼く'], steps: [
       [38, ['沸騰', 'Boiling Over', '沸騰'], ['不停往外噴出毒泡，落地爆開', 'Keeps throwing poison bubbles that burst', '毒の泡を次々と飛ばし、落ちると弾ける']],
       [39, ['腐蝕', 'Corrosion', '腐食'], ['被燙到的敵人 3 秒內多受 15% 傷害', 'Scalded enemies take 15% more damage for 3 seconds', '焼かれた敵は3秒間、受けるダメージ +15%']],
       [40, ['毒潮', 'Poison Tide', '毒潮'], ['每第 2 次，大鍋最後翻倒，湧出一大圈毒潮', 'Every 2nd cauldron tips over in a great wave of poison', '2回ごとに大釜が倒れ、大きな毒の波が広がる']]] },

@@ -21,12 +21,13 @@ const GROW_STATS = {
 const GROW_TREES = {}, GROW_NODES = {};   // GROW_NODES：樹 id → 節點 [{id, r, c, stat, skill, max, from}]；同一頁同一種屬性不會重複，所以內容就是節點的 id
 const GROW_MOVES = {}, GROW_HOOK = {};   // 每個職業自己的檔案（growth_職業.js）把招式和戰鬥效果放進來
 const growTreeId = (b, t) => b + (t ? t + 1 : '');
+// 每一格：排 欄 屬性:第幾招 上限 箭頭來源 [代號]。改掉屬性時用最後一欄留住舊代號，已經點的點數才不會不見。
 function addGrowTrees(cls, pages) {
   GROW_TREES[cls] = pages;
   pages.forEach((page, t) => { for (const b in page) {
     const [pre, ...rows] = page[b].split('|');
-    GROW_NODES[growTreeId(b, t)] = { cls, b, t, pre: pre.split(' ').map(Number), nodes: rows.map(row => { const [r, c, what, max, from] = row.split(' '), [stat, i] = what.split(':');
-      return { id: what.replace(':', ''), r: +r, c: +c, step: /^s\d$/.test(stat) ? +stat[1] - 1 : -1, stat, skill: i === undefined ? -1 : +i, max: +max, from: from === 'P' ? null : [+from[0], +from[1]] }; }) };
+    GROW_NODES[growTreeId(b, t)] = { cls, b, t, pre: pre.split(' ').map(Number), nodes: rows.map(row => { const [r, c, what, max, from, id] = row.split(' '), [stat, i] = what.split(':');
+      return { id: id || what.replace(':', ''), r: +r, c: +c, step: /^s\d$/.test(stat) ? +stat[1] - 1 : -1, stat, skill: i === undefined ? -1 : +i, max: +max, from: from === 'P' ? null : [+from[0], +from[1]] }; }) };
   } });
 }
 addGrowTrees('mage', [{

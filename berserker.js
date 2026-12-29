@@ -43,7 +43,7 @@ function bzSwap(obj, key, mine) {
   Object.defineProperty(obj, key, { get: () => bzIs() ? mine : prev(), enumerable: true, configurable: true });
 }
 bzSwap(SKILLS.basic, 'icon', 'icon_berserker_basic.webp');
-bzSwap(SKILLS.basic, 'desc', `用戰斧劈向身前的敵人，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），傷害 ${BZ_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
+bzSwap(SKILLS.basic, 'desc', `用戰斧劈向身前的敵人，一次只打 1 個目標，傷害 ${BZ_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
 for (const id of ['breath', 'daunt', 'stride', 'aegis']) bzSwap(SKILLS[id], 'school', '狂戰士');
 bzSwap(SKILLS.aegis, 'name', '鬥氣護體'); bzSwap(SKILLS.aegis, 'icon', 'icon_sup_berserker.webp');
 bzSwap(SKILLS.aegis, 'desc', `每 ${BASE_CD.aegis} 秒在身上凝出一層 ${AEGIS_BASE} 點的鬥氣（臨時護盾，先扣這一層，不會疊加）`);
@@ -112,7 +112,7 @@ function bzLine(x, y, ang, len, w, base, id, extra) {
 // 一道裂地斬（含兩側、地裂、岩刺）。ratio 是這一道的傷害倍率。
 function bzQuake(ang, ratio) {
   const P = G.P, S = G.skills, s = S.quakeslash, st = G.st;
-  const len = BZ_QUAKE_LEN * (1 + s.b.range) * (1 + 0.06 * tl('earth', 'expand')), w = BZ_QUAKE_W * st.area, extra = bzExtra('quakeslash');
+  const len = BZ_QUAKE_LEN * (1 + s.b.range) * (1 + 0.06 * tl('earth', 'expand')), w = BZ_QUAKE_W * st.area * (1 + (s.b.area || 0)), extra = bzExtra('quakeslash');
   const lines = [[ang, 1]];
   if (S.quakeM) lines.push([ang - 0.35, 0.4 * (1 + S.quakeM.b.dmg) * (1 + talentEff('quakeM'))], [ang + 0.35, 0.4 * (1 + S.quakeM.b.dmg) * (1 + talentEff('quakeM'))]);
   let n = 0;

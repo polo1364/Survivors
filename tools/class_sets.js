@@ -447,7 +447,7 @@ takeLoot = function (l) {
 };
 function setChance(e) {
   const base = e.rank === 'boss' ? SET_DROP.boss : e.rank ? SET_DROP.mini : e.elite ? SET_DROP.elite : SET_DROP.normal;
-  return base * (1 + G.st.drop) * G.rw.equip;   // 和一般裝備吃一樣的加成
+  return base * (e.rank ? 1 : foeMult(e.elite ? 'eliteLoot' : 'reward')) * (1 + G.st.drop) * G.rw.set;   // 套裝有自己的難度倍率
 }
 killEnemy = function (e, byPlayer) {
   const done = e.dead, cursed = wlCursed(e);

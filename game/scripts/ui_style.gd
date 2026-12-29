@@ -73,7 +73,7 @@ static func pet_hint(store: SaveStore, id: String, icon: Texture2D) -> Array:
 	var bag := store.inventory
 	var source: Array = Advancement.data.petSources[LegacyIds.PETS.find_key(id)]
 	var level := bag.pet_level(id)
-	var lines := [source[0]+"   "+("首領 5%" if source[1] else "一般 0.01% · 精英 1%")]
+	var lines := [source[0]]
 	if level:
 		lines.append(("出戰中" if bag.active==id else "休息中")+"   Lv %d  ★%d"%[level,bag.evolution.get(id,0)])
 		lines.append("親密度   %d / %d"%[bag.pets[id],LootData.BOND[mini(level,4)]])

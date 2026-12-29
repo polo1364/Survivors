@@ -1172,24 +1172,24 @@ const LEGEND_BASE = 0.005;
 // 每一階：need 要幾分才到、name 名字、drop 一般掉落倍率、equip 永久裝備掉落倍率、legend 掉出來直接是傳說的機率、exp 結算經驗倍率。
 // 六條拉桿全部拉滿是 31.35 分。越後面的階要的分數差距越大，倍率也拉得越開。
 const DIFF_TIERS = [
-  { need: 0, name: '平常', drop: 1, equip: 1, legend: 0.005, exp: 1 },
-  { need: 0.5, name: '微蝕', drop: 1.2, equip: 1.3, legend: 0.006, exp: 1.15 },
-  { need: 1.5, name: '偏濃', drop: 1.5, equip: 1.8, legend: 0.007, exp: 1.4 },
-  { need: 3, name: '濃烈', drop: 2, equip: 2.6, legend: 0.009, exp: 1.8 },
-  { need: 5, name: '侵蝕', drop: 2.7, equip: 3.8, legend: 0.011, exp: 2.4 },
-  { need: 8, name: '窒息', drop: 3.6, equip: 5.4, legend: 0.014, exp: 3.2 },
-  { need: 12, name: '腐蝕', drop: 5, equip: 7.8, legend: 0.018, exp: 4.4 },
-  { need: 16, name: '蝕骨', drop: 6.5, equip: 10.5, legend: 0.023, exp: 5.6 },
-  { need: 21, name: '蝕心', drop: 8.5, equip: 14, legend: 0.029, exp: 7.2 },
-  { need: 26, name: '滅頂', drop: 11, equip: 18, legend: 0.036, exp: 9.5 },
+  { need: 0, name: '平常', drop: 1, equip: 1, set: 1, legend: 0.005, exp: 1 },
+  { need: 0.5, name: '微蝕', drop: 1.2, equip: 1.2, set: 1.3, legend: 0.006, exp: 1.15 },
+  { need: 1.5, name: '偏濃', drop: 1.5, equip: 1.4, set: 1.8, legend: 0.007, exp: 1.4 },
+  { need: 3, name: '濃烈', drop: 2, equip: 1.7, set: 2.6, legend: 0.009, exp: 1.8 },
+  { need: 5, name: '侵蝕', drop: 2.7, equip: 2, set: 3.8, legend: 0.011, exp: 2.4 },
+  { need: 8, name: '窒息', drop: 3.6, equip: 2.3, set: 5.4, legend: 0.014, exp: 3.2 },
+  { need: 12, name: '腐蝕', drop: 5, equip: 2.7, set: 7.8, legend: 0.018, exp: 4.4 },
+  { need: 16, name: '蝕骨', drop: 6.5, equip: 3.1, set: 10.5, legend: 0.023, exp: 5.6 },
+  { need: 21, name: '蝕心', drop: 8.5, equip: 3.5, set: 14, legend: 0.029, exp: 7.2 },
+  { need: 26, name: '滅頂', drop: 11, equip: 4, set: 18, legend: 0.036, exp: 9.5 },
 ];
 function diffTier(s) { let t = 0; for (let i = 0; i < DIFF_TIERS.length; i++) if (s >= DIFF_TIERS[i].need) t = i; return t; }   // 第幾階（0 是第 1 階）
-function diffReward(d) { const s = diffScore(d), t = diffTier(s), T = DIFF_TIERS[t]; return { score: s, tier: t, drop: T.drop, equip: T.equip, exp: T.exp, legend: T.legend }; }
+function diffReward(d) { const s = diffScore(d), t = diffTier(s), T = DIFF_TIERS[t]; return { score: s, tier: t, drop: T.drop, equip: T.equip, set: T.set, exp: T.exp, legend: T.legend }; }
 function diffName(s) { const t = diffTier(s); return DIFF_TIERS[t].name; }   // 只顯示名字，不顯示第幾階
 function diffTone(s) { return Math.min(4, Math.ceil(diffTier(s) / 2.25)); }
 function diffRewardText(d) {
   const r = diffReward(d), x = v => '×' + (Math.round(v * 10) / 10);
-  return r.tier <= 0 ? '掉落與經驗照原本計算' : `掉落 ${x(r.drop)}　裝備 ${x(r.equip)}　傳說率 ${(r.legend * 100).toFixed(1)}%　結算經驗 ${x(r.exp)}`;
+  return r.tier <= 0 ? '掉落與經驗照原本計算' : `掉落 ${x(r.drop)}　裝備 ${x(r.equip)}　結算經驗 ${x(r.exp)}`;
 }
 
 // ---------- 打到一半的那一局（關掉網頁或斷線後接續用） ----------

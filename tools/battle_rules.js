@@ -62,7 +62,7 @@ function bundle(){
     'function encounterPages(st,index){const sprTile=()=>"",eggIcon=()=>"",tipCard=o=>[o.title,[o.sub,o.chips.slice(0,2).join("   "),o.chips.slice(2).join("   "),...o.lines,"◆ 會掉落",...o.rows.map(r=>clean(r.text.replace("</b>"," · "))),o.foot].join("\\n")];',
     read('town').match(/function mobTip\([\s\S]*?(?=function showJrTip\()/)[0],
     'return [...st.mobs.map(([n,id],k)=>mobTip(n,id,k,index+1)),...st.minis.map(([n,t,id])=>bossTip(n,id,t,false,index+1)),bossTip(...st.boss,st.bossTime,true,index+1)]}',
-    'function lootPages(st){const tipCard=o=>[o.title,[o.sub,...o.lines,"◆ "+o.rowsTitle,...o.rows.map(r=>clean(r.text.replace("</b>","   ")))].join("\\n")];',
+    'function lootPages(st){const tipCard=o=>[o.title,[o.sub,...o.lines,"◆ "+o.rowsTitle,...o.rows.map(r=>clean(r.text.replace("</b>","   ")).trimEnd())].join("\\n")];',
     read('town').match(/const lootCard = [\s\S]*?const lootTips = \{[\s\S]*?\n  \};/)[0],
     'return Object.values(lootTips)}',
     read('tools/class_sets'),read('tools/battle_cards'),read('tools/battle_combos'),read('tools/battle_evolve'),read('tools/talent_nodes'),read('tools/talent_art'),read('tools/ward_art'),read('tools/battle_talents'),read('tools/battle_nodes'),read('tools/growth_trees'),read('tools/growth_art'),read('tools/growth_swordsman'),read('tools/growth_bladesaint'),read('tools/growth_berserker'),read('tools/growth_knight'),read('tools/growth_paladin'),read('tools/growth_assassin'),read('tools/growth_monk'),read('tools/growth_ranger'),read('tools/growth_thief'),read('tools/growth_chrono'),read('tools/growth_necro'),read('tools/growth_warlock'),read('tools/growth_spellblade'),read('tools/growth_engineer'),

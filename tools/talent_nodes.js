@@ -40,7 +40,7 @@ kheal|2:2|癒,Mend,癒|{S}每打倒 10 個敵人，回復一點生命|Every 10 e
 kfast|10:5|促,Quicken,促|{S}打倒敵人後，下一次會更快|After {S} defeats an enemy, the next one comes sooner|{S}で敵を倒すと、次が早くなる
 kpull|10:12|聚,Collapse,集|被{S}打倒的敵人，會把旁邊的敵人吸過來|Enemies defeated by {S} suck in the ones beside them|{S}で倒した敵が、隣の敵を吸い寄せる
 wide|0:3|廣,Reach,広|{S}的範圍更大|{S} covers a larger area|{S}の範囲が広がる
-far|7:4|遠,Far,遠|{S}打得更遠，也多打 2 個敵人|{S} reaches farther and hits 2 more enemies|{S}がより遠くまで届き、さらに敵2体に当たる
+far|7:4|遠,Far,遠|{S}打得更遠，也更痛一點|{S} reaches farther and hits a little harder|{S}がより遠くまで届き、威力も少し上がる
 more|12:11|增,More,増|{S}一次的數量變多|{S} strikes with more at once|{S}の数が増える
 long|10:10|延,Last,延|{S}持續得更久|{S} lasts longer|{S}がより長く続く
 pierce|0:6|穿,Pierce,穿|{S}可以多穿過 1 個敵人|{S} passes through 1 more enemy|{S}がさらに敵を1体貫く

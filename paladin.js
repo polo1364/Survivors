@@ -44,7 +44,7 @@ function plSwap(obj, key, mine) {
   Object.defineProperty(obj, key, { get: () => plIs() ? mine : prev(), enumerable: true, configurable: true });
 }
 plSwap(SKILLS.basic, 'icon', 'icon_paladin_basic.webp');
-plSwap(SKILLS.basic, 'desc', `用戰錘砸向身前的敵人，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），傷害 ${PL_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
+plSwap(SKILLS.basic, 'desc', `用戰錘砸向身前的敵人，一次只打 1 個目標，傷害 ${PL_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
 for (const id of ['breath', 'daunt', 'stride', 'aegis']) plSwap(SKILLS[id], 'school', '聖騎士');
 plSwap(SKILLS.aegis, 'name', '聖光護體'); plSwap(SKILLS.aegis, 'icon', 'icon_sup_paladin.webp');
 plSwap(SKILLS.aegis, 'desc', `每 ${BASE_CD.aegis} 秒在身上凝出一層 ${AEGIS_BASE} 點的聖光（臨時護盾，先扣這一層，不會疊加）`);

@@ -12,7 +12,7 @@ function fight(cls,rows,id,secs=30,more={}){
   ev(`mode='play';cards=[];G.skills={basic:G.skills.basic};gainSkill('${id}');G.skills.basic.cd=1e9;recalc()`);
   const out={guard:0,dmg:0,stun:0,vuln:0,where:0,shots:0,zones:0,most:0,fast:0};
   for(let f=0;f<secs*60;f++){
-    if(f%6===0)ev(`if(G.enemies.length<36){const a=Math.random()*7,r=80+Math.random()*320,e=spawnEnemy(stageData().swarm,G.P.x+Math.cos(a)*r,G.P.y+Math.sin(a)*r,false);e.hp=e.maxHp=Math.random()<.4?30:420;if(${!!more.boss}){e.rank=1;e.hp=e.maxHp=1e9}}`);
+    if(f%6===0)ev(`if(G.enemies.length<36){const a=Math.random()*7,r=80+Math.random()*320,e=spawnEnemy(stageData().swarm,G.P.x+Math.cos(a)*r,G.P.y+Math.sin(a)*r,false);e.hp=e.maxHp=Math.random()<.4?30:${more.tough?6000:420};if(${!!more.boss}){e.rank=1;e.hp=e.maxHp=1e9}}`);
     if(f%50===0)ev('for(const s of [-1,1])G.shots.push({x:G.P.x+s*170,y:G.P.y-14,vx:-s*160,vy:0,left:300,dmg:1,r:7})');
     ev('G.god=true;G.P.exp=0;G.skills.basic.cd=1e9');
     go({dt:1/60,x:f%240<120?Math.cos(f/80):0,y:f%240<120?Math.sin(f/80):0});
@@ -61,7 +61,7 @@ for(const cls in catalog.growth.jobs){
   catalog.growth.jobs[cls].forEach((b,bi)=>b.pages.forEach((p,t)=>{for(const o of p.nodes)if(o.step<0){
     const at=k=>{const tal=talents([0,1,2].map(i=>[b.branch,i,3]));if(k)tal[b.branch+(t?t+1:'')][o.id]=o.max;return tal;};
     if(['hp','def','shield'].includes(o.stat)){const f=k=>{go({profile:profile(cls,[],{talents:at(k)}),stage:1});return ev('[G.st.maxHp,G.st.def,G.st.mdef,G.st.shieldMax]').join();};assert.notEqual(f(1),f(0),o.id);stats++;continue;}
-    const ok=[o.stat==='cdr'||o.stat==='dur'?20:10,28].some(secs=>(o.skill<0?[0,1,2]:[o.skill]).some(i=>{const f=k=>fight(cls,[],order[bi*3+i],secs,{talents:at(k),boss:o.stat==='boss'}),x=f(0),y=f(1);if(process.env.SHOW)console.log((b.branch+(t+1)).padEnd(8),o.id.padEnd(9),order[bi*3+i].padEnd(11),((y.dmg/x.dmg-1)*100).toFixed(0)+'%');return Object.keys(x).some(q=>Math.abs(x[q]-y[q])>1e-6);}));   // 每第 3 次才出的大招：10 秒看不出來就打久一點
+    const ok=[[o.stat==='cdr'||o.stat==='dur'?20:10],[28],[28,1]].some(([secs,tough])=>(o.skill<0?[0,1,2]:[o.skill]).some(i=>{const f=k=>fight(cls,[],order[bi*3+i],secs,{talents:at(k),boss:o.stat==='boss',tough}),x=f(0),y=f(1);if(process.env.SHOW)console.log((b.branch+(t+1)).padEnd(8),o.id.padEnd(9),order[bi*3+i].padEnd(11),((y.dmg/x.dmg-1)*100).toFixed(0)+'%');return Object.keys(x).some(q=>Math.abs(x[q]-y[q])>1e-6);}));   // 每第 3 次才出的大招：10 秒看不出來就打久一點
     if(!ok)weak.push(b.branch+(t+1)+':'+o.id);stats++;
   }}));
   assert.deepEqual(weak,[],'沒有作用的屬性');console.log(cls+' 屬性格 '+stats+' 個都有作用');

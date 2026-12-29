@@ -53,7 +53,7 @@ const STARS = {
   dipper: { name: '北斗七星', glyph: '斗', group: 's', color: '#3d6cb0', base: 1, step: 0.25, text: v => `每第 7 次命中，那一下的傷害 +${pct(v)}`, short: v => '+' + pct(v),
     trial: { goal: 'spots', ordered: true, pts: [[-400, -180], [-225, -250], [-70, -180], [70, -90], [110, 140], [360, 180], [380, -70]], text: '依照斗杓的順序踩亮七顆星，限時 3 分鐘', ground: 'ground_star_dipper.webp', base: '#4a4036' },
     pts: [[5, 30], [25, 22], [42, 30], [58, 40], [62, 66], [90, 70], [92, 42]], lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]], big: 6 },
-  andromeda: { name: '仙女座星系', glyph: '仙', group: 's', color: '#7a5cc7', ring: true, val: t => 2 + t, text: v => `範圍技能一次多打 ${v} 隻；範圍 +10%`, short: v => '+' + v + ' 隻',
+  andromeda: { name: '仙女座星系', glyph: '仙', group: 's', color: '#7a5cc7', ring: true, base: 0.15, step: 0.05, text: v => `所有技能的範圍 +${pct(v)}`, short: v => '+' + pct(v),
     trial: { goal: 'multikill', k: 5, n: 8, text: '一秒內連續擊倒 5 隻，3 分鐘內達成 8 次', ground: 'ground_star_andromeda.webp', base: '#352e5a' },
     pts: [[50, 50], [34, 42], [66, 58], [18, 56], [82, 44], [30, 74], [70, 26]], lines: [[3, 1], [1, 0], [0, 2], [2, 4]], big: 0 },
   milkyway: { name: '銀河', glyph: '河', group: 's', color: '#5a6ab8', base: 0.40, step: 0.10, text: v => `拾取範圍 +${pct(v)}；每撿 60 顆經驗，放出一道星河打周圍所有敵人`, short: v => '+' + pct(v),
@@ -107,7 +107,7 @@ function starStats(st) {
   else if (id === 'aquarius') st.atkSpeed += 0.06;
   else if (id === 'pisces') st.lifesteal += 0.02;
   else if (id === 'milkyway') st.pickup *= 1 + v;
-  else if (id === 'andromeda') st.area *= 1.10;
+  else if (id === 'andromeda') st.area *= 1 + starVal();
 }
 // 依目標狀態給的增傷（加在 talentHitMult 裡，和天賦的增傷加在一起）。
 function starHit(e) {
@@ -159,7 +159,6 @@ function starOverheal(over) {
 function starCap(id) {
   if (!G.sign) return 0;
   if (G.sign.id === 'orion') return hitSingle(id) ? starVal() : 0;
-  if (G.sign.id === 'andromeda') return hitSingle(id) ? 0 : starVal();
   return 0;
 }
 function starTierLuck() { return starIs('virgo') && Math.random() < starVal(); }

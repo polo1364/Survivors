@@ -218,8 +218,8 @@
   "一局怎麼進行": "How a Run Works",
   "一排排肋骨像拱頂一樣往上合攏。這裡安靜得聽得見自己的腳步聲，還有骨頭裡傳來的敲擊聲。": "Rows of ribs close overhead like a vaulted ceiling. It's so quiet you can hear your own footsteps, and a tapping from deep inside the bones.",
   "一秒內連續擊倒 5 隻，3 分鐘內達成 8 次": "Defeat 5 enemies within 1s, 8 times within 3 minutes",
-  "一般 0.01%、精英版 1%": "Regular 0.01%, Elite version 1%",
-  "一般 0.02%、精英版 2%": "Regular 0.02%, Elite version 2%",
+  "一般 0.005%、精英版 0.7%": "Regular 0.005%, Elite version 0.7%",
+  "一般 0.01%、精英版 1.4%": "Regular 0.01%, Elite version 1.4%",
   "一般敵人": "Regular enemies",
   "一般敵人的數量。場上最多同時 600 隻，超過的部分改成補得更快": "Number of regular enemies. Max 600 on screen at once; any excess makes them respawn faster instead",
   "一轉": "1st Class",
@@ -294,7 +294,7 @@
   "二": "2",
   "二蛻蟲": "Twice-Molted Worm",
   "二轉": "2nd Class",
-  "五成機率": "50% chance",
+  "有機會掉落": "may drop",
   "五連矛": "Five-Spear Volley",
   "亡者之鐮": "Scythe of the Dead",
   "亡者行軍": "Dead March",
@@ -2949,7 +2949,7 @@
   "第 1 級：進地圖時直接持有骨矛。第 2 級：而且是 Lv 2": "Tier 1: start each map already holding Bone Spear. Tier 2: it starts at Lv 2",
   "第 1 級：進地圖時直接持有魔刃波。第 2 級：而且是 Lv 2": "Tier 1: start each map already holding Magic Blade Wave. Tier 2: it starts at Lv 2",
   "第 5 格會空出來": "Slot 5 will be left empty",
-  "第 5、6 關掉落（每件裝備有 12% 機率換成天裝）": "Drops in Stages 5 and 6 (each piece of gear has a 12% chance to be Celestial Gear instead)",
+  "第 5、6 關掉落": "Drops in Stages 5 and 6",
   "第一次打某一關，建議先用預設的濃度。": "The first time you play a stage, use the default concentration.",
   "第二次爆發的傷害從 40% 提高到 100%": "The second burst's damage rises from 40% to 100%",
   "等很久、一刀很痛的長直線": "A long straight line that takes a while but hits hard",
@@ -4609,15 +4609,6 @@
         ]
       ]
     ],
-    "5": [
-      [
-        "^5% 機率・每級([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "5% chance · per level {0}",
-        [
-          "0"
-        ]
-      ]
-    ],
     "死": [
       [
         "^死掉後原地冒出一叢骨刺 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒，別踩上去。$",
@@ -5745,6 +5736,13 @@
         ]
       ],
       [
+        "^小頭目   必掉 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 顆$",
+        "Mini-boss   Guaranteed {0}",
+        [
+          "0"
+        ]
+      ],
+      [
         "^小頭目　([+-]?[0-9]+(?:\\.[0-9]+)?%?)　出現！$",
         "Mini-boss {0} appears!",
         [
@@ -5865,14 +5863,13 @@
         ]
       ],
       [
-        "^分升到「([+-]?[0-9]+(?:\\.[0-9]+)?%?)」（掉落 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)、裝備 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)、傳說率 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)%、經驗 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）$",
-        "to reach \"{0}\" (drops {1}, gear {2}, Legendary rate {3}%, EXP {4})",
+        "^分升到「([+-]?[0-9]+(?:\\.[0-9]+)?%?)」（掉落 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)、裝備 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)、經驗 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)）$",
+        "to reach \"{0}\" (drops {1}, gear {2}, EXP {3})",
         [
           "0",
           "1",
           "2",
-          "3",
-          "4"
+          "3"
         ]
       ],
       [
@@ -6575,6 +6572,13 @@
       [
         "^所有傷害附帶中毒：3 秒內再造成那一下的 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
         "All damage poisons: deals another {0} of that hit over 3s",
+        [
+          "0"
+        ]
+      ],
+      [
+        "^所有技能的範圍 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "All skill areas +{0}",
         [
           "0"
         ]
@@ -7456,8 +7460,8 @@
         ]
       ],
       [
-        "^([+-]?[0-9]+(?:\\.[0-9]+)?%?)打倒敵人有機會掉落牠的卡片（一般 0\\.02%、精英版 2%、小頭目 5%、首領 10%），各站會掉哪些卡可以在遠征手札裡看。$",
-        "Defeating {0} has a chance to drop its card (regular 0.02%, Elite version 2%, Mini-boss 5%, Boss 10%); see the Expedition Journal for which cards each stage drops.",
+        "^([+-]?[0-9]+(?:\\.[0-9]+)?%?)打倒敵人有機會掉落牠的卡片，各站會掉哪些卡可以在遠征手札裡看。$",
+        "Defeating {0} has a chance to drop its card; see the Expedition Journal for which cards each stage drops.",
         [
           "0"
         ]
@@ -8774,13 +8778,12 @@
     ],
     "掉": [
       [
-        "^掉落 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)　裝備 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)　傳說率 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)%　結算經驗 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
-        "Drops {0}　Gear {1}　Legendary rate {2}%　Results XP {3}",
+        "^掉落 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)　裝備 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)　結算經驗 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
+        "Drops {0}　Gear {1}　Results XP {2}",
         [
           "0",
           "1",
-          "2",
-          "3"
+          "2"
         ]
       ],
       [
@@ -8948,8 +8951,8 @@
         ]
       ],
       [
-        "^朝最近的敵人射一箭，一次只射 1 個目標（每抽到一張「攻擊目標」多射 1 個，沒有上限），射程 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
-        "Shoot an arrow at the nearest enemy, 1 target at a time (each \"Targets\" card adds 1, no limit), range {0}, {1} damage, {2}s cooldown",
+        "^朝最近的敵人射一箭，一次只射 1 個目標，射程 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Shoot an arrow at the nearest enemy, 1 target at a time, range {0}, {1} damage, {2}s cooldown",
         [
           "0",
           "1",
@@ -8957,8 +8960,8 @@
         ]
       ],
       [
-        "^朝最近的敵人射出一團冥火，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），射程 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
-        "Fire a ball of netherfire at the nearest enemy, 1 target at a time (each \"Targets\" card adds 1, no limit), range {0}, {1} damage, {2}s cooldown",
+        "^朝最近的敵人射出一團冥火，一次只打 1 個目標，射程 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Fire a ball of netherfire at the nearest enemy, 1 target at a time, range {0}, {1} damage, {2}s cooldown",
         [
           "0",
           "1",
@@ -8966,8 +8969,8 @@
         ]
       ],
       [
-        "^朝最近的敵人射出一顆時光彈，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），射程 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
-        "Fire a Time Bolt at the nearest enemy. Hits 1 target at a time (+1 per \"Targets\" card, no limit). Range {0}, damage {1}, cooldown {2}s",
+        "^朝最近的敵人射出一顆時光彈，一次只打 1 個目標，射程 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Fire a Time Bolt at the nearest enemy. Hits 1 target at a time. Range {0}, damage {1}, cooldown {2}s",
         [
           "0",
           "1",
@@ -8975,8 +8978,8 @@
         ]
       ],
       [
-        "^朝最近的敵人射出一顆魔彈，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），射程 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
-        "Fire a magic bolt at the nearest enemy, hitting 1 target at a time (each \"Targets\" card adds 1 more, no cap). Range {0}, damage {1}, cooldown {2}s",
+        "^朝最近的敵人射出一顆魔彈，一次只打 1 個目標，射程 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Fire a magic bolt at the nearest enemy, hitting 1 target at a time. Range {0}, damage {1}, cooldown {2}s",
         [
           "0",
           "1",
@@ -9039,16 +9042,16 @@
         ]
       ],
       [
-        "^朝最近的敵人揮劍，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 隻，沒有上限），攻擊距離 70，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
-        "Swing at the nearest enemy, hitting 1 target at a time (each \"Targets\" card adds 1 more, no cap). Range 70, damage {0}, cooldown {1}s",
+        "^朝最近的敵人揮劍，一次只打 1 個目標，攻擊距離 70，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Swing at the nearest enemy, hitting 1 target at a time. Range 70, damage {0}, cooldown {1}s",
         [
           "0",
           "1"
         ]
       ],
       [
-        "^朝最近的敵人擲出一張咒符，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），射程 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
-        "Throws a Talisman at the nearest enemy, hitting 1 target at a time (each \"Targets\" card drawn adds 1, no cap). Range {0}, damage {1}, cooldown {2}s",
+        "^朝最近的敵人擲出一張咒符，一次只打 1 個目標，射程 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Throws a Talisman at the nearest enemy, hitting 1 target at a time. Range {0}, damage {1}, cooldown {2}s",
         [
           "0",
           "1",
@@ -9082,8 +9085,8 @@
         ]
       ],
       [
-        "^朝最近的敵人甩出鉤刃再拉回來，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），距離 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
-        "Fling a Hook Blade at the nearest enemy and pull it back, 1 target at a time (each \"Targets\" card adds 1, no limit), reach {0}, {1} damage, {2}s cooldown",
+        "^朝最近的敵人甩出鉤刃再拉回來，一次只打 1 個目標，距離 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Fling a Hook Blade at the nearest enemy and pull it back, 1 target at a time, reach {0}, {1} damage, {2}s cooldown",
         [
           "0",
           "1",
@@ -9220,40 +9223,40 @@
     ],
     "用": [
       [
-        "^用匕首快速斬擊身前的敵人，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
-        "Quickly slash the enemy in front with a dagger. Hits 1 target at a time (+1 per \"Targets\" card, no limit). Damage {0}, cooldown {1}s",
+        "^用匕首快速斬擊身前的敵人，一次只打 1 個目標，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Quickly slash the enemy in front with a dagger. Hits 1 target at a time. Damage {0}, cooldown {1}s",
         [
           "0",
           "1"
         ]
       ],
       [
-        "^用太刀快速斬擊身前的敵人，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
-        "Quickly slash the enemy in front with a tachi. Hits 1 target at a time (+1 per \"Targets\" card, no limit). Damage {0}, cooldown {1}s",
+        "^用太刀快速斬擊身前的敵人，一次只打 1 個目標，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Quickly slash the enemy in front with a tachi. Hits 1 target at a time. Damage {0}, cooldown {1}s",
         [
           "0",
           "1"
         ]
       ],
       [
-        "^用戰斧劈向身前的敵人，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
-        "Swing a battle axe at the enemy in front. Hits 1 target at a time (+1 per \"Targets\" card, no limit). Damage {0}, cooldown {1}s",
+        "^用戰斧劈向身前的敵人，一次只打 1 個目標，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Swing a battle axe at the enemy in front. Hits 1 target at a time. Damage {0}, cooldown {1}s",
         [
           "0",
           "1"
         ]
       ],
       [
-        "^用戰錘砸向身前的敵人，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
-        "Smash the enemy ahead with a War Hammer, 1 target at a time (each \"Targets\" card adds 1, no limit), {0} damage, {1}s cooldown",
+        "^用戰錘砸向身前的敵人，一次只打 1 個目標，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Smash the enemy ahead with a War Hammer, 1 target at a time, {0} damage, {1}s cooldown",
         [
           "0",
           "1"
         ]
       ],
       [
-        "^用手槍射擊最近的敵人，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），射程 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
-        "Shoot the nearest enemy with a pistol. Hits 1 target at a time (+1 per \"Targets\" card, no limit). Range {0}, damage {1}, cooldown {2}s",
+        "^用手槍射擊最近的敵人，一次只打 1 個目標，射程 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Shoot the nearest enemy with a pistol. Hits 1 target at a time. Range {0}, damage {1}, cooldown {2}s",
         [
           "0",
           "1",
@@ -9261,16 +9264,16 @@
         ]
       ],
       [
-        "^用拳頭打身前的敵人，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
-        "Punch the enemy ahead, 1 target at a time (each \"Targets\" card adds 1, no limit), {0} damage, {1}s cooldown",
+        "^用拳頭打身前的敵人，一次只打 1 個目標，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Punch the enemy ahead, 1 target at a time, {0} damage, {1}s cooldown",
         [
           "0",
           "1"
         ]
       ],
       [
-        "^用長槍往前刺，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），距離 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
-        "Thrust a spear forward, hitting 1 target at a time (each \"Targets\" card adds 1 more, no cap). Range {0}, damage {1}, cooldown {2}s",
+        "^用長槍往前刺，一次只打 1 個目標，距離 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Thrust a spear forward, hitting 1 target at a time. Range {0}, damage {1}, cooldown {2}s",
         [
           "0",
           "1",
@@ -9278,8 +9281,8 @@
         ]
       ],
       [
-        "^用魔劍砍最近的敵人（物理傷害），一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），距離 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
-        "Slash the nearest enemy with a Runeblade (Physical Damage), 1 target at a time (each \"Targets\" card adds 1, no limit), reach {0}, {1} damage, {2}s cooldown",
+        "^用魔劍砍最近的敵人（物理傷害），一次只打 1 個目標，距離 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，傷害 ([+-]?[0-9]+(?:\\.[0-9]+)?%?)，冷卻 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 秒$",
+        "Slash the nearest enemy with a Runeblade (Physical Damage), 1 target at a time, reach {0}, {1} damage, {2}s cooldown",
         [
           "0",
           "1",
@@ -9418,13 +9421,6 @@
       [
         "^範圍 \\+([+-]?[0-9]+(?:\\.[0-9]+)?%?)$",
         "Area +{0}",
-        [
-          "0"
-        ]
-      ],
-      [
-        "^範圍技能一次多打 ([+-]?[0-9]+(?:\\.[0-9]+)?%?) 隻；範圍 \\+10%$",
-        "Area skills hit {0} more enemies; area +10%",
         [
           "0"
         ]
@@ -11213,7 +11209,6 @@
   "繁體中文": "繁體中文",
   "點擊地面移動": "Tap the ground to move",
   "點擊": "Tap",
-  "精英": "Elite",
   "每局只能帶一隻寵物。寵物不攻擊，也不會受傷。": "Bring one pet per run. It neither attacks nor takes damage.",
   "擲到": "roll",
   "第 5、6 關掉落 · 12%": "Drops in Stages 5 and 6 · 12%",
@@ -11912,7 +11907,7 @@
   "飛燕打中後會轉向下一個，最多 3 次": "Swallows turn to a new enemy up to 3 times",
   "火鳳": "Fire Phoenix",
   "每第 3 次放出火鳳凰，一路燒過去": "Every 3rd cast sends a phoenix that burns its path",
-  "砍中附近 4 個敵人，刀痕過 1 秒再裂開": "Marks 4 nearby enemies; scars split after 1 second",
+  "砍中附近的敵人，刀痕過 1 秒再裂開": "Marks all nearby enemies; scars split after 1 second",
   "裂痕": "Splitting Scar",
   "裂開時連旁邊的敵人一起傷到": "Splitting scars also hurt enemies nearby",
   "傳痕": "Spreading Scar",
@@ -12157,7 +12152,7 @@
   "刃雨": "Rain of Blades",
   "每第 3 次，怪堆上空落下一陣刀雨": "Every 3rd cast rains daggers on a crowd",
   "死亡印記": "Death Mark",
-  "在 4 個敵人身上刻印記，1 秒後引爆": "Marks 4 enemies, then the marks detonate after 1 second",
+  "在附近的敵人身上刻印記，1 秒後引爆": "Marks nearby enemies, then the marks detonate after 1 second",
   "引爆時，印記會跳到旁邊 2 個敵人身上": "When it detonates, the mark jumps to 2 nearby enemies",
   "處刑": "Execution",
   "引爆變成十字斬，連旁邊一起砍": "Detonation becomes a cross slash that hits everyone nearby",
@@ -13291,6 +13286,7 @@
   "機率": "chance",
   "魔法": "magic",
   "僕從": "Minions",
+  "精英": "Elite",
   "2%/分": "2%/min",
   "2.5%/分": "2.5%/min",
   "3%/分": "3%/min",

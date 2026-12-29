@@ -77,7 +77,7 @@ gainSkill = function (id) {
   if (SKILLS[id]?.ups) for (const { t, set } of G.nd || []) {
     if (t.skill !== id) continue;
     if (set.has('wide')) b.area += 0.25;
-    if (set.has('far')) { b.range += 0.3; b.targets = (b.targets || 0) + 2; }
+    if (set.has('far')) { b.range += 0.3; b.dmg += 0.1; }
     if (set.has('more')) b.count += EVO_COUNT[t.skill] || 1;
     if (set.has('long')) b.dur += t.field ? 2 : ({ mire: 2, sanctum: 2, tempest: 1.2 })[t.skill] ?? 1;
     if (set.has('pierce')) b.pierce += 1;

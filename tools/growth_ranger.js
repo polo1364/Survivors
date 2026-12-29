@@ -26,43 +26,43 @@ Object.assign(GROW_STATS, {
 });
 GROW_MOVES.ranger = {
   volley: [
-    { skill: 'volley', art: 'volley', base: 1.01, step: 1.1, name: ['連射', 'Rapid Shot', '連射'], text: ['朝最近的敵人快速射箭，可穿透', 'Quickly fires piercing arrows at the nearest enemy', '一番近い敵へ貫通する矢を素早く放つ'], steps: [
+    { skill: 'volley', art: 'volley', base: 0.859, step: 1.1, name: ['連射', 'Rapid Shot', '連射'], text: ['朝最近的敵人快速射箭，可穿透', 'Quickly fires piercing arrows at the nearest enemy', '一番近い敵へ貫通する矢を素早く放つ'], steps: [
       ['multi', ['散射', 'Spread Shot', '散射'], ['每第 2 次，往兩側再多射 4 箭', 'Every 2nd shot fires 4 more arrows to the sides', '2回ごとに左右へさらに4本放つ']],
       ['windarrow', ['追風箭', 'Wind Arrow', '追風矢'], ['每次連射再放 1 支會自己追敵人的風箭', 'Each shot also releases an arrow that hunts enemies', '毎回、敵を追う風の矢も1本放つ']],
       ['barrage', ['箭幕', 'Barrage', '矢幕'], ['每第 5 次，向四周射出一整圈箭', 'Every 5th shot fires a full ring of arrows', '5回ごとに全方向へ矢を放つ']]] },
-    { skill: 'splitarrow', free: true, art: 17, like: 'multi', cd: 1.7, dmg: 18, base: 1.22, step: 1.05, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['裂羽箭', 'Splinter Arrow', '裂羽の矢'], text: ['射中敵人後，箭會裂成 3 片羽刃飛散', 'On hit the arrow splits into 3 feather blades', '当たると矢が3枚の羽の刃に裂ける'], steps: [
+    { skill: 'splitarrow', free: true, art: 17, like: 'multi', cd: 1.7, dmg: 18, base: 1.29, step: 1.05, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['裂羽箭', 'Splinter Arrow', '裂羽の矢'], text: ['射中敵人後，箭會裂成 3 片羽刃飛散', 'On hit the arrow splits into 3 feather blades', '当たると矢が3枚の羽の刃に裂ける'], steps: [
       [18, ['再分裂', 'Double Split', '再分裂'], ['羽刃打中敵人時會再裂一次', 'Feather blades split once more on hit', '羽の刃が当たると、もう一度裂ける']],
       [19, ['回羽', 'Feather Return', '戻り羽'], ['羽刃飛完會收回手上，沿路再割一次', 'Feathers fly back to you, cutting again', '羽の刃が手元へ戻り、途中の敵をまた斬る']],
       [20, ['千羽', 'Feather Storm', '千羽'], ['每第 3 次，身邊炸開一大圈羽毛', 'Every 3rd cast bursts a storm of feathers around you', '3回ごとに周囲へ無数の羽が弾ける']]] },
-    { skill: 'windstep', free: true, art: 21, like: 'volleyM', cd: 1.6, dmg: 15, base: 0.636, step: 0.999, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['風行箭', 'Windstep Shot', '風歩の矢'], text: ['自動射 2 個敵人；移動時射得更快', 'Shoots 2 enemies; fires much faster while moving', '2体を自動で射る。移動中は連射が速くなる'], steps: [
+    { skill: 'windstep', free: true, art: 21, like: 'volleyM', cd: 1.6, dmg: 15, base: 0.578, step: 0.999, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['風行箭', 'Windstep Shot', '風歩の矢'], text: ['自動射 2 個敵人；移動時射得更快', 'Shoots 2 enemies; fires much faster while moving', '2体を自動で射る。移動中は連射が速くなる'], steps: [
       [22, ['疾風', 'Gale', '疾風'], ['射完 2 秒內，攻擊速度提高 15%', 'Attack speed +15% for 2 seconds after firing', '射った後2秒間、攻撃速度 +15%']],
       [23, ['風刃', 'Wind Blades', '風刃'], ['同時往左右斬出兩道風刃', 'Also cuts a wind blade to each side', '同時に左右へ風の刃を放つ']],
       [24, ['風鹿', 'Wind Stag', '風鹿'], ['每第 4 次，召喚風鹿往前衝撞', 'Every 4th cast a wind stag charges ahead', '4回ごとに風の鹿が前へ突進する']]] },
   ],
   snipe: [
-    { skill: 'snipe', art: 'snipe', base: 1.31, step: 1.01, name: ['貫穿箭', 'Piercing Arrow', '貫通の矢'], text: ['射出一支貫穿整條線的重箭', 'A heavy arrow that pierces everything in line', '一直線上の敵をすべて貫く重い矢'], steps: [
+    { skill: 'snipe', art: 'snipe', base: 1.42, step: 1.01, name: ['貫穿箭', 'Piercing Arrow', '貫通の矢'], text: ['射出一支貫穿整條線的重箭', 'A heavy arrow that pierces everything in line', '一直線上の敵をすべて貫く重い矢'], steps: [
       [40, ['回馬箭', 'Turnback Arrow', '返し矢'], ['箭飛到底會折回來，再貫穿一次', 'The arrow turns back and pierces again', '矢が折り返し、もう一度貫く']],
       ['heartshot', ['穿心', 'Heartshot', '穿心'], ['每射穿一個敵人就炸開，越後面越痛', 'Bursts on each enemy pierced, growing stronger each time', '貫くたびに弾け、後の敵ほど大ダメージ']],
       ['skyshot', ['穹光矢', 'Sky Arrow', '穹光の矢'], ['每第 3 次，射出貫穿全場的光束', 'Every 3rd cast fires a beam across the field', '3回ごとに戦場を貫く光を放つ']]] },
-    { skill: 'falconhunt', art: 25, like: 'eagle', cd: 3.8, dmg: 34, base: 0.417, step: 0.961, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['獵鷹', 'Hunting Hawk', '鷹狩り'], text: ['獵鷹先撲最強的敵人，連續俯衝 3 個', 'A hawk dives on 3 enemies, strongest first', '鷹が強い敵から順に3体へ急降下する'], steps: [
+    { skill: 'falconhunt', art: 25, like: 'eagle', cd: 3.8, dmg: 34, base: 0.473, step: 0.961, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['獵鷹', 'Hunting Hawk', '鷹狩り'], text: ['獵鷹先撲最強的敵人，連續俯衝 3 個', 'A hawk dives on 3 enemies, strongest first', '鷹が強い敵から順に3体へ急降下する'], steps: [
       [26, ['風切', 'Wing Slash', '風切り'], ['每次俯衝都捲起風刃，連旁邊一起割', 'Each dive whips up blades that cut everyone nearby', '急降下のたびに風が巻き起こり、周りも斬る']],
       ['eagle', ['獵標', 'Prey Mark', '獲物の印'], ['被抓過的敵人 4 秒內多受 15% 傷害', 'Clawed enemies take 15% more damage for 4 seconds', '爪を受けた敵は4秒間、受けるダメージ +15%']],
       [27, ['鷹王', 'Eagle King', '鷹王'], ['每第 2 次，巨鷹降臨，拍翅震暈一大片', 'Every 2nd cast a giant eagle lands and stuns a wide area', '2回ごとに巨大な鷹が舞い降り、広範囲を気絶させる']]] },
-    { skill: 'bombarrow', free: true, art: 28, like: 'snipeM', cd: 3.2, dmg: 28, base: 0.329, step: 1.1, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['爆破箭', 'Bomb Arrow', '爆破の矢'], text: ['箭插在敵人身上，稍後炸傷一片', 'Sticks to an enemy, then blows up everyone around', '敵に刺さり、少し後に周りごと爆発する'], steps: [
+    { skill: 'bombarrow', free: true, art: 28, like: 'snipeM', cd: 3.2, dmg: 28, base: 0.434, step: 1.1, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['爆破箭', 'Bomb Arrow', '爆破の矢'], text: ['箭插在敵人身上，稍後炸傷一片', 'Sticks to an enemy, then blows up everyone around', '敵に刺さり、少し後に周りごと爆発する'], steps: [
       [29, ['連爆', 'Cluster Bombs', '連爆'], ['爆炸時再噴出 4 顆小炸彈', 'The blast throws out 4 small bombs', '爆発で小さな爆弾を4つばらまく']],
       [30, ['引力', 'Gravity Fuse', '引力'], ['爆炸前先把周圍的敵人吸過來', 'Drags enemies in before it explodes', '爆発の前に周りの敵を引き寄せる']],
       [31, ['鳳凰', 'Phoenix', '鳳凰'], ['每第 3 次，放出鳳凰一路燒過去', 'Every 3rd cast a phoenix flies ahead, burning its path', '3回ごとに鳳凰が飛び、通り道を燃やす']]] },
   ],
   rain: [
-    { skill: 'rain', art: 'rain', base: 2.58, step: 0.848, name: ['箭雨', 'Arrow Rain', '矢の雨'], text: ['往怪最多的地方射下一陣箭雨', 'Rains arrows on the thickest crowd', '敵が一番多い所に矢の雨を降らせる'], steps: [
+    { skill: 'rain', art: 'rain', base: 2.27, step: 0.848, name: ['箭雨', 'Arrow Rain', '矢の雨'], text: ['往怪最多的地方射下一陣箭雨', 'Rains arrows on the thickest crowd', '敵が一番多い所に矢の雨を降らせる'], steps: [
       ['ember', ['火箭', 'Fire Arrows', '火矢'], ['箭雨落地後，地面燃燒 3 秒', 'The ground burns for 3 seconds', '落ちた場所が3秒間燃える']],
       ['storm', ['暴風箭雨', 'Arrow Storm', '嵐の矢'], ['再連下 3 波，每波追著怪堆落下', '3 more waves follow the crowd', 'さらに3波、敵の群れを追って降る']],
       ['starfield', ['星隕', 'Falling Stars', '星隕'], ['每第 3 次，天上砸下 6 顆流星', 'Every 3rd cast calls down 6 falling stars', '3回ごとに6つの流星が落ちる']]] },
-    { skill: 'seedarrow', free: true, art: 32, like: 'ember', cd: 4.6, dmg: 13, base: 0.966, step: 0.948, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['種子箭', 'Seed Arrow', '種の矢'], text: ['在怪堆種出荊花，射刺 5 秒', 'Plants a thorn flower that shoots for 5 seconds', '敵の群れに茨の花を植え、5秒間トゲを放つ'], steps: [
+    { skill: 'seedarrow', free: true, art: 32, like: 'ember', cd: 4.6, dmg: 13, base: 0.905, step: 0.948, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['種子箭', 'Seed Arrow', '種の矢'], text: ['在怪堆種出荊花，射刺 5 秒', 'Plants a thorn flower that shoots for 5 seconds', '敵の群れに茨の花を植え、5秒間トゲを放つ'], steps: [
       [33, ['花叢', 'Flower Patch', '花畑'], ['一次種下 3 朵', 'Plants 3 flowers at once', '一度に3輪植える']],
       [34, ['孢子', 'Spores', '胞子'], ['花會噴出孢子，傷害並拖慢旁邊的敵人', 'Flowers puff spores that hurt and slow enemies', '花が胞子を出し、周りの敵を傷つけて遅くする']],
       [35, ['巨木', 'Great Tree', '巨木'], ['花謝時長成巨木，撞開一大片敵人', 'Flowers end by bursting into a great tree', '花が枯れると巨木になり、周りの敵を吹き飛ばす']]] },
-    { skill: 'huntring', art: 36, like: 'rainM', cd: 5.2, dmg: 18, base: 0.451, step: 1.2, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['圍獵陣', 'Hunting Ring', '囲い狩り'], text: ['用箭圍住怪堆 3 秒，裡面的敵人持續受傷', 'Rings a crowd with arrows for 3 seconds, hurting all inside', '敵の群れを3秒間矢で囲み、中の敵を傷つけ続ける'], steps: [
+    { skill: 'huntring', art: 36, like: 'rainM', cd: 5.2, dmg: 18, base: 0.498, step: 1.2, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['圍獵陣', 'Hunting Ring', '囲い狩り'], text: ['用箭圍住怪堆 3 秒，裡面的敵人持續受傷', 'Rings a crowd with arrows for 3 seconds, hurting all inside', '敵の群れを3秒間矢で囲み、中の敵を傷つけ続ける'], steps: [
       [37, ['收攏', 'Closing In', '包囲'], ['圈子越縮越小，把敵人趕到中間', 'The ring shrinks and herds enemies to the middle', '輪が縮み、敵を真ん中へ追い込む']],
       [38, ['獵網', 'Hunting Net', '狩りの網'], ['開場先撒網，定住敵人 0.8 秒', 'Opens with a net that holds enemies for 0.8 seconds', '最初に網を投げ、敵を0.8秒止める']],
       [39, ['萬箭歸心', 'Convergence', '万矢帰心'], ['結束時所有的箭一起射向中心', 'All arrows shoot to the centre at the end', '最後にすべての矢が中心へ飛ぶ']]] },

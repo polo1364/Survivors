@@ -27,43 +27,43 @@ Object.assign(GROW_STATS, {
 EVO_COUNT.cavalry = 2;   // 增員：一次多 2 名騎兵
 GROW_MOVES.knight = {
   thorns: [
-    { skill: 'thornmail', art: 'thornmail', dmg: 20, base: 1.36, step: 0.861, name: ['荊棘甲', 'Thornmail', '茨の鎧'], text: ['碰到你的敵人會被刺傷，生命越多刺得越痛', 'Enemies touching you are pricked; more max HP, more damage', '触れた敵を刺す。最大HPが高いほど痛い'], steps: [
+    { skill: 'thornmail', art: 'thornmail', dmg: 20, base: 1.17, step: 0.861, name: ['荊棘甲', 'Thornmail', '茨の鎧'], text: ['碰到你的敵人會被刺傷，生命越多刺得越痛', 'Enemies touching you are pricked; more max HP, more damage', '触れた敵を刺す。最大HPが高いほど痛い'], steps: [
       ['thornM', ['飛刺', 'Thorn Volley', '飛び棘'], ['每 1.6 秒往四面八方射出尖刺', 'Shoots thorns in every direction every 1.6 seconds', '1.6秒ごとに四方へトゲを飛ばす']],
       [17, ['荊棘叢', 'Brambles', '茨の茂み'], ['腳下長出跟著你的荊棘叢，踩到會受傷、變慢', 'A bramble patch follows you, hurting and slowing enemies', '足元の茨がついてきて、敵を傷つけて遅くする']],
       ['spite', ['怒刺', 'Spite', '怒棘'], ['每 4 秒爆開一大圈巨刺，被打會更快爆', 'Huge thorns burst every 4 seconds, sooner when you are hit', '4秒ごとに巨大なトゲが弾ける。攻撃されると早まる']]] },
-    { skill: 'spikering', art: 'spikering', dmg: 40, base: 1.63, step: 0.953, name: ['鋼棘陣', 'Steel Spikes', '鋼棘陣'], text: ['腳下刺出一圈鋼棘，把敵人頂開', 'A ring of steel spikes stabs up and shoves enemies away', '足元から鋼のトゲが突き出し、敵を押し返す'], steps: [
+    { skill: 'spikering', art: 'spikering', dmg: 40, base: 1.82, step: 0.953, name: ['鋼棘陣', 'Steel Spikes', '鋼棘陣'], text: ['腳下刺出一圈鋼棘，把敵人頂開', 'A ring of steel spikes stabs up and shoves enemies away', '足元から鋼のトゲが突き出し、敵を押し返す'], steps: [
       [18, ['雙重棘陣', 'Double Ring', '二重棘陣'], ['外面再刺出更大的一圈', 'A second, larger ring follows', '外側にもう一回り大きく突き出す']],
       [19, ['棘籠', 'Spike Cage', '棘の檻'], ['鋼棘留下 3 秒，外面的敵人進不來', 'The spikes stay 3 seconds and keep enemies out', 'トゲが3秒残り、外の敵を入れない']],
       [20, ['擎天巨棘', 'Great Thorn', '天突く巨棘'], ['每第 2 次，怪堆裡竄出一根巨棘', 'Every 2nd cast, a colossal thorn erupts under a crowd', '2回ごとに群れの中から巨大なトゲが突き出る']]] },
-    { skill: 'vinewhip', art: 21, like: 'taunt', cd: 2.8, dmg: 26, base: 2.29, step: 0.84, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['荊棘鞭', 'Thorn Whip', '茨の鞭'], text: ['甩出荊棘長鞭，把敵人勾到身邊', 'Lashes a long vine and drags enemies to you', '茨の長い鞭で敵を引き寄せる'], steps: [
+    { skill: 'vinewhip', art: 21, like: 'taunt', cd: 2.8, dmg: 26, base: 2.39, step: 0.84, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['荊棘鞭', 'Thorn Whip', '茨の鞭'], text: ['甩出荊棘長鞭，把敵人勾到身邊', 'Lashes a long vine and drags enemies to you', '茨の長い鞭で敵を引き寄せる'], steps: [
       [22, ['雙鞭', 'Twin Whips', '双鞭'], ['背後也同時甩出一鞭', 'Lashes behind you as well', '背後にも同時に振るう']],
       [23, ['纏繞', 'Entangle', '絡みつき'], ['被打中的敵人被藤蔓綁住，持續受傷', 'Struck enemies are bound by vines and keep taking damage', '当たった敵を蔓で縛り、傷つけ続ける']],
       [24, ['食人花', 'Man-Eater', '人食い花'], ['種下一朵食人花，一直咬附近的敵人', 'Plants a flower that keeps biting nearby enemies', '人食い花を植え、近くの敵を噛み続ける']]] },
   ],
   seism: [
-    { skill: 'earthquake', art: 'earthquake', base: 1.64, step: 0.745, name: ['大地震擊', 'Earthquake', '大地震撃'], text: ['重踏地面，震傷四周的敵人', 'Stomps the ground and hurts everyone around', '地面を踏み鳴らし、周りの敵を傷つける'], steps: [
+    { skill: 'earthquake', art: 'earthquake', base: 1.5, step: 0.745, name: ['大地震擊', 'Earthquake', '大地震撃'], text: ['重踏地面，震傷四周的敵人', 'Stomps the ground and hurts everyone around', '地面を踏み鳴らし、周りの敵を傷つける'], steps: [
       ['aftershock', ['餘震', 'Aftershock', '余震'], ['過一會再震一次，範圍更大', 'A second, wider quake follows', '少し後に、より広くもう一度揺れる']],
       [25, ['石林', 'Stone Pillars', '石林'], ['外圈竄起 8 根石柱，把敵人撞暈', '8 pillars rise around the edge and stun enemies', '外側に8本の石柱が突き出し、敵を気絶させる']],
       [26, ['落石', 'Rockfall', '落石'], ['震完從天上砸下一堆巨石', 'Boulders rain down after the quake', '揺れた後、空から巨岩が降る']]] },
-    { skill: 'skyhammer', art: 'fallhammer', like: 'fallhammer', cd: 4.4, dmg: 54, base: 1.64, step: 0.745, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['天降巨鎚', 'Sky Hammer', '天降る大槌'], text: ['敵人最多的地方，從天上砸下巨鎚', 'A giant hammer drops on the thickest crowd', '敵が一番多い場所に大槌を落とす'], steps: [
+    { skill: 'skyhammer', art: 'fallhammer', like: 'fallhammer', cd: 4.4, dmg: 54, base: 1.39, step: 0.745, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['天降巨鎚', 'Sky Hammer', '天降る大槌'], text: ['敵人最多的地方，從天上砸下巨鎚', 'A giant hammer drops on the thickest crowd', '敵が一番多い場所に大槌を落とす'], steps: [
       [27, ['連環鎚', 'Hammer Chain', '連続大槌'], ['接著再砸 2 把，各找不同的敵人', '2 more hammers fall on other enemies', '続けて2本、別の敵に落ちる']],
       [28, ['共鳴', 'Resonance', '共鳴'], ['巨鎚插在地上 3 秒，不停震動', 'The hammer stays planted 3 seconds and keeps pulsing', '大槌が3秒間突き立ち、震え続ける']],
       [29, ['泰坦巨鎚', 'Titan Hammer', '巨人の大槌'], ['每第 3 次砸下特大的巨鎚，震暈一大片', 'Every 3rd cast drops a titanic hammer that stuns a huge area', '3回ごとに特大の槌が落ち、広範囲を気絶させる']]] },
-    { skill: 'stonewall', free: 0, art: 30, like: 'heavystep', cd: 5.5, dmg: 34, base: 2.38, step: 0.987, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['城牆', 'Castle Wall', '城壁'], text: ['身前升起城牆 3.5 秒，擋住敵人和子彈', 'Raises a wall for 3.5 seconds that blocks enemies and shots', '3.5秒間、敵と弾を防ぐ城壁を立てる'], steps: [
+    { skill: 'stonewall', free: 0, art: 30, like: 'heavystep', cd: 5.5, dmg: 34, base: 2.56, step: 0.987, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['城牆', 'Castle Wall', '城壁'], text: ['身前升起城牆 3.5 秒，擋住敵人和子彈', 'Raises a wall for 3.5 seconds that blocks enemies and shots', '3.5秒間、敵と弾を防ぐ城壁を立てる'], steps: [
       [31, ['推進', 'Advance', '前進'], ['城牆往前推，把敵人一路推開', 'The wall marches forward, shoving enemies along', '城壁が前へ進み、敵を押していく']],
       [32, ['箭塔', 'Arrow Tower', '矢塔'], ['城牆上的箭塔不停射箭', 'A tower on the wall keeps shooting arrows', '城壁の塔が矢を撃ち続ける']],
       [33, ['崩城', 'Wall Collapse', '崩城'], ['最後城牆崩塌，巨石往前滾', 'It ends by collapsing into rolling boulders', '最後に崩れ、巨石が前へ転がる']]] },
   ],
   lancer: [
-    { skill: 'ironhoof', art: 'ironhoof', base: 1.58, step: 0.84, name: ['鐵蹄', 'Iron Hoof', '鉄蹄'], text: ['移動時撞傷並撞開敵人', 'Ram and push enemies while you move', '移動中、敵にぶつかって押しのける'], steps: [
+    { skill: 'ironhoof', art: 'ironhoof', base: 1.6, step: 0.84, name: ['鐵蹄', 'Iron Hoof', '鉄蹄'], text: ['移動時撞傷並撞開敵人', 'Ram and push enemies while you move', '移動中、敵にぶつかって押しのける'], steps: [
       [34, ['蹄火', 'Hoof Fire', '蹄火'], ['跑過的地方留下藍火蹄印', 'Leaves burning blue hoofprints behind you', '走った跡に青い炎の蹄跡が残る']],
       ['trample', ['踐踏', 'Trample', '踏みつけ'], ['每撞 8 下，就重踏一次地面', 'Every 8 hits, a heavy stomp shakes the ground', '8回ぶつかるごとに地面を強く踏む']],
       [35, ['破陣槍尖', 'Lance Wedge', '破陣の槍先'], ['跑 1.5 秒後身前凝成槍尖，撞飛一切還能擋子彈', 'After 1.5 seconds of running, a wedge rams everything and blocks shots', '1.5秒走ると槍先の光が現れ、すべてをはね飛ばし弾も防ぐ']]] },
-    { skill: 'lancethrust', art: 36, like: 'chargeM', cd: 1.8, dmg: 34, base: 1.69, step: 0.84, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['長槍突刺', 'Lance Thrust', '長槍突き'], text: ['往前刺出一條長長的直線', 'Stabs a long straight line ahead', '前方へまっすぐ長く突く'], steps: [
+    { skill: 'lancethrust', art: 36, like: 'chargeM', cd: 1.8, dmg: 34, base: 1.77, step: 0.84, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['長槍突刺', 'Lance Thrust', '長槍突き'], text: ['往前刺出一條長長的直線', 'Stabs a long straight line ahead', '前方へまっすぐ長く突く'], steps: [
       [37, ['三連刺', 'Triple Thrust', '三段突き'], ['左右再各刺一下', 'Stabs once more to each side', '左右にも一突きずつ']],
       [38, ['飛槍', 'Flying Lance', '飛槍'], ['槍飛出去，貫穿一整排敵人', 'The lance flies out and pierces a whole row', '槍が飛び、一列の敵を貫く']],
       [39, ['槍雨', 'Lance Rain', '槍の雨'], ['每第 3 次，天上落下一陣長槍', 'Every 3rd cast, lances rain from the sky', '3回ごとに空から長槍が降り注ぐ']]] },
-    { skill: 'cavalry', free: true, art: 40, like: 'gallop', cd: 6, dmg: 40, base: 0.628, step: 1.15, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['騎兵衝鋒', 'Cavalry Charge', '騎兵突撃'], text: ['召來 3 名幽靈騎兵，橫越戰場衝過去', '3 ghost riders charge across the field', '3騎の幽霊騎兵が戦場を駆け抜ける'], steps: [
+    { skill: 'cavalry', free: true, art: 40, like: 'gallop', cd: 6, dmg: 40, base: 0.769, step: 1.15, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['騎兵衝鋒', 'Cavalry Charge', '騎兵突撃'], text: ['召來 3 名幽靈騎兵，橫越戰場衝過去', '3 ghost riders charge across the field', '3騎の幽霊騎兵が戦場を駆け抜ける'], steps: [
       [41, ['夾擊', 'Pincer', '挟み撃ち'], ['另一邊也衝來一隊', 'Another squad charges from the other side', '反対側からも一隊が突撃する']],
       [42, ['拖行', 'Drag', '引きずり'], ['撞到的敵人被一路拖著走', 'Enemies hit are dragged along', 'ぶつかった敵を引きずっていく']],
       [43, ['鐵騎洪流', 'Stampede', '鉄騎の奔流'], ['後面再衝來 2 波騎兵', '2 more waves of riders follow', '続けて2波の騎兵が押し寄せる']]] },

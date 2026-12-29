@@ -44,7 +44,7 @@ function mgSwap(obj, key, mine) {
   Object.defineProperty(obj, key, { get: () => mgIs() ? mine : prev(), enumerable: true, configurable: true });
 }
 mgSwap(SKILLS.basic, 'icon', 'icon_basic_staff.webp');
-mgSwap(SKILLS.basic, 'desc', `朝最近的敵人射出一顆魔彈，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），射程 ${MG_RANGE}，傷害 ${MG_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
+mgSwap(SKILLS.basic, 'desc', `朝最近的敵人射出一顆魔彈，一次只打 1 個目標，射程 ${MG_RANGE}，傷害 ${MG_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
 for (const id of ['breath', 'daunt', 'stride', 'aegis']) mgSwap(SKILLS[id], 'school', '法師');
 mgSwap(SKILLS.aegis, 'name', '魔力護盾'); mgSwap(SKILLS.aegis, 'icon', 'icon_sup_manashield.webp');
 mgSwap(SKILLS.aegis, 'desc', `每 ${BASE_CD.aegis} 秒在身上凝出一層 ${AEGIS_BASE} 點的魔力護盾（臨時護盾，先扣這一層，不會疊加）`);

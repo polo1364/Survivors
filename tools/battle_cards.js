@@ -52,8 +52,7 @@ upgradeText = function (key, amount, id) {
 function skillLine(id, key, tier) {
   const own = SKILLS[id].ups[key], m = LINE_MULT[tier];
   if (key === 'count') return { key, amount: (tier >= 4 ? 2 : 1) * (own > 1 ? own : 1) };
-  if (key === 'targets' && id !== 'basic') return { key, amount: Math.max(1, tier + Math.floor(Math.random() * 3)) };   // 範圍招：普通 1～2、傳說 5～7
-  if (key === 'targets' || key === 'pierce') return { key, amount: 1 };
+  if (key === 'pierce') return { key, amount: 1 };
   const v = (own ?? (key === 'dmg' ? 0.15 : EXTRA_UP[key] ?? AID_UP[key])) * m * swing();
   return { key, amount: key === 'shield' || key === 'def' ? Math.max(1, Math.round(v)) : Math.round(v * 1000) / 1000 };
 }

@@ -22,6 +22,8 @@ const hooks=`module.exports={dispatch,make(stage,boss){
     if(!G.boss||G.boss.rank!=='boss')throw Error('No boss '+stage);
     G.boss.x=G.P.x+195;G.boss.y=G.P.y;
   }
+  G.P.exp=-1e9;   // 首領戰也會補怪：量測時不升級，才不會跳出選卡
+  mode='play';cards=[];   // 不停在開局選招
   return snapshotRun();
 },`;
 new Function('module','require','Math',source.replace('module.exports={dispatch,',hooks))(mod,require,math);

@@ -26,43 +26,43 @@ Object.assign(GROW_STATS, {
 });
 GROW_MOVES.chrono = {
   stasis: [
-    { skill: 'stopfield', art: 'stopfield', base: 2.44, step: 1.1, name: ['時停場', 'Time Field', '時停の場'], text: ['在怪堆展開時停場 4 秒，裡面的敵人變慢並持續受傷', 'Opens a 4-second field that slows and hurts enemies inside', '敵の群れに4秒間の場を張り、中の敵を遅くして傷つける'], steps: [
+    { skill: 'stopfield', art: 'stopfield', base: 1.78, step: 1.1, name: ['時停場', 'Time Field', '時停の場'], text: ['在怪堆展開時停場 4 秒，裡面的敵人變慢並持續受傷', 'Opens a 4-second field that slows and hurts enemies inside', '敵の群れに4秒間の場を張り、中の敵を遅くして傷つける'], steps: [
       ['freezeT', ['時間凍結', 'Time Freeze', '時間凍結'], ['展開的瞬間，凍住裡面的敵人 1 秒', 'Freezes everyone inside for 1 second when it opens', '張った瞬間、中の敵を1秒凍らせる']],
       ['stillness', ['碎時', 'Time Shatter', '砕時'], ['消失時整個場碎裂，炸傷裡面的敵人', 'The field shatters at the end, hurting all inside', '消える時に場が砕け、中の敵を傷つける']],
       ['timeprison', ['時之牢', 'Time Prison', '時の牢'], ['每第 2 次，把 6 個敵人關進冰牢，1.2 秒後爆開', 'Every 2nd cast cages 6 enemies, bursting after 1.2 seconds', '2回ごとに6体を氷の牢に閉じ込め、1.2秒後に爆発']]] },
-    { skill: 'clockhand', free: true, art: 17, like: 'stasisM', cd: 3.6, dmg: 26, base: 0.329, step: 1.43, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['時鐘指針', 'Clock Hand', '時計の針'], text: ['巨大的指針繞著你掃一整圈', 'A giant clock hand sweeps a full circle around you', '巨大な針が周りをぐるりと一周なぎ払う'], steps: [
+    { skill: 'clockhand', free: true, art: 17, like: 'stasisM', cd: 3.6, dmg: 26, base: 0.29, step: 1.43, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['時鐘指針', 'Clock Hand', '時計の針'], text: ['巨大的指針繞著你掃一整圈', 'A giant clock hand sweeps a full circle around you', '巨大な針が周りをぐるりと一周なぎ払う'], steps: [
       [18, ['雙針', 'Twin Hands', '双針'], ['再加一支反方向轉的分針', 'Adds a second hand sweeping the other way', '逆向きに回る分針も加わる']],
       [19, ['整點鐘聲', 'Striking Hour', '時の鐘'], ['掃完敲響大鐘，震退周圍的敵人', 'A bell rings at the end, knocking enemies back', '払い終わると鐘が鳴り、周りの敵を押し返す']],
       [20, ['大鐘樓', 'Great Clock Tower', '大時計塔'], ['每第 3 次，一座大鐘樓從天砸下，震暈敵人', 'Every 3rd cast a clock tower crashes down and stuns', '3回ごとに大時計塔が落ち、敵を気絶させる']]] },
-    { skill: 'hourglass', free: true, art: 21, like: 'stillness', cd: 4.6, dmg: 12, base: 0.292, step: 1.41, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['沙漏', 'Hourglass', '砂時計'], text: ['放下大沙漏 3 秒，流沙拖慢並磨傷敵人，漏完時炸開', 'Drops an hourglass for 3 seconds: sand slows and grinds, then bursts', '3秒間の砂時計。砂が敵を遅くして削り、最後に弾ける'], steps: [
+    { skill: 'hourglass', free: true, art: 21, like: 'stillness', cd: 4.6, dmg: 12, base: 0.204, step: 1.41, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['沙漏', 'Hourglass', '砂時計'], text: ['放下大沙漏 3 秒，流沙拖慢並磨傷敵人，漏完時炸開', 'Drops an hourglass for 3 seconds: sand slows and grinds, then bursts', '3秒間の砂時計。砂が敵を遅くして削り、最後に弾ける'], steps: [
       [22, ['流沙', 'Quicksand', '流砂'], ['會把周圍的敵人吸向沙漏', 'Sucks nearby enemies toward the hourglass', '周りの敵を砂時計へ吸い寄せる']],
       [23, ['翻轉', 'Flip', '反転'], ['漏完後自己翻過來，再流一次', 'Turns itself over and runs once more', '砂が尽きるとひっくり返り、もう一度流れる']],
       [24, ['沙龍捲', 'Sand Tornado', '砂の竜巻'], ['每第 2 次，放出沙龍捲追著敵人跑', 'Every 2nd cast a sand tornado chases enemies', '2回ごとに砂の竜巻が敵を追いかける']]] },
   ],
   accel: [
-    { skill: 'timebolt', art: 'timebolt', base: 2.45, step: 0.898, name: ['時光彈', 'Time Bolt', '時光弾'], text: ['快速射出時光彈打最近的敵人', 'Rapidly fires time bolts at the nearest enemy', '一番近い敵へ時光弾を素早く放つ'], steps: [
+    { skill: 'timebolt', art: 'timebolt', base: 2.32, step: 0.898, name: ['時光彈', 'Time Bolt', '時光弾'], text: ['快速射出時光彈打最近的敵人', 'Rapidly fires time bolts at the nearest enemy', '一番近い敵へ時光弾を素早く放つ'], steps: [
       ['accelM', ['齊射', 'Time Volley', '斉射'], ['每第 3 次，同時多射 3 發', 'Every 3rd shot fires 3 more bolts at once', '3回ごとに同時に3発多く放つ']],
       ['quicken', ['殘響', 'Echo', '残響'], ['打中的地方 0.4 秒後再爆一次', 'Hits burst again 0.4 seconds later', '当たった場所が0.4秒後にもう一度弾ける']],
       ['timebeam', ['時光洪流', 'Time Torrent', '時光の奔流'], ['每第 8 次，放出一道持續 1.6 秒、會轉向的光束', 'Every 8th shot fires a turning beam for 1.6 seconds', '8回ごとに1.6秒間、敵を追う光線を放つ']]] },
-    { skill: 'gearblade', free: true, art: 25, like: 'quicken', cd: 2.4, dmg: 20, base: 1.02, step: 0.854, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['飛旋齒輪', 'Flying Gear', '飛び歯車'], text: ['丟出齒輪，在敵人之間連彈 5 次', 'Throws a gear that bounces between enemies 5 times', '歯車を投げ、敵の間を5回跳ね回る'], steps: [
+    { skill: 'gearblade', free: true, art: 25, like: 'quicken', cd: 2.4, dmg: 20, base: 0.779, step: 0.854, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['飛旋齒輪', 'Flying Gear', '飛び歯車'], text: ['丟出齒輪，在敵人之間連彈 5 次', 'Throws a gear that bounces between enemies 5 times', '歯車を投げ、敵の間を5回跳ね回る'], steps: [
       [26, ['崩齒', 'Broken Teeth', '欠け歯'], ['每彈一次，噴出 2 片小齒輪', 'Each bounce throws off 2 small gears', '跳ねるたびに小さな歯車が2つ飛び散る']],
       [27, ['咬合', 'Meshing Gears', '噛み合い'], ['最後一下停在原地，再磨 1.5 秒', 'Stays on the last target, grinding for 1.5 seconds', '最後の敵の所に留まり、1.5秒削り続ける']],
       [28, ['時光列車', 'Time Train', '時光列車'], ['每第 3 次，黃金列車從你身邊衝過去', 'Every 3rd cast a golden train charges past you', '3回ごとに黄金の列車が駆け抜ける']]] },
-    { skill: 'clockowl', free: true, art: 29, like: 'accelM', cd: 9, dmg: 13, base: 1.52, step: 0.872, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['機械梟', 'Clockwork Owl', '機械の梟'], text: ['召喚機械梟跟著你 5 秒，自動射擊敵人', 'A clockwork owl follows you for 5 seconds and shoots enemies', '機械の梟が5秒間ついてきて、敵を撃つ'], steps: [
+    { skill: 'clockowl', free: true, art: 29, like: 'accelM', cd: 9, dmg: 13, base: 1.54, step: 0.872, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['機械梟', 'Clockwork Owl', '機械の梟'], text: ['召喚機械梟跟著你 5 秒，自動射擊敵人', 'A clockwork owl follows you for 5 seconds and shoots enemies', '機械の梟が5秒間ついてきて、敵を撃つ'], steps: [
       [30, ['雙梟', 'Twin Owls', '双梟'], ['一次召喚兩隻', 'Summons two owls', '一度に2羽呼び出す']],
       [31, ['報時', 'Hoot', '時報'], ['每 2 秒鳴叫，音波震傷並拖慢一群敵人', 'Hoots every 2 seconds, hurting and slowing a crowd', '2秒ごとに鳴き、音波で敵の群れを傷つけて遅くする']],
       [32, ['梟群', 'Owl Flock', '梟の群れ'], ['每第 2 次，一大群機械梟向四周飛出', 'Every 2nd cast a flock of owls bursts out all around', '2回ごとに機械の梟の群れが四方へ飛び出す']]] },
   ],
   rift: [
-    { skill: 'riftgate', art: 'riftgate', base: 2.71, step: 0.872, name: ['時空裂隙', 'Time Rift', '時空の裂け目'], text: ['在怪最多的地方打開裂隙，1.5 秒後爆發', 'Opens a rift in the crowd that bursts after 1.5 seconds', '敵の群れに裂け目を開き、1.5秒後に爆発させる'], steps: [
+    { skill: 'riftgate', art: 'riftgate', base: 2.94, step: 0.872, name: ['時空裂隙', 'Time Rift', '時空の裂け目'], text: ['在怪最多的地方打開裂隙，1.5 秒後爆發', 'Opens a rift in the crowd that bursts after 1.5 seconds', '敵の群れに裂け目を開き、1.5秒後に爆発させる'], steps: [
       ['gravity', ['引力', 'Gravity', '引力'], ['爆發前一直把周圍的敵人拉進來', 'Keeps dragging enemies in before it bursts', '爆発するまで周りの敵を引き込み続ける']],
       ['riftM', ['餘震', 'Aftershock', '余震'], ['爆發後 0.6 秒，同一個地方再爆一次', 'Bursts again in the same spot 0.6 seconds later', '爆発の0.6秒後、同じ場所でもう一度爆発する']],
       ['blackhole', ['黑洞', 'Black Hole', 'ブラックホール'], ['每第 3 次，爆發處留下黑洞 2 秒，不停吸怪並磨傷', 'Every 3rd rift leaves a black hole for 2 seconds', '3回ごとに2秒間のブラックホールが残り、敵を吸い込んで削る']]] },
-    { skill: 'crystalfall', free: true, art: 33, like: 'riftM', cd: 3.4, dmg: 20, base: 0.392, step: 1.29, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['晶隕', 'Crystal Meteor', '晶隕'], text: ['從天上砸下 3 顆紫晶隕石', 'Drops 3 violet crystal meteors', '空から3つの紫晶の隕石を落とす'], steps: [
+    { skill: 'crystalfall', free: true, art: 33, like: 'riftM', cd: 3.4, dmg: 20, base: 0.337, step: 1.29, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['晶隕', 'Crystal Meteor', '晶隕'], text: ['從天上砸下 3 顆紫晶隕石', 'Drops 3 violet crystal meteors', '空から3つの紫晶の隕石を落とす'], steps: [
       [34, ['碎晶', 'Splintering', '砕晶'], ['落地彈出 2 顆小晶石，再炸一次', 'Each throws out 2 smaller crystals that burst again', '落ちると小さな晶石が2つ跳ね、また弾ける']],
       [35, ['晶簇', 'Crystal Cluster', '晶簇'], ['落點長出水晶 2.5 秒，刺傷並拖慢敵人', 'Crystals grow there for 2.5 seconds, hurting and slowing', '落ちた所に2.5秒間水晶が生え、敵を刺して遅くする']],
       [36, ['星球墜落', 'Falling Planet', '惑星落下'], ['每第 3 次，一整顆星球砸下來', 'Every 3rd cast a whole planet comes crashing down', '3回ごとに惑星がまるごと落ちてくる']]] },
-    { skill: 'voidarm', free: true, art: 37, like: 'gravity', cd: 5, dmg: 13, base: 0.346, step: 1.32, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['虛空觸手', 'Void Tentacle', '虚空の触手'], text: ['裂縫裡伸出觸手，抽打周圍的敵人 4 秒', 'A tentacle rises from a rift and lashes out for 4 seconds', '裂け目から触手が伸び、4秒間周りの敵を打つ'], steps: [
+    { skill: 'voidarm', free: true, art: 37, like: 'gravity', cd: 5, dmg: 13, base: 0.326, step: 1.32, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['虛空觸手', 'Void Tentacle', '虚空の触手'], text: ['裂縫裡伸出觸手，抽打周圍的敵人 4 秒', 'A tentacle rises from a rift and lashes out for 4 seconds', '裂け目から触手が伸び、4秒間周りの敵を打つ'], steps: [
       [38, ['群觸', 'Many Arms', '群れる触手'], ['一次伸出 3 根', 'Three tentacles rise at once', '一度に3本伸びる']],
       [39, ['纏繞', 'Bind', '巻きつき'], ['抽到的敵人被纏住 0.3 秒，拖向裂縫', 'Struck enemies are held for 0.3 seconds and dragged in', '打たれた敵を0.3秒縛り、裂け目へ引きずる']],
       [40, ['深淵巨口', 'Abyssal Maw', '深淵の大口'], ['每第 2 次，地面張開巨口，一口咬下', 'Every 2nd cast a giant maw opens and bites down', '2回ごとに地面から大口が開き、噛みつく']]] },

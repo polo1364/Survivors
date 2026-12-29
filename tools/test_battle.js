@@ -21,7 +21,7 @@ for(const [i,cls] of Object.keys(catalog.jobs).entries()){
  s=step({profile,stage,run});
  assert.equal(s.kills,42);
  test();
- for(let i=0;i<160;i++) s=step(s.mode==='cards'?{action:'pick',index:0}:{dt:.1,x:1});
+ for(let i=0;i<160||i<700&&s.heroSkills.length<4&&s.mode!=='dead';i++) s=step(s.mode==='cards'?{action:'pick',index:0}:{dt:.1,x:1});
  assert(s.t>run.t+5);assert(s.heroSkills.length>=4);
  s=step({save:true});
  assert(s.run.bossOut);

@@ -43,7 +43,7 @@ function chSwap(obj, key, mine) {
   Object.defineProperty(obj, key, { get: () => chIs() ? mine : prev(), enumerable: true, configurable: true });
 }
 chSwap(SKILLS.basic, 'icon', 'icon_chrono_basic.webp');
-chSwap(SKILLS.basic, 'desc', `朝最近的敵人射出一顆時光彈，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），射程 ${CH_RANGE}，傷害 ${CH_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
+chSwap(SKILLS.basic, 'desc', `朝最近的敵人射出一顆時光彈，一次只打 1 個目標，射程 ${CH_RANGE}，傷害 ${CH_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
 for (const id of ['breath', 'daunt', 'stride', 'aegis']) chSwap(SKILLS[id], 'school', '時空法師');
 chSwap(SKILLS.aegis, 'name', '時之障壁'); chSwap(SKILLS.aegis, 'icon', 'icon_sup_chrono.webp');
 chSwap(SKILLS.aegis, 'desc', `每 ${BASE_CD.aegis} 秒在身上凝出一層 ${AEGIS_BASE} 點的時之障壁（臨時護盾，先扣這一層，不會疊加）`);

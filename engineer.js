@@ -43,7 +43,7 @@ function enSwap(obj, key, mine) {
   Object.defineProperty(obj, key, { get: () => enIs() ? mine : prev(), enumerable: true, configurable: true });
 }
 enSwap(SKILLS.basic, 'icon', 'icon_engineer_basic.webp');
-enSwap(SKILLS.basic, 'desc', `用手槍射擊最近的敵人，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），射程 ${EN_RANGE}，傷害 ${EN_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
+enSwap(SKILLS.basic, 'desc', `用手槍射擊最近的敵人，一次只打 1 個目標，射程 ${EN_RANGE}，傷害 ${EN_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
 for (const id of ['breath', 'daunt', 'stride', 'aegis']) enSwap(SKILLS[id], 'school', '機械師');
 enSwap(SKILLS.aegis, 'name', '能量護盾'); enSwap(SKILLS.aegis, 'icon', 'icon_sup_engineer.webp');
 enSwap(SKILLS.aegis, 'desc', `每 ${BASE_CD.aegis} 秒啟動一層 ${AEGIS_BASE} 點的能量護盾（臨時護盾，先扣這一層，不會疊加）`);

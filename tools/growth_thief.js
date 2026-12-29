@@ -26,11 +26,11 @@ Object.assign(GROW_STATS, {
 });
 GROW_MOVES.thief = {
   hook: [
-    { skill: 'hooksweep', art: 'hooksweep', base: 1.26, step: 1.13, name: ['鉤刃掃', 'Hook Sweep', '鉤刃払い'], text: ['朝最近的敵人甩出 3 道鉤刃，穿過敵人', 'Flings 3 piercing hooks at the nearest enemy', '一番近い敵へ貫通する鉤刃を3本放つ'], steps: [
+    { skill: 'hooksweep', art: 'hooksweep', base: 1, step: 1.13, name: ['鉤刃掃', 'Hook Sweep', '鉤刃払い'], text: ['朝最近的敵人甩出 3 道鉤刃，穿過敵人', 'Flings 3 piercing hooks at the nearest enemy', '一番近い敵へ貫通する鉤刃を3本放つ'], steps: [
       ['backhook', ['回鉤', 'Backhook', '戻り鉤'], ['鉤刃拉回來時，沿路再割一次', 'Hooks cut again on the way back', '鉤刃が戻る時、もう一度斬る']],
       ['chainhook', ['連環鉤', 'Chain Hook', '連鎖鉤'], ['打中後彈向旁邊 3 個敵人', 'On hit it jumps to 3 nearby enemies', '当たると近くの3体へ跳ねる']],
       ['hookstorm', ['千鉤', 'Hook Storm', '千鉤'], ['每第 4 次，向四周甩出一整圈鉤刃', 'Every 4th cast flings hooks in every direction', '4回ごとに全方向へ鉤刃を放つ']]] },
-    { skill: 'grapple', free: true, art: 17, like: 'backhook', cd: 3, dmg: 26, base: 0.421, step: 1.34, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['飛索', 'Grapple', '飛び縄'], text: ['射出飛索，把整條線的敵人拖回來', 'Fires a grapple that drags a whole line of enemies to you', '縄を放ち、一列の敵を引き寄せる'], steps: [
+    { skill: 'grapple', free: true, art: 17, like: 'backhook', cd: 3, dmg: 26, base: 0.443, step: 1.34, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['飛索', 'Grapple', '飛び縄'], text: ['射出飛索，把整條線的敵人拖回來', 'Fires a grapple that drags a whole line of enemies to you', '縄を放ち、一列の敵を引き寄せる'], steps: [
       [18, ['絆倒', 'Trip', '転倒'], ['被拖來的敵人會跌倒 0.7 秒', 'Dragged enemies are stunned for 0.7 seconds', '引き寄せた敵が0.7秒転ぶ']],
       [19, ['三索', 'Triple Grapple', '三本縄'], ['左右再各射出一條飛索', 'Fires one more grapple on each side', '左右にも1本ずつ縄を放つ']],
       [20, ['甩鎖', 'Chain Whirl', '鎖回し'], ['每第 2 次，抓著鎖鏈狠甩兩整圈', 'Every 2nd cast swings the chain around you twice', '2回ごとに鎖を2周振り回す']]] },
@@ -40,29 +40,29 @@ GROW_MOVES.thief = {
       [24, ['巨輪', 'Giant Saw', '巨輪'], ['每第 3 次，巨大鋸輪一路輾過去', 'Every 3rd cast a giant saw rolls across the field', '3回ごとに巨大なのこぎり輪が駆け抜ける']]] },
   ],
   trap: [
-    { skill: 'beartrap', art: 'beartrap', base: 2.26, step: 0.841, name: ['捕獸夾', 'Bear Trap', 'トラバサミ'], text: ['在腳下放夾子，夾住踩到的敵人', 'Drops traps that snap on whoever steps in', '足元に罠を置き、踏んだ敵を捕らえる'], steps: [
+    { skill: 'beartrap', art: 'beartrap', base: 1.78, step: 0.841, name: ['捕獸夾', 'Bear Trap', 'トラバサミ'], text: ['在腳下放夾子，夾住踩到的敵人', 'Drops traps that snap on whoever steps in', '足元に罠を置き、踏んだ敵を捕らえる'], steps: [
       ['bait', ['誘餌', 'Bait', '誘い餌'], ['夾子會一直把旁邊的敵人引過來', 'Traps keep luring nearby enemies in', '罠が周りの敵を誘い寄せ続ける']],
       ['chaintrap', ['連環爆', 'Chain Blast', '連鎖爆発'], ['夾子夾住敵人就爆炸，其他夾子也跟著炸', 'Traps explode when they snap, setting off all the others', '罠が作動すると爆発し、他の罠も誘爆する']],
       ['blasttrap', ['爆破', 'Demolition', '爆破'], ['每放第 3 個，往怪堆丟出 3 顆炸彈', 'Every 3rd trap also throws 3 bombs at a crowd', '3つ置くごとに、群れへ爆弾を3つ投げる']]] },
-    { skill: 'powderkeg', free: true, art: 25, like: 'trapM', cd: 3.6, dmg: 30, base: 0.63, step: 0.967, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['火藥桶', 'Powder Keg', '火薬樽'], text: ['把火藥桶滾向怪堆，滾到就炸', 'Rolls a keg into the crowd and blows it up', '火薬樽を群れへ転がして爆発させる'], steps: [
+    { skill: 'powderkeg', free: true, art: 25, like: 'trapM', cd: 3.6, dmg: 30, base: 0.571, step: 0.967, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['火藥桶', 'Powder Keg', '火薬樽'], text: ['把火藥桶滾向怪堆，滾到就炸', 'Rolls a keg into the crowd and blows it up', '火薬樽を群れへ転がして爆発させる'], steps: [
       [26, ['火油', 'Oil Trail', '火の油'], ['滾過的地方留下燃燒的火油', 'Leaves burning oil where it rolls', '転がった跡に燃える油が残る']],
       [27, ['連桶', 'Keg Cluster', '連なる樽'], ['爆炸時再噴出 3 個小火藥桶', 'The blast throws out 3 small kegs', '爆発で小さな樽が3つ飛び出す']],
       [28, ['火藥庫', 'Stockpile', '火薬庫'], ['每第 3 次，天上砸下一整堆火藥桶', 'Every 3rd cast drops a whole pile of kegs', '3回ごとに樽の山が空から落ちる']]] },
-    { skill: 'caltrops', art: 29, like: 'bait', cd: 4.8, dmg: 9, base: 0.54, step: 0.967, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['鐵蒺藜', 'Caltrops', '撒菱'], text: ['在身邊撒一地尖刺 4 秒，踩到會受傷變慢', 'Scatters spikes for 4 seconds that hurt and slow enemies', '周りに4秒間トゲを撒き、踏んだ敵を傷つけ遅くする'], steps: [
+    { skill: 'caltrops', art: 29, like: 'bait', cd: 4.8, dmg: 9, base: 0.554, step: 0.967, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['鐵蒺藜', 'Caltrops', '撒菱'], text: ['在身邊撒一地尖刺 4 秒，踩到會受傷變慢', 'Scatters spikes for 4 seconds that hurt and slow enemies', '周りに4秒間トゲを撒き、踏んだ敵を傷つけ遅くする'], steps: [
       [30, ['割傷', 'Laceration', '裂傷'], ['踩到的敵人離開後還會流血 3 秒', 'Enemies bleed for 3 seconds after stepping on them', '踏んだ敵は3秒間出血する']],
       [31, ['彈刺', 'Spring Spikes', '跳ね棘'], ['每 1.3 秒從地面彈起一排鐵刺', 'Every 1.3 seconds spikes spring up from the ground', '1.3秒ごとに地面から鉄の棘が跳ね上がる']],
       [32, ['地刃', 'Floor Blades', '地刃'], ['每第 2 次，腳下轉出一圈刀輪跟著你走', 'Every 2nd cast a ring of blades spins and follows you', '2回ごとに刃の輪が足元で回り、ついてくる']]] },
   ],
   loot: [
-    { skill: 'coinshot', art: 'coinshot', base: 2.66, step: 1.02, name: ['金幣彈', 'Coin Shot', '金貨弾'], text: ['彈出一枚金幣，可以打穿敵人', 'Flicks a piercing coin at the nearest enemy', '貫通する金貨を弾き飛ばす'], steps: [
+    { skill: 'coinshot', art: 'coinshot', base: 2.95, step: 1.02, name: ['金幣彈', 'Coin Shot', '金貨弾'], text: ['彈出一枚金幣，可以打穿敵人', 'Flicks a piercing coin at the nearest enemy', '貫通する金貨を弾き飛ばす'], steps: [
       ['plunder', ['噴金', 'Coin Burst', '金貨散り'], ['打倒的敵人會噴出 3 枚金幣彈', 'Defeated enemies burst into 3 flying coins', '倒した敵から金貨弾が3枚飛び出す']],
       ['coinM', ['散財', 'Scatter', '散財'], ['每第 3 次，往八方彈出金幣', 'Every 3rd shot scatters coins in 8 directions', '3回ごとに八方へ金貨を放つ']],
       ['goldrain', ['黃金雨', 'Golden Rain', '黄金の雨'], ['每第 5 次，怪堆上空落下黃金雨', 'Every 5th shot rains gold on a crowd', '5回ごとに群れの上へ黄金の雨が降る']]] },
-    { skill: 'dicethrow', free: true, art: 33, like: 'coinM', cd: 3, dmg: 20, base: 0.452, step: 1.12, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['骰子', 'Lucky Dice', 'サイコロ'], text: ['往怪堆丟骰子，骰到幾點就炸幾次', 'Throws a die that explodes once per pip', '群れにサイコロを投げ、出た目の数だけ爆発する'], steps: [
+    { skill: 'dicethrow', free: true, art: 33, like: 'coinM', cd: 3, dmg: 20, base: 0.429, step: 1.12, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['骰子', 'Lucky Dice', 'サイコロ'], text: ['往怪堆丟骰子，骰到幾點就炸幾次', 'Throws a die that explodes once per pip', '群れにサイコロを投げ、出た目の数だけ爆発する'], steps: [
       [34, ['雙骰', 'Double Dice', '二つ振り'], ['一次丟兩顆', 'Throws two dice', '一度に2つ投げる']],
       [35, ['好手氣', 'Lucky Hand', '幸運の手'], ['最少 3 點；骰到 6 還會噴出黃金噴泉', 'Never below 3, and a 6 erupts in a fountain of gold', '最低でも3。6が出ると黄金の噴水が湧く']],
       [36, ['巨骰', 'Giant Die', '巨大サイコロ'], ['每第 3 次，一顆巨骰砸下來震暈敵人', 'Every 3rd cast a giant die crashes down and stuns', '3回ごとに巨大なサイコロが落ち、敵を気絶させる']]] },
-    { skill: 'mimicbox', free: true, art: 37, like: 'plunder', cd: 6, dmg: 15, base: 0.452, step: 1.16, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['寶箱怪', 'Mimic', 'ミミック'], text: ['丟出寶箱怪，自己追著敵人咬 4 秒', 'Throws a mimic that chases and bites enemies for 4 seconds', 'ミミックを放ち、4秒間敵を追って噛みつく'], steps: [
+    { skill: 'mimicbox', free: true, art: 37, like: 'plunder', cd: 6, dmg: 15, base: 0.403, step: 1.16, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['寶箱怪', 'Mimic', 'ミミック'], text: ['丟出寶箱怪，自己追著敵人咬 4 秒', 'Throws a mimic that chases and bites enemies for 4 seconds', 'ミミックを放ち、4秒間敵を追って噛みつく'], steps: [
       [38, ['吐金', 'Coin Spit', '金吐き'], ['邊咬邊往外吐金幣', 'Spits coins while it bites', '噛みながら金貨を吐き出す']],
       [39, ['吞噬', 'Gulp', '丸呑み'], ['會把旁邊的敵人吸到嘴邊', 'Sucks nearby enemies toward its mouth', '周りの敵を口元へ吸い寄せる']],
       [40, ['寶箱王', 'Mimic King', '宝箱王'], ['每第 2 次，丟出的是巨大的寶箱王', 'Every 2nd cast throws a giant Mimic King', '2回ごとに巨大な宝箱王を放つ']]] },

@@ -47,7 +47,7 @@ function knSwap(obj, key, mine) {
   Object.defineProperty(obj, key, { get: () => knIs() ? mine : prev(), enumerable: true, configurable: true });
 }
 knSwap(SKILLS.basic, 'icon', 'icon_knight_basic.webp');
-knSwap(SKILLS.basic, 'desc', `用長槍往前刺，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），距離 ${KN_RANGE}，傷害 ${KN_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
+knSwap(SKILLS.basic, 'desc', `用長槍往前刺，一次只打 1 個目標，距離 ${KN_RANGE}，傷害 ${KN_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
 for (const id of ['breath', 'daunt', 'stride', 'aegis']) knSwap(SKILLS[id], 'school', '重騎士');
 knSwap(SKILLS.aegis, 'name', '鋼鐵護壁'); knSwap(SKILLS.aegis, 'icon', 'icon_sup_knight.webp');
 knSwap(SKILLS.aegis, 'desc', `每 ${BASE_CD.aegis} 秒在身前立起一層 ${AEGIS_BASE} 點的鋼鐵護壁（臨時護盾，先扣這一層，不會疊加）`);

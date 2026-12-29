@@ -53,7 +53,7 @@ const GROW_FREE = ['aegis', 'breath', 'daunt'];
 // 每一招進化附帶的傷害再乘這個，模擬後調整。
 const GROW_K = {};
 // 基本招本身的傷害倍率：九招拿來比，不要有一招特別強或特別弱。
-const GROW_BASE = { skybolt: 0.744, aura: 2.08, frostfield: 1.53, skyfire: 1.37, flamering: 1.2, chain: 1.04, ballbolt: 1.09, fireball: 1.09, icelance: 1.09 };
+const GROW_BASE = { skybolt: 0.928, aura: 1.93, frostfield: 1.37, skyfire: 1.26, flamering: 1.2, chain: 1.27, ballbolt: 1.04, fireball: 1.15, icelance: 1.05 };
 // 每進化一段再乘一次：進化和屬性一起點滿時，三派差不多強，也和其他職業差不多。
 const GROW_STEP = { fireball: 0.86, skyfire: 0.93, flamering: 0.91, aura: 1.08, icelance: 1.07, frostfield: 1.06, chain: 0.78, skybolt: 0.74, ballbolt: 0.85 };
 RUN_FIELDS.push('grow', 'startList');
@@ -92,8 +92,8 @@ function dressGrowth() {
   for (const id of clsOrder().skills) {
     const o = growRows[id], got = o.steps.slice(0, growStep(id)), last = got.at(-1);
     Object.assign(SKILLS[id], { role: '主攻', school: GROW_PLAIN[clsOrder().skills.find(k => growRows[k].b === o.b)].school, name: (last ? last[1] : o.name)[0], icon: (GROW_PLAIN[last?.[0]] || SKILLS[last?.[0]] || GROW_PLAIN[id]).icon, desc: [last ? null : o.text[0], ...got.map(s => s[2][0])].filter(Boolean).join('<br>') });
-    if (o.free !== undefined) SKILLS[id].noCap = o.free || !got.length;   // free：範圍內全部打得到（0＝只有還沒進化時），不出「攻擊目標」卡
-    if (o.ups) SKILLS[id].ups = { ...o.ups, ...(hitSingle(id) || SKILLS[id].noCap ? {} : { targets: 1 }) };
+    if (o.free !== undefined) SKILLS[id].noCap = o.free || !got.length;   // free：每一發都打得到，不算隻數（0＝只有還沒進化時）
+    if (o.ups) SKILLS[id].ups = { ...o.ups };
   }
 }
 // 圖示表裡的位置：新招和進化後的招借用原本那幾招的圖。
@@ -340,8 +340,8 @@ function tickBalls(dt) {
     if (!e || farOf(e, b.x, b.y) > 26) { const v = e ? 150 : 95; b.x += Math.cos(b.ang) * v * dt; b.y += Math.sin(b.ang) * v * dt; }
     if (b.tick <= 0) {
       b.tick += 0.35;
-      const near = G.enemies.filter(o => !o.dead && !o.under && farOf(o, b.x, b.y) <= b.r + o.r).sort((p, q) => farOf(p, b.x, b.y) - farOf(q, b.x, b.y)).slice(0, 2 + (G.skills.ballbolt?.b.targets || 0));
-      freely(() => { for (const o of near) { mgZap(b.x, b.y - 26, o.x, o.y - o.h * 0.5); art('zaphit', o.x, o.y - o.h * 0.5, 56, 0.25, { gap: 0.1 }); hitEnemy(o, BASE_DMG.ballbolt * b.k, 'ballbolt'); } });
+      const near = G.enemies.filter(o => !o.dead && !o.under && farOf(o, b.x, b.y) <= b.r + o.r);
+      freely(() => { for (const [i, o] of near.entries()) { if (i < 6) mgZap(b.x, b.y - 26, o.x, o.y - o.h * 0.5); if (i < 6) art('zaphit', o.x, o.y - o.h * 0.5, 56, 0.25, { gap: 0.1 }); hitEnemy(o, BASE_DMG.ballbolt * b.k, 'ballbolt'); } });
     }
     if (b.t >= b.dur && grown('ballbolt', 3)) { growBoom(b.x, b.y, 135 * G.st.area * (1 + boltUp('coreR')), BASE_DMG.ballbolt * 1.8 * (b.k < 1 ? 0.7 : 1), 'ballbolt', 'ice', { stun: 0.5, art: 'zapburst', look: { dur: 0.5 } }); shake(4); SFX.play('thunder'); }
   }

@@ -1,5 +1,5 @@
-// node tools/test_hit_count.js [職業,職業]：說明寫「一次最多打幾隻」，實際就要打得到幾隻，也不能超過。
-// 把 60 隻不會死、不會動的敵人圍在身邊，每招放 12 秒，記下一次最多打到幾隻；再加 3 張「攻擊目標」各測一次。
+// node tools/test_hit_count.js [職業,職業]：範圍招範圍內有幾隻就打幾隻；單體招（穿透）寫幾隻就打幾隻，也不能超過。
+// 把 60 隻不會死、不會動的敵人圍在身邊，每招放 12 秒，記下一次最多打到幾隻；單體招再加 3 張「穿透」各測一次。
 const assert=require('assert/strict');
 const source=require('./battle_rules')().replace('module.exports={dispatch,','module.exports={E:s=>eval(s),dispatch,');
 function battle(cls){
@@ -9,7 +9,7 @@ function battle(cls){
 }
 function measure(E,id,bonus){
   return E(`(function(){
-    const id=${JSON.stringify(id)},P=G.P,key=hitSingle(id)?'pierce':'targets',D=[],x=P.x,y=P.y;
+    const id=${JSON.stringify(id)},P=G.P,key='pierce',D=[],x=P.x,y=P.y;
     for(const k in G.skills)if(!['basic','talent'].includes(k))delete G.skills[k];
     const s=G.skills[id]=mkSkill();s.b[key]=(s.b[key]||0)+${bonus};recalc();G.enemies.length=0;
     for(let i=0;i<60;i++){const r=14+Math.sqrt(i)*9,a=i*2.39996;spawnEnemy(Object.keys(ENEMIES)[0],x+Math.cos(a)*r,y+Math.sin(a)*r);
@@ -27,11 +27,17 @@ function measure(E,id,bonus){
 // 冰錐、雷球每一發各自算穿透與目標，不走共用的名額；noCap 的招範圍內全部打得到，沒有上限。
 const skip=['curse','allcurse','windarrow','icelance','ballbolt','falconhunt'];
 const only=(process.argv[2]||'').split(',').filter(Boolean);
-const order=battle('swordsman')('CLS_ORDER');let n=0;
+const order=battle('swordsman')('CLS_ORDER');let n=0,areas=0;
 for(const cls in order){
   if(only.length&&!only.includes(cls))continue;
+  {const E=battle(cls),bad=E(`(()=>{G.enemies.length=0;for(let i=0;i<60;i++)spawnEnemy('mossball',i,0);const out=[];
+    for(const id of ['basic',...clsOrder().skills]){if(id!=='basic')gainSkill(id);
+      if(SKILLS[id].ups.targets!==undefined)out.push(id+' 還有加隻數的升級');
+      for(let i=0;i<60;i++)if(rollUpgrade(id).gains.some(g=>g.key==='targets'))out.push(id+' 抽到加隻數的卡');
+      G.hitN={};if(id!=='basic'&&!hitSingle(id)&&G.enemies.some(e=>!hitAllowed(e,id)))out.push(id+' 範圍招還有隻數上限');}
+    return [...new Set(out)];})()`);assert.deepEqual(bad,[],cls+' '+bad.join('、'));areas++;}
   const list=battle(cls)(`clsOrder().skills.concat(clsOrder().saint||[]).filter(k=>SKILLS[k].role==='主攻')`);
-  for(const id of list)if(!skip.includes(id)&&!battle(cls)(`SKILLS['${id}'].noCap`))for(const bonus of [0,3]){
+  for(const id of list)if(!skip.includes(id)&&!battle(cls)(`SKILLS['${id}'].noCap`)&&battle(cls)(`hitSingle('${id}')`))for(const bonus of [0,3]){
     const r=measure(battle(cls),id,bonus);n++;
     // 召喚物、鬼門同時有好幾隻在打，合起來可以比一隻多，但不能超過上限。
     // 向四周射一圈的招，擠成一團時好幾支會打到同一隻；圍成一圈打得滿由 test_card_effects.js 檢查。
@@ -39,4 +45,4 @@ for(const cls in order){
     assert(r.most>=least&&r.most<=r.cap,`${cls} ${r.name}（加 ${bonus}）說明 ${r.shown} 隻，實際 ${r.most} 隻，上限 ${r.cap}`);
   }
 }
-console.log('命中隻數與說明一致：',n,'項');
+assert(areas&&(only.length||n));console.log('範圍招沒有隻數上限：',areas,'職業；單體招隻數與說明一致：',n,'項');

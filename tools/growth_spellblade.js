@@ -26,43 +26,43 @@ Object.assign(GROW_STATS, {
 });
 GROW_MOVES.spellblade = {
   mblade: [
-    { skill: 'sbwave', art: 'sbwave', base: 0.803, step: 0.798, name: ['魔刃波', 'Blade Wave', '魔刃波'], text: ['射出劍氣，物理和魔法輪流', 'Fires sword waves, physical and magic in turn', '物理と魔法が交互の剣気を放つ'], steps: [
+    { skill: 'sbwave', art: 'sbwave', base: 0.896, step: 0.798, name: ['魔刃波', 'Blade Wave', '魔刃波'], text: ['射出劍氣，物理和魔法輪流', 'Fires sword waves, physical and magic in turn', '物理と魔法が交互の剣気を放つ'], steps: [
       ['twinblade', ['交錯', 'Crossing Waves', '交錯'], ['每第 2 次，左右再各射一道', 'Every 2nd cast adds one more wave on each side', '2回ごとに左右へもう1本ずつ放つ']],
       ['resonance', ['回刃', 'Returning Blade', '返し刃'], ['劍氣飛到底會再飛回來', 'Each wave flies back from the far end', '剣気は端まで飛ぶと戻ってくる']],
       ['aurora', ['極光斬', 'Aurora Slash', '極光斬'], ['每第 3 次，斬出一道巨大的極光', 'Every 3rd cast unleashes a giant aurora slash', '3回ごとに巨大な極光を斬り放つ']]] },
-    { skill: 'twinpole', free: true, art: 17, like: 'resonance', cd: 6, dmg: 14, base: 0.273, step: 1.43, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['雙極磁場', 'Twin Poles', '双極磁場'], text: ['紅、藍兩把魔劍插在怪堆兩側，中間通電 4 秒', 'A red and a blue sword flank a crowd, linked by lightning for 4 seconds', '赤と青の魔剣が群れを挟み、4秒間電流が走る'], steps: [
+    { skill: 'twinpole', free: true, art: 17, like: 'resonance', cd: 6, dmg: 14, base: 0.336, step: 1.43, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['雙極磁場', 'Twin Poles', '双極磁場'], text: ['紅、藍兩把魔劍插在怪堆兩側，中間通電 4 秒', 'A red and a blue sword flank a crowd, linked by lightning for 4 seconds', '赤と青の魔剣が群れを挟み、4秒間電流が走る'], steps: [
       [18, ['三角陣', 'Triangle', '三角陣'], ['多插一把，連成三角形', 'A third sword turns it into a triangle', 'もう1本加わり、三角形につながる']],
       [19, ['相吸', 'Attraction', '引き合い'], ['結束時魔劍互相吸住，撞在一起爆開', 'At the end the swords slam together and explode', '最後に魔剣が引き合い、ぶつかって爆発する']],
       [20, ['磁核', 'Magnetic Core', '磁核'], ['每第 2 次，中央生出磁核，把敵人吸進去電', 'Every 2nd cast a core forms, pulling in and shocking enemies', '2回ごとに中央に磁核が生まれ、敵を吸い込む']]] },
-    { skill: 'prismblade', free: true, art: 21, like: 'sbwaveM', cd: 5.6, dmg: 18, base: 0.562, step: 1.33, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['彈刃', 'Ricochet Blade', '跳ね刃'], text: ['丟出光刃，在你周圍彈來彈去 4 秒', 'A blade of light bounces around you for 4 seconds', '光の刃が4秒間、周りを跳ね回る'], steps: [
+    { skill: 'prismblade', free: true, art: 21, like: 'sbwaveM', cd: 5.6, dmg: 18, base: 0.525, step: 1.33, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['彈刃', 'Ricochet Blade', '跳ね刃'], text: ['丟出光刃，在你周圍彈來彈去 4 秒', 'A blade of light bounces around you for 4 seconds', '光の刃が4秒間、周りを跳ね回る'], steps: [
       [22, ['分光', 'Split Light', '分光'], ['每彈一次，分出一把小光刃', 'Each bounce splits off a small blade', '跳ねるたびに小さな刃が分かれる']],
       [23, ['雙刃', 'Twin Blades', '双刃'], ['紅、藍兩把一起丟出去', 'Throws a red and a blue blade together', '赤と青の2本を一緒に投げる']],
       [24, ['稜光匯聚', 'Prism Collapse', '稜光収束'], ['每第 2 次，8 把光刃從四面八方斬向怪堆', 'Every 2nd cast 8 blades strike a crowd from all sides', '2回ごとに8本の刃が四方から群れを斬る']]] },
   ],
   enchant: [
-    { skill: 'enchslash', art: 'enchslash', base: 1.08, step: 1.04, name: ['附魔斬', 'Enchanted Slash', '付呪斬り'], text: ['砍向身前，砍中的地方引發元素爆發', 'A slash that sets off an elemental burst', '前を斬り、当たった場所で元素が爆発する'], steps: [
+    { skill: 'enchslash', art: 'enchslash', base: 1.33, step: 1.04, name: ['附魔斬', 'Enchanted Slash', '付呪斬り'], text: ['砍向身前，砍中的地方引發元素爆發', 'A slash that sets off an elemental burst', '前を斬り、当たった場所で元素が爆発する'], steps: [
       [41, ['三相', 'Three Elements', '三相'], ['爆發輪流變成火、冰、雷：燃燒、變慢、多受傷害', 'Bursts turn to fire, ice, then lightning, each with its own effect', '爆発が火・氷・雷と順に変わり、効果も変わる']],
       ['chainburst', ['連爆', 'Chain Burst', '連爆'], ['原地馬上再爆一次', 'It bursts again on the same spot', '同じ場所ですぐにもう一度爆発する']],
       ['elemstorm', ['元素風暴', 'Elemental Storm', '元素の嵐'], ['每第 3 次，捲起火冰雷風暴，追著敵人跑', 'Every 3rd cast a storm of three elements chases enemies', '3回ごとに火氷雷の嵐が巻き起こり、敵を追う']]] },
-    { skill: 'elemorb', free: true, art: 25, like: 'infuse', cd: 3, dmg: 24, base: 0.301, step: 1.26, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['元素彈', 'Elemental Orb', '元素弾'], text: ['輪流丟出火、冰、雷：燒地板、凍住、電旁邊', 'Throws fire, ice, then lightning: burns, freezes or arcs', '火・氷・雷を順に投げ、燃やし、凍らせ、感電させる'], steps: [
+    { skill: 'elemorb', free: true, art: 25, like: 'infuse', cd: 3, dmg: 24, base: 0.374, step: 1.26, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['元素彈', 'Elemental Orb', '元素弾'], text: ['輪流丟出火、冰、雷：燒地板、凍住、電旁邊', 'Throws fire, ice, then lightning: burns, freezes or arcs', '火・氷・雷を順に投げ、燃やし、凍らせ、感電させる'], steps: [
       [26, ['同發', 'Double Throw', '同時投げ'], ['一次丟出兩種元素', 'Throws two elements at once', '一度に2種類を投げる']],
       [27, ['元素反應', 'Reaction', '元素反応'], ['中過別種元素的敵人，再中會額外爆炸', 'Enemies already hit by another element explode', '別の元素を受けた敵に当たると、さらに爆発する']],
       [28, ['三元彗星', 'Trinity Comet', '三元彗星'], ['每第 3 次，火冰雷合成彗星砸下來', 'Every 3rd cast all three fuse into a falling comet', '3回ごとに三つの元素が彗星となって落ちる']]] },
-    { skill: 'elemsword', free: true, art: 29, like: 'enchM', cd: 9, dmg: 16, base: 0.593, step: 1.38, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['元素劍', 'Elemental Swords', '元素の剣'], text: ['火、冰、雷三把劍浮在身後，輪流刺敵人 5 秒', 'Three elemental swords float behind you and stab for 5 seconds', '火・氷・雷の剣が背後に浮かび、5秒間敵を突く'], steps: [
+    { skill: 'elemsword', free: true, art: 29, like: 'enchM', cd: 9, dmg: 16, base: 0.858, step: 1.38, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['元素劍', 'Elemental Swords', '元素の剣'], text: ['火、冰、雷三把劍浮在身後，輪流刺敵人 5 秒', 'Three elemental swords float behind you and stab for 5 seconds', '火・氷・雷の剣が背後に浮かび、5秒間敵を突く'], steps: [
       [30, ['元素爆', 'Element Break', '元素爆発'], ['刺中時爆出該元素：火燒一片、冰凍住、雷電旁邊', 'Each stab breaks into fire, frost or arcs', '突くと火の爆発、凍結、感電が起こる']],
       [31, ['六劍', 'Six Swords', '六剣'], ['變成 6 把，一次刺出兩把', 'Six swords that strike two at a time', '6本になり、一度に2本で突く']],
       [32, ['元素龍', 'Elemental Dragon', '元素竜'], ['每第 2 次，三劍合成元素龍衝過戰場', 'Every 2nd cast the swords become a dragon that charges', '2回ごとに剣が竜となり、戦場を駆け抜ける']]] },
   ],
   gsword: [
-    { skill: 'risesword', free: true, art: 'risesword', base: 0.492, step: 1.02, name: ['地劍', 'Rising Sword', '地剣'], text: ['魔劍從 3 個敵人腳下刺出來', 'Magic swords thrust up under 3 enemies', '3体の敵の足元から魔剣が突き出る'], steps: [
+    { skill: 'risesword', free: true, art: 'risesword', base: 0.573, step: 1.02, name: ['地劍', 'Rising Sword', '地剣'], text: ['魔劍從 3 個敵人腳下刺出來', 'Magic swords thrust up under 3 enemies', '3体の敵の足元から魔剣が突き出る'], steps: [
       ['scar', ['劍痕', 'Sword Scar', '剣痕'], ['刺過的地面裂開 2 秒，踩到會受傷', 'The ground stays cracked for 2 seconds, hurting enemies', '突いた地面が2秒間裂け、踏むと傷つく']],
       ['riseM', ['劍林', 'Sword Grove', '剣林'], ['怪最多的地方再刺出 3 把', '3 more swords rise in the thickest crowd', '敵の多い場所にさらに3本突き出る']],
       [42, ['擎天巨劍', 'Titan Sword', '巨剣'], ['每第 3 次，巨大的魔劍破土而出', 'Every 3rd cast a titanic sword bursts from the ground', '3回ごとに巨大な魔剣が地面を破る']]] },
-    { skill: 'swordring', free: true, art: 33, like: 'riseM', cd: 4.6, dmg: 26, base: 1.17, step: 1.09, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['劍環', 'Sword Ring', '剣の輪'], text: ['一圈魔劍從你周圍的地面刺出來', 'A ring of swords thrusts up around you', '周りの地面から魔剣が輪になって突き出る'], steps: [
+    { skill: 'swordring', free: true, art: 33, like: 'riseM', cd: 4.6, dmg: 26, base: 1.22, step: 1.09, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['劍環', 'Sword Ring', '剣の輪'], text: ['一圈魔劍從你周圍的地面刺出來', 'A ring of swords thrusts up around you', '周りの地面から魔剣が輪になって突き出る'], steps: [
       [34, ['外環', 'Outer Ring', '外輪'], ['外面再刺出更大的一圈', 'A second, wider ring follows', '外側にさらに大きな輪が続く']],
       [35, ['劍欄', 'Sword Fence', '剣の柵'], ['劍留在原地 2 秒，擋住並割傷敵人', 'The swords stay 2 seconds, blocking and cutting enemies', '剣が2秒残り、敵を阻んで切り裂く']],
       [36, ['萬劍朝宗', 'Sword Exodus', '万剣乱舞'], ['每第 3 次，所有的劍拔地而起，射向四周', 'Every 3rd cast all the swords fly out in every direction', '3回ごとにすべての剣が抜け、四方へ飛ぶ']]] },
-    { skill: 'runecircle', free: true, art: 37, like: 'swordtomb', cd: 3.6, dmg: 32, base: 0.543, step: 1.14, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['魔紋陣', 'Rune Circle', '魔紋陣'], text: ['在怪堆腳下畫出魔紋，隨後光柱沖天', 'Draws a rune under a crowd, then a pillar of light erupts', '群れの足元に魔紋を描き、光の柱が噴き上がる'], steps: [
+    { skill: 'runecircle', free: true, art: 37, like: 'swordtomb', cd: 3.6, dmg: 32, base: 0.733, step: 1.14, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['魔紋陣', 'Rune Circle', '魔紋陣'], text: ['在怪堆腳下畫出魔紋，隨後光柱沖天', 'Draws a rune under a crowd, then a pillar of light erupts', '群れの足元に魔紋を描き、光の柱が噴き上がる'], steps: [
       [38, ['引陣', 'Drawing Circle', '引き寄せの陣'], ['發動前把敵人吸進陣裡', 'Pulls enemies in before it erupts', '発動前に敵を陣へ引き込む']],
       [39, ['連陣', 'Linked Circles', '連陣'], ['旁邊再畫出 2 個小魔紋', '2 smaller circles appear beside it', '隣に小さな魔紋が2つ現れる']],
       [40, ['天地大陣', 'Grand Circle', '天地大陣'], ['每第 3 次，畫出超大魔紋，光柱吞沒一切', 'Every 3rd cast a grand circle engulfs everything in light', '3回ごとに巨大な魔紋が光ですべてを飲み込む']]] },

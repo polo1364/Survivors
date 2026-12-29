@@ -286,8 +286,8 @@ func gear_page(equipped: Dictionary) -> void:
 
 # Monster cards are framed by where they come from: common, mini boss or boss.
 func card_kind(id: String) -> int:
-	var rate: String = Advancement.data.cardSources[LegacyIds.CARDS.find_key(id)][1]
-	return 4 if rate=="10%" else 3 if rate=="5%" else 1
+	var from: String = Advancement.data.cardSources[LegacyIds.CARDS.find_key(id)][1]
+	return 4 if from=="boss" else 3 if from=="mini" else 1
 
 
 func card_page(equipped: Dictionary) -> void:
@@ -586,7 +586,7 @@ func card_detail(equipped: Dictionary) -> void:
 	detail_icon(LootData.icon({"type":"card","id":selected}),UiStyle.tier_color(kind),got)
 	line(tr(LootData.CARDS[selected].name),Rect2(766,98,318,34),22)
 	line(tr("小怪" if kind==1 else "小王" if kind==3 else "首領")+" · "+(tr("持有 %d 張")%bag.cards[selected] if got else tr("還沒拿到")),Rect2(766,132,318,24),16,UiStyle.tier_color(kind).darkened(0.35))
-	line(tr(source[2])+" · "+tr("掉落率")+" "+tr(source[1]),Rect2(766,157,318,26),15,UiStyle.TEXT_SOFT)
+	line(tr(source[2]),Rect2(766,157,318,26),15,UiStyle.TEXT_SOFT)
 	line(tr(source[3]),Rect2(668,192,414,30),19,UiStyle.MOSS_DARK)
 	var special: Dictionary = Advancement.data.cards.get(key,{})
 	if not special.is_empty():

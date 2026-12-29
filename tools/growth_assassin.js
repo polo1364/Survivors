@@ -27,43 +27,43 @@ Object.assign(GROW_STATS, {
 Object.assign(HIT_NAMED, { deathmark: 4 });
 GROW_MOVES.assassin = {
   kill: [
-    { skill: 'ambush', art: 'ambush', base: 1.19, step: 0.904, name: ['影襲', 'Ambush', '影襲'], text: ['瞬間斬擊最近的敵人，旁邊的也會受傷', 'Instantly slashes the nearest enemy and those beside it', '一番近い敵を瞬時に斬り、周りも傷つける'], steps: [
+    { skill: 'ambush', art: 'ambush', base: 0.965, step: 0.904, name: ['影襲', 'Ambush', '影襲'], text: ['瞬間斬擊最近的敵人，旁邊的也會受傷', 'Instantly slashes the nearest enemy and those beside it', '一番近い敵を瞬時に斬り、周りも傷つける'], steps: [
       ['lethal', ['致命一擊', 'Lethal Strike', '致命の一撃'], ['敵人生命低於 30% 時，補上重重的一刀', 'Enemies below 30% health take a second, brutal cut', 'HP30%以下の敵に、さらに重い一太刀を加える']],
       ['killM', ['連環影襲', 'Chain Ambush', '連環影襲'], ['斬完立刻閃到下一個，再斬 3 個敵人', 'Flashes on to slash 3 more enemies in a row', '斬った後、続けて3体の敵を斬る']],
       [17, ['血月', 'Blood Moon', '血月'], ['每第 3 次，斬出一輪巨大的血月', 'Every 3rd cast cuts a giant blood moon', '3回ごとに巨大な血の月を描いて斬る']]] },
-    { skill: 'throwdagger', free: true, art: 18, like: 'killM', cd: 1.6, dmg: 20, base: 0.332, step: 1.18, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['飛刀', 'Throwing Daggers', '投げナイフ'], text: ['丟出 3 把飛刀，各找不同的敵人', 'Throws 3 daggers at different enemies', '3本のナイフを別々の敵に投げる'], steps: [
+    { skill: 'throwdagger', free: true, art: 18, like: 'killM', cd: 1.6, dmg: 20, base: 0.306, step: 1.18, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['飛刀', 'Throwing Daggers', '投げナイフ'], text: ['丟出 3 把飛刀，各找不同的敵人', 'Throws 3 daggers at different enemies', '3本のナイフを別々の敵に投げる'], steps: [
       [19, ['回刃', 'Returning Blade', '戻り刃'], ['飛刀飛到底會折回來，再割一次', 'Daggers fly back and cut again', 'ナイフが戻ってきて、もう一度斬る']],
       [20, ['彈射', 'Ricochet', '跳弾'], ['打中後彈向別的敵人，最多 3 次', 'Bounces to other enemies up to 3 times', '当たると別の敵へ跳ね、最大3回']],
       [21, ['刃雨', 'Rain of Blades', '刃の雨'], ['每第 3 次，怪堆上空落下一陣刀雨', 'Every 3rd cast rains daggers on a crowd', '3回ごとに群れの上から刃が降り注ぐ']]] },
-    { skill: 'deathmark', art: 22, like: 'weak', cd: 4.5, dmg: 34, base: 0.867, step: 0.849, ups: { dmg: 0.2, cdr: 0.05 }, name: ['死亡印記', 'Death Mark', '死の刻印'], text: ['在 4 個敵人身上刻印記，1 秒後引爆', 'Marks 4 enemies, then the marks detonate after 1 second', '4体の敵に刻印し、1秒後に弾ける'], steps: [
+    { skill: 'deathmark', art: 22, like: 'weak', cd: 4.5, dmg: 34, base: 0.61, step: 0.849, ups: { dmg: 0.2, cdr: 0.05 }, name: ['死亡印記', 'Death Mark', '死の刻印'], text: ['在附近的敵人身上刻印記，1 秒後引爆', 'Marks nearby enemies, then the marks detonate after 1 second', '近くの敵に刻印し、1秒後に弾ける'], steps: [
       [23, ['蔓延', 'Spreading Mark', '広がる刻印'], ['引爆時，印記會跳到旁邊 2 個敵人身上', 'When it detonates, the mark jumps to 2 nearby enemies', '弾けると、近くの2体に刻印が移る']],
       [24, ['處刑', 'Execution', '処刑'], ['引爆變成十字斬，連旁邊一起砍', 'Detonation becomes a cross slash that hits everyone nearby', '弾けると十字斬りになり、周りも斬る']],
       [25, ['死神', 'Reaper', '死神'], ['每第 3 次，死神現身橫掃一大片', 'Every 3rd cast a reaper appears and sweeps a huge area', '3回ごとに死神が現れ、広範囲を刈り取る']]] },
   ],
   venom: [
-    { skill: 'pblade', art: 'pblade', base: 1.14, step: 1.27, name: ['毒刃', 'Poison Blade', '毒刃'], text: ['斬擊身前的敵人，讓他們中毒', 'Slashes ahead and poisons those hit', '前方を斬り、当たった敵を毒にする'], steps: [
+    { skill: 'pblade', art: 'pblade', base: 0.912, step: 1.27, name: ['毒刃', 'Poison Blade', '毒刃'], text: ['斬擊身前的敵人，讓他們中毒', 'Slashes ahead and poisons those hit', '前方を斬り、当たった敵を毒にする'], steps: [
       ['miasma', ['毒霧', 'Miasma', '毒霧'], ['斬過的地方留下一片毒霧', 'Leaves a cloud of poison where you slashed', '斬った場所に毒の霧が残る']],
       ['toxic', ['毒爆', 'Toxic Burst', '毒爆'], ['中毒的敵人倒下時炸開，把毒傳給旁邊', 'Poisoned enemies burst when they fall, poisoning others', '毒の敵が倒れると弾け、周りにも毒が移る']],
       [26, ['巨蛇', 'Great Serpent', '大蛇'], ['每第 4 次，放出一條毒蛇往前衝', 'Every 4th cast sends a giant serpent charging ahead', '4回ごとに毒の大蛇が前へ突進する']]] },
-    { skill: 'poisonflask', art: 27, like: 'venomM', cd: 3, dmg: 18, base: 0.31, step: 1.25, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['毒瓶', 'Poison Flask', '毒瓶'], text: ['往怪堆丟毒瓶，留下 3 秒毒池', 'Throws a flask at a crowd, leaving a poison pool for 3 seconds', '群れに毒瓶を投げ、3秒間の毒だまりを残す'], steps: [
+    { skill: 'poisonflask', art: 27, like: 'venomM', cd: 3, dmg: 18, base: 0.251, step: 1.25, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['毒瓶', 'Poison Flask', '毒瓶'], text: ['往怪堆丟毒瓶，留下 3 秒毒池', 'Throws a flask at a crowd, leaving a poison pool for 3 seconds', '群れに毒瓶を投げ、3秒間の毒だまりを残す'], steps: [
       [28, ['連瓶', 'Triple Flask', '三連瓶'], ['一次丟 3 瓶，各砸不同的地方', 'Throws 3 flasks at different spots', '3本を別々の場所へ投げる']],
       [29, ['酸蝕', 'Acid', '酸'], ['毒池裡的敵人變慢，受到的傷害提高 15%', 'Enemies in the pool slow down and take 15% more damage', '毒だまりの敵は遅くなり、受けるダメージ +15%']],
       [30, ['毒泉', 'Venom Geyser', '毒泉'], ['毒池最後噴發成一道毒泉', 'The pool ends by erupting into a geyser', '毒だまりが最後に噴き上がる']]] },
-    { skill: 'spiderweb', art: 31, like: 'miasma', cd: 5, dmg: 16, base: 0.342, step: 1.29, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['蛛網', 'Spider Web', '蜘蛛の巣'], text: ['在怪堆張開蛛網 3 秒，踩到的敵人走不快', 'Spreads a web for 3 seconds that hurts and slows enemies', '群れに3秒間の蜘蛛の巣を張り、敵を遅くする'], steps: [
+    { skill: 'spiderweb', art: 31, like: 'miasma', cd: 5, dmg: 16, base: 0.339, step: 1.29, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['蛛網', 'Spider Web', '蜘蛛の巣'], text: ['在怪堆張開蛛網 3 秒，踩到的敵人走不快', 'Spreads a web for 3 seconds that hurts and slows enemies', '群れに3秒間の蜘蛛の巣を張り、敵を遅くする'], steps: [
       [32, ['毒蛛', 'Venom Spiders', '毒蜘蛛'], ['網裡爬出 3 隻毒蛛，自己去咬敵人', '3 spiders crawl out and hunt enemies', '巣から3匹の毒蜘蛛が出て、敵を襲う']],
       [33, ['收網', 'Reel In', '引き網'], ['最後蛛網收緊，把敵人拉成一團', 'The web tightens at the end and drags enemies together', '最後に巣が締まり、敵を一か所に集める']],
       [34, ['蛛后', 'Spider Queen', '蜘蛛の女王'], ['每第 2 次，蛛后從天而降撲咬', 'Every 2nd cast the spider queen drops down and bites', '2回ごとに蜘蛛の女王が降ってきて噛みつく']]] },
   ],
   shade: [
-    { skill: 'shade', art: 'shade', base: 1.57, step: 0.81, name: ['殘影', 'Shade', '残影'], text: ['走過的地方會留下殘影，殘影會刺向敵人', 'You leave shades behind that stab at enemies', '通った場所に残影が残り、敵を突く'], steps: [
+    { skill: 'shade', art: 'shade', base: 1.29, step: 0.81, name: ['殘影', 'Shade', '残影'], text: ['走過的地方會留下殘影，殘影會刺向敵人', 'You leave shades behind that stab at enemies', '通った場所に残影が残り、敵を突く'], steps: [
       ['clone', ['影分身', 'Shadow Clone', '影分身'], ['殘影刺完不消失，還會再刺 2 次', 'Shades stay to stab 2 more times', '残影が消えず、さらに2回突く']],
       [35, ['影爆', 'Shadow Burst', '影爆'], ['每次突刺都炸出一團暗影', 'Every stab bursts into shadow', '突くたびに影が弾ける']],
       [36, ['影陣', 'Shadow Formation', '影陣'], ['每刺 6 次，三道影子同時斬過怪堆', 'Every 6 stabs, three shadows cut through a crowd at once', '6回突くごとに、三つの影が群れを斬り抜ける']]] },
-    { skill: 'smokebomb', art: 37, like: 'dashstep', cd: 6, dmg: 14, base: 0.535, step: 1.24, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['煙霧彈', 'Smoke Bomb', '煙玉'], text: ['腳下炸開煙霧 3 秒，嗆傷裡面的敵人並讓他們變慢', 'Smoke fills the area for 3 seconds, choking and slowing enemies', '足元に3秒間の煙幕。中の敵を傷つけ、遅くする'], steps: [
+    { skill: 'smokebomb', art: 37, like: 'dashstep', cd: 6, dmg: 14, base: 0.459, step: 1.24, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['煙霧彈', 'Smoke Bomb', '煙玉'], text: ['腳下炸開煙霧 3 秒，嗆傷裡面的敵人並讓他們變慢', 'Smoke fills the area for 3 seconds, choking and slowing enemies', '足元に3秒間の煙幕。中の敵を傷つけ、遅くする'], steps: [
       [38, ['藏刃', 'Hidden Blades', '隠し刃'], ['煙霧裡不停飛出影刃', 'Shadow blades keep flying out of the smoke', '煙の中から影の刃が飛び続ける']],
       [39, ['隨身煙幕', 'Moving Smoke', '動く煙幕'], ['煙霧跟著你走，在裡面能打掉子彈', 'The smoke follows you and swallows enemy shots', '煙幕がついてきて、敵の弾を消す']],
       [40, ['爆燃', 'Ignition', '爆燃'], ['煙霧散去前猛烈爆炸', 'The smoke explodes violently at the end', '煙が消える前に激しく爆発する']]] },
-    { skill: 'nightcrow', free: true, art: 41, like: 'shadeM', cd: 5.5, dmg: 13, base: 0.223, step: 1.52, ups: { dmg: 0.2, cdr: 0.05, count: 1, dur: 0.5 }, name: ['夜鴉', 'Night Crows', '夜鴉'], text: ['放出 3 隻夜鴉，追著敵人啄 4 秒', '3 crows hunt enemies for 4 seconds', '3羽の夜鴉が4秒間、敵を追ってつつく'], steps: [
+    { skill: 'nightcrow', free: true, art: 41, like: 'shadeM', cd: 5.5, dmg: 13, base: 0.23, step: 1.52, ups: { dmg: 0.2, cdr: 0.05, count: 1, dur: 0.5 }, name: ['夜鴉', 'Night Crows', '夜鴉'], text: ['放出 3 隻夜鴉，追著敵人啄 4 秒', '3 crows hunt enemies for 4 seconds', '3羽の夜鴉が4秒間、敵を追ってつつく'], steps: [
       [42, ['鴉群', 'Murder of Crows', '鴉の群れ'], ['再多 3 隻夜鴉', '3 more crows join', 'さらに3羽増える']],
       [43, ['啄目', 'Eye Peck', '目つぶし'], ['被啄到的敵人會暈眩', 'Pecked enemies are stunned', 'つつかれた敵が気絶する']],
       ['nightveil', ['鴉王', 'Crow King', '鴉王'], ['每第 2 次，巨大的鴉王俯衝而過', 'Every 2nd cast a giant crow swoops across the field', '2回ごとに巨大な鴉王が急降下して駆け抜ける']]] },
@@ -108,7 +108,7 @@ const addMark = (e, gen) => { const M = growList('marks'); if (e.dead || M.lengt
 function castMark() {
   const s = G.skills.deathmark, foes = foesNear(320).sort((a, b) => !!b.rank - !!a.rank || b.hp - a.hp);
   if (!foes.length) return;
-  for (const e of foes.slice(0, hitShown('deathmark'))) addMark(e, 0);
+  for (const e of foes) addMark(e, 0);
   if (grown('deathmark', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) later(0.5, () => { const c = thickest(320, 130) || nearest(320); if (!c) return; const { x, y } = c, R = 165 * swArea('deathmark') * (1 + swUp('kill', 'aReap')); art('reaper', x, y + 24, 250, 0.9, { stand: true }); later(0.5, () => { swRing(x, y, R, BASE_DMG.deathmark * 2.2, 'deathmark'); SFX.play('ambush'); shake(6); }); });
   SFX.play('veil'); s.cd = cooldown('deathmark'); faceTo(foes[0]);
 }

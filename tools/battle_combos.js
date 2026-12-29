@@ -3,24 +3,23 @@
 
 // ---- 每張輔助配每一招主動技能 ----
 // when：什麼時候生效；k：強度（生效時間越短越強）；own：配同流派主攻時的傷害；其餘依 list 的順序，一招拿一種，盡量不重複。
-const PULL = ['targets', 'area', 'count', 'crit', 'cdr', 'boss'], FIELD = ['area', 'dmg', 'cdr', 'crit', 'count', 'boss'];
+const PULL = ['area', 'count', 'crit', 'cdr', 'boss'], FIELD = ['area', 'dmg', 'cdr', 'crit', 'count', 'boss'];
 const PASSIVE_LISTS = [['crit', 'area', 'cdr', 'boss', 'cdm'], ['cdr', 'boss', 'crit', 'cdm', 'area'], ['cdm', 'crit', 'boss', 'cdr', 'area']];
 const COMBO_KIND = {
-  cry: { when: 'after', t: 4, k: 1.5, own: 0.4, list: PULL }, taunt: { when: 'after', t: 4, k: 1.3, own: 0.35, list: PULL }, charge: { when: 'after', t: 4, k: 1.5, own: 0.4, list: ['crit', 'area', 'dmg', 'count', 'cdm'] }, mine: { when: 'after', t: 2, k: 1.2, own: 0.3, list: ['targets', 'dmg', 'area', 'cdr', 'crit'] },
+  cry: { when: 'after', t: 4, k: 1.5, own: 0.4, list: PULL }, taunt: { when: 'after', t: 4, k: 1.3, own: 0.35, list: PULL }, charge: { when: 'after', t: 4, k: 1.5, own: 0.4, list: ['crit', 'area', 'dmg', 'count', 'cdm'] }, mine: { when: 'after', t: 2, k: 1.2, own: 0.3, list: ['dmg', 'area', 'cdr', 'crit'] },
   aegis: { when: 'shield', k: 0.7, list: ['dmg', 'area', 'boss', 'cdr', 'crit', 'cdm'] }, breath: { when: 'hp', k: 0.6, list: ['crit', 'cdr', 'dmg', 'cdm', 'area', 'boss'] },
-  daunt: { when: 'after', t: 4, k: 1, list: ['cdm', 'dmg', 'targets', 'crit', 'area', 'boss'] }, stride: { when: 'after', t: 3, k: 1.3, list: ['cdr', 'count', 'dmg', 'targets', 'area', 'crit'] },
+  daunt: { when: 'after', t: 4, k: 1, list: ['cdm', 'dmg', 'crit', 'area', 'boss'] }, stride: { when: 'after', t: 3, k: 1.3, list: ['cdr', 'count', 'dmg', 'area', 'crit'] },
 };
 const COMBO_BASE = { dmg: 0.2, area: 0.2, crit: 0.1, cdm: 0.3, cdr: 0.12, boss: 0.25 };
-const COMBO_TEXT = { dmg: '傷害', area: '範圍', crit: '爆擊率', cdm: '爆擊傷害', cdr: '冷卻縮減', boss: '對頭目傷害', targets: '攻擊目標', count: '數量' };
+const COMBO_TEXT = { dmg: '傷害', area: '範圍', crit: '爆擊率', cdm: '爆擊傷害', cdr: '冷卻縮減', boss: '對頭目傷害', count: '數量' };
 // 卡面的搭配條放不下長名稱，用短的。
-const COMBO_SHORT = { dmg: '傷害', area: '範圍', crit: '爆擊', cdm: '爆傷', cdr: '冷卻', boss: '打頭目', targets: '目標', count: '數量' };
+const COMBO_SHORT = { dmg: '傷害', area: '範圍', crit: '爆擊', cdm: '爆傷', cdr: '冷卻', boss: '打頭目', count: '數量' };
 const comboKind = id => COMBO_KIND[id] || (BASE_CD[id] > 10 ? { when: 'after', t: 5, k: 1.6, list: FIELD } : { when: 'always', k: 0.5, own: 0.15, list: PASSIVE_LISTS[Math.max(0, clsBranchIds().indexOf(SKILL_BRANCH[id])) % 3] });
 const comboMains = () => [...clsOrder().skills, ...clsOrder().saint].filter(id => SKILLS[id].role === '主攻');
 let comboTable = {}, comboFor = '';
 // 輔助 sup 配上 main 的效果：{ key, amount }
 function comboOf(sup, main) {
   if (comboFor !== heroClass()) { comboFor = heroClass(); comboTable = {}; }
-  addTargetUps();
   if (!comboTable[sup]) {
     const kind = comboKind(sup), row = comboTable[sup] = {}, used = new Set();
     const can = (id, key) => key === 'dmg' || key === 'boss' || (key === 'crit' || key === 'cdm' ? !NO_CRIT.has(id) : SKILLS[id].ups[key] !== undefined);
@@ -30,7 +29,7 @@ function comboOf(sup, main) {
     for (const id of order) {
       const key = kind.list.find(k => can(id, k) && !used.has(k)) || kind.list.find(k => can(id, k)) || 'dmg';
       used.add(key);
-      row[id] = { key, amount: key === 'targets' ? (kind.k >= 1 ? 3 : 2) : key === 'count' ? 1 : Math.round(COMBO_BASE[key] * kind.k * 100) / 100 };
+      row[id] = { key, amount: key === 'count' ? 1 : Math.round(COMBO_BASE[key] * kind.k * 100) / 100 };
     }
     for (const id of comboMains()) row[id] ||= { key: 'dmg', amount: kind.own };
   }
@@ -44,7 +43,7 @@ function comboOn(id) {
   if (d.when === 'hp') return P.hp >= G.st.maxHp * 0.8;
   return s.supAt !== undefined && G.t - s.supAt < comboSpan(id);
 }
-const comboEffect = (c, name = COMBO_TEXT) => c.key === 'targets' || c.key === 'count' ? `${name[c.key]} +${c.amount}` : `${name[c.key]} ${name === COMBO_SHORT && c.key === 'cdr' ? '−' : '+'}${pct1(c.amount)}`;
+const comboEffect = (c, name = COMBO_TEXT) => c.key === 'count' ? `${name[c.key]} +${c.amount}` : `${name[c.key]} ${name === COMBO_SHORT && c.key === 'cdr' ? '−' : '+'}${pct1(c.amount)}`;
 const comboWhen = id => ({ always: '隨時有效', shield: '有臨時護盾時', hp: '生命 80% 以上時' })[comboKind(id).when] || `施放後 ${secText(comboSpan(id))} 秒內`;
 // 這張卡和手上的卡能湊成的搭配：[對方, 效果, 條件看哪張輔助]
 function comboPairs(id) {

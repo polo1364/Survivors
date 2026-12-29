@@ -42,7 +42,7 @@ function bsSwap(obj, key, mine) {
   Object.defineProperty(obj, key, { get: () => bsIs() ? mine : prev(), enumerable: true, configurable: true });
 }
 bsSwap(SKILLS.basic, 'icon', 'icon_bladesaint_basic.webp');
-bsSwap(SKILLS.basic, 'desc', `用太刀快速斬擊身前的敵人，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），傷害 ${BS_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
+bsSwap(SKILLS.basic, 'desc', `用太刀快速斬擊身前的敵人，一次只打 1 個目標，傷害 ${BS_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
 for (const id of ['breath', 'daunt', 'stride', 'aegis']) bsSwap(SKILLS[id], 'school', '劍聖');
 bsSwap(SKILLS.aegis, 'name', '刀氣護身'); bsSwap(SKILLS.aegis, 'icon', 'icon_sup_bladesaint.webp');
 bsSwap(SKILLS.aegis, 'desc', `每 ${BASE_CD.aegis} 秒在身上凝出一層 ${AEGIS_BASE} 點的刀氣（臨時護盾，先扣這一層，不會疊加）`);

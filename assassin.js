@@ -45,7 +45,7 @@ function asSwap(obj, key, mine) {
   Object.defineProperty(obj, key, { get: () => asIs() ? mine : prev(), enumerable: true, configurable: true });
 }
 asSwap(SKILLS.basic, 'icon', 'icon_basic_dagger.webp');
-asSwap(SKILLS.basic, 'desc', `用匕首快速斬擊身前的敵人，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），傷害 ${AS_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
+asSwap(SKILLS.basic, 'desc', `用匕首快速斬擊身前的敵人，一次只打 1 個目標，傷害 ${AS_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
 for (const id of ['breath', 'daunt', 'stride', 'aegis']) asSwap(SKILLS[id], 'school', '刺客');
 asSwap(SKILLS.aegis, 'name', '影幕'); asSwap(SKILLS.aegis, 'icon', 'icon_sup_shadowveil.webp');
 asSwap(SKILLS.aegis, 'desc', `每 ${BASE_CD.aegis} 秒在身上凝出一層 ${AEGIS_BASE} 點的影幕（臨時護盾，先扣這一層，不會疊加）`);

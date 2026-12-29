@@ -20,43 +20,43 @@ Object.assign(GROW_STATS, {
 });
 GROW_MOVES.swordsman = {
   whirl: [
-    { skill: 'whirl', art: 'whirl', base: 1.17, step: 0.875, name: ['迴旋斬', 'Whirl Slash', '回転斬り'], text: ['轉一圈，砍身邊的敵人', 'Spin once and cut everyone around you', '一回転して周りの敵を斬る'], steps: [
+    { skill: 'whirl', art: 'whirl', base: 1.2, step: 0.875, name: ['迴旋斬', 'Whirl Slash', '回転斬り'], text: ['轉一圈，砍身邊的敵人', 'Spin once and cut everyone around you', '一回転して周りの敵を斬る'], steps: [
       ['hurricane', ['颶風斬', 'Hurricane Slash', '颶風斬り'], ['砍完再繼續轉 1 秒', 'Keep spinning for another second', '斬った後、さらに1秒回り続ける']],
       [17, ['暴風眼', 'Eye of the Storm', '嵐の目'], ['多轉 1 秒，還會把敵人吸過來', 'Spin 1 second longer and pull enemies in', 'さらに1秒回り、敵を引き寄せる']],
       [18, ['破天旋', 'Sky Breaker', '破天旋'], ['轉完炸開一大圈風，把敵人震飛', 'Ends in a huge blast that throws enemies back', '回り終わりに大きな風が爆発し、敵を吹き飛ばす']]] },
-    { skill: 'windblade', free: true, art: 19, like: 'whirlM', cd: 3, dmg: 22, base: 0.675, step: 1.03, ups: { dmg: 0.2, cdr: 0.05, count: 1, area: 0.1 }, name: ['風刃', 'Wind Blade', '風刃'], text: ['丟出會飛回來的風刃，去回都能砍', 'A blade that flies out and back, cutting both ways', '戻ってくる風刃を投げ、行きも帰りも斬る'], steps: [
+    { skill: 'windblade', free: true, art: 19, like: 'whirlM', cd: 3, dmg: 22, base: 0.674, step: 1.03, ups: { dmg: 0.2, cdr: 0.05, count: 1, area: 0.1 }, name: ['風刃', 'Wind Blade', '風刃'], text: ['丟出會飛回來的風刃，去回都能砍', 'A blade that flies out and back, cutting both ways', '戻ってくる風刃を投げ、行きも帰りも斬る'], steps: [
       [20, ['懸停風刃', 'Hovering Blade', '滞空の風刃'], ['飛到最遠處會停下來一直轉', 'Stops at the far end and keeps spinning', '一番遠くで止まり、回り続ける']],
       [21, ['三向風刃', 'Triple Blade', '三方の風刃'], ['一次往三個方向丟', 'Throws in three directions at once', '一度に3方向へ投げる']],
       [22, ['護身刃環', 'Blade Ring', '護りの刃'], ['飛回來後繞著你轉，還會打掉子彈', 'Returning blades circle you and destroy shots', '戻った刃が周りを回り、弾を消す']]] },
-    { skill: 'tempest', art: 'tempest', base: 1.26, step: 1.05, name: ['龍捲風', 'Tornado', '竜巻'], text: ['放出往前走的龍捲風，持續 3.5 秒', 'A tornado that moves forward for 3.5 seconds', '前へ進む竜巻を放つ（3.5秒）'], steps: [
+    { skill: 'tempest', art: 'tempest', base: 1.37, step: 1.05, name: ['龍捲風', 'Tornado', '竜巻'], text: ['放出往前走的龍捲風，持續 3.5 秒', 'A tornado that moves forward for 3.5 seconds', '前へ進む竜巻を放つ（3.5秒）'], steps: [
       [23, ['裂風龍捲', 'Razor Tornado', '裂風の竜巻'], ['一路往旁邊甩出風刃', 'Flings wind blades as it moves', '進みながら風刃を飛ばす']],
       [24, ['巨龍捲', 'Giant Tornado', '巨大竜巻'], ['越走越大，捲進更多敵人', 'Grows as it travels, catching more enemies', '進むほど大きくなり、多くの敵を巻き込む']],
       [25, ['三頭龍捲', 'Split Tornado', '三つの竜巻'], ['消失時分成 3 道，各自追敵人', 'Splits into 3 that chase enemies', '消えるときに3つに分かれ、敵を追う']]] },
   ],
   wave: [
-    { skill: 'wave', art: 'wave', base: 1.11, step: 0.814, name: ['劍氣斬', 'Sword Wave', '剣気斬り'], text: ['往前劈出一道劍氣', 'Slashes a wave of energy forward', '前へ剣気を放つ'], steps: [
+    { skill: 'wave', art: 'wave', base: 1.15, step: 0.814, name: ['劍氣斬', 'Sword Wave', '剣気斬り'], text: ['往前劈出一道劍氣', 'Slashes a wave of energy forward', '前へ剣気を放つ'], steps: [
       ['cross', ['十字劍氣', 'Cross Wave', '十字剣気'], ['同時劈向前後左右', 'Slashes in all four directions', '前後左右へ同時に放つ']],
       [26, ['巨刃劍氣', 'Great Wave', '巨刃の剣気'], ['劍氣變成兩倍寬，穿過所有敵人', 'Twice as wide, and passes through everyone', '2倍の幅になり、すべての敵を貫く']],
       [27, ['月輪', 'Moon Wheel', '月輪'], ['每第 3 次再劈出一輪大月牙，連子彈都掃掉', 'Every 3rd cast adds a giant moon that clears shots', '3回ごとに大きな三日月を放ち、弾も消す']]] },
-    { skill: 'skyblade', art: 'skyblade', base: 1.11, step: 0.836, name: ['天墜劍', 'Falling Swords', '天墜剣'], text: ['3 把劍從天上砸向敵人', '3 swords fall on enemies', '3本の剣が敵に落ちる'], steps: [
+    { skill: 'skyblade', art: 'skyblade', base: 1.09, step: 0.836, name: ['天墜劍', 'Falling Swords', '天墜剣'], text: ['3 把劍從天上砸向敵人', '3 swords fall on enemies', '3本の剣が敵に落ちる'], steps: [
       [28, ['插地劍', 'Planted Sword', '突き立つ剣'], ['劍插在地上 3 秒，持續割傷旁邊的敵人', 'Swords stay for 3 seconds and cut enemies nearby', '剣が3秒残り、近くの敵を斬り続ける']],
       [29, ['劍陣', 'Sword Array', '剣陣'], ['劍和劍之間連起光線，碰到就受傷', 'Beams link the swords and hurt enemies', '剣と剣を光が結び、触れた敵を傷つける']],
       [30, ['天劍', 'Heavenly Sword', '天剣'], ['最後落下一把巨劍，地上的劍一起炸開', 'A giant sword falls and all swords explode', '最後に巨剣が落ち、地面の剣がすべて爆発する']]] },
-    { skill: 'riftcut', art: 31, like: 'charge', cd: 3.4, dmg: 34, base: 1.11, step: 0.846, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['破空斬', 'Sky Cutter', '破空斬'], text: ['一刀劃過前方，線上的敵人全砍到', 'One cut that hits everyone in a line', '一太刀で前方の一直線を斬る'], steps: [
+    { skill: 'riftcut', art: 31, like: 'charge', cd: 3.4, dmg: 34, base: 1.02, step: 0.846, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['破空斬', 'Sky Cutter', '破空斬'], text: ['一刀劃過前方，線上的敵人全砍到', 'One cut that hits everyone in a line', '一太刀で前方の一直線を斬る'], steps: [
       [32, ['裂空', 'Rift', '裂空'], ['空中留下一道裂縫，持續割傷敵人', 'Leaves a rift in the air that keeps cutting', '空に裂け目が残り、敵を斬り続ける']],
       [33, ['吞噬裂縫', 'Devouring Rift', '呑み込む裂け目'], ['裂縫會把敵人吸進去', 'The rift pulls enemies in', '裂け目が敵を吸い込む']],
       [34, ['空間崩裂', 'Rift Collapse', '空間崩壊'], ['裂縫消失時大爆炸', 'The rift explodes when it closes', '裂け目が消えるときに大爆発する']]] },
   ],
   wall: [
-    { skill: 'bash', art: 44, base: 1.3, step: 0.902, name: ['盾擊', 'Shield Bash', '盾撃'], text: ['往前猛撞，打退敵人；有拿盾牌會更痛', 'Smash forward and knock back; stronger with a shield', '前へ突撃して敵を押し返す。盾があるとさらに強い'], steps: [
+    { skill: 'bash', art: 44, base: 1.42, step: 0.902, name: ['盾擊', 'Shield Bash', '盾撃'], text: ['往前猛撞，打退敵人；有拿盾牌會更痛', 'Smash forward and knock back; stronger with a shield', '前へ突撃して敵を押し返す。盾があるとさらに強い'], steps: [
       [35, ['震地擊', 'Ground Shock', '震地撃'], ['再震出一圈，身邊的敵人都會暈', 'A shock ring stuns everyone around you', '衝撃波が広がり、周りの敵を気絶させる']],
       [36, ['三連擊', 'Triple Bash', '三連撃'], ['再追加 2 下，自己轉向別的敵人', '2 more hits that turn to other enemies', 'さらに2回、別の敵へ向けて打つ']],
       [37, ['崩山', 'Mountain Break', '崩山'], ['最後一下砸裂地面，往六個方向裂開', 'The last hit splits the ground in 6 directions', '最後の一撃で地面が6方向に裂ける']]] },
-    { skill: 'shieldthrow', free: true, art: 38, like: 'counter', cd: 3.2, dmg: 26, base: 0.434, step: 1.05, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['飛盾', 'Shield Throw', '飛盾'], text: ['丟出盾牌，在敵人之間彈 3 次再飛回來', 'A shield that bounces 3 times and returns', '盾を投げ、敵の間を3回跳ねて戻る'], steps: [
+    { skill: 'shieldthrow', free: true, art: 38, like: 'counter', cd: 3.2, dmg: 26, base: 0.428, step: 1.05, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['飛盾', 'Shield Throw', '飛盾'], text: ['丟出盾牌，在敵人之間彈 3 次再飛回來', 'A shield that bounces 3 times and returns', '盾を投げ、敵の間を3回跳ねて戻る'], steps: [
       [39, ['光輪盾', 'Halo Shield', '光輪の盾'], ['每次打中都會炸出一圈光', 'Each hit bursts into a ring of light', '当たるたびに光の輪が広がる']],
       [40, ['雙飛盾', 'Twin Shields', '双飛盾'], ['往前後各丟一面', 'Throws one forward and one back', '前と後ろへ1枚ずつ投げる']],
       [41, ['天盾', 'Falling Aegis', '天盾'], ['再從天上砸下一面巨盾，壓暈一群敵人', 'A giant shield also falls and stuns a crowd', 'さらに空から巨大な盾が落ち、群れを気絶させる']]] },
-    { skill: 'bulwark', free: 0, art: 'wall', like: 'wall', cd: 6, dmg: 40, base: 1.3, step: 0.871, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['護壁', 'Bulwark', '護壁'], text: ['得到護盾，並把身邊的敵人推開', 'Gain a shield and push enemies away', 'シールドを得て、周りの敵を押し返す'], steps: [
+    { skill: 'bulwark', free: 0, art: 'wall', like: 'wall', cd: 6, dmg: 40, base: 1.41, step: 0.871, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['護壁', 'Bulwark', '護壁'], text: ['得到護盾，並把身邊的敵人推開', 'Gain a shield and push enemies away', 'シールドを得て、周りの敵を押し返す'], steps: [
       [42, ['反射壁', 'Reflect Wall', '反射の壁'], ['盾牌繞身 3 秒，把子彈彈回去', 'Shields circle you for 3 seconds and reflect shots', '盾が3秒間回り、弾をはね返す']],
       [43, ['反震壁', 'Shock Guard', '反震の壁'], ['這段時間內，靠近的敵人一直被震開', 'Meanwhile, enemies close to you are blasted back', 'その間、近づく敵を何度も弾き返す']],
       ['domain', ['聖域', 'Sanctuary', '聖域'], ['腳下展開聖域，敵人變慢，還會被聖光打', 'Holy ground slows enemies and strikes them with light', '足元に聖域が広がり、敵を遅くして聖光を落とす']]] },

@@ -26,43 +26,43 @@ Object.assign(GROW_STATS, {
 });
 GROW_MOVES.engineer = {
   turret: [
-    { skill: 'mgturret', art: 'mgturret', base: 0.806, step: 0.829, name: ['機槍塔', 'Gun Turret', '機関銃タワー'], text: ['在原地架一座機槍塔，射擊附近的敵人 10 秒', 'A turret that shoots nearby enemies for 10 seconds', '近くの敵を10秒間撃つ機関銃を設置する'], steps: [
+    { skill: 'mgturret', art: 'mgturret', base: 0.659, step: 0.829, name: ['機槍塔', 'Gun Turret', '機関銃タワー'], text: ['在原地架一座機槍塔，射擊附近的敵人 10 秒', 'A turret that shoots nearby enemies for 10 seconds', '近くの敵を10秒間撃つ機関銃を設置する'], steps: [
       ['turretM', ['雙管', 'Twin Barrels', '双管'], ['同時射擊兩個敵人', 'Shoots two enemies at once', '同時に2体の敵を撃つ']],
       ['heavygun', ['重砲', 'Heavy Shells', '重砲'], ['每第 4 發改成砲彈，落地爆炸', 'Every 4th shot is a shell that explodes', '4発ごとに爆発する砲弾を撃つ']],
       ['railgun', ['軌道砲', 'Rail Cannon', 'レール砲'], ['每第 2 次再架一座軌道砲，光束貫穿整排敵人', 'Every 2nd cast adds a rail cannon with piercing beams', '2回ごとに敵を貫くレール砲も設置する']]] },
-    { skill: 'flametower', free: true, art: 17, like: 'mgturret', cd: 8, dmg: 10, base: 0.403, step: 1.14, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['火焰塔', 'Flame Tower', '火炎タワー'], text: ['在怪堆架起火焰塔，噴火轉圈 5 秒', 'A tower in the crowd sprays a turning flame for 5 seconds', '群れの中に設置し、5秒間炎を回しながら噴く'], steps: [
+    { skill: 'flametower', free: true, art: 17, like: 'mgturret', cd: 8, dmg: 10, base: 0.366, step: 1.14, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['火焰塔', 'Flame Tower', '火炎タワー'], text: ['在怪堆架起火焰塔，噴火轉圈 5 秒', 'A tower in the crowd sprays a turning flame for 5 seconds', '群れの中に設置し、5秒間炎を回しながら噴く'], steps: [
       [18, ['雙噴口', 'Twin Nozzles', '双噴口'], ['前後同時噴火', 'Sprays fire from both sides', '前後から同時に炎を噴く']],
       [19, ['熔地', 'Molten Ground', '溶ける床'], ['火掃過的地面會繼續燒', 'The ground keeps burning where the flame passes', '炎が通った地面が燃え続ける']],
       [20, ['熔爐爆發', 'Furnace Eruption', '溶鉱炉の噴火'], ['結束時火焰塔噴發，炸開一大圈', 'The tower erupts at the end', '最後にタワーが噴火し、周りを吹き飛ばす']]] },
-    { skill: 'teslacoil', free: true, art: 21, like: 'turretM', cd: 7, dmg: 16, base: 0.403, step: 1.07, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['電磁塔', 'Tesla Coil', '電磁タワー'], text: ['在怪堆架起電磁塔，5 秒內不停電擊 4 個敵人', 'A coil in the crowd zaps 4 enemies at a time for 5 seconds', '群れの中に設置し、5秒間4体ずつ感電させる'], steps: [
+    { skill: 'teslacoil', free: true, art: 21, like: 'turretM', cd: 7, dmg: 16, base: 0.296, step: 1.07, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['電磁塔', 'Tesla Coil', '電磁タワー'], text: ['在怪堆架起電磁塔，5 秒內不停電擊 4 個敵人', 'A coil in the crowd zaps 4 enemies at a time for 5 seconds', '群れの中に設置し、5秒間4体ずつ感電させる'], steps: [
       [22, ['導電', 'Conduction', '導電'], ['電會再跳到旁邊的敵人', 'The current jumps on to another enemy', '電気が隣の敵へさらに跳ねる']],
       [23, ['磁力線圈', 'Magnet Coil', '磁力コイル'], ['把附近的敵人吸過來', 'Pulls nearby enemies towards it', '近くの敵を引き寄せる']],
       [24, ['超載', 'Overload', '過負荷'], ['結束時電爆一大圈，敵人被電暈', 'It blows up at the end and stuns enemies', '最後に大放電し、敵を気絶させる']]] },
   ],
   bomb: [
-    { skill: 'grenade', art: 'grenade', base: 1.02, step: 0.93, name: ['榴彈', 'Grenade', 'グレネード'], text: ['拋向一群敵人，落地爆炸', 'Lobbed at a crowd and explodes on landing', '敵の群れに投げ、着地で爆発する'], steps: [
+    { skill: 'grenade', art: 'grenade', base: 1.04, step: 0.93, name: ['榴彈', 'Grenade', 'グレネード'], text: ['拋向一群敵人，落地爆炸', 'Lobbed at a crowd and explodes on landing', '敵の群れに投げ、着地で爆発する'], steps: [
       ['cluster', ['集束彈', 'Cluster Bomb', '集束弾'], ['爆炸後散出 4 顆小炸彈', 'Scatters 4 bomblets when it explodes', '爆発すると4つの子爆弾が飛び散る']],
       ['bombM', ['燃燒彈', 'Fire Bomb', '焼夷弾'], ['爆炸的地面會燒 3 秒', 'The ground burns for 3 seconds', '爆発した地面が3秒間燃える']],
       [25, ['超級炸彈', 'Super Bomb', 'スーパー爆弾'], ['每第 4 次，丟出超大炸彈，炸暈整群敵人', 'Every 4th throw is a super bomb that stuns the crowd', '4回ごとに超大型爆弾を投げ、群れを気絶させる']]] },
-    { skill: 'windupbomb', free: true, art: 26, like: 'mine', cd: 4.6, dmg: 26, base: 0.563, step: 0.893, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['發條炸彈', 'Wind-up Bomb', 'ゼンマイ爆弾'], text: ['放出 3 個發條炸彈，自己走向敵人爆炸', '3 bombs march to enemies and explode', '3体の爆弾が敵へ歩いて爆発する'], steps: [
+    { skill: 'windupbomb', free: true, art: 26, like: 'mine', cd: 4.6, dmg: 26, base: 0.562, step: 0.893, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['發條炸彈', 'Wind-up Bomb', 'ゼンマイ爆弾'], text: ['放出 3 個發條炸彈，自己走向敵人爆炸', '3 bombs march to enemies and explode', '3体の爆弾が敵へ歩いて爆発する'], steps: [
       [27, ['連環爆', 'Double Blast', '連続爆発'], ['每個炸彈會爆兩次', 'Each bomb explodes twice', '爆弾が1体につき2回爆発する']],
       [28, ['小發條', 'Mini Bombs', '小ゼンマイ'], ['爆開後跳出 2 個小發條，繼續找敵人', '2 mini bombs hop out and hunt on', '爆発から小さな爆弾が2体飛び出し、敵を追う']],
       [29, ['發條王', 'Wind-up King', 'ゼンマイ王'], ['每第 3 次，巨大的發條王走進怪堆爆炸', 'Every 3rd cast a giant bomb marches into the crowd', '3回ごとに巨大なゼンマイ王が群れで爆発する']]] },
-    { skill: 'drillbomb', free: true, art: 30, like: 'cluster', cd: 4.4, dmg: 24, base: 0.614, step: 0.958, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['鑽地彈', 'Drill Bomb', 'ドリル爆弾'], text: ['鑽頭貼地衝過敵人，最後爆炸', 'A drill tears through enemies, then explodes', 'ドリルが敵を突き抜け、最後に爆発する'], steps: [
+    { skill: 'drillbomb', free: true, art: 30, like: 'cluster', cd: 4.4, dmg: 24, base: 0.756, step: 0.958, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['鑽地彈', 'Drill Bomb', 'ドリル爆弾'], text: ['鑽頭貼地衝過敵人，最後爆炸', 'A drill tears through enemies, then explodes', 'ドリルが敵を突き抜け、最後に爆発する'], steps: [
       [31, ['碎石', 'Rock Burst', '岩砕き'], ['一路掀起碎石，打到兩旁的敵人', 'Throws up rocks that hit both sides', '通り道に岩が噴き上がり、両側の敵に当たる']],
       [32, ['三連鑽', 'Triple Drill', '三連ドリル'], ['一次射出 3 個鑽頭', 'Fires 3 drills at once', '一度に3つのドリルを放つ']],
       [33, ['巨鑽破土', 'Titan Drill', '巨大ドリル'], ['每第 3 次，巨大鑽頭從怪堆腳下衝出來', 'Every 3rd cast a titan drill bursts up under a crowd', '3回ごとに巨大ドリルが群れの足元から突き出る']]] },
   ],
   wing: [
-    { skill: 'drone', art: 'drone', base: 1.08, step: 1.02, name: ['浮游砲', 'Gun Drone', '浮遊砲'], text: ['一架浮游砲跟著你，自動射擊敵人', 'A drone follows you and shoots enemies', '浮遊砲がついてきて、自動で敵を撃つ'], steps: [
+    { skill: 'drone', art: 'drone', base: 1.2, step: 1.02, name: ['浮游砲', 'Gun Drone', '浮遊砲'], text: ['一架浮游砲跟著你，自動射擊敵人', 'A drone follows you and shoots enemies', '浮遊砲がついてきて、自動で敵を撃つ'], steps: [
       ['formation', ['編隊', 'Formation', '編隊'], ['浮游砲變成 2 架', 'You get 2 drones', '浮遊砲が2機になる']],
       ['droneM', ['光束砲', 'Beam Cannon', 'ビーム砲'], ['每第 5 發改成貫穿光束', 'Every 5th shot is a piercing beam', '5発ごとに貫通ビームを撃つ']],
       ['hive', ['蜂群', 'Bee Swarm', '蜂の群れ'], ['每 6 秒放出 6 架小蜂機，撞向敵人爆炸', 'Every 6 seconds 6 bee drones dive and explode', '6秒ごとに6機の蜂型機が突っ込み爆発する']]] },
-    { skill: 'sawdrone', free: true, art: 34, like: 'droneM', cd: 7, dmg: 16, base: 0.542, step: 1.1, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['鋸輪機', 'Saw Drone', '丸鋸ドローン'], text: ['放出鋸輪，追著敵人切 4 秒', 'A saw chases and cuts enemies for 4 seconds', '丸鋸が4秒間敵を追って切り続ける'], steps: [
+    { skill: 'sawdrone', free: true, art: 34, like: 'droneM', cd: 7, dmg: 16, base: 0.48, step: 1.1, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['鋸輪機', 'Saw Drone', '丸鋸ドローン'], text: ['放出鋸輪，追著敵人切 4 秒', 'A saw chases and cuts enemies for 4 seconds', '丸鋸が4秒間敵を追って切り続ける'], steps: [
       [35, ['火花', 'Hot Sparks', '火花'], ['切到敵人時噴出火花，燙傷旁邊的敵人', 'Each cut sprays sparks on enemies nearby', '切るたびに火花が散り、周りの敵を焼く']],
       [36, ['雙鋸', 'Twin Saws', '双鋸'], ['一次放出 2 個鋸輪', 'Releases 2 saws at once', '一度に2つの丸鋸を放つ']],
       [37, ['巨鋸', 'Giant Saw', '巨大丸鋸'], ['每第 2 次，巨大的鋸輪輾過戰場', 'Every 2nd cast a giant saw rolls across the field', '2回ごとに巨大な丸鋸が戦場を転がる']]] },
-    { skill: 'bomberplane', free: true, art: 'carpet', like: 'hive', cd: 6, dmg: 22, base: 0.542, step: 1.15, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['轟炸機', 'Bomber', '爆撃機'], text: ['轟炸機飛過怪堆，沿路丟下 7 顆炸彈', 'A plane flies over the crowd and drops 7 bombs', '爆撃機が群れの上を飛び、7発の爆弾を落とす'], steps: [
+    { skill: 'bomberplane', free: true, art: 'carpet', like: 'hive', cd: 6, dmg: 22, base: 0.514, step: 1.15, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['轟炸機', 'Bomber', '爆撃機'], text: ['轟炸機飛過怪堆，沿路丟下 7 顆炸彈', 'A plane flies over the crowd and drops 7 bombs', '爆撃機が群れの上を飛び、7発の爆弾を落とす'], steps: [
       [38, ['雙機交叉', 'Cross Raid', '交差爆撃'], ['另一架從對面飛來一起轟炸', 'A second plane bombs from the other side', '反対側からもう1機が爆撃する']],
       [39, ['機槍掃射', 'Strafing Run', '機銃掃射'], ['飛機一邊飛，一邊用機槍掃射', 'Planes also fire machine guns as they fly', '飛びながら機銃でも撃つ']],
       [40, ['空中堡壘', 'Sky Fortress', '空中要塞'], ['每第 3 次，飛船停在怪堆上空，連續轟炸 4 秒', 'Every 3rd cast an airship bombs the crowd for 4 seconds', '3回ごとに飛行船が現れ、4秒間爆撃を続ける']]] },

@@ -26,43 +26,43 @@ Object.assign(GROW_STATS, {
 });
 GROW_MOVES.monk = {
   fist: [
-    { skill: 'combo', art: 'combo', base: 1.72, step: 0.895, name: ['連環拳', 'Combo Punch', '連環拳'], text: ['對身前的敵人快速出拳', 'Rapid punches at enemies in front', '前方の敵に素早く拳を打つ'], steps: [
+    { skill: 'combo', art: 'combo', base: 1.8, step: 0.895, name: ['連環拳', 'Combo Punch', '連環拳'], text: ['對身前的敵人快速出拳', 'Rapid punches at enemies in front', '前方の敵に素早く拳を打つ'], steps: [
       [17, ['拳影', 'Phantom Fists', '拳影'], ['每第 2 拳，打出一道貫穿怪群的拳影', 'Every 2nd punch sends a phantom fist through the crowd', '2発ごとに群れを貫く拳影を放つ']],
       ['inch', ['寸勁', 'Inch Punch', '寸勁'], ['每第 6 拳蓄滿寸勁，打穿一整排並擊退', 'Every 6th punch blasts through a whole row and knocks it back', '6発ごとに寸勁で一列を打ち抜き、吹き飛ばす']],
       ['hundred', ['百裂', 'Hundred Fists', '百裂'], ['每 6 秒爆發 1.5 秒，拳頭往四面八方亂打', 'Every 6 seconds, fists fly in every direction for 1.5 seconds', '6秒ごとに1.5秒間、四方へ拳を連打する']]] },
-    { skill: 'risekick', art: 18, like: 'comboM', cd: 2.4, dmg: 30, base: 1.58, step: 0.76, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['升空踢', 'Rising Kick', '昇り蹴り'], text: ['往上踢出一道弧形氣浪，把敵人踢開', 'Kicks up an arc of wind that launches enemies back', '弧を描く風を蹴り上げ、敵を吹き飛ばす'], steps: [
+    { skill: 'risekick', art: 18, like: 'comboM', cd: 2.4, dmg: 30, base: 1.83, step: 0.76, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['升空踢', 'Rising Kick', '昇り蹴り'], text: ['往上踢出一道弧形氣浪，把敵人踢開', 'Kicks up an arc of wind that launches enemies back', '弧を描く風を蹴り上げ、敵を吹き飛ばす'], steps: [
       [19, ['迴旋踢', 'Spinning Kick', '回し蹴り'], ['接著再轉身踢一整圈', 'Follows with a full spinning kick', '続けて一回転の蹴りを放つ']],
       [20, ['龍捲腿', 'Whirlwind Legs', '竜巻脚'], ['踢出一道龍捲風，捲著敵人往前走', 'Kicks out a whirlwind that carries enemies along', '敵を巻き込んで進む竜巻を蹴り出す']],
       [21, ['升龍', 'Rising Dragon', '昇龍'], ['每第 3 次，火龍從地面衝上天', 'Every 3rd cast a fire dragon bursts from the ground', '3回ごとに火の龍が地面から天へ昇る']]] },
-    { skill: 'tigerclaw', free: true, art: 22, like: 'inch', cd: 3, dmg: 34, base: 0.529, step: 1.08, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['虎爪', 'Tiger Claw', '虎爪'], text: ['放出虎靈往前撲，抓傷一整排敵人', 'A tiger spirit pounces ahead and claws a whole row', '虎の霊が前へ飛びかかり、一列を引き裂く'], steps: [
+    { skill: 'tigerclaw', free: true, art: 22, like: 'inch', cd: 3, dmg: 34, base: 0.484, step: 1.08, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['虎爪', 'Tiger Claw', '虎爪'], text: ['放出虎靈往前撲，抓傷一整排敵人', 'A tiger spirit pounces ahead and claws a whole row', '虎の霊が前へ飛びかかり、一列を引き裂く'], steps: [
       [23, ['三虎', 'Three Tigers', '三虎'], ['左右再各撲出一隻', 'One more pounces on each side', '左右からも1頭ずつ飛びかかる']],
       [24, ['撕裂', 'Rend', '引き裂き'], ['被抓到的敵人 3 秒內持續流血', 'Clawed enemies bleed for 3 seconds', '引き裂かれた敵は3秒間出血する']],
       [25, ['虎嘯', 'Tiger Roar', '虎の咆哮'], ['每第 3 次，虎嘯震暈四周的敵人', 'Every 3rd cast a roar stuns everyone around', '3回ごとに咆哮で周りの敵を気絶させる']]] },
   ],
   qi: [
-    { skill: 'qiball', art: 'qiball', base: 1.58, step: 0.97, name: ['氣功彈', 'Chi Blast', '気功弾'], text: ['往敵人打出一顆會穿透的氣彈', 'Fires a piercing ball of chi', '貫通する気の弾を放つ'], steps: [
+    { skill: 'qiball', art: 'qiball', base: 1.53, step: 0.97, name: ['氣功彈', 'Chi Blast', '気功弾'], text: ['往敵人打出一顆會穿透的氣彈', 'Fires a piercing ball of chi', '貫通する気の弾を放つ'], steps: [
       ['qiM', ['氣爆', 'Chi Burst', '気爆'], ['氣功彈每打中一個敵人就炸開', 'Explodes on every enemy it hits', '敵に当たるたびに弾ける']],
       ['gather', ['蓄氣', 'Gathered Chi', '蓄気'], ['每第 3 發，再推出一顆緩慢的巨大氣團', 'Every 3rd shot also pushes out a huge slow orb', '3発ごとに、ゆっくり進む巨大な気団も放つ']],
       ['qicannon', ['氣功砲', 'Chi Cannon', '気功砲'], ['每第 5 發，射出貫穿全場的光束', 'Every 5th shot fires a beam across the field', '5発ごとに戦場を貫く光線を放つ']]] },
-    { skill: 'qilotus', art: 26, like: 'gather', cd: 5, dmg: 16, base: 0.821, step: 0.935, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['氣蓮', 'Chi Lotus', '気蓮'], text: ['腳下綻放氣蓮 4 秒，灼傷踩上來的敵人', 'A lotus blooms at your feet for 4 seconds, hurting enemies on it', '足元に4秒間の気蓮が咲き、踏んだ敵を傷つける'], steps: [
+    { skill: 'qilotus', art: 26, like: 'gather', cd: 5, dmg: 16, base: 0.745, step: 0.935, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['氣蓮', 'Chi Lotus', '気蓮'], text: ['腳下綻放氣蓮 4 秒，灼傷踩上來的敵人', 'A lotus blooms at your feet for 4 seconds, hurting enemies on it', '足元に4秒間の気蓮が咲き、踏んだ敵を傷つける'], steps: [
       [27, ['飛瓣', 'Flying Petals', '舞う花びら'], ['蓮花不停往外射出花瓣', 'The lotus keeps shooting petals outward', '蓮が花びらを外へ放ち続ける']],
       [28, ['淨化', 'Purify', '浄化'], ['站在蓮花上會回血、凝出氣盾，還會消掉子彈', 'Standing on it heals you, builds a chi shield and erases shots', '蓮の上でHPが回復し、気の盾が張られ、弾も消える']],
       [29, ['千葉蓮', 'Thousand-Petal Lotus', '千葉蓮'], ['凋謝時綻放成巨蓮，炸開一大圈', 'It ends by bursting into a giant lotus', '最後に巨大な蓮となって弾ける']]] },
-    { skill: 'qidragon', free: true, art: 30, like: 'qiM', cd: 5.5, dmg: 18, base: 0.356, step: 0.996, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['遊龍', 'Chi Dragon', '遊龍'], text: ['放出氣龍，自己追著敵人咬 3.5 秒', 'A chi dragon hunts enemies for 3.5 seconds', '気の龍が3.5秒間、敵を追って噛みつく'], steps: [
+    { skill: 'qidragon', free: true, art: 30, like: 'qiM', cd: 5.5, dmg: 18, base: 0.392, step: 0.996, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['遊龍', 'Chi Dragon', '遊龍'], text: ['放出氣龍，自己追著敵人咬 3.5 秒', 'A chi dragon hunts enemies for 3.5 seconds', '気の龍が3.5秒間、敵を追って噛みつく'], steps: [
       [31, ['雙龍', 'Twin Dragons', '双龍'], ['再多一條氣龍', 'A second dragon joins', '気の龍がもう1匹増える']],
       [32, ['龍息', 'Dragon Breath', '龍の息'], ['氣龍飛過的地方留下青色火焰', 'Leaves blue flames where it flies', '飛んだ跡に青い炎が残る']],
       [33, ['歸元', 'Return to Origin', '帰元'], ['消失前捲起敵人，再猛烈爆開', 'Before fading it gathers enemies and explodes', '消える前に敵を巻き込み、激しく弾ける']]] },
   ],
   tremor: [
-    { skill: 'stomp', art: 'stomp', base: 2.75, step: 0.667, name: ['震腳', 'Stomp', '震脚'], text: ['重踏地面，震開四周的敵人', 'Stomps the ground and knocks back everyone around', '地面を踏み、周りの敵を吹き飛ばす'], steps: [
+    { skill: 'stomp', art: 'stomp', base: 3.28, step: 0.667, name: ['震腳', 'Stomp', '震脚'], text: ['重踏地面，震開四周的敵人', 'Stomps the ground and knocks back everyone around', '地面を踏み、周りの敵を吹き飛ばす'], steps: [
       ['stompM', ['震波', 'Tremor', '震波'], ['地面繼續震動 2.5 秒', 'The ground keeps shaking for 2.5 seconds', '地面が2.5秒間揺れ続ける']],
       ['rumble', ['裂地', 'Fissures', '地割れ'], ['往 4 個方向裂開，沿路竄出石筍', 'The ground splits 4 ways and spikes burst out', '4方向に地が割れ、石筍が突き出す']],
       [34, ['石筍陣', 'Ring of Spikes', '石筍の陣'], ['每第 3 次，外圈竄起一整圈石筍，撞暈敵人', 'Every 3rd cast raises a ring of spikes that stuns', '3回ごとに外側へ石筍の輪が突き出し、気絶させる']]] },
-    { skill: 'goldpalm', free: true, art: 35, like: 'vajra', cd: 3.8, dmg: 36, base: 0.509, step: 1.02, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['金剛掌', 'Golden Palm', '金剛掌'], text: ['推出一隻金色巨掌，把敵人一路推走', 'A giant golden palm pushes enemies away', '黄金の巨大な掌が敵を押し流す'], steps: [
+    { skill: 'goldpalm', free: true, art: 35, like: 'vajra', cd: 3.8, dmg: 36, base: 0.477, step: 1.02, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['金剛掌', 'Golden Palm', '金剛掌'], text: ['推出一隻金色巨掌，把敵人一路推走', 'A giant golden palm pushes enemies away', '黄金の巨大な掌が敵を押し流す'], steps: [
       [36, ['推山', 'Move Mountains', '推山'], ['巨掌推到底時猛烈爆開', 'The palm explodes at the end of its path', '巨大な掌が端まで進むと激しく弾ける']],
       [37, ['雙掌', 'Twin Palms', '双掌'], ['背後也同時推出一掌', 'Pushes another palm behind you', '背後にも同時に掌を放つ']],
       [38, ['如來神掌', 'Divine Palm', '如来神掌'], ['每第 3 次，天上壓下特大的神掌', 'Every 3rd cast a colossal palm crashes from the sky', '3回ごとに天から特大の掌が落ちる']]] },
-    { skill: 'rollstone', free: true, art: 39, like: 'stompM', cd: 3, dmg: 28, base: 0.826, step: 0.792, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['踢石', 'Boulder Kick', '岩蹴り'], text: ['踢出一顆巨石，輾過一整排敵人', 'Kicks a boulder that rolls over a whole row', '巨石を蹴り、一列の敵をひき潰す'], steps: [
+    { skill: 'rollstone', free: true, art: 39, like: 'stompM', cd: 3, dmg: 28, base: 0.859, step: 0.792, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['踢石', 'Boulder Kick', '岩蹴り'], text: ['踢出一顆巨石，輾過一整排敵人', 'Kicks a boulder that rolls over a whole row', '巨石を蹴り、一列の敵をひき潰す'], steps: [
       [40, ['碎石', 'Shatter', '砕石'], ['巨石停下時碎成 6 塊飛散', 'It shatters into 6 flying pieces', '止まると6つに砕けて飛び散る']],
       [41, ['彈石', 'Bouncing Boulder', '跳ね岩'], ['巨石會在敵人之間彈跳 3 次', 'It bounces between enemies 3 times', '敵の間を3回跳ね回る']],
       [42, ['隕石', 'Meteor', '隕石'], ['每第 3 次，天上砸下一顆火隕石', 'Every 3rd cast calls down a burning meteor', '3回ごとに燃える隕石が落ちる']]] },

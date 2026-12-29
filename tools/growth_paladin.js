@@ -28,43 +28,43 @@ Object.assign(HIT_NAMED, { holychain: 4 });
 EVO_COUNT.lightwing = 2;   // 增員：一次多 2 片光羽
 GROW_MOVES.paladin = {
   radiant: [
-    { skill: 'holyshock', art: 'holyshock', base: 1.32, step: 1.02, name: ['聖光衝擊', 'Holy Shock', '聖光衝撃'], text: ['往四周震出聖光，身上有護盾時更痛', 'Light bursts around you; stronger while shielded', '周囲へ聖光を放つ。シールド中は強くなる'], steps: [
+    { skill: 'holyshock', art: 'holyshock', base: 1.23, step: 1.02, name: ['聖光衝擊', 'Holy Shock', '聖光衝撃'], text: ['往四周震出聖光，身上有護盾時更痛', 'Light bursts around you; stronger while shielded', '周囲へ聖光を放つ。シールド中は強くなる'], steps: [
       [17, ['餘暉', 'Afterglow', '残光'], ['過一會原地再震一次，範圍更大', 'A second, wider burst follows in the same spot', '少し後、同じ場所でより広くもう一度']],
       ['prayer', ['聖盾回復', 'Mending Light', '癒しの光盾'], ['每震到一個敵人，光盾就厚一點', 'Each enemy hit thickens your light shield', '敵に当てるたび、光の盾が厚くなる']],
       ['holynova', ['聖光新星', 'Holy Nova', '聖光新星'], ['每第 3 次爆出巨大的星芒', 'Every 3rd cast bursts into a giant star', '3回ごとに巨大な星の光が弾ける']]] },
-    { skill: 'lightwing', free: true, art: 18, like: 'shieldM', cd: 2.4, dmg: 17, base: 0.754, step: 1.02, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['光翼', 'Wings of Light', '光の翼'], text: ['往前射出一扇 5 片光羽', 'Fires a fan of 5 feathers of light', '前方へ光の羽を5枚放つ'], steps: [
+    { skill: 'lightwing', free: true, art: 18, like: 'shieldM', cd: 2.4, dmg: 17, base: 0.852, step: 1.02, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['光翼', 'Wings of Light', '光の翼'], text: ['往前射出一扇 5 片光羽', 'Fires a fan of 5 feathers of light', '前方へ光の羽を5枚放つ'], steps: [
       [19, ['雙翼', 'Both Wings', '双翼'], ['背後也射出一扇', 'Fires a second fan behind you', '背後にも同じように放つ']],
       [20, ['爆羽', 'Bursting Quill', '爆ぜる羽'], ['光羽插在敵人身上，過一會爆開', 'Feathers stick to enemies, then burst', '羽が敵に刺さり、少し後に弾ける']],
       [21, ['熾天使', 'Seraph', '熾天使'], ['每第 3 次，熾天使降臨揮劍', 'Every 3rd cast, a seraph descends and swings its sword', '3回ごとに熾天使が降臨し、剣を振るう']]] },
-    { skill: 'holycrest', free: true, art: 22, like: 'prayer', cd: 6.5, dmg: 16, base: 0.376, step: 1.29, ups: { dmg: 0.2, cdr: 0.05, count: 1, dur: 0.5 }, name: ['聖徽', 'Holy Crests', '聖紋'], text: ['3 面聖徽繞著你轉 4 秒，撞傷敵人', '3 crests circle you for 4 seconds, hurting enemies', '3つの聖紋が4秒間周りを回り、敵を傷つける'], steps: [
+    { skill: 'holycrest', free: true, art: 22, like: 'prayer', cd: 6.5, dmg: 16, base: 0.353, step: 1.29, ups: { dmg: 0.2, cdr: 0.05, count: 1, dur: 0.5 }, name: ['聖徽', 'Holy Crests', '聖紋'], text: ['3 面聖徽繞著你轉 4 秒，撞傷敵人', '3 crests circle you for 4 seconds, hurting enemies', '3つの聖紋が4秒間周りを回り、敵を傷つける'], steps: [
       [23, ['擋彈', 'Warding Crests', '弾よけ'], ['聖徽會打掉子彈', 'Crests destroy enemy shots', '聖紋が敵の弾を消す']],
       [24, ['聖光彈', 'Radiant Bolts', '光弾'], ['聖徽一邊轉一邊射出光彈', 'Crests shoot bolts of light as they circle', '回りながら光の弾を撃つ']],
       [25, ['聖徽爆散', 'Crest Burst', '聖紋爆散'], ['最後往外飛出去，各自爆炸', 'They end by flying outward and exploding', '最後に外へ飛び、それぞれ爆発する']]] },
   ],
   verdict: [
-    { skill: 'judgehammer', art: 'judgehammer', base: 0.86, step: 1.06, name: ['審判之錘', 'Judgement Hammer', '審判の槌'], text: ['丟出戰錘，飛到底再飛回來', 'Throws a hammer that flies out and returns', '槌を投げ、飛んで戻ってくる'], steps: [
+    { skill: 'judgehammer', art: 'judgehammer', base: 0.888, step: 1.06, name: ['審判之錘', 'Judgement Hammer', '審判の槌'], text: ['丟出戰錘，飛到底再飛回來', 'Throws a hammer that flies out and returns', '槌を投げ、飛んで戻ってくる'], steps: [
       ['twinhammer', ['三錘', 'Triple Hammer', '三つの槌'], ['左右再各丟一把', 'Throws one more on each side', '左右にもう1本ずつ投げる']],
       ['spinhammer', ['旋轉聖錘', 'Circling Hammers', '回る聖槌'], ['飛回來後繞著你轉 3 秒', 'Returning hammers circle you for 3 seconds', '戻った後、3秒間周りを回る']],
       [26, ['聖雷', 'Holy Lightning', '聖雷'], ['戰錘飛到底時，引來一道聖雷', 'Calls down holy lightning at the far end', '端まで飛ぶと、聖なる雷を呼ぶ']]] },
-    { skill: 'heavenhammer', art: 'heavenhammer', base: 1.8, step: 1.01, name: ['天罰之錘', "Heaven's Hammer", '天罰の槌'], text: ['丟出巨大光錘，穿過敵人後爆炸', 'A giant hammer passes through enemies, then explodes', '巨大な光の槌が敵を貫き、最後に爆発する'], steps: [
+    { skill: 'heavenhammer', art: 'heavenhammer', base: 1.83, step: 1.01, name: ['天罰之錘', "Heaven's Hammer", '天罰の槌'], text: ['丟出巨大光錘，穿過敵人後爆炸', 'A giant hammer passes through enemies, then explodes', '巨大な光の槌が敵を貫き、最後に爆発する'], steps: [
       [27, ['十字爆', 'Cross Burst', '十字爆発'], ['爆炸變成巨大的十字聖光', 'The blast becomes a giant cross of light', '爆発が巨大な十字の光になる']],
       [28, ['光路', 'Path of Light', '光の道'], ['飛過的路上落下一排光柱', 'Pillars of light strike along its path', '通った道に光柱が次々と落ちる']],
       [29, ['萬錘', 'Hammer Storm', '万の槌'], ['爆炸後分裂成 6 把小錘飛散', 'Splits into 6 small hammers', '爆発後、6本の小さな槌に分かれて飛び散る']]] },
-    { skill: 'holychain', art: 30, like: 'hammerM', cd: 4, dmg: 26, base: 1.72, step: 1.01, ups: { dmg: 0.2, cdr: 0.05 }, name: ['聖鏈', 'Holy Chain', '聖鎖'], text: ['光鏈一個接一個，鎖住 4 個敵人', 'A chain of light binds 4 enemies in a row', '光の鎖が次々と4体の敵を縛る'], steps: [
+    { skill: 'holychain', art: 30, like: 'hammerM', cd: 4, dmg: 26, base: 2.1, step: 1.01, ups: { dmg: 0.2, cdr: 0.05 }, name: ['聖鏈', 'Holy Chain', '聖鎖'], text: ['光鏈一個接一個，鎖住 4 個敵人', 'A chain of light binds 4 enemies in a row', '光の鎖が次々と4体の敵を縛る'], steps: [
       [31, ['長鏈', 'Long Chain', '長い鎖'], ['再多鎖住 4 個敵人', 'Binds 4 more enemies', 'さらに4体を縛る']],
       [32, ['收鏈', 'Reel In', '引き締め'], ['光鏈收緊，把他們拉成一團', 'The chain tightens and drags them together', '鎖が締まり、敵を一か所に集める']],
       [33, ['最終審判', 'Final Judgement', '最後の審判'], ['每第 3 次，審判天秤降下重擊', 'Every 3rd cast, the scales of judgement strike', '3回ごとに審判の天秤が降り、強打する']]] },
   ],
   sanct: [
-    { skill: 'sanctum', art: 'sanctum', base: 3.44, step: 0.972, name: ['聖域', 'Sanctum', '聖域'], text: ['腳下展開聖域 6 秒，裡面的敵人持續受傷', 'Holy ground for 6 seconds that hurts enemies inside', '足元に6秒間の聖域。中の敵を傷つけ続ける'], steps: [
+    { skill: 'sanctum', art: 'sanctum', base: 4.36, step: 0.972, name: ['聖域', 'Sanctum', '聖域'], text: ['腳下展開聖域 6 秒，裡面的敵人持續受傷', 'Holy ground for 6 seconds that hurts enemies inside', '足元に6秒間の聖域。中の敵を傷つけ続ける'], steps: [
       ['refuge', ['庇護', 'Refuge', '庇護'], ['站在聖域裡會回血，光盾也越來越厚', 'Standing inside heals you and builds a light shield', '中にいるとHPが回復し、光の盾が厚くなる']],
       ['holyland', ['神聖領域', 'Holy Domain', '神聖領域'], ['聖域變大，還會跟著你走', 'The sanctum grows and follows you', '聖域が広がり、ついてくる']],
       [34, ['聖殿', 'Temple', '聖殿'], ['升起 6 根聖柱，不停落下光柱，最後爆成十字', '6 columns rise, light keeps striking, then a cross bursts', '6本の聖柱が立ち、光柱が降り続け、最後に十字に弾ける']]] },
-    { skill: 'smite', art: 'smite', base: 0.859, step: 0.89, name: ['聖裁', 'Smite', '聖裁'], text: ['一道光柱落在敵人身上', 'A pillar of light strikes an enemy', '敵に光の柱を落とす'], steps: [
+    { skill: 'smite', art: 'smite', base: 0.948, step: 0.89, name: ['聖裁', 'Smite', '聖裁'], text: ['一道光柱落在敵人身上', 'A pillar of light strikes an enemy', '敵に光の柱を落とす'], steps: [
       [35, ['三重聖裁', 'Triple Smite', '三重の聖裁'], ['再打 2 道，各找不同的敵人', '2 more pillars strike other enemies', 'さらに2本、別の敵に落ちる']],
       [36, ['巡行光柱', 'Roaming Pillar', '巡る光柱'], ['光柱不會消失，自己追著敵人走', 'The pillar stays and walks toward enemies', '光柱が残り、敵を追って動く']],
       [37, ['天門', "Heaven's Gate", '天の門'], ['每第 3 次打開天門，落下一大片光柱', "Every 3rd cast opens heaven's gate and pillars pour down", '3回ごとに天の門が開き、光柱が降り注ぐ']]] },
-    { skill: 'holybell', art: 38, like: 'sanctM', cd: 6.2, dmg: 22, base: 1.38, step: 0.839, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['聖鐘', 'Holy Bell', '聖なる鐘'], text: ['頭上的聖鐘敲 3 下，每下都震傷四周', 'A bell above you tolls 3 times, hurting those around', '頭上の鐘が3回鳴り、周りの敵を傷つける'], steps: [
+    { skill: 'holybell', art: 38, like: 'sanctM', cd: 6.2, dmg: 22, base: 1.4, step: 0.839, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['聖鐘', 'Holy Bell', '聖なる鐘'], text: ['頭上的聖鐘敲 3 下，每下都震傷四周', 'A bell above you tolls 3 times, hurting those around', '頭上の鐘が3回鳴り、周りの敵を傷つける'], steps: [
       [39, ['震耳', 'Deafening Toll', '轟く鐘'], ['每一下都把敵人震暈', 'Every toll stuns', '鳴るたびに敵を気絶させる']],
       [40, ['破防鐘聲', 'Weakening Toll', '守り崩しの鐘'], ['被震到的敵人，受到的傷害提高 15%', 'Enemies hit take 15% more damage', '当たった敵の受けるダメージ +15%']],
       [41, ['巨鐘', 'Great Bell', '大鐘'], ['敲完後，巨鐘砸進怪堆', 'It ends with a colossal bell crashing into a crowd', '鳴り終わると、巨大な鐘が群れに落ちる']]] },

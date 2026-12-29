@@ -2,7 +2,7 @@
 // 只有新版會用到，接在 battle_combos.js 後面執行。技能的進化存在 G.skills[id].evo，道具存在 G.items[id].evo。
 const EVO_LEVELS = 3, EVO_COLOR = '#8e2f4a', EVO_ITEM_LV = 5;
 const EVO_NAME = { repeat: '連發', huge: '巨大化', blast: '引爆', king: '獵王', more: '增員' };
-const EVO_REPEAT = 0.35, EVO_AREA = 0.6, EVO_TARGETS = 3, EVO_BLAST = 0.3, EVO_BLAST_R = 90, EVO_KING = 0.6;
+const EVO_REPEAT = 0.35, EVO_AREA = 0.6, EVO_BLAST = 0.3, EVO_BLAST_R = 90, EVO_KING = 0.6;
 // 這些招放完還要持續一陣子，或同時只能有一個，立刻再放一次只會蓋掉自己。
 const EVO_ONCE = new Set(['frostfield', 'axespin', 'starfist', 'fallhammer', 'timebeam', 'railgun', 'elemstorm', 'mgturret', 'raise', 'ghostgate', 'thornmail', 'ironhoof', 'drone', 'shade', 'curse']);
 const EVO_SUMMON = new Set(['mgturret', 'raise']);
@@ -22,7 +22,7 @@ const minusText = v => `−${pct1(v)}`;
 // 一種進化的說明：[效果, 代價或補充]
 function evoText(id, kind) {
   if (kind === 'repeat') return [`${pct1(EVO_REPEAT)} 機率立刻再放一次`, `代價：每下傷害 ${minusText(0.1)}`];
-  if (kind === 'huge') return [`${upgradeText(evoReach(id), EVO_AREA, id)}${SKILLS[id].ups.targets !== undefined ? `<br>攻擊目標 +${EVO_TARGETS}` : ''}`, evoSlow(id) ? '代價：冷卻時間 +20%' : `代價：每下傷害 ${minusText(0.1)}`];
+  if (kind === 'huge') return [upgradeText(evoReach(id), EVO_AREA, id), evoSlow(id) ? '代價：冷卻時間 +20%' : `代價：每下傷害 ${minusText(0.1)}`];
   if (kind === 'blast') return [`打倒的敵人會爆炸，<br>傷害是這一招的 ${pct1(EVO_BLAST)}`, '爆炸不會再引發爆炸'];
   if (kind === 'king') return [`對頭目傷害 +${pct1(EVO_KING)}`, `代價：對其他敵人傷害 ${minusText(0.1)}`];
   if (id === 'mgturret') return ['每次架設 2 座，<br>同時最多 5 座', `代價：每下傷害 ${minusText(evoLoss(id))}`];
@@ -183,7 +183,7 @@ applyCard = function (c) {
     const s = G.skills[c.id];
     s.evo = c.kind; G.evoN = (G.evoN || 0) + 1;
     // 直接加在這一招的數值裡，畫面、說明和存檔才會一致。
-    if (c.kind === 'huge') { s.b[evoReach(c.id)] += EVO_AREA; if (SKILLS[c.id].ups.targets !== undefined) s.b.targets = (s.b.targets || 0) + EVO_TARGETS; }
+    if (c.kind === 'huge') s.b[evoReach(c.id)] += EVO_AREA;
     if (c.kind === 'more' && !EVO_SUMMON.has(c.id)) s.b.count += EVO_COUNT[c.id] || 1;
   } else if (c.type === 'itemevo') G.items[c.id].evo = c.kind;
   if (c.type === 'evo' || c.type === 'itemevo') { addRing(G.P.x, G.P.y, 20, 200, 0.5, '#ffd23a', 8, true); return applyCardBeforeEvo({ type: 'done' }); }

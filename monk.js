@@ -44,7 +44,7 @@ function mkSwap(obj, key, mine) {
 }
 mkSwap(BASE_CD, 'basic', MK_BASIC_CD);   // 拳頭比武器快：普攻的冷卻短
 mkSwap(SKILLS.basic, 'icon', 'icon_monk_basic.webp');
-mkSwap(SKILLS.basic, 'desc', `用拳頭打身前的敵人，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），傷害 ${MK_BASIC}，冷卻 ${MK_BASIC_CD} 秒`);
+mkSwap(SKILLS.basic, 'desc', `用拳頭打身前的敵人，一次只打 1 個目標，傷害 ${MK_BASIC}，冷卻 ${MK_BASIC_CD} 秒`);
 for (const id of ['breath', 'daunt', 'stride', 'aegis']) mkSwap(SKILLS[id], 'school', '武鬥家');
 mkSwap(SKILLS.aegis, 'name', '金鐘罩'); mkSwap(SKILLS.aegis, 'icon', 'icon_sup_monk.webp');
 mkSwap(SKILLS.aegis, 'desc', `每 ${BASE_CD.aegis} 秒在身上凝出一層 ${AEGIS_BASE} 點的真氣（臨時護盾，先扣這一層，不會疊加）`);

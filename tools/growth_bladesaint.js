@@ -1,7 +1,7 @@
 // 劍聖的進化天賦：連斬流（紅楓）、居合流（墨色）、劍舞流（翠玉飛劍）。
 // 共用零件（swRing、swLive、swEvery、thickest、nearLine…）在 growth_swordsman.js。
 addGrowTrees('bladesaint', [{
-  rapid: '0 2 3|0 0 crit 5 P|0 2 dmg:1 5 P|0 3 count:2 1 P|1 0 s1 1 00|1 2 s2 1 02|1 3 dmg:2 5 03|2 0 dmg:0 5 10|2 1 haste 3 20|2 3 s3 1 13|3 1 critd 5 21|3 2 cdr:1 3 12|4 0 area:0 3 20|4 2 boss 3 32|4 3 cdr:2 3 23',
+  rapid: '0 2 3|0 0 crit 5 P|0 2 dmg:1 5 P|0 3 area:2 1 P count2|1 0 s1 1 00|1 2 s2 1 02|1 3 dmg:2 5 03|2 0 dmg:0 5 10|2 1 haste 3 20|2 3 s3 1 13|3 1 critd 5 21|3 2 cdr:1 3 12|4 0 area:0 3 20|4 2 boss 3 32|4 3 cdr:2 3 23',
   iaido: '0 1 3|0 0 dmg:0 5 P|0 1 cdr:1 3 P|0 3 dmg:2 5 P|1 1 dur:1 3 01|1 3 s3 1 03|2 0 s1 1 00|2 1 s2 1 11|2 2 critd 5 21|3 0 crit 5 20|3 1 dmg:1 5 21|3 3 cdr:2 3 13|4 0 cdr:0 3 30|4 2 def 3 22|4 3 boss 3 33',
   sworddance: '1 2 3|0 1 dmg:0 5 P|0 2 dur:1 3 P|0 3 area:2 3 P|1 0 haste 3 11|1 1 s1 1 01|1 2 s2 1 02|1 3 dmg:2 5 03|2 1 count:0 1 11|2 3 s3 1 13|3 0 hp 3 10|3 2 dmg:1 5 12|3 3 dur:2 3 23|4 0 shield 3 30|4 1 area:0 3 21|4 2 crit 5 32',
 }, {
@@ -9,7 +9,7 @@ addGrowTrees('bladesaint', [{
   iaido: '0 2 3|0 0 cdr:0 3 P|0 2 eyeT 3 P|0 3 breakV 3 P|1 0 dmg:0 5 00|1 2 s2 1 02|1 3 s3 1 03|2 0 s1 1 10|2 1 critd 5 20|2 2 eyeR 3 12|2 3 dmg:2 5 13|3 0 inkD 5 20|3 1 crit 5 21|3 3 boss 3 23|4 0 inkT 3 30|4 1 haste 3 31|4 2 dmg:1 5 22',
   sworddance: '0 1 2|0 0 dmg:0 5 P|0 1 dmg:1 5 P|0 2 spikeN 2 P|1 0 s1 1 00|1 2 s3 1 02|1 3 pull 3 12|2 0 dartD 5 10|2 1 s2 1 01|2 2 dmg:2 5 12|3 0 ringB 1 20|3 1 shardN 1 21|3 2 cdr:2 3 22|3 3 def 3 13|4 1 crit 5 31|4 2 boss 3 32|4 3 hp 3 33',
 }, {
-  rapid: '0 2 3|0 0 dmg:0 5 P|0 2 birdT 2 P|0 3 count:2 2 P|1 0 crit 5 00|1 2 dmg:1 5 02|1 3 dmg:2 5 03|2 0 s1 1 10|2 2 s2 1 12|2 3 s3 1 13|3 0 cutsN 3 20|3 1 critd 5 30|3 2 fireR 3 22|3 3 scarR 3 23|4 0 cdr:0 3 30|4 2 boss 5 32',
+  rapid: '0 2 3|0 0 dmg:0 5 P|0 2 birdT 2 P|0 3 area:2 2 P count2|1 0 crit 5 00|1 2 dmg:1 5 02|1 3 dmg:2 5 03|2 0 s1 1 10|2 2 s2 1 12|2 3 s3 1 13|3 0 cutsN 3 20|3 1 critd 5 30|3 2 fireR 3 22|3 3 scarR 3 23|4 0 cdr:0 3 30|4 2 boss 5 32',
   iaido: '0 1 3|0 0 inkD 5 P|0 1 dmg:1 5 P|0 3 rowW 3 P|1 0 dmg:0 5 00|1 1 eyeT 3 01|1 3 s3 1 03|2 0 s1 1 10|2 1 s2 1 11|2 2 boss 5 23|2 3 skyR 3 13|3 0 cutW 3 20|3 1 mirrorD 5 21|3 2 crit 5 22|3 3 dmg:2 5 23|4 1 critd 5 31|4 3 cdr:2 3 33',
   sworddance: '0 2 3|0 0 ringB 2 P|0 2 shardN 1 P|0 3 spikeN 2 P|1 0 s1 1 00|1 2 dmg:1 5 02|1 3 danceT 3 03|2 0 myriad 2 10|2 2 s2 1 12|2 3 s3 1 13|3 0 dmg:0 5 20|3 1 crit 5 30|3 2 dragonN 3 22|3 3 cageD 5 23|4 0 dartD 5 30|4 1 critd 5 31|4 3 boss 5 33',
 }]);
@@ -26,43 +26,43 @@ Object.assign(GROW_STATS, {
 Object.assign(HIT_NAMED, { bladescar: 4, ironcut: 1 });   // 說明寫明隻數的招
 GROW_MOVES.bladesaint = {
   rapid: [
-    { skill: 'flurry', art: 'flurry', base: 1.57, step: 1.06, name: ['疾風連斬', 'Gale Flurry', '疾風連斬'], text: ['很快地一直往前砍', 'Very fast cuts at the enemies in front', '目の前の敵を素早く斬り続ける'], steps: [
+    { skill: 'flurry', art: 'flurry', base: 1.63, step: 1.06, name: ['疾風連斬', 'Gale Flurry', '疾風連斬'], text: ['很快地一直往前砍', 'Very fast cuts at the enemies in front', '目の前の敵を素早く斬り続ける'], steps: [
       ['afterimage', ['殘像斬', 'Echo Slash', '残像斬り'], ['殘影跟著再砍一次', 'An echo repeats every cut', '残像がもう一度斬る']],
       [17, ['紅葉亂斬', 'Maple Storm', '紅葉乱れ斬り'], ['每第 4 刀改成砍一整圈，紅葉四散', 'Every 4th cut sweeps a full circle of leaves', '4回ごとに紅葉を散らして周りを斬る']],
       ['senjin', ['千刃', 'Thousand Blades', '千刃'], ['每第 10 刀，瞬間對身邊的敵人連斬 8 刀', 'Every 10th cut unleashes 8 instant slashes', '10回ごとに、周りの敵を一瞬で8回斬る']]] },
-    { skill: 'swallow', art: 18, like: 'flurryM', cd: 2.4, dmg: 24, base: 1.02, step: 0.873, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['燕返', 'Swallow Return', '燕返し'], text: ['先往前砍，馬上回身再砍背後', 'Cut forward, then turn and cut behind you', '前を斬り、すぐに振り向いて後ろも斬る'], steps: [
+    { skill: 'swallow', art: 18, like: 'flurryM', cd: 2.4, dmg: 24, base: 0.994, step: 0.873, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['燕返', 'Swallow Return', '燕返し'], text: ['先往前砍，馬上回身再砍背後', 'Cut forward, then turn and cut behind you', '前を斬り、すぐに振り向いて後ろも斬る'], steps: [
       [19, ['飛燕', 'Flying Swallow', '飛燕'], ['刀光變成 2 隻飛燕，自己追敵人', 'The slashes become 2 swallows that chase enemies', '斬撃が2羽の燕になり、敵を追う']],
       [20, ['穿燕', 'Darting Swallow', '穿ち燕'], ['飛燕打中後會轉向下一個，最多 3 次', 'Swallows turn to a new enemy up to 3 times', '燕は当たると次の敵へ、最大3回向きを変える']],
       [21, ['火鳳', 'Fire Phoenix', '火の鳳凰'], ['每第 3 次放出火鳳凰，一路燒過去', 'Every 3rd cast sends a phoenix that burns its path', '3回ごとに鳳凰が飛び、通り道を燃やす']]] },
-    { skill: 'bladescar', art: 22, like: 'flurry', cd: 2.6, dmg: 18, base: 1.06, step: 0.84, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['刀痕', 'Blade Scar', '刀痕'], text: ['砍中附近 4 個敵人，刀痕過 1 秒再裂開', 'Marks 4 nearby enemies; scars split after 1 second', '近くの4体に傷を刻み、1秒後に裂ける'], steps: [
+    { skill: 'bladescar', art: 22, like: 'flurry', cd: 2.6, dmg: 18, base: 0.977, step: 0.84, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['刀痕', 'Blade Scar', '刀痕'], text: ['砍中附近的敵人，刀痕過 1 秒再裂開', 'Marks all nearby enemies; scars split after 1 second', '近くの敵に傷を刻み、1秒後に裂ける'], steps: [
       [23, ['裂痕', 'Splitting Scar', '裂ける傷'], ['裂開時連旁邊的敵人一起傷到', 'Splitting scars also hurt enemies nearby', '裂けるとき、近くの敵も傷つける']],
       [24, ['傳痕', 'Spreading Scar', '伝う傷'], ['帶著刀痕倒下，刀痕會傳給旁邊 2 個', 'Fallen enemies pass the scar to 2 others', '傷のある敵が倒れると、近くの2体に移る']],
       [25, ['百痕齊裂', 'Hundred Scars', '百の傷'], ['每第 3 次替一大群刻上刀痕，全部一起炸開', 'Every 3rd cast scars a whole crowd and bursts them all', '3回ごとに群れ全体へ傷を刻み、一斉に裂く']]] },
   ],
   iaido: [
-    { skill: 'iai', art: 'iai', base: 1.28, step: 0.908, name: ['居合', 'Iai Draw', '居合'], text: ['拔刀斬出一條很長的直線', 'Draws and cuts one very long line', '抜刀して長い一直線を斬る'], steps: [
+    { skill: 'iai', art: 'iai', base: 1.35, step: 0.908, name: ['居合', 'Iai Draw', '居合'], text: ['拔刀斬出一條很長的直線', 'Draws and cuts one very long line', '抜刀して長い一直線を斬る'], steps: [
       ['iaiM', ['返刀', 'Return Cut', '返し刀'], ['沿著原路再斬回來一次', 'Cuts back along the same line', '同じ道をもう一度斬り返す']],
       [26, ['墨痕', 'Ink Trail', '墨痕'], ['斬過的地方留下墨痕，踩到就受傷', 'Leaves an ink line that hurts whoever stands on it', '斬った跡に墨が残り、踏んだ敵を傷つける']],
       ['danku', ['斷空', 'Sky Sever', '断空'], ['每第 3 次改成斬斷整個畫面的一刀', 'Every 3rd cast cuts across the whole screen', '3回ごとに画面全体を断ち斬る']]] },
-    { skill: 'mindeye', art: 27, like: 'calm', cd: 5, dmg: 16, base: 0.679, step: 0.753, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, dur: 0.4 }, name: ['心眼', "Mind's Eye", '心眼'], text: ['進入心眼 2 秒，靠近的敵人自動被斬', 'For 2 seconds, enemies who come close are cut', '2秒間、近づく敵を自動で斬る'], steps: [
+    { skill: 'mindeye', art: 27, like: 'calm', cd: 5, dmg: 16, base: 0.635, step: 0.753, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, dur: 0.4 }, name: ['心眼', "Mind's Eye", '心眼'], text: ['進入心眼 2 秒，靠近的敵人自動被斬', 'For 2 seconds, enemies who come close are cut', '2秒間、近づく敵を自動で斬る'], steps: [
       [28, ['斬彈', 'Shot Cutter', '弾斬り'], ['子彈也斬掉，還會飛出一道刀氣', 'Also cuts shots and answers with a blade wave', '弾も斬り、刃の波を返す']],
       [29, ['無念', 'No Thought', '無念'], ['每斬中 5 次就延長時間、範圍變大', 'Every 5 cuts add time and reach', '5回斬るごとに時間と範囲が伸びる']],
       [30, ['明鏡止水', 'Still Water', '明鏡止水'], ['結束時敵人全部定住，再被同時斬過', 'It ends by freezing everyone, then cutting them all at once', '終わりに敵を止め、一斉に斬る']]] },
-    { skill: 'ironcut', art: 31, like: 'iai', cd: 3.6, dmg: 70, base: 1.02, step: 0.665, ups: { dmg: 0.2, cdr: 0.05 }, name: ['斬鐵', 'Iron Cutter', '斬鉄'], text: ['挑附近最強的敵人，重重砍一刀', 'One heavy cut on the strongest enemy nearby', '近くで一番強い敵に重い一太刀'], steps: [
+    { skill: 'ironcut', art: 31, like: 'iai', cd: 3.6, dmg: 70, base: 0.903, step: 0.665, ups: { dmg: 0.2, cdr: 0.05 }, name: ['斬鐵', 'Iron Cutter', '斬鉄'], text: ['挑附近最強的敵人，重重砍一刀', 'One heavy cut on the strongest enemy nearby', '近くで一番強い敵に重い一太刀'], steps: [
       [32, ['破甲', 'Armor Break', '破甲'], ['碎甲飛濺傷到旁邊，砍中的敵人 4 秒內受傷加重', 'Shards hit nearby enemies; the target takes more damage for 4 seconds', '破片が周りに当たり、斬られた敵は4秒間もろくなる']],
       [33, ['一刀兩斷', 'Clean Cut', '一刀両断'], ['砍穿後面一整排，血少的直接倒下', 'Cuts through the row behind and finishes weak enemies', '後ろの列まで斬り抜き、弱った敵を倒す']],
       [34, ['天地一刀', 'Heaven Splitter', '天地一刀'], ['每第 3 次從天上劈下巨大的一刀', 'Every 3rd cast brings a colossal slash from the sky', '3回ごとに天から巨大な一太刀が落ちる']]] },
   ],
   sworddance: [
-    { skill: 'flysword', art: 'flysword', base: 1.44, step: 0.923, name: ['飛劍', 'Flying Swords', '飛剣'], text: ['2 把劍一直繞著你轉', '2 swords always circle you', '2本の剣が周りを回り続ける'], steps: [
+    { skill: 'flysword', art: 'flysword', base: 1.53, step: 0.923, name: ['飛劍', 'Flying Swords', '飛剣'], text: ['2 把劍一直繞著你轉', '2 swords always circle you', '2本の剣が周りを回り続ける'], steps: [
       ['swordarray', ['雙環', 'Twin Rings', '二重の輪'], ['外圈再多 2 把，反方向轉', '2 more swords circle farther out, the other way', '外側にもう2本、逆向きに回る']],
       ['swordrain', ['御劍', 'Sword Command', '御剣'], ['飛劍輪流射向敵人', 'Swords take turns shooting at enemies', '剣が順番に敵へ飛ぶ']],
       [35, ['萬劍歸宗', 'Myriad Swords', '万剣帰宗'], ['每 7 秒往四面八方射出 16 把劍再飛回來', 'Every 7 seconds, 16 swords burst out and return', '7秒ごとに16本の剣が四方へ飛び、戻ってくる']]] },
-    { skill: 'swordspirit', free: true, art: 36, like: 'swordarray', cd: 8, dmg: 16, base: 0.168, step: 1.37, ups: { dmg: 0.2, cdr: 0.05, dur: 0.6 }, name: ['劍靈', 'Sword Spirit', '剣の精'], text: ['召出會自己砍敵人的劍，持續 5 秒', 'Summons a sword that fights on its own for 5 seconds', '自分で敵を斬る剣を呼ぶ（5秒）'], steps: [
+    { skill: 'swordspirit', free: true, art: 36, like: 'swordarray', cd: 8, dmg: 16, base: 0.201, step: 1.37, ups: { dmg: 0.2, cdr: 0.05, dur: 0.6 }, name: ['劍靈', 'Sword Spirit', '剣の精'], text: ['召出會自己砍敵人的劍，持續 5 秒', 'Summons a sword that fights on its own for 5 seconds', '自分で敵を斬る剣を呼ぶ（5秒）'], steps: [
       [37, ['雙靈', 'Twin Spirits', '双剣の精'], ['一次召出 2 把', 'Summons 2 at once', '一度に2本呼ぶ']],
       [38, ['分光', 'Split Light', '分光'], ['每次砍中再分出 2 把小光劍', 'Each hit splits off 2 blades of light', '斬るたびに小さな光の剣が2本飛ぶ']],
       [39, ['劍龍', 'Sword Dragon', '剣龍'], ['再召出一條由劍組成的龍，在敵人之間穿梭', 'Also calls a dragon made of swords that sweeps the field', 'さらに剣でできた龍が敵の間を駆ける']]] },
-    { skill: 'bladedance', art: 'bladefield', like: 'swordrain', cd: 7, dmg: 14, base: 0.761, step: 1.07, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, dur: 0.5 }, name: ['刀陣', 'Blade Field', '刀陣'], text: ['展開跟著你的刀陣 3 秒，割傷並減慢敵人', 'A field that follows you for 3 seconds, cutting and slowing', '3秒間ついてくる陣が敵を斬り、遅くする'], steps: [
+    { skill: 'bladedance', art: 'bladefield', like: 'swordrain', cd: 7, dmg: 14, base: 0.972, step: 1.07, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, dur: 0.5 }, name: ['刀陣', 'Blade Field', '刀陣'], text: ['展開跟著你的刀陣 3 秒，割傷並減慢敵人', 'A field that follows you for 3 seconds, cutting and slowing', '3秒間ついてくる陣が敵を斬り、遅くする'], steps: [
       [40, ['地劍', 'Rising Swords', '地剣'], ['陣裡的地面不斷刺出劍', 'Swords keep bursting up inside the field', '陣の地面から剣が次々に突き出る']],
       [41, ['絕陣', 'Sealed Field', '絶陣'], ['進到陣裡的敵人會被拉住，逃不出去', 'Enemies inside are held and cannot leave', '陣に入った敵を引き止め、逃がさない']],
       [42, ['劍獄', 'Sword Prison', '剣獄'], ['結束時一整圈劍往中間刺', 'It ends with a ring of swords stabbing inward', '終わりに周りの剣が一斉に中央を貫く']]] },
@@ -113,10 +113,10 @@ function tickPhoenix(dt) {
 // 刀痕：gen 是傳了幾手，最多傳 3 手。
 const addScar = (e, dur = 1, gen = 0) => { const list = growList('scars'); if (e && !e.dead && list.length < 60 && !list.some(s => s.e === e && !s.gone)) list.push({ e, t: 0, dur, gen }); };
 function castScar() {
-  const s = G.skills.bladescar, P = G.P, near = foesNear(230 * G.st.area).sort((a, b) => farOf(a, P.x, P.y) - farOf(b, P.x, P.y));
+  const s = G.skills.bladescar, P = G.P, near = foesNear(230 * swArea('bladescar')).sort((a, b) => farOf(a, P.x, P.y) - farOf(b, P.x, P.y));
   if (!near.length) return;
   const all = grown('bladescar', 3) && (s.n = (s.n || 0) + 1) % 3 === 0;
-  for (const e of near.slice(0, hitShown('bladescar'))) { hitEnemy(e, BASE_DMG.bladescar * 0.5, 'bladescar'); art('redcut', e.x, e.y - 14, 74, 0.24, { gap: 0.02 }); addScar(e); }
+  for (const [i, e] of near.entries()) { hitEnemy(e, BASE_DMG.bladescar * 0.5, 'bladescar'); if (i < 14) art('redcut', e.x, e.y - 14, 74, 0.24, { gap: 0.02 }); addScar(e); }
   if (all) { for (const e of near.slice(0, 26)) addScar(e, 0.55); treeState().scars.forEach((c, i) => { c.t = 0; c.dur = 0.5 + i * 0.025; c.big = true; }); shake(3); }
   SFX.play('katana'); s.cd = cooldown('bladescar'); faceTo(near[0]);
 }
@@ -163,8 +163,8 @@ function tickEye(dt) {
   if (!o || !G.skills.mindeye) return;
   o.t += dt;
   if (swEvery(o, 'tick', 0.26, dt)) {
-    const near = foesNear(o.r).sort((a, b) => (o.hit.get(a) ?? -9) - (o.hit.get(b) ?? -9)).slice(0, hitShown('mindeye'));
-    for (const e of near) { o.hit.set(e, G.t); art('inkcut', e.x, e.y - 14, 92, 0.26); hitEnemy(e, v, 'mindeye'); o.n++; }
+    const near = foesNear(o.r).sort((a, b) => (o.hit.get(a) ?? -9) - (o.hit.get(b) ?? -9));
+    for (const [i, e] of near.entries()) { o.hit.set(e, G.t); if (i < 8) art('inkcut', e.x, e.y - 14, 92, 0.26); hitEnemy(e, v, 'mindeye'); o.n++; }
     if (near.length) { P.atkT = 0; if (growReady('eyeSound', 0.3)) SFX.play('katana'); }
     if (grown('mindeye', 2) && o.n >= 5) { o.n -= 5; if (o.more < 4) { o.more++; o.dur += 0.35; o.r *= 1.06; } }
   }

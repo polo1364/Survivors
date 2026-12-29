@@ -47,7 +47,7 @@ function sbSwap(obj, key, mine) {
   Object.defineProperty(obj, key, { get: () => sbIs() ? mine : prev(), enumerable: true, configurable: true });
 }
 sbSwap(SKILLS.basic, 'icon', 'icon_spellblade_basic.webp');
-sbSwap(SKILLS.basic, 'desc', `用魔劍砍最近的敵人（物理傷害），一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），距離 ${SB_RANGE}，傷害 ${SB_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
+sbSwap(SKILLS.basic, 'desc', `用魔劍砍最近的敵人（物理傷害），一次只打 1 個目標，距離 ${SB_RANGE}，傷害 ${SB_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
 for (const id of ['breath', 'daunt', 'stride', 'aegis']) sbSwap(SKILLS[id], 'school', '魔劍士');
 sbSwap(SKILLS.aegis, 'name', '魔紋護體'); sbSwap(SKILLS.aegis, 'icon', 'icon_sup_spellblade.webp');
 sbSwap(SKILLS.aegis, 'desc', `每 ${BASE_CD.aegis} 秒用魔紋替自己擋下 ${AEGIS_BASE} 點傷害（臨時護盾，先扣這一層，不會疊加）`);

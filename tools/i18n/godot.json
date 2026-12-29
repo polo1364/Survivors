@@ -4575,6 +4575,7 @@
     "Boss   Guaranteed ×{0}",
     "ボス   確定で{0}個"
   ],
+  "小頭目   必掉 {0} 顆": ["Mini-boss   Guaranteed {0}", "中ボス   必ず {0} 個ドロップ"],
   "精英怪、小頭目   必掉 {0} 顆": [
     "Elite, Mini-boss   Guaranteed ×{0}",
     "エリート・小ボス   確定で{0}個"

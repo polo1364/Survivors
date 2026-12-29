@@ -424,7 +424,7 @@ const NOVA_CD = 8, THORN_CD = 3;   // 聖盾爆發的間隔、荊棘反噬的最
 // 技能卡。ups 是升級時會抽到的強化項目與普通品階的量。
 const SHIELD_BASH_DMG = 0.2, SHIELD_BASH_KNOCK = 0.3;   // 有裝備盾牌時，重擊變成盾擊的加成
 const SKILLS = {
-  basic: { name: '普攻', school: '', role: '普攻', icon: 'icon_basic_sword.webp', desc: `朝最近的敵人揮劍，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 隻，沒有上限），攻擊距離 70，傷害 ${BASE_DMG.basic}，冷卻 ${BASE_CD.basic} 秒`, ups: { targets: 1, dmg: 0.2, cdr: 0.05, area: 0.1, crit: 0.05 } },
+  basic: { name: '普攻', school: '', role: '普攻', icon: 'icon_basic_sword.webp', desc: `朝最近的敵人揮劍，一次只打 1 個目標，攻擊距離 70，傷害 ${BASE_DMG.basic}，冷卻 ${BASE_CD.basic} 秒`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, crit: 0.05 } },
   whirl: { name: '迴旋斬', school: '旋風流', role: '主攻', icon: 'icon_whirl_slash.webp', desc: `以自己為中心環形揮砍，半徑 90，傷害 ${BASE_DMG.whirl}，冷卻 ${BASE_CD.whirl} 秒`, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 } },
   cry: { name: '戰吼', school: '旋風流', role: '輔助', needs: 'whirl', icon: 'icon_war_cry.webp', desc: `每 ${BASE_CD.cry} 秒把半徑 200 內的敵人牽引到身邊（頭目不會被牽引）`, ups: { cdr: 0.06, area: 0.1 } },
   whirlM: { name: '旋風精通', school: '旋風流', role: '強化', needs: 'whirl', icon: 'icon_whirl_mastery.webp', desc: '迴旋斬半徑 +30%', ups: { area: 0.1 } },
@@ -808,14 +808,14 @@ function rollDamage(base, id, forceCrit, extra) {
   const v = base * (1 + st.phys) * (1 + s.b.dmg + (extra || 0) + talentDmg(id)) * (crit ? st.critDmg : 1);
   return { v, crit };
 }
-// 2026-12-03 命中隻數上限：普攻以外的每一招，一次出手（0.25 秒內算同一次）最多只打到這麼多隻不同的敵人。
-// 單體招（會穿透的飛行物）一開始 1 隻，靠「穿透」卡加；範圍招一開始 3 隻，靠「攻擊目標」卡加（一次 2～7 隻）。頭目一定打得到、不佔名額。
+// 命中隻數：範圍招沒有上限，範圍內有幾隻就打幾隻（2026-12-29）。
+// 只有單體招（會穿透的飛行物）有上限：一次出手（0.25 秒內算同一次）一開始 1 隻，靠「穿透」卡加。頭目一定打得到、不佔名額。
 // 超過上限時打最近的：敵人陣列在 update 開頭照離自己的距離排過。
 const HIT_BURST = 0.25;
 function hitSingle(id) { const u = SKILLS[id] && SKILLS[id].ups; return !!u && u.pierce !== undefined; }
 const HIT_PIERCE1 = { volley: 1, sbwave: 1, coinshot: 1 };   // 說明寫「可穿透 1 個敵人」的招：一開始就能打到 2 隻
 function hitBase(id) { return hitSingle(id) ? 1 + (HIT_PIERCE1[id] || 0) : 3; }
-// 「攻擊目標」（單體招是「穿透」）卡與星座多給的隻數。
+// 「穿透」卡、天賦與星座多給的隻數（舊存檔的局可能還帶著以前「攻擊目標」卡的隻數）。
 function hitMore(id) { const s = G.skills[id]; return (s ? (hitSingle(id) ? s.b.pierce || 0 : s.b.targets || 0) : 0) + starCap(id); }
 // 每一發（每一下）本來就只打得到固定隻數的招，寫真正的數字，不能跟範圍招一樣寫 3。
 const HIT_NAMED = { shadowbury: 5, skybolt: 6, timeprison: 6, windarrow: 6, barrage: 12, fangdance: 12, senjin: 8, hookstorm: 16 };   // 說明裡寫明「幾個敵人／幾支」的招
@@ -849,26 +849,22 @@ function hitExtraShots(id) {
 // 一次落下好幾個爆炸的招，每個爆炸各算各的名額：爆炸前先呼叫這個。
 function hitFresh(id) { if (G.hitN) delete G.hitN[id]; }
 // 說明、卡片上要不要寫「一次最多打到幾隻」。
-function hitCounted(id) { return id !== 'basic' && !SKILLS[id].noCap && (BASE_DMG[id] != null || SKILLS[id].role === '主攻'); }
+// 只有單體招，以及「挑幾隻、跳幾隻」的招才寫；範圍招範圍內全部打得到，不寫。
+const HIT_PICK = new Set(['chain', 'skybolt', 'curse', 'holychain', ...Object.keys(HIT_NAMED)]);
+function hitCounted(id) { return id !== 'basic' && !SKILLS[id].noCap && (hitSingle(id) || HIT_PICK.has(id)); }
 function hitCap(id) {
   if (id === 'curse') return hitBase(id) + hitMore(id);   // 詛咒只有「爆炸」會佔名額：蔓延多選的目標數不能連爆炸能炸到的隻數一起加
   const s = G.skills[id], shots = s && id !== 'chain' && !HIT_NAMED[id] ? (s.b.count || 0) + (id === 'wave' && G.skills.cross ? 3 : 0) : 0;
   return Math.max(hitBase(id), hitStart(id)) + hitMore(id) + shots + hitExtraShots(id);
 }
 function hitAllowed(e, id) {
-  if (id === 'basic' || !SKILLS[id] || SKILLS[id].noCap || e.rank || G.hitFree) return true;   // hitFree：持續傷害的結算、附帶的落雷，不算在這一招的名額裡
+  if (id === 'basic' || !SKILLS[id] || SKILLS[id].noCap || !hitSingle(id) || e.rank || G.hitFree) return true;   // hitFree：持續傷害的結算、附帶的落雷，不算在這一招的名額裡
   const key = G.hitKey && G.hitKey.startsWith(id + ':') ? G.hitKey : id;   // hitKey（招式:名稱）：留在地上的附帶傷害另外算名額，不搶本體的
   const all = G.hitN || (G.hitN = {}), h = all[key] || (all[key] = { t: -9, set: new Set() });
   if (G.t - h.t > HIT_BURST) { h.t = G.t; h.set.clear(); }
   if (h.set.has(e)) return true;
   if (h.set.size >= hitCap(id)) return false;
   h.set.add(e); return true;
-}
-// 會造成傷害的範圍招都補上「攻擊目標 +1」這個升級項目（只做一次）。
-let targetUpsDone = false;
-function addTargetUps() {
-  if (targetUpsDone) return; targetUpsDone = true;
-  for (const id in SKILLS) { const d = SKILLS[id]; if (d.ups && hitCounted(id) && !hitSingle(id) && d.ups.targets === undefined) d.ups.targets = 1; }
 }
 // 敵人頭上的傷害數字。燃燒、地面這種一下不到 1 點的小傷害，同一隻敵人累積到 1 點才跳一次，不會出現 0。
 const numRest = new WeakMap();
@@ -1124,31 +1120,32 @@ function killEnemy(e, byPlayer) {
     if (e.elite) addDrop(['magnet', 'rage', 'gale', 'guard'][Math.floor(Math.random() * 4)], e.x, e.y + 30);
     else addHeal(e.x, e.y + 30);
   } else {
-    if (Math.random() < 0.10 * drop) addGold(e.x + rand(-8, 8), e.y + rand(-8, 8));
+    if (Math.random() < 0.10 * drop * foeMult('reward')) addGold(e.x + rand(-8, 8), e.y + rand(-8, 8));
     const pity = G.P.hp < G.st.maxHp * 0.5 && G.t - G.lastHeal >= PITY_TIME;
-    if (pity || G.t - G.lastHeal >= HEAL_GAP && Math.random() < HEAL_CHANCE) addHeal(e.x, e.y);
-    if (Math.random() < 0.0005 * drop) addDrop('magnet', e.x, e.y);
-    if (Math.random() < 0.005 * drop) addChest(e.x, e.y, false);
+    if (pity || G.t - G.lastHeal >= HEAL_GAP && Math.random() < HEAL_CHANCE * foeMult('reward')) addHeal(e.x, e.y);
+    if (Math.random() < 0.0005 * drop * foeMult('reward')) addDrop('magnet', e.x, e.y);
+    if (Math.random() < 0.005 * drop * foeMult('reward')) addChest(e.x, e.y, false);
   }
   // 局外養成用的戰利品（GDD §7.3～§7.6）：永久裝備、卡片、寵物蛋、精煉石，都受掉落率影響。
-  const roll = p => Math.random() < p * drop, kind = e.kind;
-  const rollE = p => Math.random() < p * (1 + G.st.drop) * G.rw.equip;   // 永久裝備有自己的倍率
+  const less = e.rank ? 1 : foeMult(e.elite ? 'eliteLoot' : 'reward');
+  const roll = p => Math.random() < p * drop * less, kind = e.kind;
+  const rollE = p => Math.random() < p * (1 + G.st.drop) * G.rw.equip * less;   // 永久裝備有自己的倍率
   if (e.rank === 'boss') {
     addLoot('equip', runEquip(2), e);   // 首領必掉一件，至少精良
     for (let i = 0; i < 3; i++) addLoot('stone', 1, e);
     if (CARDS[kind] && roll(0.10)) addLoot('card', kind, e);
     if (PET_BY_SOURCE[kind] && roll(0.05)) addLoot('egg', PET_BY_SOURCE[kind], e);
   } else if (e.rank) {
-    if (rollE(0.5)) addLoot('equip', runEquip(0), e);
+    if (rollE(0.3)) addLoot('equip', runEquip(0), e);
     addLoot('stone', 1, e);
     if (CARDS[kind] && roll(0.05)) addLoot('card', kind, e);   // 小頭目卡
   } else if (e.elite) {
-    if (rollE(0.15)) addLoot('equip', runEquip(0), e);
+    if (rollE(0.08)) addLoot('equip', runEquip(0), e);
     if (CARDS[kind] && roll(0.02)) addLoot('card', kind, e);
     if (PET_BY_SOURCE[kind] && roll(0.01)) addLoot('egg', PET_BY_SOURCE[kind], e);
-    addLoot('stone', 1, e);
+    if (Math.random() < less) addLoot('stone', 1, e);
   } else {
-    if (rollE(0.0005)) addLoot('equip', runEquip(0), e);
+    if (rollE(0.0001)) addLoot('equip', runEquip(0), e);
     if (CARDS[kind] && roll(0.0002)) addLoot('card', kind, e);
     if (PET_BY_SOURCE[kind] && roll(0.0001)) addLoot('egg', PET_BY_SOURCE[kind], e);
     if (roll(0.0002)) addLoot('stone', 1, e);
@@ -1223,14 +1220,17 @@ function hurtPlayer(amount, magic) {
 }
 
 // ---------- 敵人 ----------
+// 2026-12-29：天賦改版後角色變強，敵人跟著調強調多（星座試煉維持自己的設計）。count 同場數量、hp／dmg 生命與傷害、boss 頭目生命、elite 菁英間隔秒數、reward 一般敵人的經驗、金幣與所有掉落機率，eliteLoot 菁英的裝備、卡片、蛋、精煉石機率（數量變多，每隻少給一點，每場拿到的量才不會變多）。
+const FOE = { count: 1.4, hp: 1.5, dmg: 1.3, boss: 2, elite: 65, reward: 0.5, eliteLoot: 0.7 };
+function foeMult(key, plain = 1) { return G.trial ? plain : FOE[key]; }
 function spawnEnemy(kind, x, y, elite) {
   const def = ENEMIES[kind];
   const growth = def.rank ? 1 : 1 + 0.12 * (G.t / 60), sd = stageData();
   const e = {
     kind, def, x, y, rank: def.rank || null, elite: !!elite,
     r: def.radius * (elite ? 1.8 : 1),
-    hp: def.hp * growth * (elite ? 15 : 1) * G.diff.hp * diffLvMult(G.diff) * sd.hp,
-    speed: def.speed * G.diff.speed, damage: def.damage * sd.dmg * (elite ? 1.5 : 1) * (def.rank ? 1 : 1 + DMG_GROWTH * (G.t / 60)), exp: def.exp * (elite ? 10 : 1),
+    hp: def.hp * growth * (elite ? 15 : 1) * G.diff.hp * diffLvMult(G.diff) * sd.hp * foeMult(def.rank ? 'boss' : 'hp'),
+    speed: def.speed * G.diff.speed, damage: def.damage * sd.dmg * foeMult('dmg') * (elite ? 1.5 : 1) * (def.rank ? 1 : 1 + DMG_GROWTH * (G.t / 60)), exp: def.exp * (elite ? 10 : def.rank ? 1 : foeMult('reward')),
     animT: rand(0, 1), hurtT: 9, atkT: 9, dead: false, deadT: 0, flip: false,
     shootT: 2.5, fuse: -1, kb: null, pull: null, state: 'chase', stateT: 0, timers: {},
   };
@@ -1254,10 +1254,13 @@ function spawnKinds() {
   for (const row of sd.kinds) if (p >= row[0]) k.push(...row.slice(1));
   return k;
 }
-// 這個時間點「想要」的敵人數量；場上實際最多 FIELD_CAP 隻，超過的部分讓補怪變快。
+// 這個時間點場上要有幾隻敵人：照時間慢慢往上加，只增不減；死掉的馬上補。實際最多 FIELD_CAP 隻。
+const SPAWN_CURVE = [[0, 15], [0.10, 40], [0.25, 80], [0.45, 120], [0.65, 180], [0.85, 250], [1, 280]];
 function spawnWant() {
   const p = G.t / stageData().bossTime;
-  return Math.round((p < 0.10 ? 15 : p < 0.25 ? 40 : p < 0.45 ? 80 : p < 0.65 ? 120 : p < 0.85 ? 180 : 250) * G.diff.count);
+  if (G.trial) return Math.round((p < 0.10 ? 15 : p < 0.25 ? 40 : p < 0.45 ? 80 : p < 0.65 ? 120 : p < 0.85 ? 180 : 250) * G.diff.count);
+  const i = SPAWN_CURVE.findIndex(r => p < r[0]), b = SPAWN_CURVE[i], a = SPAWN_CURVE[i - 1];
+  return Math.round((b ? a[1] + (b[1] - a[1]) * (p - a[0]) / (b[0] - a[0]) : SPAWN_CURVE.at(-1)[1]) * G.diff.count * FOE.count);
 }
 function spawnTarget() { return Math.min(FIELD_CAP, spawnWant()); }
 function updateSpawner(dt) {
@@ -1273,16 +1276,16 @@ function updateSpawner(dt) {
     SFX.play(b.def.roar || (b.rank === 'boss' ? 'boss' : 'miniboss'));
     banner(b.rank === 'boss' ? `首領　${b.def.name}　出現！` : `小頭目　${b.def.name}　出現！`);
   }
-  if (G.bossOut) return;
-  if (G.t >= G.eliteNext) {
-    G.eliteNext += (G.trial && TR().eliteEvery) || 90 / G.diff.elite;
+  if (G.bossOut && G.trial) return;
+  if (!G.bossOut && G.t >= G.eliteNext) {   // 首領出場後不再出菁英，一般敵人照補
+    G.eliteNext += (G.trial && TR().eliteEvery) || foeMult('elite', 90) / G.diff.elite;
     const kinds = spawnKinds(), pos = ringPosition();
     spawnEnemy(kinds[Math.floor(Math.random() * kinds.length)], pos.x, pos.y, true);
     SFX.play('elite');
   }
   G.spawnT -= dt;
   if (G.spawnT > 0) return;
-  G.spawnT = clamp(FIELD_CAP / spawnWant(), 0.15, 1);
+  G.spawnT = G.trial ? clamp(FIELD_CAP / spawnWant(), 0.15, 1) : 0.1;
   const count = {}; let alive = 0;
   for (const e of G.enemies) if (!e.dead && !e.rank) { alive++; count[e.kind] = (count[e.kind] || 0) + 1; }
   const target = spawnTarget(), kinds = spawnKinds();
@@ -2501,11 +2504,10 @@ function rollUpgrade(id) {
   let keys = Object.keys(ups).filter(k => k !== 'cdr' || !cdMaxed(id));
   if (!keys.length) keys = Object.keys(ups);
   const names = keys.sort(() => Math.random() - 0.5).slice(0, tier === 5 ? 2 : 1);
-  const gains = names.map(k => ({ key: k, amount: k === 'count' ? (tier >= 4 ? 2 : 1) * (ups[k] > 1 ? ups[k] : 1) : k === 'targets' && id !== 'basic' ? 2 + tier : k === 'targets' || k === 'pierce' ? 1 : ups[k] * T.mult }));   // 範圍招的「攻擊目標」一次加 2～7 隻（普通 2、優良 3、精良 4、稀有 5、史詩 6、傳說 7；會累加，所以不能給太多）；普攻與穿透一次加 1
+  const gains = names.map(k => ({ key: k, amount: k === 'count' ? (tier >= 4 ? 2 : 1) * (ups[k] > 1 ? ups[k] : 1) : k === 'pierce' ? 1 : ups[k] * T.mult }));
   return { tier, gains };
 }
 function buildPool() {
-  addTargetUps();
   const S = G.skills, pool = [];
   // 普攻、技能卡、被動卡都沒有等級上限。
   pool.push({ type: 'up', id: 'basic', w: 1 });
@@ -3818,7 +3820,7 @@ function skillTip(id) {
   if (BASE_CD[id]) rows.push(skTipRow('目前冷卻', `${cooldown(id).toFixed(2)} 秒`));
   if (castable(id)) rows.push(skTipRow('吟唱時間', `${castTime(id).toFixed(2)} 秒`, s.castT !== undefined ? '吟唱中' : ''));
   let foot = '';
-  if (hitCounted(id)) { rows.push(skTipRow('一次最多打到', `${hitShown(id)} 個敵人`, id === 'corpse' ? `爆炸 ${hitCap(id)} 個敵人` : '')); foot = hitSingle(id) ? '抽到「穿透」可以增加目標數；頭目不算在內' : '抽到「攻擊目標」可以增加目標數；頭目不算在內'; }
+  if (hitCounted(id)) { rows.push(skTipRow('一次最多打到', `${hitShown(id)} 個敵人`, id === 'corpse' ? `爆炸 ${hitCap(id)} 個敵人` : '')); if (hitSingle(id)) foot = '抽到「穿透」可以增加目標數；頭目不算在內'; }
   if (s.dealt > 0) rows.push(skTipRow('本局傷害', Math.round(s.dealt)));
   let ult = '';
   if (ULTS[id]) {

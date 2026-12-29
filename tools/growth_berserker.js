@@ -3,7 +3,7 @@
 addGrowTrees('berserker', [{
   blood: '0 1 2|0 0 area:0 3 P|0 1 dmg:1 5 P|0 2 cdr:2 3 P|1 0 dmg:0 5 00|1 1 s2 1 01|1 2 s3 1 02|1 3 haste 3 12|2 0 s1 1 10|2 2 dmg:2 5 12|3 0 cdr:0 3 20|3 1 area:1 3 11|3 3 hp 3 13|4 1 crit 5 31|4 2 area:2 3 22|4 3 shield 3 33',
   cyclone: '0 2 3|0 0 dmg:0 5 P|0 2 cdr:1 3 P|0 3 dmg:2 5 P|1 0 s1 1 00|1 2 dmg:1 5 02|2 1 critd 5 22|2 2 s2 1 12|2 3 s3 1 03|3 0 area:0 3 10|3 2 count:1 1 22|3 3 crit 5 23|4 0 boss 3 30|4 1 haste 3 21|4 3 dur:2 3 33',
-  earth: '0 1 3|0 0 targets:0 1 P|0 1 dmg:1 5 P|0 3 crit 5 P|1 0 dmg:0 5 00|1 1 s2 1 01|1 3 s3 1 03|2 0 s1 1 10|2 2 haste 3 23|2 3 dmg:2 5 13|3 1 cdr:1 3 11|3 2 critd 5 22|4 0 cdr:0 3 20|4 1 boss 3 31|4 3 area:2 3 23',
+  earth: '0 1 3|0 0 area:0 1 P targets0|0 1 dmg:1 5 P|0 3 crit 5 P|1 0 dmg:0 5 00|1 1 s2 1 01|1 3 s3 1 03|2 0 s1 1 10|2 2 haste 3 23|2 3 dmg:2 5 13|3 1 cdr:1 3 11|3 2 critd 5 22|4 0 cdr:0 3 20|4 1 boss 3 31|4 3 area:2 3 23',
 }, {
   blood: '1 2 3|0 1 dmg:0 5 P|0 2 dmg:1 5 P|0 3 dmg:2 5 P|1 0 def 3 11|1 1 s1 1 01|1 3 s3 1 03|2 1 bleedD 5 11|2 2 s2 1 02|2 3 guardN 3 13|3 0 hp 3 10|3 1 cdr:0 3 21|3 2 wolfT 3 22|3 3 furyT 3 23|4 0 critd 5 30|4 1 boss 3 31|4 2 crit 5 32',
   cyclone: '0 1 3|0 0 dur:0 3 P|0 1 dmg:1 5 P|0 3 cdr:2 3 P|1 0 s1 1 00|1 1 s2 1 01|1 3 dmg:2 5 03|2 0 chainD 5 10|2 1 splitD 5 11|2 2 critd 5 23|2 3 s3 1 13|3 0 boss 3 20|3 2 crit 5 22|3 3 trackT 3 23|4 1 cdr:1 3 21|4 2 haste 3 32|4 3 trackD 5 33',
@@ -26,43 +26,43 @@ Object.assign(GROW_STATS, {
 });
 GROW_MOVES.berserker = {
   blood: [
-    { skill: 'rageslash', art: 'rageslash', base: 1.22, step: 0.826, name: ['血怒斬', 'Rage Slash', '血怒斬'], text: ['掄起斧頭，劈開身前一大片', 'A huge axe swing in front of you', '斧で目の前を大きくなぎ払う'], steps: [
+    { skill: 'rageslash', art: 'rageslash', base: 1.05, step: 0.826, name: ['血怒斬', 'Rage Slash', '血怒斬'], text: ['掄起斧頭，劈開身前一大片', 'A huge axe swing in front of you', '斧で目の前を大きくなぎ払う'], steps: [
       ['bloodbath', ['浴血', 'Bloodbath', '血浴び'], ['每第 3 刀劈一整圈，生命低於一半時每刀都是', 'Every 3rd swing hits all around; below half HP, every swing does', '3回ごとに周り全部を斬る。HP半分以下なら毎回']],
       [17, ['血潮', 'Blood Tide', '血潮'], ['砍中會流血，流血的敵人倒下會爆開', 'Enemies bleed, and burst when they fall', '斬られた敵は出血し、倒れると破裂する']],
       ['bloodrite', ['血祭', 'Blood Rite', '血祭'], ['每第 5 刀引爆四周的血，並回復生命', 'Every 5th swing erupts blood all around and heals you', '5回ごとに周りの血を爆発させ、HPを回復']]] },
-    { skill: 'bloodclaw', art: 18, like: 'bloodlust', cd: 2.6, dmg: 24, base: 1.42, step: 0.806, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['血爪', 'Blood Claw', '血の爪'], text: ['往前抓出三道長長的血痕', 'Tears three long claw marks ahead', '前方に3本の長い爪痕を刻む'], steps: [
+    { skill: 'bloodclaw', art: 18, like: 'bloodlust', cd: 2.6, dmg: 24, base: 1.45, step: 0.806, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['血爪', 'Blood Claw', '血の爪'], text: ['往前抓出三道長長的血痕', 'Tears three long claw marks ahead', '前方に3本の長い爪痕を刻む'], steps: [
       [19, ['撕裂', 'Rend', '引き裂き'], ['再交叉抓一次', 'Claws again across the first', '交差するようにもう一度かく']],
       [20, ['血狼', 'Blood Wolves', '血の狼'], ['血痕變成 2 隻血狼，追著敵人咬', 'The marks become 2 wolves that hunt enemies', '爪痕が2匹の狼になり、敵を追って噛む']],
       [21, ['狼王', 'Alpha Wolf', '狼王'], ['每第 3 次衝出一頭巨狼，撞開整排敵人', 'Every 3rd cast an alpha charges through, throwing enemies aside', '3回ごとに巨大な狼が突進し、敵をはね飛ばす']]] },
-    { skill: 'bloodroar', art: 22, like: 'laststand', cd: 5, dmg: 34, base: 1.52, step: 1.01, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['怒吼', 'War Roar', '怒号'], text: ['大吼一聲，震傷並震退四周的敵人', 'A roar that hurts and pushes back everyone around', '雄叫びで周りの敵を傷つけ、押し返す'], steps: [
+    { skill: 'bloodroar', art: 22, like: 'laststand', cd: 5, dmg: 34, base: 1.32, step: 1.01, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['怒吼', 'War Roar', '怒号'], text: ['大吼一聲，震傷並震退四周的敵人', 'A roar that hurts and pushes back everyone around', '雄叫びで周りの敵を傷つけ、押し返す'], steps: [
       [23, ['狂怒', 'Fury', '狂怒'], ['吼完 4 秒內，攻擊速度 +25%', 'Attack speed +25% for 4 seconds', '4秒間、攻撃速度 +25%']],
       [24, ['血盾', 'Blood Shield', '血の盾'], ['震到越多敵人，身上的血盾越厚', 'The more enemies hit, the thicker your shield', '当てた敵が多いほど、血の盾が厚くなる']],
       [25, ['血魔', 'Blood Demon', '血魔'], ['身後站起一尊血魔，掄斧連砸 3 次', 'A blood demon rises and smashes 3 times', '背後に血魔が現れ、斧で3回叩きつける']]] },
   ],
   cyclone: [
-    { skill: 'axespin', art: 'axespin', base: 1.37, step: 1.05, name: ['旋風斧', 'Axe Spin', '旋風斧'], text: ['掄著斧頭旋轉 3 秒', 'Spin with your axe for 3 seconds', '斧を振り回して3秒間回転する'], steps: [
+    { skill: 'axespin', art: 'axespin', base: 1.04, step: 1.05, name: ['旋風斧', 'Axe Spin', '旋風斧'], text: ['掄著斧頭旋轉 3 秒', 'Spin with your axe for 3 seconds', '斧を振り回して3秒間回転する'], steps: [
       ['endless', ['無盡旋風', 'Endless Spin', '終わらぬ旋風'], ['旋轉時打倒敵人，就能轉更久', 'Every kill keeps you spinning longer', '回転中に敵を倒すほど長く回る']],
       [26, ['鏈斧', 'Chain Axes', '鎖斧'], ['再甩出 3 把鐵鍊斧，打到更外圈', '3 chained axes sweep an outer ring', '鎖つきの斧3本がさらに外側をなぎ払う']],
       [27, ['斧暴', 'Axe Storm', '斧の嵐'], ['轉完把 8 把斧頭甩向四面八方', 'It ends by hurling 8 axes in every direction', '終わりに8本の斧を四方へ投げる']]] },
-    { skill: 'throwaxe', art: 'throwaxe', base: 4.16, step: 1.1, name: ['擲斧', 'Axe Throw', '投げ斧'], text: ['丟出斧頭，飛到底再飛回來', 'Throws an axe that flies out and returns', '斧を投げ、飛んで戻ってくる'], steps: [
+    { skill: 'throwaxe', art: 'throwaxe', base: 4.07, step: 1.1, name: ['擲斧', 'Axe Throw', '投げ斧'], text: ['丟出斧頭，飛到底再飛回來', 'Throws an axe that flies out and returns', '斧を投げ、飛んで戻ってくる'], steps: [
       [28, ['雙斧', 'Twin Axes', '双斧'], ['左右再各丟一把', 'Throws one more on each side', '左右にもう1本ずつ投げる']],
       [29, ['裂斧', 'Splitting Axe', '裂け斧'], ['飛到底時裂成 3 把，一起飛回來', 'At the far end it splits into 3 that all return', '端で3本に分かれ、まとめて戻る']],
       [30, ['巨斧', 'Colossal Axe', '巨斧'], ['每第 2 次丟出巨大的斧頭，慢慢輾過去', 'Every 2nd throw is a colossal axe that grinds forward', '2回ごとに巨大な斧がゆっくり敵をひき潰す']]] },
-    { skill: 'axewheel', free: true, art: 31, like: 'spinM', cd: 5, dmg: 16, base: 0.525, step: 0.993, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['斧輪', 'Axe Wheel', '斧輪'], text: ['放出滾動的斧輪，自己追敵人 4 秒', 'A rolling blade wheel chases enemies for 4 seconds', '転がる斧輪が4秒間、敵を追う'], steps: [
+    { skill: 'axewheel', free: true, art: 31, like: 'spinM', cd: 5, dmg: 16, base: 0.455, step: 0.993, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['斧輪', 'Axe Wheel', '斧輪'], text: ['放出滾動的斧輪，自己追敵人 4 秒', 'A rolling blade wheel chases enemies for 4 seconds', '転がる斧輪が4秒間、敵を追う'], steps: [
       [32, ['雙輪', 'Twin Wheels', '双輪'], ['一次放出 2 個', 'Releases 2 at once', '一度に2つ放つ']],
       [33, ['火軌', 'Fire Track', '火の跡'], ['滾過的地方留下火', 'Leaves fire wherever it rolls', '転がった跡に火が残る']],
       [34, ['爆輪', 'Wheel Burst', '爆輪'], ['最後炸開，鋼刃四射', 'It ends in a burst of flying steel', '最後に爆発し、鋼の刃が飛び散る']]] },
   ],
   earth: [
-    { skill: 'quakeslash', art: 'quakeslash', base: 1.02, step: 0.895, name: ['裂地斬', 'Earth Splitter', '裂地斬'], text: ['往前劈出一條裂地的衝擊波', 'Splits the ground in a long line', '地面を一直線に割る'], steps: [
+    { skill: 'quakeslash', art: 'quakeslash', base: 0.941, step: 0.895, name: ['裂地斬', 'Earth Splitter', '裂地斬'], text: ['往前劈出一條裂地的衝擊波', 'Splits the ground in a long line', '地面を一直線に割る'], steps: [
       ['quakeM', ['三裂', 'Triple Split', '三つ裂き'], ['兩側再各裂出一條', 'Splits one more line on each side', '左右にも1本ずつ割れる']],
       ['cleft', ['地裂', 'Fissure', '地割れ'], ['裂縫湧出熔岩，踩到就燒傷', 'Lava fills the cracks and burns whoever stands there', '割れ目に溶岩が満ち、踏んだ敵を焼く']],
       [35, ['熔岩噴發', 'Lava Eruption', '溶岩噴出'], ['裂縫過一會往上噴出熔岩柱', 'Pillars of lava erupt along the crack', '割れ目から溶岩の柱が噴き上がる']]] },
-    { skill: 'rockfist', art: 36, like: 'quakeM', cd: 3.4, dmg: 36, base: 1.06, step: 0.796, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['岩拳', 'Rock Fist', '岩拳'], text: ['敵人最多的地方，從地下轟出一顆岩拳', 'A stone fist punches up under the thickest crowd', '敵が一番多い場所に岩の拳を突き上げる'], steps: [
+    { skill: 'rockfist', art: 36, like: 'quakeM', cd: 3.4, dmg: 36, base: 0.881, step: 0.796, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['岩拳', 'Rock Fist', '岩拳'], text: ['敵人最多的地方，從地下轟出一顆岩拳', 'A stone fist punches up under the thickest crowd', '敵が一番多い場所に岩の拳を突き上げる'], steps: [
       [37, ['連環岩拳', 'Fist Barrage', '連続岩拳'], ['往前再連轟 2 拳', '2 more fists follow in a line', '続けて前方へもう2発']],
       [38, ['石化', 'Petrify', '石化'], ['打中的敵人變成石頭，接著碎開', 'Enemies turn to stone, then shatter', '当たった敵は石になり、砕ける']],
       [39, ['泰坦之掌', 'Titan Hands', '巨人の手'], ['每第 3 次，兩隻巨掌把一整群敵人拍扁', 'Every 3rd cast, two giant hands crush a whole crowd', '3回ごとに2つの巨大な手が群れを挟み潰す']]] },
-    { skill: 'warbanner', art: 40, like: 'daze', cd: 7, dmg: 18, base: 1.11, step: 0.995, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, dur: 0.5 }, name: ['戰旗', 'War Banner', '戦旗'], text: ['插下戰旗 4 秒，附近的敵人受傷並變慢', 'A banner that hurts and slows nearby enemies for 4 seconds', '4秒間、旗の近くの敵を傷つけて遅くする'], steps: [
+    { skill: 'warbanner', art: 40, like: 'daze', cd: 7, dmg: 18, base: 0.787, step: 0.995, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, dur: 0.5 }, name: ['戰旗', 'War Banner', '戦旗'], text: ['插下戰旗 4 秒，附近的敵人受傷並變慢', 'A banner that hurts and slows nearby enemies for 4 seconds', '4秒間、旗の近くの敵を傷つけて遅くする'], steps: [
       [41, ['震地', 'Tremor', '地鳴り'], ['戰旗每秒震一次地面', 'The banner shakes the ground every second', '旗が1秒ごとに地面を揺らす']],
       ['warfield', ['戰意', 'Battle Spirit', '戦意'], ['站在旗子附近，攻擊速度 +20%、不停回血', 'Near the banner: attack speed +20% and steady healing', '旗の近くで攻撃速度 +20%、HPが回復し続ける']],
       [42, ['火山', 'Volcano', '火山'], ['最後戰旗下面爆出火山，岩漿彈四射', 'It ends in a volcano that throws lava rocks', '最後に火山が噴き、溶岩弾が飛び散る']]] },
@@ -188,7 +188,7 @@ function quakeAfter(c) {
   for (const k of all) {
     const c1 = Math.cos(k.ang), s1 = Math.sin(k.ang), side = k !== c;
     if (grown('quakeslash', 2)) growList('rifts').push({ x: k.x, y: k.y, ang: k.ang, len: k.len, x2: k.x + c1 * k.len, y2: k.y + s1 * k.len, w: k.w, t: 0, dur: 2.6 + swUp('earth', 'lavaT'), tick: 0.4, k: side ? 0.5 : 1 });
-    if (grown('quakeslash', 3)) for (const [i, f] of (side ? [0.7] : [0.3, 0.6, 0.9]).entries()) later(0.55 + i * 0.13, () => { const x = k.x + c1 * k.len * f, y = k.y + s1 * k.len * f, R = 62 * G.st.area * (1 + swUp('earth', 'eruptR')); swRing(x, y, R, v * 0.8, 'quakeslash'); art('lava', x, y + 12, 170, 0.5, { stand: true }); SFX.play('fireboom'); });
+    if (grown('quakeslash', 3)) for (const [i, f] of (side ? [0.7] : [0.3, 0.6, 0.9]).entries()) later(0.55 + i * 0.13, () => { const x = k.x + c1 * k.len * f, y = k.y + s1 * k.len * f, R = 62 * swArea('quakeslash') * (1 + swUp('earth', 'eruptR')); swRing(x, y, R, v * 0.8, 'quakeslash'); art('lava', x, y + 12, 170, 0.5, { stand: true }); SFX.play('fireboom'); });
   }
 }
 function bzTickRifts(dt) {

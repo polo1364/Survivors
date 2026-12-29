@@ -46,7 +46,7 @@ function wlSwap(obj, key, mine) {
   Object.defineProperty(obj, key, { get: () => wlIs() ? mine : prev(), enumerable: true, configurable: true });
 }
 wlSwap(SKILLS.basic, 'icon', 'icon_warlock_basic.webp');
-wlSwap(SKILLS.basic, 'desc', `朝最近的敵人擲出一張咒符，一次只打 1 個目標（每抽到一張「攻擊目標」多打 1 個，沒有上限），射程 ${WL_RANGE}，傷害 ${WL_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
+wlSwap(SKILLS.basic, 'desc', `朝最近的敵人擲出一張咒符，一次只打 1 個目標，射程 ${WL_RANGE}，傷害 ${WL_BASIC}，冷卻 ${BASE_CD.basic} 秒`);
 for (const id of ['breath', 'daunt', 'stride', 'aegis']) wlSwap(SKILLS[id], 'school', '咒術師');
 wlSwap(SKILLS.aegis, 'name', '咒縛結界'); wlSwap(SKILLS.aegis, 'icon', 'icon_sup_warlock.webp');
 wlSwap(SKILLS.aegis, 'desc', `每 ${BASE_CD.aegis} 秒在身邊張開一層 ${AEGIS_BASE} 點的咒縛結界（臨時護盾，先扣這一層，不會疊加）`);
