@@ -397,7 +397,7 @@ const baseLayers={
   engineer:[8,1,7],spellblade:[5,1,7]
 };
 function activeLayers(){
-  const cls=heroClass(),order=clsOrder(),basic=jobTier()?13:0;
+  const cls=heroClass(),order=G.grow?CLS_ORDER[cls]:clsOrder(),basic=jobTier()?13:0;
   const layers={'fx_slash.webp':basic,'fx_orb.webp':basic,
     'fx_tempest.webp':14,'fx_will.webp':12,'fx_wave.webp':4,
     'fx_tornado.webp':1,'fx_bigsword.webp':4,'fx_thorn.webp':7,
@@ -406,7 +406,7 @@ function activeLayers(){
   for(const id in G.skills){
     if(G.skills[id].castT===undefined)continue;
     const file=SKILLS[id]?.icon;
-    const slot=cardSlot({id});
+    const slot=G.grow&&growRows[id]?growFx(id):cardSlot({id});
     if(file && slot>=0)layers[file]=slot;
   }
   const base=baseLayers[cls]||{};
@@ -670,7 +670,7 @@ function drawMove(f,cls,layers){
       if(!s){
         // Assassins cut with poison in front of them and with shadows on their victims.
         const front=Math.abs(Math.hypot(f.x-P.x,f.y-P.y+18)-f.size/3)<6;
-        seen.set(f,s={flip:++strokes%2>0,color:cls==='assassin'&&f.dur===.2&&front?'jade':SWINGS[cls]||'blue'});
+        seen.set(f,s={flip:++strokes%2>0,color:f.tone||(cls==='assassin'&&f.dur===.2&&front?'jade':SWINGS[cls]||'blue')});
       }
       slash(s.color,x,y,f.rot,f.size,p,{slot,flip:s.flip});
       if(cls==='assassin'&&f.dur===.22)slash('violet',x,y,f.rot+Math.PI/2,f.size*.8,p*1.3-.3,{slot:14,flip:!s.flip});
@@ -759,6 +759,7 @@ function drawMoves(cls,layers){
   switch(cls){
     case 'bladesaint':
       each('bslines',b=>{
+        if(b.ink)return;   // 進化天賦的居合改畫墨跡
         const k=1-b.t/.2,c=Math.cos(b.ang)*b.len/2,s=Math.sin(b.ang)*b.len/2;
         if(b.len<=60)return slash('jade',b.x+c,b.y+s,b.ang,78,1-k,{slot:14,flip:b.ang>3});
         // Flying swords leave a thin trail; the drawn cuts follow their real width.
@@ -850,7 +851,7 @@ function drawMoves(cls,layers){
         prop('orb',a.x,a.y-18,a.big?60:48,{rot:a.ang,flip:Math.cos(a.ang)<0,slot:jobTier()?13:0});
       });
       // Enemies held by the frost aura stand in ice.
-      for(const e of G.enemies)if(!e.dead&&e.frzAt!==undefined&&e.stun>0&&now-e.frzAt<4){
+      if(!G.grow)for(const e of G.enemies)if(!e.dead&&e.frzAt!==undefined&&e.stun>0&&now-e.frzAt<4){
         const t=now-e.frzAt;
         stand('ice',e.x,e.y+8,clamp(e.h*1.05,46,96),{rise:Math.min(1,t/.15,e.stun/.15),alpha:.85,slot:5});
       }
@@ -4682,6 +4683,13 @@ function takeLoot(l) {
   else { got.stones++; text = '精煉石'; color = '#9fd8ff'; }
   G.nums.push({ x: G.P.x, y: G.P.y - 76, text: '獲得 ' + text, color, t: -0.5, loot: true });
 }
+// 回復藥水：一般敵人兩瓶至少隔 HEAL_GAP 秒，也不吃掉落率加成；地上最多留 HEAL_MAX 瓶，再掉就收掉最舊的。
+const HEAL_CHANCE = 0.0005, HEAL_GAP = 60, HEAL_MAX = 2;
+function addHeal(x, y) {
+  const old = G.drops.filter(p => p.kind === 'heal').slice(0, -(HEAL_MAX - 1));
+  if (old.length) G.drops = G.drops.filter(p => !old.includes(p));
+  addDrop('heal', x, y); G.lastHeal = G.t;
+}
 function addDrop(kind, x, y) { G.drops.push({ kind, x: x + rand(-12, 12), y: y + rand(-12, 12) }); }
 function addChest(x, y, free) {
   if (!free) {
@@ -4737,11 +4745,11 @@ function killEnemy(e, byPlayer) {
     // 精英怪與小頭目必掉一個免費寶箱；精英怪另外掉磁鐵或藥劑。
     if (e.rank !== 'boss') addChest(e.x, e.y, true);
     if (e.elite) addDrop(['magnet', 'rage', 'gale', 'guard'][Math.floor(Math.random() * 4)], e.x, e.y + 30);
-    else { addDrop('heal', e.x, e.y + 30); G.lastHeal = G.t; }
+    else addHeal(e.x, e.y + 30);
   } else {
     if (Math.random() < 0.10 * drop) addGold(e.x + rand(-8, 8), e.y + rand(-8, 8));
     const pity = G.P.hp < G.st.maxHp * 0.5 && G.t - G.lastHeal >= PITY_TIME;
-    if (pity || Math.random() < 0.004 * drop) { addDrop('heal', e.x, e.y); G.lastHeal = G.t; }
+    if (pity || G.t - G.lastHeal >= HEAL_GAP && Math.random() < HEAL_CHANCE) addHeal(e.x, e.y);
     if (Math.random() < 0.0005 * drop) addDrop('magnet', e.x, e.y);
     if (Math.random() < 0.005 * drop) addChest(e.x, e.y, false);
   }
@@ -6190,7 +6198,7 @@ function rollCards() {
   return picks;
 }
 function cardView(c) {
-  if (c.type === 'luck') return { icon: 'icon_scroll_luck.webp', name: '隨機一招', role: '', school: '', sub: '', band: '隨機', color: '#c98a1e', desc: '從學會的主攻招裡隨機帶一招', more: '' };
+  if (c.type === 'luck') return { icon: 'icon_scroll_luck.webp', name: '隨機一招', role: '', school: '', sub: '', band: '隨機', color: '#c98a1e', desc: '從主攻招裡隨機帶一招', more: '' };
   if (c.type === 'ultup') {
     const d = SKILLS[c.id], u = ULTS[c.id], uu = ultU(c.id), T = TIERS[c.tier];
     const desc = c.key === 'area' ? `<b>終極技範圍 +${pct1(c.amount)}</b>` : `<b>終極技冷卻加快 ${pct1(c.amount)}</b>`;
@@ -6251,7 +6259,7 @@ function gainSkill(id) { return G.skills[id] = mkSkill(); }
 // 天賦學會、但這一局還沒拿到的招（主攻要先拿到，同流派的輔助與奧義才會出現）。
 function learnedLeft() { return (G.learned || []).filter(id => !G.skills[id] && (!SKILLS[id].needs || G.skills[SKILLS[id].needs])); }
 // 開局選招：天賦學會兩招以上的主攻時，先選一招帶進場，或交給運氣。
-const startMains = () => (G.learned || []).filter(id => SKILLS[id].role === '主攻' && !SKILLS[id].needs && SKILL_BRANCH[id]);
+function startMains() { return (G.learned || []).filter(id => SKILLS[id].role === '主攻' && !SKILLS[id].needs && SKILL_BRANCH[id]); }
 function openStart() {
   const list = startMains();
   if (list.length < 2 || list.some(id => G.skills[id])) return false;
@@ -15286,7 +15294,7 @@ const EVO_LEVELS = 3, EVO_COLOR = '#8e2f4a', EVO_ITEM_LV = 5;
 const EVO_NAME = { repeat: '連發', huge: '巨大化', blast: '引爆', king: '獵王', more: '增員' };
 const EVO_REPEAT = 0.35, EVO_AREA = 0.6, EVO_TARGETS = 3, EVO_BLAST = 0.3, EVO_BLAST_R = 90, EVO_KING = 0.6;
 // 這些招放完還要持續一陣子，或同時只能有一個，立刻再放一次只會蓋掉自己。
-const EVO_ONCE = new Set(['axespin', 'starfist', 'fallhammer', 'timebeam', 'railgun', 'elemstorm', 'mgturret', 'raise', 'ghostgate', 'thornmail', 'ironhoof', 'drone', 'shade', 'curse']);
+const EVO_ONCE = new Set(['frostfield', 'axespin', 'starfist', 'fallhammer', 'timebeam', 'railgun', 'elemstorm', 'mgturret', 'raise', 'ghostgate', 'thornmail', 'ironhoof', 'drone', 'shade', 'curse']);
 const EVO_SUMMON = new Set(['mgturret', 'raise']);
 const EVO_COUNT = { chain: 2, skyblade: 2, windarrow: 3, skyfire: 2, skybolt: 3, shadowbury: 3, fangdance: 6, senjin: 4, timeprison: 3, bonestorm: 4 };   // 其他的一次多 1 個
 const evoLoss = id => EVO_SUMMON.has(id) || EVO_COUNT[id] ? 0.15 : 0.25;   // 從 1 個變 2 個的，單發要少一點
@@ -15447,11 +15455,11 @@ const cardViewBeforeEvo = cardView;
 cardView = function (c) {
   if (c.type === 'evo') {
     const [desc, more] = evoText(c.id, c.kind);
-    return { icon: SKILLS[c.id].icon, name: `${SKILLS[c.id].name}・${EVO_NAME[c.kind]}`, role: catOf(c.id), sub: `Lv ${G.skills[c.id].level}`, band: '進化', color: EVO_COLOR, desc, more };
+    return { icon: SKILLS[c.id].icon, name: `${SKILLS[c.id].name}・${EVO_NAME[c.kind]}`, role: catOf(c.id), sub: `Lv ${G.skills[c.id].level}`, band: '突破', color: EVO_COLOR, desc, more };
   }
   if (c.type === 'itemevo') {
     const [desc, more] = itemEvoText(c.id, c.kind);
-    return { icon: itemIcon(c.id), glyph: ITEMS[c.id].glyph, glyphColor: ITEMS[c.id].color, name: itemEvoName(c.id, c.kind), role: '道具', sub: `Lv ${G.items[c.id].tier + 1}`, band: '進化', color: EVO_COLOR, desc, more };
+    return { icon: itemIcon(c.id), glyph: ITEMS[c.id].glyph, glyphColor: ITEMS[c.id].color, name: itemEvoName(c.id, c.kind), role: '道具', sub: `Lv ${G.items[c.id].tier + 1}`, band: '突破', color: EVO_COLOR, desc, more };
   }
   const own = c.type === 'item' && G.items[c.id]?.evo;
   const v = cardViewBeforeEvo(own === 'max' ? { ...c, gains: c.gains.map(g => ({ ...g, amount: g.amount * itemBoost(c.id, g.key) })) } : c);
@@ -15474,7 +15482,7 @@ applyCard = function (c) {
 const skillTipBeforeEvo = skillTip;
 skillTip = function (id) {
   const t = skillTipBeforeEvo(id), kind = G.skills[id]?.evo;
-  if (kind) { t[0] = t[0].replace(SKILLS[id].name, evoName(id)); t[1] += '\n◆ 進化\n' + evoText(id, kind).map(x => x.replace(/<br>/g, '\n')).join('\n'); }
+  if (kind) { t[0] = t[0].replace(SKILLS[id].name, evoName(id)); t[1] += '\n◆ 突破\n' + evoText(id, kind).map(x => x.replace(/<br>/g, '\n')).join('\n'); }
   return t;
 };
 
@@ -16207,7 +16215,7 @@ const NODE_UNIT = 6;
 const MIX_POWER = 1.5;   // 混合兩派時點不到底，附帶傷害補一些，才不會輸給專一
 
 const SOLO_AT = [TREE_SOLO, 18, 16], MIX_AT = [TREE_MIX, 10, 9];   // 每一轉：專一與混合獎勵要的點數
-const nodesOn = () => !!(G && G.nd && G.nd.length);
+const nodesOn = () => !!(G && (G.grow || G.nd && G.nd.length));
 function quietly(run) { const was = G.tnHit; G.tnHit = true; try { return run(); } finally { G.tnHit = was; } }
 const treeCount = id => NODE_TREES[id] ? NODE_TREES[id].nodes.filter(n => tl(id, n)).length : TREE_IDS[id] ? treePoints(id) : 0;
 function setupNodes() {
@@ -16505,6 +16513,4268 @@ function talentCatalog() {
   return out;
 }
 
+// 進化天賦的樹：每一轉一頁，每頁三棵（每個流派一棵）。接在 battle_nodes.js 後面、battle_growth.js 前面執行。
+// 要加第四轉：GROW_TIERS 多一列、這裡每個職業多一頁、battle_growth.js 每一招的 steps 多一段，畫面會自己多一個分頁。
+// 每一轉：職業等級超過 from 之後每級 1 點，最多 max 點。
+const GROW_TIERS = [{ from: 0, max: 20 }, { from: 20, max: 30 }, { from: 50, max: 25 }];
+const GROW_GATE = 3;   // 每往下一排，這棵樹要多投入 3 點
+// 屬性：[圖示, 每級加多少, 單位, 名字（中英日）]。單位 % 是百分比，s 是秒，n 是個數，v 是數值。
+const GROW_STATS = {
+  dmg: ['talent_mastery', 0.03, '%', ['傷害', 'damage', 'ダメージ']], area: ['talent_reach', 0.04, '%', ['範圍', 'area', '範囲']],
+  cdr: ['talent_speed', 0.03, '%', ['冷卻縮減', 'cooldown', 'クールダウン短縮']], dur: ['talent_head_start', 0.4, 's', ['持續時間', 'duration', '持続時間']],
+  count: ['icon_wave_mastery', 1, 'n', ['數量', 'count', '数']], targets: ['icon_wave_mastery', 1, 'n', ['攻擊目標', 'targets', '対象数']], hops: ['icon_wave_mastery', 1, 'n', ['彈跳次數', 'jumps', '跳ねる回数']],
+  crit: ['talent_crit_rate', 0.02, '%', ['爆擊率', 'Crit Rate', 'クリティカル率']], critd: ['talent_crit_damage', 0.1, '%', ['爆擊傷害', 'Crit Damage', 'クリティカルダメージ']],
+  boss: ['talent_ultimate', 0.04, '%', ['對頭目傷害', 'Boss Damage', 'ボスへのダメージ']], haste: ['talent_attack_speed', 0.02, '%', ['施放速度', 'Cast Speed', '発動速度']],
+  hp: ['talent_max_hp', 0.03, '%', ['最大生命', 'Max HP', '最大HP']], def: ['talent_defense', 4, 'v', ['雙防禦', 'Defenses', '両防御']], shield: ['talent_shield', 0.02, '%', ['生命護盾', 'HP Shield', 'HPシールド']],
+  burnT: ['talent_head_start', 0.5, 's', ['燃燒時間', 'Burn Time', '燃焼時間']], burnD: ['talent_mastery', 0.1, '%', ['燃燒傷害', 'Burn Damage', '燃焼ダメージ']], burnR: ['talent_reach', 0.06, '%', ['火焰範圍', 'Fire Area', '炎の範囲']], spread: ['talent_reach', 0.2, '%', ['延燒距離', 'Spread Range', '延焼距離']],
+  stun: ['icon_shield_bash', 0.2, 's', ['暈眩時間', 'Stun Time', '気絶時間']], blastR: ['talent_reach', 0.12, '%', ['爆炎範圍', 'Blast Area', '爆炎の範囲']], meteors: ['icon_wave_mastery', 1, 'n', ['隕石數量', 'Meteors', '隕石の数']],
+  freezeT: ['icon_passive_expand', 0.2, 's', ['結冰時間', 'Freeze Time', '凍結時間']], pull: ['icon_passive_magnet', 0.2, '%', ['吸引力', 'Pull', '吸引力']], shards: ['icon_wave_mastery', 1, 'n', ['碎片數量', 'Shards', '破片の数']], zero: ['talent_speed', 0.8, 's', ['零度加快', 'Zero Cooldown', '零度の短縮']], shatter: ['talent_mastery', 0.1, '%', ['碎冰傷害', 'Shatter Damage', '砕氷ダメージ']], rainR: ['talent_reach', 0.12, '%', ['冰雨範圍', 'Ice Rain Area', '氷の雨の範囲']], winter: ['talent_mastery', 0.1, '%', ['永冬傷害', 'Winter Damage', '永冬ダメージ']],
+  shockT: ['talent_head_start', 1, 's', ['感電時間', 'Shock Time', '感電時間']], shockD: ['talent_affinity', 0.02, '%', ['感電加深', 'Shock Power', '感電強化']], strikes: ['icon_wave_mastery', 2, 'n', ['雷擊次數', 'Strikes', '落雷回数']], stormR: ['talent_reach', 0.12, '%', ['雷暴範圍', 'Storm Area', '雷嵐の範囲']], coreR: ['talent_reach', 0.12, '%', ['雷核範圍', 'Core Area', '雷核の範囲']],
+};
+// 一棵樹：第一段是前置三招各在哪一欄；後面每格是「排 欄 內容 上限 箭頭來源」。
+// 內容 s1～s3＝那一招的下一段進化；dmg:0＝只加第 1 招；crit＝整個流派。來源 P＝前置，12＝第 1 排第 2 欄。
+const GROW_TREES = {}, GROW_NODES = {};   // GROW_NODES：樹 id → 節點 [{id, r, c, stat, skill, max, from}]；同一頁同一種屬性不會重複，所以內容就是節點的 id
+const GROW_MOVES = {}, GROW_HOOK = {};   // 每個職業自己的檔案（growth_職業.js）把招式和戰鬥效果放進來
+const growTreeId = (b, t) => b + (t ? t + 1 : '');
+function addGrowTrees(cls, pages) {
+  GROW_TREES[cls] = pages;
+  pages.forEach((page, t) => { for (const b in page) {
+    const [pre, ...rows] = page[b].split('|');
+    GROW_NODES[growTreeId(b, t)] = { cls, b, t, pre: pre.split(' ').map(Number), nodes: rows.map(row => { const [r, c, what, max, from] = row.split(' '), [stat, i] = what.split(':');
+      return { id: what.replace(':', ''), r: +r, c: +c, step: /^s\d$/.test(stat) ? +stat[1] - 1 : -1, stat, skill: i === undefined ? -1 : +i, max: +max, from: from === 'P' ? null : [+from[0], +from[1]] }; }) };
+  } });
+}
+addGrowTrees('mage', [{
+    fire: '0 1 3|0 0 dmg:0 5 P|0 1 cdr:1 3 P|0 3 area:2 5 P|1 0 s1 1 00|1 1 s2 1 01|2 0 crit 5 10|2 1 area:1 3 11|2 3 s3 1 03|3 1 haste 3 21|3 2 burnT 3 31|3 3 cdr:2 3 23|4 0 boss 3 20|4 1 critd 5 31',
+    frost: '0 2 3|0 0 area:0 5 P|0 2 dmg:1 5 P|1 0 s1 1 00|1 1 hp 3 10|1 2 s2 1 02|1 3 dur:2 3 P|2 1 shield 3 11|2 2 crit 5 12|2 3 s3 1 13|3 0 dmg:0 5 10|3 2 cdr:1 3 22|4 1 def 3 21|4 2 boss 3 32|4 3 area:2 3 23',
+    bolt: '1 2 3|0 1 dmg:0 5 P|0 2 cdr:1 3 P|0 3 dmg:2 5 P|1 0 haste 3 11|1 1 s1 1 01|1 2 s2 1 02|2 1 hops:0 3 11|2 2 targets:1 2 12|2 3 s3 1 03|3 0 crit 5 10|3 2 critd 5 22|4 1 boss 3 21|4 3 dur:2 3 23',
+  }, {
+    fire: '0 2 3|0 0 area:0 5 P|0 2 burnD 5 P|1 0 s1 1 00|1 1 stun 3 10|1 2 s2 1 02|1 3 dmg:2 5 P|2 2 spread 3 12|2 3 s3 1 13|3 0 dmg:0 5 10|3 1 crit 5 11|4 0 boss 3 30|4 2 burnT 3 22|4 3 blastR 3 23',
+    frost: '0 1 2|0 0 freezeT 3 P|0 1 dmg:1 5 P|0 2 area:2 5 P|1 0 s1 1 00|1 2 s3 1 02|1 3 def 3 12|2 0 pull 3 10|2 1 s2 1 01|3 1 shards 2 21|3 2 cdr:2 3 12|3 3 shield 5 13|4 0 dmg:0 5 20|4 1 crit 5 31',
+    bolt: '0 2 3|0 0 dmg:0 5 P|0 2 shockT 3 P|0 3 crit 5 P|1 0 s1 1 00|1 1 stun 3 10|1 3 s3 1 03|2 0 hops:0 3 10|2 2 s2 1 02|3 1 critd 5 11|3 2 dmg:1 5 22|3 3 dur:2 3 13|4 0 haste 3 20|4 2 boss 3 32',
+  }, {
+    fire: '0 2 3|0 0 dmg:0 5 P|0 2 burnR 5 P|0 3 area:2 3 P|1 0 cdr:0 3 00|1 2 crit 5 02|2 0 s1 1 10|2 1 meteors 2 20|2 3 s3 1 03|3 2 s2 1 12|3 3 dmg:2 5 23|4 0 boss 5 20|4 1 critd 5 21|4 2 burnT 3 32',
+    frost: '0 2 3|0 0 area:0 5 P|0 2 count:1 2 P|0 3 dur:2 3 P|1 0 zero 3 00|1 2 freezeT 3 02|2 0 s1 1 10|2 1 shatter 5 20|2 2 s2 1 12|2 3 s3 1 03|3 2 rainR 3 22|3 3 winter 5 23|4 0 shield 5 20|4 1 critd 5 21|4 2 boss 3 32',
+    bolt: '0 1 3|0 0 dmg:0 5 P|0 1 cdr:1 3 P|0 3 dmg:2 5 P|1 1 shockD 3 01|1 3 cdr:2 3 03|2 0 s1 1 00|2 1 s2 1 11|2 2 strikes 2 21|3 0 crit 5 20|3 3 s3 1 13|4 0 stormR 3 30|4 1 boss 5 21|4 3 coreR 3 33',
+}]);
+// 舊天賦的效果用代號讀點數，會撞到同名的新格子（例如 haste），所以進化天賦的局一律讀不到。
+let growStarting = false;
+const tlBeforeGrow = tl, growPoint = tl;
+tl = (b, k) => growStarting || G && G.grow ? 0 : tlBeforeGrow(b, k);
+// 這個流派的某種屬性，從一轉到最後一轉一共加了多少。i 是第幾招（-1 是整個流派）。
+function growSum(b, stat, i = -1) {
+  if (!G || !G.grow) return 0;
+  let v = 0;
+  for (let t = 0; t < GROW_TIERS.length && t <= G.P.job; t++) for (const n of GROW_NODES[growTreeId(b, t)]?.nodes || []) if (n.stat === stat && n.skill === i) v += growPoint(growTreeId(b, t), n.id) * GROW_STATS[stat][1];
+  return v;
+}
+const growAny = stat => Object.keys(GROW_TREES[heroClass()]?.[0] || {}).reduce((v, b) => v + growSum(b, stat), 0);
+
+// 進化天賦的特效：圖在 game/assets/fields/growth_職業.png（畫布上的第 9 張圖集，只載入目前職業的），這裡只管畫面，不影響傷害。
+// 每一種 6 格動畫：[第幾組, 腳底在格子裡的高度, 地面圓圈的中心高度]；ONE 是單張的飛行物 [第幾格, 寬, 高]。
+const GROW_ART = { mage: { sheet: { impact: [0, .8, .65], bloom: [1, .8, .5], pillar: [2, .97], firering: [3, .78, .63], sun: [4, .9, .48], burning: [5, .77], encase: [6, .925], icenova: [7, .78, .55], seal: [8, .86, .466], blizzard: [9, .76, .5],
+  icefall: [10, .84], icehit: [11, .82, .48], thunder: [12, .925], zapburst: [13, .83, .475], prison: [14, .755, .53], ball: [15, .84, .5], shocked: [16, .84, .47], zaphit: [17, .78, .475] },
+  one: { lance: [0, 218, 86], shard: [1, 218, 60], crystal: [2, 130, 218], meteor: [3, 107, 218], iceblock: [4, 123, 218], fireshot: [5, 218, 121] },
+  max: { icenova: 300, seal: 260, impact: 240, bloom: 170, thunder: 240, zapburst: 210 },   // 再大就會擋住怪
+  draw: drawMageArt } };
+const growArtNow = () => GROW_ART[heroClass()];
+// 畫一格。i 是第幾格；o.stand 用腳底對齊，否則用中心。
+function growCell(name, i, x, y, size, o = {}) {
+  const [row, foot, mid = .5] = growArtNow().sheet[name], a = o.alpha ?? 1; if (a <= 0) return; i = (i % 6 + 6) % 6;   // 座標是負的時候也要落在 0～5
+  (o.floor ? floor : ctx.output).push(['cell', turned(x, y, o.rot || 0, o.flip ? -1 : 1, o.flipY ? -1 : 1), Math.min(1, a), 8, [-size / 2, -size * (o.stand ? foot : mid), size, size], [(row % 2 * 6 + i) * 224, (row >> 1) * 224, 224, 224], -1]);
+}
+function growOne(name, x, y, size, o = {}) {
+  const [i, w, h] = growArtNow().one[name], k = size / Math.max(w, h);
+  (o.floor ? floor : ctx.output).push(['cell', turned(x, y, o.rot || 0, 1, o.flipY ? -1 : 1), o.alpha ?? 1, 8, [-w * k / 2, -h * k * (o.stand ? 1 : .5), w * k, h * k], [i * 224 + (224 - w) / 2, 2016 + (224 - h) / 2, w, h], -1]);
+}
+// 放一個播完就消失的特效。同時最多 70 個，畫面才不會亂；o.gap：同一種這麼久才出現一次。
+function art(name, x, y, size, dur, o = {}) {
+  const T = treeState(), list = T.art || (T.art = []), seen = T.artAt || (T.artAt = {});
+  if (list.length >= 70 || o.gap && G.t - (seen[name] ?? -99) < o.gap) return;
+  seen[name] = G.t; const a = { name, x, y, size, dur, t: 0, ...o }; a.size = Math.min(a.size, growArtNow().max[name] || 230); list.push(a);
+}
+function tickArt(dt) { const T = treeState(); if (T.art) { for (const a of T.art) a.t += dt; T.art = T.art.filter(a => a.t < a.dur); } }
+function drawGrowArt() {
+  const T = G.tn, P = G.P, now = G.t;
+  growArtNow().draw(T, P, now);
+  for (const s of T.shots) if (s.kind.startsWith('g_') && growArtNow().sheet[s.kind.slice(2)]) growCell(s.kind.slice(2), Math.floor((now + s.t) * 12) % 6, s.x, s.y - 14, s.size, { rot: s.ang, flipY: Math.cos(s.ang) < 0 });   // 會動的飛行物
+  else if (s.kind.startsWith('g_')) growOne(s.kind.slice(2), s.x, s.y - 14, s.size, { rot: s.spin ? now * 16 : s.ang, flipY: Math.cos(s.ang) < 0 && !!growArtNow().upright?.includes(s.kind.slice(2)) });
+  for (const o of T.orbits) if (o.kind.startsWith('g_')) for (let i = 0; i < o.n; i++) { const a = o.t * 3.6 + i * TAU / o.n; growOne(o.kind.slice(2), P.x + Math.cos(a) * o.r, P.y - 14 + Math.sin(a) * o.r * 0.86, o.size || 52, { rot: o.still || o.kind === 'g_crystal' ? 0 : o.t * 16 }); }
+  for (const a of T.art || []) {
+    const k = a.t / a.dur, x = a.x + (a.on ? a.on.x : 0), y = a.y + (a.on ? a.on.y : 0);
+    if (growArtNow().one[a.name]) { growOne(a.name, x, y - (1 - k) * 190 + 10, a.size, { stand: true, alpha: Math.min(1, k * 5) }); continue; }
+    const from = a.from || 0; growCell(a.name, Math.min(5, from + Math.floor(k * (6 - from))), x, y, a.size, { stand: a.stand, floor: a.floor, rot: a.rot, flipY: a.flipY, alpha: Math.min(1, (1 - k) * 5) * (a.alpha ?? 1) });
+  }
+}
+function drawMageArt(T, P, now) {
+  let burning = 0, frozen = 0, shocked = 0;
+  // 暴風雪：把敵人捲進來的那一下，風雪往內收。
+  const pull = (now - (T.grow?.pull ?? -9)) / 0.7;
+  if (G.skills.aura && G.mauraR && grown('aura', 2) && pull < 1) growCell('blizzard', Math.floor(now * 12) % 6, P.x, P.y - 4, G.mauraR * (1.7 - 0.8 * pull), { floor: true, alpha: Math.min(1, pull * 6, (1 - pull) * 3) * 0.75 });
+  // 冰域：地上一片雪花，慢慢呼吸。
+  const f0 = G.mfield; if (f0) {
+    const a = Math.min(1, f0.t * 4, (f0.dur - f0.t) * 3);
+    ring(P.x, P.y - 4, f0.r, '#a8e4ff', 4, 0.4, { floor: true, alpha: a * 0.8 });
+    growCell('seal', 2 + Math.floor(now * 3) % 2, P.x, P.y - 4, Math.min(300, f0.r * 1.9), { floor: true, alpha: a * (0.5 + 0.08 * Math.sin(now * 4)) });
+  }
+  for (const z of T.prisons || []) growCell('prison', Math.floor(now * 12) % 6, z.x, z.y, z.r * 2.2, { floor: true, alpha: Math.min(1, z.t * 5, (z.dur - z.t) * 3) * 0.9 });
+  for (const f of T.flameRings || []) { const k = f.t / f.dur; growCell('firering', Math.min(5, Math.floor(k * 6)), f.x, f.y, Math.min(330, f.r * 1.95), { alpha: Math.min(1, (1 - k) * 4) * 0.92 }); }
+  for (const f of G.mfalls) if (f.kind === 'meteor' && f.t > 0) {
+    const k = Math.min(1, f.t / f.delay); ring(f.x, f.y, f.r * (0.4 + 0.6 * k), '#ff9a4a', 4, 0.4, { floor: true, alpha: 0.8 });
+    growOne('meteor', f.x + (1 - k) * 70, f.y + 14 - (1 - k) * 300, clamp(f.r * 1.7, 90, 220), { stand: true, rot: 0.23 });
+  }
+  for (const e of [...G.enemies].sort((a, b) => a.y - b.y)) {
+    if (e.dead || e.under) continue;
+    const big = clamp(e.r * 3, 50, 130);
+    if (e.burnT > 0 && grown('skyfire', 2) && burning++ < 12) growCell('burning', (Math.floor(now * 10) + (e.x | 0) % 6 + 6) % 6, e.x, e.y + 8, big * 1.1, { stand: true, alpha: 0.88 });
+    if (e.vulnT > 0 && grown('skybolt', 1) && shocked++ < 24) growCell('shocked', (Math.floor(now * 14) + (e.x | 0) % 6 + 6) % 6, e.x, e.y - (e.h || e.r * 2) * 0.45, big * 1.05);
+    const t = now - (e.frzAt ?? -99), full = e.frzFor || 1;
+    if (t < full && e.stun > 0 && frozen++ < 30) growCell('encase', t < 0.06 ? 0 : t < 0.13 ? 1 : full - t < 0.25 ? 4 : t < 0.35 ? 3 : 2, e.x, e.y + 9, big * 1.25, { stand: true, alpha: 0.86 });
+  }
+  for (const b of T.balls || []) growCell('ball', Math.floor(b.t * 12) % 6, b.x, b.y - 26 + Math.sin(now * 5) * 3, 92 * Math.min(1, b.t * 6), { alpha: Math.min(1, (b.dur - b.t) * 5) });
+}
+
+// 劍士的進化天賦：三頁天賦樹、九招的三段進化，和它們的戰鬥效果與畫面。接在 growth_art.js 後面、battle_growth.js 前面執行。
+// 旋風流靠貼身轉圈和龍捲，劍氣流靠遠距離的斬擊和插在地上的劍，鐵壁流靠撞擊、飛盾和護壁。
+addGrowTrees('swordsman', [{
+  whirl: '0 1 2|0 0 dmg:0 5 P|0 1 cdr:1 3 P|0 2 area:2 5 P|1 0 s1 1 00|1 1 s2 1 01|1 2 s3 1 02|1 3 haste 3 12|2 0 crit 5 10|2 1 dmg:1 5 11|3 0 area:0 3 20|3 2 dur:2 3 12|4 1 critd 5 21|4 2 boss 3 32',
+  wave: '0 1 3|0 0 crit 5 P|0 1 area:1 3 P|0 3 dmg:2 5 P|1 1 s2 1 01|1 3 cdr:2 3 03|2 0 s1 1 00|2 1 count:1 1 11|2 2 critd 5 21|2 3 s3 1 13|3 0 dmg:0 5 20|3 3 area:2 3 23|4 0 cdr:0 3 30|4 2 boss 3 22',
+  wall: '0 2 3|0 0 dmg:0 5 P|0 2 bounce 2 P|0 3 shield 5 P|1 0 s1 1 00|1 2 s2 1 02|2 0 knock:0 3 10|2 1 hp 3 20|2 2 dmg:1 5 12|2 3 s3 1 03|3 1 def 3 21|3 3 dmg:2 5 23|4 0 cdr:0 3 20|4 1 boss 3 31|4 3 cdr:2 3 33',
+}, {
+  whirl: '0 1 3|0 0 spinT 3 P|0 1 dmg:1 5 P|0 3 dur:2 3 P|1 0 s1 1 00|1 1 hover 3 01|1 3 s3 1 03|2 0 pull 3 10|2 1 s2 1 11|2 3 dmg:2 5 13|3 0 dmg:0 5 20|3 2 crit 5 21|4 1 critd 5 32|4 3 haste 3 23',
+  wave: '0 2 3|0 0 dmg:0 5 P|0 2 swordT 3 P|0 3 riftT 3 P|1 0 s1 1 00|1 2 s2 1 02|1 3 dmg:2 5 03|2 1 crit 5 10|2 2 linkD 5 12|2 3 s3 1 13|3 1 critd 5 21|3 2 dmg:1 5 22|3 3 pull 3 23|4 0 cdr:0 3 10|4 1 boss 3 31',
+  wall: '0 1 3|0 0 quakeR 3 P|0 1 haloR 3 P|0 3 reflD 5 P|1 0 stun 3 00|1 1 s2 1 01|1 3 s3 1 03|2 0 s1 1 10|2 2 crit 5 11|2 3 guardV 3 13|3 0 dmg:0 5 20|3 1 dmg:1 5 11|3 3 def 3 23|4 1 haste 3 31|4 2 boss 3 22',
+}, {
+  whirl: '0 2 3|0 0 area:0 5 P|0 2 blades 2 P|0 3 dmg:2 5 P|1 0 gustR 3 00|1 2 ringN 2 02|2 0 s1 1 10|2 2 s2 1 12|2 3 s3 1 03|3 0 crit 5 20|3 1 dmg:0 5 30|3 2 dmg:1 5 22|3 3 dur:2 3 23|4 0 critd 5 30|4 2 boss 5 32',
+  wave: '0 1 3|0 0 dmg:0 5 P|0 1 count:1 2 P|0 3 area:2 3 P|1 0 s1 1 00|1 1 dmg:1 5 01|1 3 crit 5 03|2 0 moonR 3 10|2 1 s2 1 11|2 3 s3 1 13|3 1 bladeR 3 21|3 2 critd 5 31|3 3 dmg:2 5 23|4 0 cdr:0 3 20|4 2 boss 5 32',
+  wall: '0 1 3|0 0 dmg:0 5 P|0 1 bounce 2 P|0 3 guardT 3 P|1 1 cdr:1 3 01|1 3 lightD 5 03|2 0 s1 1 00|2 1 s2 1 11|2 3 s3 1 13|3 0 quakeR 3 20|3 1 stun 3 21|3 2 crit 5 31|3 3 shield 5 23|4 0 boss 5 30|4 1 dmg:1 5 31',
+}]);
+Object.assign(GROW_STATS, {
+  spinT: ['talent_head_start', 0.25, 's', ['旋轉時間', 'Spin Time', '回転時間']], hover: ['talent_head_start', 0.3, 's', ['停留時間', 'Hover Time', '滞空時間']], blades: ['icon_wave_mastery', 1, 'n', ['風刃數量', 'Wind Blades', '風刃の数']], ringN: ['icon_wave_mastery', 1, 'n', ['護身刃數', 'Ring Blades', '護りの刃の数']], gustR: ['talent_reach', 0.1, '%', ['風爆範圍', 'Gust Area', '風爆の範囲']],
+  swordT: ['talent_head_start', 0.5, 's', ['插地時間', 'Planted Time', '突き立つ時間']], linkD: ['talent_mastery', 0.1, '%', ['劍陣傷害', 'Array Damage', '剣陣ダメージ']], riftT: ['talent_head_start', 0.4, 's', ['裂縫時間', 'Rift Time', '裂け目の時間']], moonR: ['talent_reach', 0.1, '%', ['月牙大小', 'Moon Size', '三日月の大きさ']], bladeR: ['talent_reach', 0.1, '%', ['天劍範圍', 'Great Sword Area', '天剣の範囲']],
+  bounce: ['icon_wave_mastery', 1, 'n', ['彈跳次數', 'Bounces', '跳ねる回数']], knock: ['icon_shield_bash', 0.15, '%', ['擊退', 'knockback', 'ノックバック']], quakeR: ['talent_reach', 0.1, '%', ['震波範圍', 'Quake Area', '震波の範囲']], haloR: ['talent_reach', 0.12, '%', ['光圈範圍', 'Halo Area', '光輪の範囲']], reflD: ['talent_mastery', 0.1, '%', ['反彈傷害', 'Reflect Damage', '反射ダメージ']], guardV: ['talent_shield', 0.15, '%', ['護壁厚度', 'Guard Shield', '護壁の厚さ']], guardT: ['talent_head_start', 0.5, 's', ['護壁時間', 'Guard Time', '護壁の時間']], lightD: ['talent_mastery', 0.1, '%', ['聖光傷害', 'Light Damage', '聖光ダメージ']],
+});
+GROW_MOVES.swordsman = {
+  whirl: [
+    { skill: 'whirl', art: 'whirl', base: 1.17, step: 0.875, name: ['迴旋斬', 'Whirl Slash', '回転斬り'], text: ['轉一圈，砍身邊的敵人', 'Spin once and cut everyone around you', '一回転して周りの敵を斬る'], steps: [
+      ['hurricane', ['颶風斬', 'Hurricane Slash', '颶風斬り'], ['砍完再繼續轉 1 秒', 'Keep spinning for another second', '斬った後、さらに1秒回り続ける']],
+      [17, ['暴風眼', 'Eye of the Storm', '嵐の目'], ['多轉 1 秒，還會把敵人吸過來', 'Spin 1 second longer and pull enemies in', 'さらに1秒回り、敵を引き寄せる']],
+      [18, ['破天旋', 'Sky Breaker', '破天旋'], ['轉完炸開一大圈風，把敵人震飛', 'Ends in a huge blast that throws enemies back', '回り終わりに大きな風が爆発し、敵を吹き飛ばす']]] },
+    { skill: 'windblade', free: true, art: 19, like: 'whirlM', cd: 3, dmg: 22, base: 0.675, step: 1.03, ups: { dmg: 0.2, cdr: 0.05, count: 1, area: 0.1 }, name: ['風刃', 'Wind Blade', '風刃'], text: ['丟出會飛回來的風刃，去回都能砍', 'A blade that flies out and back, cutting both ways', '戻ってくる風刃を投げ、行きも帰りも斬る'], steps: [
+      [20, ['懸停風刃', 'Hovering Blade', '滞空の風刃'], ['飛到最遠處會停下來一直轉', 'Stops at the far end and keeps spinning', '一番遠くで止まり、回り続ける']],
+      [21, ['三向風刃', 'Triple Blade', '三方の風刃'], ['一次往三個方向丟', 'Throws in three directions at once', '一度に3方向へ投げる']],
+      [22, ['護身刃環', 'Blade Ring', '護りの刃'], ['飛回來後繞著你轉，還會打掉子彈', 'Returning blades circle you and destroy shots', '戻った刃が周りを回り、弾を消す']]] },
+    { skill: 'tempest', art: 'tempest', base: 1.26, step: 1.05, name: ['龍捲風', 'Tornado', '竜巻'], text: ['放出往前走的龍捲風，持續 3.5 秒', 'A tornado that moves forward for 3.5 seconds', '前へ進む竜巻を放つ（3.5秒）'], steps: [
+      [23, ['裂風龍捲', 'Razor Tornado', '裂風の竜巻'], ['一路往旁邊甩出風刃', 'Flings wind blades as it moves', '進みながら風刃を飛ばす']],
+      [24, ['巨龍捲', 'Giant Tornado', '巨大竜巻'], ['越走越大，捲進更多敵人', 'Grows as it travels, catching more enemies', '進むほど大きくなり、多くの敵を巻き込む']],
+      [25, ['三頭龍捲', 'Split Tornado', '三つの竜巻'], ['消失時分成 3 道，各自追敵人', 'Splits into 3 that chase enemies', '消えるときに3つに分かれ、敵を追う']]] },
+  ],
+  wave: [
+    { skill: 'wave', art: 'wave', base: 1.11, step: 0.814, name: ['劍氣斬', 'Sword Wave', '剣気斬り'], text: ['往前劈出一道劍氣', 'Slashes a wave of energy forward', '前へ剣気を放つ'], steps: [
+      ['cross', ['十字劍氣', 'Cross Wave', '十字剣気'], ['同時劈向前後左右', 'Slashes in all four directions', '前後左右へ同時に放つ']],
+      [26, ['巨刃劍氣', 'Great Wave', '巨刃の剣気'], ['劍氣變成兩倍寬，穿過所有敵人', 'Twice as wide, and passes through everyone', '2倍の幅になり、すべての敵を貫く']],
+      [27, ['月輪', 'Moon Wheel', '月輪'], ['每第 3 次再劈出一輪大月牙，連子彈都掃掉', 'Every 3rd cast adds a giant moon that clears shots', '3回ごとに大きな三日月を放ち、弾も消す']]] },
+    { skill: 'skyblade', art: 'skyblade', base: 1.11, step: 0.836, name: ['天墜劍', 'Falling Swords', '天墜剣'], text: ['3 把劍從天上砸向敵人', '3 swords fall on enemies', '3本の剣が敵に落ちる'], steps: [
+      [28, ['插地劍', 'Planted Sword', '突き立つ剣'], ['劍插在地上 3 秒，持續割傷旁邊的敵人', 'Swords stay for 3 seconds and cut enemies nearby', '剣が3秒残り、近くの敵を斬り続ける']],
+      [29, ['劍陣', 'Sword Array', '剣陣'], ['劍和劍之間連起光線，碰到就受傷', 'Beams link the swords and hurt enemies', '剣と剣を光が結び、触れた敵を傷つける']],
+      [30, ['天劍', 'Heavenly Sword', '天剣'], ['最後落下一把巨劍，地上的劍一起炸開', 'A giant sword falls and all swords explode', '最後に巨剣が落ち、地面の剣がすべて爆発する']]] },
+    { skill: 'riftcut', art: 31, like: 'charge', cd: 3.4, dmg: 34, base: 1.11, step: 0.846, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['破空斬', 'Sky Cutter', '破空斬'], text: ['一刀劃過前方，線上的敵人全砍到', 'One cut that hits everyone in a line', '一太刀で前方の一直線を斬る'], steps: [
+      [32, ['裂空', 'Rift', '裂空'], ['空中留下一道裂縫，持續割傷敵人', 'Leaves a rift in the air that keeps cutting', '空に裂け目が残り、敵を斬り続ける']],
+      [33, ['吞噬裂縫', 'Devouring Rift', '呑み込む裂け目'], ['裂縫會把敵人吸進去', 'The rift pulls enemies in', '裂け目が敵を吸い込む']],
+      [34, ['空間崩裂', 'Rift Collapse', '空間崩壊'], ['裂縫消失時大爆炸', 'The rift explodes when it closes', '裂け目が消えるときに大爆発する']]] },
+  ],
+  wall: [
+    { skill: 'bash', art: 44, base: 1.3, step: 0.902, name: ['盾擊', 'Shield Bash', '盾撃'], text: ['往前猛撞，打退敵人；有拿盾牌會更痛', 'Smash forward and knock back; stronger with a shield', '前へ突撃して敵を押し返す。盾があるとさらに強い'], steps: [
+      [35, ['震地擊', 'Ground Shock', '震地撃'], ['再震出一圈，身邊的敵人都會暈', 'A shock ring stuns everyone around you', '衝撃波が広がり、周りの敵を気絶させる']],
+      [36, ['三連擊', 'Triple Bash', '三連撃'], ['再追加 2 下，自己轉向別的敵人', '2 more hits that turn to other enemies', 'さらに2回、別の敵へ向けて打つ']],
+      [37, ['崩山', 'Mountain Break', '崩山'], ['最後一下砸裂地面，往六個方向裂開', 'The last hit splits the ground in 6 directions', '最後の一撃で地面が6方向に裂ける']]] },
+    { skill: 'shieldthrow', free: true, art: 38, like: 'counter', cd: 3.2, dmg: 26, base: 0.434, step: 1.05, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['飛盾', 'Shield Throw', '飛盾'], text: ['丟出盾牌，在敵人之間彈 3 次再飛回來', 'A shield that bounces 3 times and returns', '盾を投げ、敵の間を3回跳ねて戻る'], steps: [
+      [39, ['光輪盾', 'Halo Shield', '光輪の盾'], ['每次打中都會炸出一圈光', 'Each hit bursts into a ring of light', '当たるたびに光の輪が広がる']],
+      [40, ['雙飛盾', 'Twin Shields', '双飛盾'], ['往前後各丟一面', 'Throws one forward and one back', '前と後ろへ1枚ずつ投げる']],
+      [41, ['天盾', 'Falling Aegis', '天盾'], ['再從天上砸下一面巨盾，壓暈一群敵人', 'A giant shield also falls and stuns a crowd', 'さらに空から巨大な盾が落ち、群れを気絶させる']]] },
+    { skill: 'bulwark', free: 0, art: 'wall', like: 'wall', cd: 6, dmg: 40, base: 1.3, step: 0.871, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['護壁', 'Bulwark', '護壁'], text: ['得到護盾，並把身邊的敵人推開', 'Gain a shield and push enemies away', 'シールドを得て、周りの敵を押し返す'], steps: [
+      [42, ['反射壁', 'Reflect Wall', '反射の壁'], ['盾牌繞身 3 秒，把子彈彈回去', 'Shields circle you for 3 seconds and reflect shots', '盾が3秒間回り、弾をはね返す']],
+      [43, ['反震壁', 'Shock Guard', '反震の壁'], ['這段時間內，靠近的敵人一直被震開', 'Meanwhile, enemies close to you are blasted back', 'その間、近づく敵を何度も弾き返す']],
+      ['domain', ['聖域', 'Sanctuary', '聖域'], ['腳下展開聖域，敵人變慢，還會被聖光打', 'Holy ground slows enemies and strikes them with light', '足元に聖域が広がり、敵を遅くして聖光を落とす']]] },
+  ],
+};
+
+// 盾擊的名字和圖示原本跟著有沒有盾牌換，進化天賦的局改用天賦的名字。
+for (const k of ['name', 'icon']) {
+  const old = Object.getOwnPropertyDescriptor(SKILLS.bash, k).get; let own = k === 'name' ? '盾擊' : 'icon_shield_bash.webp';   // 還沒開局時的名字
+  Object.defineProperty(SKILLS.bash, k, { get: () => own ?? old(), set: v => { own = G && G.grow ? v : null; }, enumerable: true, configurable: true });
+}
+
+// ---- 零件 ----
+const swUp = (b, k) => growSum(b, k), swArea = id => G.st.area * (1 + (G.skills[id]?.b.area || 0));
+// 一圈範圍都打到，不佔名額。each：每打到一隻做的事。
+function swRing(x, y, r, v, id, each) {
+  let n = 0;
+  for (const e of [...G.enemies]) if (!e.dead && !e.under && farOf(e, x, y) <= r + e.r) { growHit(e, v, id); n++; if (!e.dead && each) each(e); }
+  return n;
+}
+// 敵人最多的地方。
+function thickest(range, r) {
+  let best = null, most = 0;
+  for (const e of foesNear(range).slice(0, 60)) { const n = G.enemies.reduce((s, o) => s + (!o.dead && farOf(o, e.x, e.y) < r ? 1 + (o.rank ? 4 : 0) : 0), 0); if (n > most) { most = n; best = e; } }
+  return best;
+}
+const nearLine = (e, x1, y1, x2, y2) => { const dx = x2 - x1, dy = y2 - y1, k = clamp(((e.x - x1) * dx + (e.y - y1) * dy) / (dx * dx + dy * dy || 1), 0, 1); return Math.hypot(e.x - x1 - dx * k, e.y - y1 - dy * k); };
+// 每隔 every 秒做一次；o.next 記在自己身上。
+const swEvery = (o, key, every, dt) => { o[key] = (o[key] ?? 0) - dt; if (o[key] > 0) return false; o[key] += every; return true; };
+const swLive = (T, key, dt, step) => { const list = T[key]; if (!list?.length) return; for (const o of list) { o.t += dt; step(o); } T[key] = list.filter(o => !o.gone && o.t < o.dur); };
+
+// ---- 旋風流 ----
+const whirlBeforeSword = whirlAfter;
+whirlAfter = function (s, r) {
+  whirlBeforeSword(s, r);
+  if (G.grow && grown('whirl', 1)) treeState().spin = { t: 0, tick: 0.2, r, dur: (grown('whirl', 2) ? 2 : 1) + swUp('whirl', 'spinT') };
+};
+function tickSpin(dt) {
+  const T = treeState(), s = T.spin, P = G.P;
+  if (!s || !G.skills.whirl) return;
+  s.t += dt; P.atkT = Math.min(P.atkT, 0.2);
+  if (swEvery(s, 'tick', 0.25, dt)) { swRing(P.x, P.y, s.r, BASE_DMG.whirl * 0.26, 'whirl'); if (growReady('spinSound', 0.5)) SFX.play('whirl'); }
+  if (grown('whirl', 2) && swEvery(s, 'pull', 0.3, dt)) for (const e of foesNear(s.r * 1.9)) if (farOf(e, P.x, P.y) > 52) pullTo(e, P.x, P.y, Math.min(0.6, 0.3 * (1 + swUp('whirl', 'pull'))));
+  if (s.t < s.dur) return;
+  T.spin = null;
+  if (!grown('whirl', 3)) return;
+  const R = s.r * 1.9 * (1 + swUp('whirl', 'gustR'));
+  swRing(P.x, P.y, R, BASE_DMG.whirl * 1.5, 'whirl', e => { pushAway(e, P.x, P.y, 120); stunEnemy(e, 0.5); });
+  art('skyburst', P.x, P.y - 4, R * 2.1, 0.55); shake(4); SFX.play('gust');
+}
+function castWindBlade() {
+  const s = G.skills.windblade, P = G.P, e = nearest(380);
+  if (!e) return;
+  const n = (grown('windblade', 2) ? 3 + swUp('whirl', 'blades') : 1) + s.b.count, a = Math.atan2(e.y - P.y, e.x - P.x), r = 34 * swArea('windblade');
+  for (let i = 0; i < n; i++) growList('blades').push({ x: P.x, y: P.y, ang: a + (i - (n - 1) / 2) * (grown('windblade', 2) ? 0.5 : 0.12), left: 290, out: true, r, t: 0, dur: 9, hold: grown('windblade', 1) ? 1.2 + swUp('whirl', 'hover') : 0, hit: new Map() });
+  SFX.play('gust'); s.cd = cooldown('windblade'); faceTo(e);
+}
+function tickBlades(dt) {
+  const T = treeState(), P = G.P;
+  swLive(T, 'blades', dt, b => {
+    if (b.out) { const go = 440 * dt; b.x += Math.cos(b.ang) * go; b.y += Math.sin(b.ang) * go; b.left -= go; if (b.left <= 0) b.out = false; }
+    else if (b.hold > 0) b.hold -= dt;
+    else {
+      const d = farOf(b, P.x, P.y), a = Math.atan2(P.y - b.y, P.x - b.x), go = Math.min(d, 520 * dt); b.x += Math.cos(a) * go; b.y += Math.sin(a) * go;
+      if (d < 24) { b.gone = true; if (grown('windblade', 3)) addBladeRing(b.r); return; }
+    }
+    if (!G.skills.windblade) return;
+    for (const e of G.enemies) if (!e.dead && !e.under && farOf(e, b.x, b.y) <= b.r + e.r && G.t - (b.hit.get(e) ?? -9) >= 0.4) { b.hit.set(e, G.t); growHit(e, BASE_DMG.windblade * (b.hit.size > 1 || !b.out ? 0.6 : 1), 'windblade'); art('windhit', e.x, e.y - 14, 60, 0.25, { gap: 0.06 }); }
+  });
+  const o = T.orbits.find(o => o.kind === 'g_windblade');
+  if (o) blockShots(o);
+}
+// 飛回來的風刃最多 3 片（點天賦可以更多）繞著自己轉，再飛回來就延長時間。
+function addBladeRing() {
+  const T = treeState(); let o = T.orbits.find(o => o.kind === 'g_windblade');
+  if (!o) T.orbits.push(o = { kind: 'g_windblade', id: 'windblade', n: 0, t: 0, dur: 0, r: 86, size: 46, hit: new Map() });
+  o.n = Math.min(3 + swUp('whirl', 'ringN'), o.n + 1); o.dur = o.t + 3; o.dmg = BASE_DMG.windblade * 0.45;
+}
+// 繞身的東西碰到子彈就打掉。
+function blockShots(o) {
+  const P = G.P;
+  for (const s of G.shots) if (s.left > 0) for (let i = 0; i < o.n; i++) {
+    const a = o.t * 3.6 + i * Math.PI * 2 / o.n;
+    if (Math.hypot(P.x + Math.cos(a) * o.r - s.x, P.y - 10 + Math.sin(a) * o.r - s.y) < 38) { s.left = 0; addParts(s.x, s.y, 6, '#d8f6ff', 160, 0.3, 4); break; }
+  }
+}
+function tickTornado(dt) {
+  const T = treeState(), live = G.twisters, was = T.twist || [];
+  for (const w of live) {
+    if (w.mini) { const e = nearestTo(w.x, w.y, 420); if (e && farOf(e, w.x, w.y) > 12) { const a = Math.atan2(e.y - w.y, e.x - w.x); w.vx = Math.cos(a) * 170; w.vy = Math.sin(a) * 170; } continue; }
+    w.r0 ??= w.r;
+    if (grown('tempest', 2)) w.r = w.r0 * (1 + 0.8 * Math.min(1, w.t / w.dur));
+    if (grown('tempest', 1) && swEvery(w, 'cut', 0.4, dt)) { const e = nearestTo(w.x, w.y, 300), a = e ? Math.atan2(e.y - w.y, e.x - w.x) : w.t * 5; for (const k of [0, Math.PI]) treeShot('blade', w.x, w.y, a + k, { id: 'tempest', dmg: BASE_DMG.tempest * 0.9, left: 260, max: 3 }); }
+  }
+  if (grown('tempest', 3)) for (const w of was) if (!w.mini && !live.includes(w) && w.t >= w.dur) for (let i = 0; i < 3; i++) { const a = w.t + i * 2.1; live.push({ x: w.x + Math.cos(a) * 40, y: w.y + Math.sin(a) * 40, vx: 0, vy: 0, t: 0, tk: 0, dur: 2.4, r: (w.r0 || w.r) * 0.62, mini: true }); }
+  T.twist = [...live];
+}
+
+// ---- 劍氣流 ----
+const wavesBeforeSword = updateWaves;
+updateWaves = function (dt) {
+  if (!G.grow || !G.skills.wave || !grown('wave', 1)) return wavesBeforeSword(dt);
+  const fresh = G.waves.filter(w => !w.grow), T = treeState();
+  if (fresh.length) {
+    const w = fresh[0], big = grown('wave', 2);
+    if (big) for (const o of fresh) { o.w *= 2; o.pierce = true; }
+    for (const k of [1, 2, 3]) G.waves.push({ ...w, x: G.P.x, y: G.P.y, ang: w.ang + k * Math.PI / 2, base: w.base * 0.7, hit: new Set() });
+    for (const o of G.waves) o.grow = true;
+    if (grown('wave', 3) && (T.waveN = (T.waveN || 0) + 1) % 3 === 0) { growList('moons').push({ x: G.P.x, y: G.P.y, ang: w.ang, t: 0, dur: 1.5, h: 120 * G.st.area * (1 + swUp('wave', 'moonR')), hit: new Set() }); SFX.play('skyblade'); shake(3); }
+  }
+  freely(() => wavesBeforeSword(dt));
+};
+function tickMoons(dt) {
+  swLive(treeState(), 'moons', dt, m => {
+    const c = Math.cos(m.ang), s = Math.sin(m.ang), go = 380 * dt; m.x += c * go; m.y += s * go;
+    const inside = o => { const dx = o.x - m.x, dy = o.y - m.y; return Math.abs(dx * c + dy * s) < 46 + (o.r || 0) && Math.abs(dy * c - dx * s) < m.h + (o.r || 0); };
+    for (const o of G.shots) if (o.left > 0 && inside(o)) { o.left = 0; addParts(o.x, o.y, 5, '#d8f6ff', 160, 0.3, 4); }
+    if (G.skills.wave) for (const e of G.enemies) if (!e.dead && !e.under && !m.hit.has(e) && inside(e)) { m.hit.add(e); growHit(e, BASE_DMG.wave * 1.9, 'wave'); }
+  });
+}
+function tickSwords(dt) {
+  const T = treeState();
+  if (!G.skills.skyblade) return;
+  const v = BASE_DMG.skyblade, swords = growList('swords');
+  for (const b of G.skyblades) if (b.done && !b.grow) {
+    b.grow = true;
+    if (!grown('skyblade', 1)) continue;
+    art('swordburst', b.x, b.y, b.r * 2.1, 0.4);
+    swords.push({ x: b.x, y: b.y, r: b.r * 0.85, t: 0, dur: 3 + swUp('wave', 'swordT'), tick: 0.4 }); if (swords.length > 8) swords.shift();
+  }
+  // 一批劍都落地之後，巨劍才砸下來。
+  if (grown('skyblade', 3) && G.skyblades.some(b => !b.mega)) {
+    const wait = Math.max(...G.skyblades.map(b => -b.t)); for (const b of G.skyblades) b.mega = true;
+    later(wait + 2.1 + swUp('wave', 'swordT'), () => { const e = thickest(430, 130) || growList('swords')[0]; if (e) growList('megas').push({ x: e.x, y: e.y, t: 0, dur: 0.8, r: 140 * swArea('skyblade') * (1 + swUp('wave', 'bladeR')) }); });
+  }
+  swLive(T, 'swords', dt, s => { if (swEvery(s, 'tick', 0.5, dt)) swRing(s.x, s.y, s.r, v * 0.2, 'skyblade'); });
+  if (grown('skyblade', 2) && T.swords.length > 1 && growReady('link', 0.4)) {
+    const lines = swordLinks(T.swords);
+    for (const e of G.enemies) if (!e.dead && !e.under && lines.some(([a, b]) => nearLine(e, a.x, a.y, b.x, b.y) <= 14 + e.r)) growHit(e, v * 0.24 * (1 + swUp('wave', 'linkD')), 'skyblade');
+  }
+  swLive(T, 'megas', dt, m => {
+    if (m.t < 0.35 || m.done) return;
+    m.done = true;
+    swRing(m.x, m.y, m.r, v * 2, 'skyblade', e => stunEnemy(e, 0.6));
+    art('swordburst', m.x, m.y, m.r * 2, 0.55); shake(5); SFX.play('impact');
+    for (const s of T.swords) { swRing(s.x, s.y, s.r * 1.2, v * 0.5, 'skyblade'); art('swordburst', s.x, s.y, s.r * 2, 0.4); s.gone = true; }
+  });
+}
+// 每把劍和下一把連一條，最後一把接回第一把；太遠的不連。
+const swordLinks = list => list.map((a, i) => [a, list[(i + 1) % list.length]]).filter(([a, b], i) => a !== b && farOf(a, b.x, b.y) < 380 && !(list.length === 2 && i));
+function castRiftCut() {
+  const s = G.skills.riftcut, P = G.P, e = nearest(300);
+  if (!e) return;
+  const k = swArea('riftcut'), a = Math.atan2(e.y - P.y, e.x - P.x), L = 300 * k, x2 = P.x + Math.cos(a) * L, y2 = P.y + Math.sin(a) * L;
+  for (const o of foesNear(L).sort((p, q) => farOf(p, P.x, P.y) - farOf(q, P.x, P.y))) if (nearLine(o, P.x, P.y, x2, y2) <= 24 * k + o.r) hitEnemy(o, BASE_DMG.riftcut, 'riftcut');
+  growList('cuts').push({ x: P.x, y: P.y, ang: a, len: L, w: 34 * k, t: 0, dur: 0.24 });
+  if (grown('riftcut', 1)) { const d = clamp(farOf(e, P.x, P.y), 90, 210); growList('rifts').push({ x: P.x + Math.cos(a) * d, y: P.y + Math.sin(a) * d, r: 76 * k, t: 0, dur: 2 + swUp('wave', 'riftT'), tick: 0.2 }); }
+  SFX.play('skyblade'); s.cd = cooldown('riftcut'); faceTo(e);
+}
+function tickRifts(dt) {
+  const T = treeState(), v = BASE_DMG.riftcut;
+  swLive(T, 'cuts', dt, () => {});
+  if (!G.skills.riftcut) return;
+  swLive(T, 'rifts', dt, f => {
+    if (swEvery(f, 'tick', 0.4, dt)) swRing(f.x, f.y, f.r, v * 0.2, 'riftcut');
+    if (grown('riftcut', 2) && swEvery(f, 'suck', 0.3, dt)) for (const e of G.enemies) { const d = farOf(e, f.x, f.y); if (d < f.r * 2.4 && d > 16) pullTo(e, f.x, f.y, Math.min(0.6, 0.32 * (1 + swUp('wave', 'pull')))); }
+    if (f.t >= f.dur && grown('riftcut', 3)) { swRing(f.x, f.y, f.r * 1.7, v * 1.3, 'riftcut', e => stunEnemy(e, 0.4)); art('collapse', f.x, f.y - 14, f.r * 3.2, 0.5); shake(5); SFX.play('impact'); }
+  });
+}
+
+// ---- 鐵壁流 ----
+function bashAfter(ang) {
+  const r = 100 * swArea('bash'), v = BASE_DMG.bash * (hasShield() ? 1 + SHIELD_BASH_DMG : 1);
+  if (grown('bash', 1)) later(0.12, () => {
+    const R = 125 * swArea('bash') * (1 + swUp('wall', 'quakeR')), { x, y } = G.P;
+    swRing(x, y, R, v * 0.3, 'bash', e => stunEnemy(e, 0.6 + swUp('wall', 'stun')));
+    art('quake', x, y + 4, R * 2, 0.45, { floor: true }); shake(3);
+  });
+  if (!grown('bash', 2)) return;
+  for (const i of [1, 2]) later(i * 0.26, () => {
+    const P = G.P, near = foesNear(r * 1.2).sort((a, b) => farOf(a, P.x, P.y) - farOf(b, P.x, P.y)), e = near.find(o => angleDiff(Math.atan2(o.y - P.y, o.x - P.x), ang) > 0.7 * i) || near[0];
+    if (e) {
+      const a = Math.atan2(e.y - P.y, e.x - P.x);
+      for (const o of near) if (angleDiff(Math.atan2(o.y - P.y, o.x - P.x), a) <= Math.PI / 3) { growHit(o, v * 0.45, 'bash'); if (!o.dead) pushAway(o, P.x, P.y, 40); }
+      addFx('fx_bash.webp', P.x + Math.cos(a) * r * 0.55, P.y - 14 + Math.sin(a) * r * 0.55, r * 1.25, a, 0.25); SFX.play('bash'); faceTo(e);
+    }
+    if (i === 2 && grown('bash', 3)) later(0.16, () => mountainBreak(v, ang));
+  });
+}
+function mountainBreak(v, ang) {
+  const P = G.P, L = 230 * swArea('bash') * (1 + swUp('wall', 'quakeR')), dirs = [0, 1, 2, 3, 4, 5].map(i => ang + i * Math.PI / 3);
+  for (const e of foesNear(L)) if (farOf(e, P.x, P.y) < 90 || dirs.some(a => nearLine(e, P.x, P.y, P.x + Math.cos(a) * L, P.y + Math.sin(a) * L) <= 30 + e.r)) { growHit(e, v * 0.75, 'bash'); if (!e.dead) stunEnemy(e, 0.8 + swUp('wall', 'stun')); }
+  growList('splits').push({ x: P.x, y: P.y, dirs, len: L, t: 0, dur: 0.8 });
+  art('quake', P.x, P.y + 4, 260, 0.6, { floor: true }); shake(7); SFX.play('impact');
+}
+function castShield() {
+  const s = G.skills.shieldthrow, P = G.P, e = nearest(400);
+  if (!e) return;
+  const a = Math.atan2(e.y - P.y, e.x - P.x), one = 1 + s.b.count;
+  for (const side of grown('shieldthrow', 2) ? [0, Math.PI] : [0]) for (let i = 0; i < one; i++) {
+    treeShot('shield', P.x, P.y, a + side + (i - (one - 1) / 2) * 0.4, { id: 'shieldthrow', dmg: BASE_DMG.shieldthrow * (side ? 0.6 : 1), left: 400, speed: 520, w: 34, max: 99, turns: 3 + swUp('wall', 'bounce'), size: 46 });
+    const t = treeState().shots.at(-1); if (t) growList('discs').push(t);
+  }
+  if (grown('shieldthrow', 3)) later(0.5, () => { const o = thickest(420, 120); if (o) growList('drops').push({ x: o.x, y: o.y, t: 0, dur: 1, r: 115 * G.st.area }); });
+  SFX.play('gust'); s.cd = cooldown('shieldthrow'); faceTo(e);
+}
+function tickShields(dt) {
+  const T = treeState(), v = BASE_DMG.shieldthrow;
+  if (!G.skills.shieldthrow) return;
+  if (T.discs?.length) {
+    if (grown('shieldthrow', 1)) for (const s of T.discs) {
+      if (s.back && !s.home) { s.home = true; s.seen = 0; }
+      if (s.hit.size > (s.seen || 0)) { s.seen = s.hit.size; const r = 58 * G.st.area * (1 + swUp('wall', 'haloR')); swRing(s.x, s.y, r, v * 0.26, 'shieldthrow'); art('holyring', s.x, s.y - 6, r * 2.1, 0.35); }
+    }
+    T.discs = T.discs.filter(s => s.left > 0);
+  }
+  swLive(T, 'drops', dt, d => {
+    if (d.t < 0.3 || d.done) return;
+    d.done = true; swRing(d.x, d.y, d.r, v * 1.7, 'shieldthrow', e => stunEnemy(e, 0.8 + swUp('wall', 'stun')));
+    art('quake', d.x, d.y + 4, d.r * 2, 0.5, { floor: true }); shake(5); SFX.play('impact');
+  });
+}
+function castBulwark() {
+  const s = G.skills.bulwark, P = G.P, r = 125 * swArea('bulwark');
+  if (!nearest(r)) return;
+  const T = treeState(), v = (6 + G.st.maxHp * 0.06) * (1 + swUp('wall', 'guardV')), dur = 3 + swUp('wall', 'guardT');
+  P.extraShield = Math.max(P.extraShield || 0, v);
+  for (const e of foesNear(r)) { hitEnemy(e, BASE_DMG.bulwark, 'bulwark'); if (!e.dead) pushAway(e, P.x, P.y, 90); }
+  art('holyring', P.x, P.y - 4, r * 2.1, 0.45); SFX.play('holy'); shake(2);
+  if (grown('bulwark', 1)) T.guard = { t: 0, dur };
+  if (grown('bulwark', 3)) T.holy = { x: P.x, y: P.y, r: 165 * swArea('bulwark'), t: 0, dur: dur + 1 };
+  s.cd = cooldown('bulwark');
+}
+function tickBulwark(dt) {
+  const T = treeState(), P = G.P, v = BASE_DMG.bulwark, g = T.guard, h = T.holy;
+  if (!G.skills.bulwark) return;
+  if (g) {
+    g.t += dt;
+    for (const s of G.shots) if (s.left > 0 && farOf(s, P.x, P.y - 10) < 78) {
+      s.left = 0; const e = nearestTo(s.x, s.y, 460); art('holyring', s.x, s.y, 50, 0.25);
+      treeShot('g_lightbolt', s.x, s.y, e ? Math.atan2(e.y - s.y, e.x - s.x) : Math.atan2(-s.vy, -s.vx), { id: 'bulwark', dmg: v * 0.6 * (1 + swUp('wall', 'reflD')), left: 480, speed: 560, w: 22, max: 2, size: 40 });
+    }
+    if (grown('bulwark', 2) && swEvery(g, 'tick', 0.5, dt)) { const r = 96 * swArea('bulwark'); if (swRing(P.x, P.y, r, v * 0.24, 'bulwark', e => pushAway(e, P.x, P.y, 36))) art('holyring', P.x, P.y - 4, r * 2, 0.3); }
+    if (g.t >= g.dur) T.guard = null;
+  }
+  if (h) {
+    h.t += dt;
+    const inside = G.enemies.filter(e => !e.dead && !e.under && farOf(e, h.x, h.y) <= h.r + e.r);
+    for (const e of inside) if (!(e.slowT > 0.3 && e.slowK < 0.6)) { e.slowT = 0.25; e.slowK = 0.6; }
+    if (swEvery(h, 'tick', 0.45, dt)) for (const e of shuffled(inside).slice(0, 4)) { art('lightpillar', e.x, e.y + 8, 170, 0.4, { stand: true }); growHit(e, v * 0.42 * (1 + swUp('wall', 'lightD')), 'bulwark'); }
+    if (h.t >= h.dur) T.holy = null;
+  }
+}
+
+// ---- 每一步與畫面 ----
+GROW_HOOK.swordsman = {
+  before() { const s = G.skills.bash, e = s && s.cd < 0.05 && nearest(100 * swArea('bash')); return e ? { cd: s.cd, ang: Math.atan2(e.y - G.P.y, e.x - G.P.x) } : null; },
+  after(dt, was) {
+    const S = G.skills;
+    if (was && S.bash.cd > was.cd + 0.2) bashAfter(was.ang);
+    if (S.windblade?.cd <= 0) castWindBlade();
+    if (S.riftcut?.cd <= 0) castRiftCut();
+    if (S.shieldthrow?.cd <= 0) castShield();
+    if (S.bulwark?.cd <= 0) castBulwark();
+    tickSpin(dt); tickBlades(dt); tickTornado(dt); tickMoons(dt); tickSwords(dt); tickRifts(dt); tickShields(dt); tickBulwark(dt);
+    swLive(treeState(), 'splits', dt, () => {});
+  },
+};
+GROW_ART.swordsman = {
+  sheet: { gale: [0, .83, .53], skyburst: [1, .78, .52], windhit: [2, .65, .46], rift: [3, .95, .5], collapse: [4, .9, .49], swordburst: [5, .82, .78], quake: [6, .76, .57], holyring: [7, .72, .46], shielddrop: [8, .84], holyseal: [10, .86, .49], lightpillar: [11, .91] },
+  one: { windblade: [0, 187, 218], lightsword: [1, 96, 218], greatsword: [2, 143, 218], moon: [3, 200, 218], disc: [4, 218, 218], lightbolt: [5, 218, 64] },
+  max: { skyburst: 330, quake: 270, collapse: 260, swordburst: 250, holyring: 300, lightpillar: 170 },
+  draw(T, P, now) {
+    const loop = (name, x, y, size, o, fps = 12) => growCell(name, Math.floor(now * fps) % 6, x, y, size, o);
+    if (T.spin) { const s = T.spin, a = Math.min(1, s.t * 8, (s.dur - s.t) * 6); loop('gale', P.x, P.y - 6, Math.min(330, s.r * 2.15), { alpha: 0.9 * a }, 18); }
+    if (T.holy) { const h = T.holy, a = Math.min(1, h.t * 4, (h.dur - h.t) * 3); growCell('holyseal', h.t < 0.12 ? 1 : 2 + Math.floor(now * 3) % 2, h.x, h.y, Math.min(300, h.r * 1.7), { floor: true, alpha: a * 0.6 }); }
+    for (const s of T.splits || []) for (const a of s.dirs) prop('crack', s.x + Math.cos(a) * s.len / 2, s.y + Math.sin(a) * s.len / 2, s.len, { rot: a, floor: true, grow: Math.min(1, s.t / 0.12), alpha: (1 - s.t / s.dur) * 1.8, slot: 7 });
+    if (grown('skyblade', 2) && T.swords?.length > 1) for (const [a, b] of swordLinks(T.swords)) beam('blue', a.x, a.y - 16, Math.atan2(b.y - a.y, b.x - a.x), farOf(a, b.x, b.y), 9 + 3 * Math.sin(now * 14), -1, Math.min(1, a.t * 4, (a.dur - a.t) * 3) * 0.85);
+    for (const s of T.swords || []) { const a = Math.min(1, (s.dur - s.t) * 4); growOne('lightsword', s.x, s.y + 8, 92, { stand: true, alpha: a }); }
+    for (const m of T.megas || []) { const k = Math.min(1, m.t / 0.35); growOne('greatsword', m.x, m.y + 16 - (1 - k * k) * 320, 210, { stand: true, alpha: Math.min(1, (m.dur - m.t) * 5) }); }
+    for (const c of T.cuts || []) { const k = c.t / c.dur; beam('blue', c.x + Math.cos(c.ang) * 14, c.y - 12 + Math.sin(c.ang) * 14, c.ang, c.len * Math.min(1, 0.35 + k * 3), c.w * (1 - k * k), 4); }
+    for (const f of T.rifts || []) growCell('rift', f.t < 0.08 ? 0 : f.t < 0.16 ? 1 : f.dur - f.t < 0.12 ? 5 : 2 + Math.floor(now * 9) % 3, f.x, f.y - 26, f.r * 1.9);
+    for (const b of T.blades || []) growOne('windblade', b.x, b.y - 14, b.r * 1.9, { rot: b.t * 16 });
+    for (const m of T.moons || []) growOne('moon', m.x, m.y - 12, Math.min(170, m.h * 2), { rot: m.ang, alpha: Math.min(1, m.t * 8, (m.dur - m.t) * 4) * 0.95 });
+    if (T.guard) for (let i = 0; i < 4; i++) { const g = T.guard, a = g.t * 3 + i * TAU / 4; growOne('disc', P.x + Math.cos(a) * 74, P.y - 14 + Math.sin(a) * 50, 44, { alpha: Math.min(1, g.t * 6, (g.dur - g.t) * 5) }); }
+    for (const d of T.drops || []) growCell('shielddrop', d.t < 0.3 ? 0 : Math.min(5, 1 + Math.floor((d.t - 0.3) * 7)), d.x, d.y + 14 - Math.max(0, 0.3 - d.t) * 800, 145, { stand: true });
+  },
+};
+
+// 劍聖的進化天賦：連斬流（紅楓）、居合流（墨色）、劍舞流（翠玉飛劍）。
+// 共用零件（swRing、swLive、swEvery、thickest、nearLine…）在 growth_swordsman.js。
+addGrowTrees('bladesaint', [{
+  rapid: '0 2 3|0 0 crit 5 P|0 2 dmg:1 5 P|0 3 count:2 1 P|1 0 s1 1 00|1 2 s2 1 02|1 3 dmg:2 5 03|2 0 dmg:0 5 10|2 1 haste 3 20|2 3 s3 1 13|3 1 critd 5 21|3 2 cdr:1 3 12|4 0 area:0 3 20|4 2 boss 3 32|4 3 cdr:2 3 23',
+  iaido: '0 1 3|0 0 dmg:0 5 P|0 1 cdr:1 3 P|0 3 dmg:2 5 P|1 1 dur:1 3 01|1 3 s3 1 03|2 0 s1 1 00|2 1 s2 1 11|2 2 critd 5 21|3 0 crit 5 20|3 1 dmg:1 5 21|3 3 cdr:2 3 13|4 0 cdr:0 3 30|4 2 def 3 22|4 3 boss 3 33',
+  sworddance: '1 2 3|0 1 dmg:0 5 P|0 2 dur:1 3 P|0 3 area:2 3 P|1 0 haste 3 11|1 1 s1 1 01|1 2 s2 1 02|1 3 dmg:2 5 03|2 1 count:0 1 11|2 3 s3 1 13|3 0 hp 3 10|3 2 dmg:1 5 12|3 3 dur:2 3 23|4 0 shield 3 30|4 1 area:0 3 21|4 2 crit 5 32',
+}, {
+  rapid: '0 1 3|0 0 ghostD 5 P|0 1 birdN 1 P|0 3 scarR 3 P|1 0 dmg:0 5 00|1 1 s2 1 01|1 3 s3 1 03|2 0 s1 1 10|2 1 dmg:1 5 11|2 2 crit 5 21|3 0 leafR 3 20|3 2 critd 5 22|3 3 dmg:2 5 13|4 1 haste 3 21|4 2 boss 3 32|4 3 cdr:2 3 33',
+  iaido: '0 2 3|0 0 cdr:0 3 P|0 2 eyeT 3 P|0 3 breakV 3 P|1 0 dmg:0 5 00|1 2 s2 1 02|1 3 s3 1 03|2 0 s1 1 10|2 1 critd 5 20|2 2 eyeR 3 12|2 3 dmg:2 5 13|3 0 inkD 5 20|3 1 crit 5 21|3 3 boss 3 23|4 0 inkT 3 30|4 1 haste 3 31|4 2 dmg:1 5 22',
+  sworddance: '0 1 2|0 0 dmg:0 5 P|0 1 dmg:1 5 P|0 2 spikeN 2 P|1 0 s1 1 00|1 2 s3 1 02|1 3 pull 3 12|2 0 dartD 5 10|2 1 s2 1 01|2 2 dmg:2 5 12|3 0 ringB 1 20|3 1 shardN 1 21|3 2 cdr:2 3 22|3 3 def 3 13|4 1 crit 5 31|4 2 boss 3 32|4 3 hp 3 33',
+}, {
+  rapid: '0 2 3|0 0 dmg:0 5 P|0 2 birdT 2 P|0 3 count:2 2 P|1 0 crit 5 00|1 2 dmg:1 5 02|1 3 dmg:2 5 03|2 0 s1 1 10|2 2 s2 1 12|2 3 s3 1 13|3 0 cutsN 3 20|3 1 critd 5 30|3 2 fireR 3 22|3 3 scarR 3 23|4 0 cdr:0 3 30|4 2 boss 5 32',
+  iaido: '0 1 3|0 0 inkD 5 P|0 1 dmg:1 5 P|0 3 rowW 3 P|1 0 dmg:0 5 00|1 1 eyeT 3 01|1 3 s3 1 03|2 0 s1 1 10|2 1 s2 1 11|2 2 boss 5 23|2 3 skyR 3 13|3 0 cutW 3 20|3 1 mirrorD 5 21|3 2 crit 5 22|3 3 dmg:2 5 23|4 1 critd 5 31|4 3 cdr:2 3 33',
+  sworddance: '0 2 3|0 0 ringB 2 P|0 2 shardN 1 P|0 3 spikeN 2 P|1 0 s1 1 00|1 2 dmg:1 5 02|1 3 danceT 3 03|2 0 myriad 2 10|2 2 s2 1 12|2 3 s3 1 13|3 0 dmg:0 5 20|3 1 crit 5 30|3 2 dragonN 3 22|3 3 cageD 5 23|4 0 dartD 5 30|4 1 critd 5 31|4 3 boss 5 33',
+}]);
+Object.assign(GROW_STATS, {
+  ghostD: ['talent_mastery', 0.1, '%', ['殘影傷害', 'Echo Damage', '残像ダメージ']], leafR: ['talent_reach', 0.1, '%', ['楓葉範圍', 'Leaf Area', '紅葉の範囲']], cutsN: ['icon_wave_mastery', 1, 'n', ['千刃刀數', 'Extra Cuts', '千刃の数']],
+  birdN: ['icon_wave_mastery', 1, 'n', ['飛燕數量', 'Swallows', '燕の数']], birdT: ['icon_wave_mastery', 1, 'n', ['轉向次數', 'Turns', '向き変え回数']], fireR: ['talent_reach', 0.1, '%', ['火鳳大小', 'Phoenix Size', '鳳凰の大きさ']], scarR: ['talent_reach', 0.12, '%', ['裂痕範圍', 'Scar Area', '傷の範囲']],
+  inkT: ['talent_head_start', 0.4, 's', ['墨痕時間', 'Ink Time', '墨の時間']], inkD: ['talent_mastery', 0.1, '%', ['墨痕傷害', 'Ink Damage', '墨ダメージ']], cutW: ['talent_reach', 0.12, '%', ['斷空寬度', 'Sky Cut Width', '断空の幅']],
+  eyeT: ['talent_head_start', 0.3, 's', ['心眼時間', 'Eye Time', '心眼の時間']], eyeR: ['talent_reach', 0.08, '%', ['心眼範圍', 'Eye Area', '心眼の範囲']], mirrorD: ['talent_mastery', 0.1, '%', ['止水傷害', 'Stillness Damage', '止水ダメージ']],
+  breakV: ['talent_affinity', 0.03, '%', ['破甲加深', 'Armor Break', '破甲強化']], rowW: ['talent_reach', 0.15, '%', ['刀勢寬度', 'Cut Width', '斬撃の幅']], skyR: ['talent_reach', 0.15, '%', ['天地寬度', 'Sky Slash Width', '天地の幅']],
+  ringB: ['icon_wave_mastery', 1, 'n', ['外圈飛劍', 'Outer Swords', '外周の剣']], dartD: ['talent_mastery', 0.1, '%', ['御劍傷害', 'Dart Damage', '御剣ダメージ']], myriad: ['icon_wave_mastery', 4, 'n', ['萬劍數量', 'Myriad Swords', '万剣の数']],
+  shardN: ['icon_wave_mastery', 1, 'n', ['光劍數量', 'Light Blades', '光剣の数']], dragonN: ['talent_reach', 2, 'n', ['劍龍長度', 'Dragon Length', '剣龍の長さ']],
+  spikeN: ['icon_wave_mastery', 1, 'n', ['地劍數量', 'Rising Swords', '地剣の数']], danceT: ['talent_head_start', 0.5, 's', ['刀陣時間', 'Field Time', '陣の時間']], cageD: ['talent_mastery', 0.1, '%', ['劍獄傷害', 'Prison Damage', '剣獄ダメージ']],
+});
+Object.assign(HIT_NAMED, { bladescar: 4, ironcut: 1 });   // 說明寫明隻數的招
+GROW_MOVES.bladesaint = {
+  rapid: [
+    { skill: 'flurry', art: 'flurry', base: 1.57, step: 1.06, name: ['疾風連斬', 'Gale Flurry', '疾風連斬'], text: ['很快地一直往前砍', 'Very fast cuts at the enemies in front', '目の前の敵を素早く斬り続ける'], steps: [
+      ['afterimage', ['殘像斬', 'Echo Slash', '残像斬り'], ['殘影跟著再砍一次', 'An echo repeats every cut', '残像がもう一度斬る']],
+      [17, ['紅葉亂斬', 'Maple Storm', '紅葉乱れ斬り'], ['每第 4 刀改成砍一整圈，紅葉四散', 'Every 4th cut sweeps a full circle of leaves', '4回ごとに紅葉を散らして周りを斬る']],
+      ['senjin', ['千刃', 'Thousand Blades', '千刃'], ['每第 10 刀，瞬間對身邊的敵人連斬 8 刀', 'Every 10th cut unleashes 8 instant slashes', '10回ごとに、周りの敵を一瞬で8回斬る']]] },
+    { skill: 'swallow', art: 18, like: 'flurryM', cd: 2.4, dmg: 24, base: 1.02, step: 0.873, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['燕返', 'Swallow Return', '燕返し'], text: ['先往前砍，馬上回身再砍背後', 'Cut forward, then turn and cut behind you', '前を斬り、すぐに振り向いて後ろも斬る'], steps: [
+      [19, ['飛燕', 'Flying Swallow', '飛燕'], ['刀光變成 2 隻飛燕，自己追敵人', 'The slashes become 2 swallows that chase enemies', '斬撃が2羽の燕になり、敵を追う']],
+      [20, ['穿燕', 'Darting Swallow', '穿ち燕'], ['飛燕打中後會轉向下一個，最多 3 次', 'Swallows turn to a new enemy up to 3 times', '燕は当たると次の敵へ、最大3回向きを変える']],
+      [21, ['火鳳', 'Fire Phoenix', '火の鳳凰'], ['每第 3 次放出火鳳凰，一路燒過去', 'Every 3rd cast sends a phoenix that burns its path', '3回ごとに鳳凰が飛び、通り道を燃やす']]] },
+    { skill: 'bladescar', art: 22, like: 'flurry', cd: 2.6, dmg: 18, base: 1.06, step: 0.84, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['刀痕', 'Blade Scar', '刀痕'], text: ['砍中附近 4 個敵人，刀痕過 1 秒再裂開', 'Marks 4 nearby enemies; scars split after 1 second', '近くの4体に傷を刻み、1秒後に裂ける'], steps: [
+      [23, ['裂痕', 'Splitting Scar', '裂ける傷'], ['裂開時連旁邊的敵人一起傷到', 'Splitting scars also hurt enemies nearby', '裂けるとき、近くの敵も傷つける']],
+      [24, ['傳痕', 'Spreading Scar', '伝う傷'], ['帶著刀痕倒下，刀痕會傳給旁邊 2 個', 'Fallen enemies pass the scar to 2 others', '傷のある敵が倒れると、近くの2体に移る']],
+      [25, ['百痕齊裂', 'Hundred Scars', '百の傷'], ['每第 3 次替一大群刻上刀痕，全部一起炸開', 'Every 3rd cast scars a whole crowd and bursts them all', '3回ごとに群れ全体へ傷を刻み、一斉に裂く']]] },
+  ],
+  iaido: [
+    { skill: 'iai', art: 'iai', base: 1.28, step: 0.908, name: ['居合', 'Iai Draw', '居合'], text: ['拔刀斬出一條很長的直線', 'Draws and cuts one very long line', '抜刀して長い一直線を斬る'], steps: [
+      ['iaiM', ['返刀', 'Return Cut', '返し刀'], ['沿著原路再斬回來一次', 'Cuts back along the same line', '同じ道をもう一度斬り返す']],
+      [26, ['墨痕', 'Ink Trail', '墨痕'], ['斬過的地方留下墨痕，踩到就受傷', 'Leaves an ink line that hurts whoever stands on it', '斬った跡に墨が残り、踏んだ敵を傷つける']],
+      ['danku', ['斷空', 'Sky Sever', '断空'], ['每第 3 次改成斬斷整個畫面的一刀', 'Every 3rd cast cuts across the whole screen', '3回ごとに画面全体を断ち斬る']]] },
+    { skill: 'mindeye', art: 27, like: 'calm', cd: 5, dmg: 16, base: 0.679, step: 0.753, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, dur: 0.4 }, name: ['心眼', "Mind's Eye", '心眼'], text: ['進入心眼 2 秒，靠近的敵人自動被斬', 'For 2 seconds, enemies who come close are cut', '2秒間、近づく敵を自動で斬る'], steps: [
+      [28, ['斬彈', 'Shot Cutter', '弾斬り'], ['子彈也斬掉，還會飛出一道刀氣', 'Also cuts shots and answers with a blade wave', '弾も斬り、刃の波を返す']],
+      [29, ['無念', 'No Thought', '無念'], ['每斬中 5 次就延長時間、範圍變大', 'Every 5 cuts add time and reach', '5回斬るごとに時間と範囲が伸びる']],
+      [30, ['明鏡止水', 'Still Water', '明鏡止水'], ['結束時敵人全部定住，再被同時斬過', 'It ends by freezing everyone, then cutting them all at once', '終わりに敵を止め、一斉に斬る']]] },
+    { skill: 'ironcut', art: 31, like: 'iai', cd: 3.6, dmg: 70, base: 1.02, step: 0.665, ups: { dmg: 0.2, cdr: 0.05 }, name: ['斬鐵', 'Iron Cutter', '斬鉄'], text: ['挑附近最強的敵人，重重砍一刀', 'One heavy cut on the strongest enemy nearby', '近くで一番強い敵に重い一太刀'], steps: [
+      [32, ['破甲', 'Armor Break', '破甲'], ['碎甲飛濺傷到旁邊，砍中的敵人 4 秒內受傷加重', 'Shards hit nearby enemies; the target takes more damage for 4 seconds', '破片が周りに当たり、斬られた敵は4秒間もろくなる']],
+      [33, ['一刀兩斷', 'Clean Cut', '一刀両断'], ['砍穿後面一整排，血少的直接倒下', 'Cuts through the row behind and finishes weak enemies', '後ろの列まで斬り抜き、弱った敵を倒す']],
+      [34, ['天地一刀', 'Heaven Splitter', '天地一刀'], ['每第 3 次從天上劈下巨大的一刀', 'Every 3rd cast brings a colossal slash from the sky', '3回ごとに天から巨大な一太刀が落ちる']]] },
+  ],
+  sworddance: [
+    { skill: 'flysword', art: 'flysword', base: 1.44, step: 0.923, name: ['飛劍', 'Flying Swords', '飛剣'], text: ['2 把劍一直繞著你轉', '2 swords always circle you', '2本の剣が周りを回り続ける'], steps: [
+      ['swordarray', ['雙環', 'Twin Rings', '二重の輪'], ['外圈再多 2 把，反方向轉', '2 more swords circle farther out, the other way', '外側にもう2本、逆向きに回る']],
+      ['swordrain', ['御劍', 'Sword Command', '御剣'], ['飛劍輪流射向敵人', 'Swords take turns shooting at enemies', '剣が順番に敵へ飛ぶ']],
+      [35, ['萬劍歸宗', 'Myriad Swords', '万剣帰宗'], ['每 7 秒往四面八方射出 16 把劍再飛回來', 'Every 7 seconds, 16 swords burst out and return', '7秒ごとに16本の剣が四方へ飛び、戻ってくる']]] },
+    { skill: 'swordspirit', free: true, art: 36, like: 'swordarray', cd: 8, dmg: 16, base: 0.168, step: 1.37, ups: { dmg: 0.2, cdr: 0.05, dur: 0.6 }, name: ['劍靈', 'Sword Spirit', '剣の精'], text: ['召出會自己砍敵人的劍，持續 5 秒', 'Summons a sword that fights on its own for 5 seconds', '自分で敵を斬る剣を呼ぶ（5秒）'], steps: [
+      [37, ['雙靈', 'Twin Spirits', '双剣の精'], ['一次召出 2 把', 'Summons 2 at once', '一度に2本呼ぶ']],
+      [38, ['分光', 'Split Light', '分光'], ['每次砍中再分出 2 把小光劍', 'Each hit splits off 2 blades of light', '斬るたびに小さな光の剣が2本飛ぶ']],
+      [39, ['劍龍', 'Sword Dragon', '剣龍'], ['再召出一條由劍組成的龍，在敵人之間穿梭', 'Also calls a dragon made of swords that sweeps the field', 'さらに剣でできた龍が敵の間を駆ける']]] },
+    { skill: 'bladedance', art: 'bladefield', like: 'swordrain', cd: 7, dmg: 14, base: 0.761, step: 1.07, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, dur: 0.5 }, name: ['刀陣', 'Blade Field', '刀陣'], text: ['展開跟著你的刀陣 3 秒，割傷並減慢敵人', 'A field that follows you for 3 seconds, cutting and slowing', '3秒間ついてくる陣が敵を斬り、遅くする'], steps: [
+      [40, ['地劍', 'Rising Swords', '地剣'], ['陣裡的地面不斷刺出劍', 'Swords keep bursting up inside the field', '陣の地面から剣が次々に突き出る']],
+      [41, ['絕陣', 'Sealed Field', '絶陣'], ['進到陣裡的敵人會被拉住，逃不出去', 'Enemies inside are held and cannot leave', '陣に入った敵を引き止め、逃がさない']],
+      [42, ['劍獄', 'Sword Prison', '剣獄'], ['結束時一整圈劍往中間刺', 'It ends with a ring of swords stabbing inward', '終わりに周りの剣が一斉に中央を貫く']]] },
+  ],
+};
+
+// ---- 連斬流 ----
+// 朝最近的敵人補一刀扇形；沒有人就照原本的方向。
+function bsCut(ang, r, k, id, turn = true) {
+  const P = G.P, e = turn && nearest(r), a = e ? Math.atan2(e.y - P.y, e.x - P.x) : ang;
+  for (const o of foesNear(r)) if (farOf(o, P.x, P.y) < o.r + 8 || angleDiff(Math.atan2(o.y - P.y, o.x - P.x), a) <= Math.PI / 4 + 0.2) growHit(o, BASE_DMG[id] * k, id);
+  addFx('fx_slash.webp', P.x + Math.cos(a) * r * 0.5, P.y - 18 + Math.sin(a) * r * 0.5, r * 1.5, a, 0.17);
+}
+function flurryAfter(ang) {
+  const s = G.skills.flurry, r = BS_FLURRY_R * swArea('flurry'), P = G.P;
+  if (grown('flurry', 1)) later(0.22, () => bsCut(ang, r, 0.45 * (1 + swUp('rapid', 'ghostD')), 'flurry'));
+  if (grown('flurry', 2) && s.n % 4 === 0) { const R = r * 1.45 * (1 + swUp('rapid', 'leafR')); swRing(P.x, P.y, R, BASE_DMG.flurry * 1.5, 'flurry'); art('leafring', P.x, P.y - 4, R * 2.1, 0.4); SFX.play('gust'); }
+  if (grown('flurry', 3) && s.n % 10 === 0) {
+    let bag = [];
+    for (let i = 0; i < 8 + swUp('rapid', 'cutsN'); i++) later(0.05 * i, () => {
+      bag = bag.filter(o => !o.dead); if (!bag.length) bag = foesNear(175 * G.st.area); if (!bag.length) return;
+      const o = bag.splice(Math.floor(Math.random() * bag.length), 1)[0]; art('redcut', o.x, o.y - 14, 96, 0.28); growHit(o, BASE_DMG.flurry * 2.6, 'flurry');
+    });
+    SFX.play('iai'); shake(3);
+  }
+}
+function castSwallow() {
+  const s = G.skills.swallow, P = G.P, r = 115 * swArea('swallow'), bird = grown('swallow', 1), e = nearest(bird ? 330 : r);
+  if (!e) return;
+  const a = Math.atan2(e.y - P.y, e.x - P.x), v = BASE_DMG.swallow;
+  for (const o of foesNear(r)) if (angleDiff(Math.atan2(o.y - P.y, o.x - P.x), a) <= 1) hitEnemy(o, v, 'swallow');
+  addFx('fx_slash.webp', P.x + Math.cos(a) * r * 0.5, P.y - 18 + Math.sin(a) * r * 0.5, r * 1.6, a, 0.18);
+  later(0.16, () => { for (const o of foesNear(r)) if (angleDiff(Math.atan2(o.y - G.P.y, o.x - G.P.x), a + Math.PI) <= 1) growHit(o, v, 'swallow'); addFx('fx_slash.webp', G.P.x - Math.cos(a) * r * 0.5, G.P.y - 18 - Math.sin(a) * r * 0.5, r * 1.6, a + Math.PI, 0.18); });
+  const turns = grown('swallow', 2) ? 3 + swUp('rapid', 'birdT') : 0, n = 2 + swUp('rapid', 'birdN');
+  if (bird) for (let i = 0; i < n; i++) treeShot('g_swallow', P.x, P.y, a + (i ? Math.PI / 2 * (i % 2 ? 1 : -1) : 0), { id: 'swallow', dmg: v * 0.6, left: 420, speed: 480, w: 34, max: turns ? turns + 1 : 2, turns, homing: true, size: 58 });
+  if (grown('swallow', 3) && (s.n = (s.n || 0) + 1) % 3 === 0) { growList('phoenix').push({ x: P.x, y: P.y, ang: a, t: 0, dur: 1.4, h: 74 * G.st.area * (1 + swUp('rapid', 'fireR')), next: 0.1, hit: new Set() }); SFX.play('fireboom'); shake(3); }
+  SFX.play('katana'); s.cd = cooldown('swallow'); faceTo(e);
+}
+function tickPhoenix(dt) {
+  if (!G.skills.swallow) return;
+  const v = BASE_DMG.swallow;
+  swLive(treeState(), 'phoenix', dt, p => {
+    p.x += Math.cos(p.ang) * 370 * dt; p.y += Math.sin(p.ang) * 370 * dt;
+    for (const e of G.enemies) if (!e.dead && !e.under && !p.hit.has(e) && farOf(e, p.x, p.y) <= p.h + e.r) { p.hit.add(e); growHit(e, v * 1.5, 'swallow'); }
+    if (swEvery(p, 'next', 0.16, dt)) growZone('fire', p.x, p.y, v * 0.12, 'swallow', { r: p.h * 0.7, dur: 1.6, trail: true });
+  });
+}
+// 刀痕：gen 是傳了幾手，最多傳 3 手。
+const addScar = (e, dur = 1, gen = 0) => { const list = growList('scars'); if (e && !e.dead && list.length < 60 && !list.some(s => s.e === e && !s.gone)) list.push({ e, t: 0, dur, gen }); };
+function castScar() {
+  const s = G.skills.bladescar, P = G.P, near = foesNear(230 * G.st.area).sort((a, b) => farOf(a, P.x, P.y) - farOf(b, P.x, P.y));
+  if (!near.length) return;
+  const all = grown('bladescar', 3) && (s.n = (s.n || 0) + 1) % 3 === 0;
+  for (const e of near.slice(0, hitShown('bladescar'))) { hitEnemy(e, BASE_DMG.bladescar * 0.5, 'bladescar'); art('redcut', e.x, e.y - 14, 74, 0.24, { gap: 0.02 }); addScar(e); }
+  if (all) { for (const e of near.slice(0, 26)) addScar(e, 0.55); treeState().scars.forEach((c, i) => { c.t = 0; c.dur = 0.5 + i * 0.025; c.big = true; }); shake(3); }
+  SFX.play('katana'); s.cd = cooldown('bladescar'); faceTo(near[0]);
+}
+function tickScars(dt) {
+  if (!G.skills.bladescar) return;
+  const v = BASE_DMG.bladescar, T = treeState(), fresh = [];
+  swLive(T, 'scars', dt, c => {
+    const e = c.e, pass = () => { if (grown('bladescar', 2) && c.gen < 3) fresh.push([e, c.gen + 1]); };
+    if (e.dead) { c.gone = true; return pass(); }
+    if (c.t < c.dur) return;
+    const k = c.big ? 1.6 : 1; growHit(e, v * k, 'bladescar'); art('scarburst', e.x, e.y - 16, c.big ? 116 : 92, 0.35, { gap: c.big ? 0.05 : 0 });
+    if (grown('bladescar', 1)) { const r = 68 * G.st.area * (1 + swUp('rapid', 'scarR')); for (const o of G.enemies) if (o !== e && !o.dead && !o.under && farOf(o, e.x, e.y) <= r + o.r) growHit(o, v * 0.3 * k, 'bladescar'); }
+    if (e.dead) pass();
+  });
+  for (const [e, gen] of fresh) G.enemies.filter(o => !o.dead && !o.under && farOf(o, e.x, e.y) < 150 && !T.scars.some(c => c.e === o)).slice(0, 2).forEach(o => addScar(o, 0.7, gen));
+}
+
+// ---- 居合流 ----
+function iaiAfter(b) {
+  const s = G.skills.iai, v = BASE_DMG.iai, w = b.w, x2 = b.x + Math.cos(b.ang) * b.len, y2 = b.y + Math.sin(b.ang) * b.len;
+  s.m2 = (s.m2 || 0) + 1;
+  if (grown('iai', 1)) later(0.25, () => freely(() => bsLine(x2, y2, b.ang + Math.PI, b.len, w, v * 0.6, 'iai')));
+  if (grown('iai', 2)) growList('inks').push({ x: b.x, y: b.y, x2, y2, ang: b.ang, len: b.len, w: w * 1.3, t: 0, dur: 2.2 + swUp('iaido', 'inkT'), tick: 0.3 });
+  if (!grown('iai', 3) || s.m2 % 3) return;
+  const W = 62 * G.st.area * (1 + swUp('iaido', 'cutW')), P = G.P, x = P.x - Math.cos(b.ang) * 700, y = P.y - 4 - Math.sin(b.ang) * 700;
+  G.bslines.push({ x, y, ang: b.ang, len: 1400, w: 6, t: 0, warn: true });
+  later(0.35, () => { freely(() => bsLine(x, y, b.ang, 1400, W, v * 3, 'iai')); shake(6); SFX.play('impact'); });
+}
+function tickInks(dt) {
+  const T = treeState();
+  swLive(T, 'strokes', dt, () => {});
+  if (!G.skills.iai) return;
+  swLive(T, 'inks', dt, k => { if (swEvery(k, 'tick', 0.45, dt)) for (const e of [...G.enemies]) if (!e.dead && !e.under && nearLine(e, k.x, k.y, k.x2, k.y2) <= k.w / 2 + e.r) growHit(e, BASE_DMG.iai * 0.13 * (1 + swUp('iaido', 'inkD')), 'iai'); });
+}
+const eyeSize = () => 125 * swArea('mindeye') * (1 + swUp('iaido', 'eyeR'));
+function castEye() {
+  const s = G.skills.mindeye, r = eyeSize(), e = nearest(r);
+  if (!e || treeState().eye) return;
+  treeState().eye = { t: 0, dur: 2 + (s.b.dur || 0) + swUp('iaido', 'eyeT'), r, n: 0, more: 0, tick: 0, hit: new Map() };
+  SFX.play('domain'); s.cd = cooldown('mindeye'); faceTo(e);
+}
+function tickEye(dt) {
+  const T = treeState(), o = T.eye, P = G.P, v = BASE_DMG.mindeye;
+  if (!o || !G.skills.mindeye) return;
+  o.t += dt;
+  if (swEvery(o, 'tick', 0.26, dt)) {
+    const near = foesNear(o.r).sort((a, b) => (o.hit.get(a) ?? -9) - (o.hit.get(b) ?? -9)).slice(0, hitShown('mindeye'));
+    for (const e of near) { o.hit.set(e, G.t); art('inkcut', e.x, e.y - 14, 92, 0.26); hitEnemy(e, v, 'mindeye'); o.n++; }
+    if (near.length) { P.atkT = 0; if (growReady('eyeSound', 0.3)) SFX.play('katana'); }
+    if (grown('mindeye', 2) && o.n >= 5) { o.n -= 5; if (o.more < 4) { o.more++; o.dur += 0.35; o.r *= 1.06; } }
+  }
+  if (grown('mindeye', 1)) for (const s of G.shots) if (s.left > 0 && farOf(s, P.x, P.y - 10) < o.r) {
+    s.left = 0; art('inkcut', s.x, s.y, 60, 0.22);
+    const e = nearestTo(s.x, s.y, 460); treeShot('g_inkblade', s.x, s.y, e ? Math.atan2(e.y - s.y, e.x - s.x) : Math.atan2(-s.vy, -s.vx), { id: 'mindeye', dmg: v * 1.2, left: 420, speed: 540, w: 38, max: 4, size: 58 });
+  }
+  if (o.t < o.dur) return;
+  T.eye = null;
+  if (!grown('mindeye', 3)) return;
+  const list = foesNear(o.r * 1.6); for (const e of list) stunEnemy(e, 0.9);
+  T.still = { x: P.x, y: P.y, r: o.r * 1.6, t: 0, dur: 0.7 }; SFX.play('domain');
+  later(0.7, () => { list.forEach((e, i) => { if (e.dead) return; growHit(e, v * 3 * (1 + swUp('iaido', 'mirrorD')), 'mindeye'); if (i < 6) art('inkcut', e.x, e.y - 14, 110, 0.35); }); art('shatter', G.P.x, G.P.y - 4, o.r * 2.6, 0.55); shake(5); SFX.play('iai'); });
+}
+function castIron() {
+  const s = G.skills.ironcut, P = G.P, near = foesNear(270), v = BASE_DMG.ironcut;
+  if (!near.length) return;
+  const rank = e => (e.rank === 'boss' ? 2 : e.rank ? 1 : 0), e = near.sort((a, b) => rank(b) - rank(a) || b.hp - a.hp)[0], a = Math.atan2(e.y - P.y, e.x - P.x);
+  hitEnemy(e, v, 'ironcut'); art('inkcut', e.x, e.y - 16, 150, 0.32);
+  if (s.b.targets) for (const o of near.slice(1, hitShown('ironcut'))) { hitEnemy(o, v, 'ironcut'); art('inkcut', o.x, o.y - 16, 120, 0.3); }
+  if (grown('ironcut', 1)) for (const o of [...G.enemies]) if (o !== e && !o.dead && !o.under && farOf(o, e.x, e.y) <= 90 * G.st.area + o.r) growHit(o, v * 0.3, 'ironcut');   // 碎甲飛濺
+  if (grown('ironcut', 1) && !e.dead) { e.vuln = Math.max(e.vulnT > 0 && e.vuln ? e.vuln : 0, 0.15 + swUp('iaido', 'breakV')); e.vulnT = 4; }
+  s.cd = cooldown('ironcut');
+  if (grown('ironcut', 2)) {
+    // 刀勢砍穿後面一排；血少的（頭目除外）直接倒下，有人倒下就更快再砍。
+    const wide = 30 * (1 + swUp('iaido', 'rowW')), x2 = P.x + Math.cos(a) * 300, y2 = P.y + Math.sin(a) * 300; let n = 0;
+    for (const o of [...G.enemies]) if (!o.dead && !o.under && nearLine(o, P.x, P.y, x2, y2) <= wide + o.r) {
+      if (o !== e) { growHit(o, v * 0.45, 'ironcut'); art('inkcut', o.x, o.y - 16, 84, 0.26, { gap: 0.03 }); }
+      if (!o.dead && o.rank !== 'boss' && o.hp < o.maxHp * 0.25) { growHit(o, Math.max(v * 0.2, o.hp * 2), 'ironcut'); }
+      if (o.dead) n++;
+    }
+    if (n) s.cd *= 0.7;
+  }
+  if (grown('ironcut', 3) && (s.n = (s.n || 0) + 1) % 3 === 0) later(0.15, () => {
+    const c = thickest(230, 90) || e, W = 62 * G.st.area * (1 + swUp('iaido', 'skyR')), b = Math.atan2(c.y - G.P.y, c.x - G.P.x), x = G.P.x, y = G.P.y, L = 350;
+    for (const o of [...G.enemies]) if (!o.dead && !o.under && nearLine(o, x, y, x + Math.cos(b) * L, y + Math.sin(b) * L) <= W + o.r) { growHit(o, v * 0.7, 'ironcut'); if (!o.dead) stunEnemy(o, 0.6); }
+    for (const [i, d] of [70, 150, 230].entries()) later(i * 0.07, () => art('skysplit', x + Math.cos(b) * d, y + Math.sin(b) * d + 10, 210, 0.42, { stand: true }));
+    growList('splits').push({ x, y, dirs: [b], len: L, t: 0, dur: 0.8 }); shake(7); SFX.play('impact');
+  });
+  SFX.play('iai'); shake(2); faceTo(e);
+}
+
+// ---- 劍舞流 ----
+// 外圈飛劍的位置：和內圈反方向轉。
+function outerSwords() {
+  const n = grown('flysword', 1) ? 2 + swUp('sworddance', 'ringB') : 0, P = G.P, R = BS_ORBIT_R * swArea('flysword') * 1.65;
+  return Array.from({ length: n }, (_, i) => { const a = -G.t * 2.6 + i / n * TAU; return { x: P.x + Math.cos(a) * R, y: P.y - 14 + Math.sin(a) * R * 0.8, a }; });
+}
+function tickFlysword(dt) {
+  const s = G.skills.flysword, T = treeState(), P = G.P, v = BASE_DMG.flysword;
+  if (!s) return;
+  if (grown('flysword', 1)) {
+    const hit = T.outer || (T.outer = new Map());
+    for (const w of outerSwords()) for (const e of G.enemies) if (!e.dead && !e.under && Math.hypot(e.x - w.x, e.y - 14 - w.y) <= 22 + e.r && G.t - (hit.get(e) ?? -9) >= 0.45) { hit.set(e, G.t); growHit(e, v, 'flysword'); }
+    if (hit.size > 400) hit.clear();
+  }
+  if (grown('flysword', 2) && growReady('dart', 0.45)) {
+    const e = nearest(400), from = e && shuffled([...(G.bsSwords || []), ...outerSwords()])[0];
+    if (from) treeShot('g_jadesword', from.x, from.y + 14, Math.atan2(e.y - from.y - 14, e.x - from.x), { id: 'flysword', dmg: v * 1.4 * (1 + swUp('sworddance', 'dartD')), left: 420, speed: 620, w: 26, max: 3, homing: true, size: 76 });
+  }
+  if (grown('flysword', 3) && nearest(320) && growReady('myriad', 7)) { T.myriad = { t: 0, dur: 1.3, n: 16 + swUp('sworddance', 'myriad'), a: G.t, hit: new Map() }; art('swordbloom', 0, -8, 200, 0.6, { on: P }); SFX.play('skyblade'); shake(4); }
+  const m = T.myriad; if (!m) return;
+  m.t += dt; const back = m.t > m.dur / 2 ? 1 : 0;
+  for (const w of myriadSwords(m)) for (const e of G.enemies) if (!e.dead && !e.under && Math.hypot(e.x - w.x, e.y - 14 - w.y) <= 24 + e.r && m.hit.get(e) !== back) { m.hit.set(e, back); growHit(e, v * 2.4, 'flysword'); }
+  if (m.t >= m.dur) T.myriad = null;
+}
+const myriadSwords = m => Array.from({ length: m.n }, (_, i) => { const a = m.a + i / m.n * TAU + m.t * 0.6, r = 34 + 290 * Math.sin(Math.PI * Math.min(1, m.t / m.dur)); return { x: G.P.x + Math.cos(a) * r, y: G.P.y - 14 + Math.sin(a) * r * 0.86, a: a + (m.t > m.dur / 2 ? Math.PI : 0) }; });
+function castSpirit() {
+  const s = G.skills.swordspirit, P = G.P, e = nearest(400);
+  if (!e) return;
+  const dur = 5 + (s.b.dur || 0), n = (grown('swordspirit', 1) ? 2 : 1) + (s.b.count || 0), T = treeState();
+  T.spirits = Array.from({ length: n }, (_, i) => ({ x: P.x + (i - (n - 1) / 2) * 50, y: P.y - 30, ang: -Math.PI / 2, t: 0, dur, rest: 0.15 + i * 0.12, go: 0, hit: new Set() }));
+  if (grown('swordspirit', 3)) T.dragon = { x: P.x, y: P.y, ang: Math.atan2(e.y - P.y, e.x - P.x), t: 0, dur, n: 9 + swUp('sworddance', 'dragonN'), path: [], hit: new Map() };
+  SFX.play('holy'); s.cd = cooldown('swordspirit');
+}
+function tickSpirits(dt) {
+  const T = treeState(), P = G.P, v = BASE_DMG.swordspirit;
+  if (!G.skills.swordspirit) return;
+  swLive(T, 'spirits', dt, o => {
+    if (o.go <= 0) {
+      if ((o.rest -= dt) > 0) return;
+      const list = G.enemies.filter(e => !e.dead && !e.under && farOf(e, o.x, o.y) < 330 && farOf(e, P.x, P.y) < 430), e = list.length && list[Math.floor(Math.random() * list.length)];
+      const to = e || { x: P.x, y: P.y - 40 }, d = farOf(to, o.x, o.y);
+      if (!e && d < 60) { o.rest = 0.2; return; }
+      o.ang = Math.atan2(to.y - o.y, to.x - o.x); o.go = d + (e ? 70 : 0); o.rest = 0.1; o.hit.clear();
+    }
+    const go = Math.min(o.go, 760 * dt); o.x += Math.cos(o.ang) * go; o.y += Math.sin(o.ang) * go; o.go -= go;
+    for (const e of G.enemies) if (!e.dead && !e.under && !o.hit.has(e) && farOf(e, o.x, o.y) <= 24 + e.r) {
+      o.hit.add(e); growHit(e, v, 'swordspirit');
+      if (grown('swordspirit', 2) && growReady('split', 0.18)) for (let i = 0, n = 2 + swUp('sworddance', 'shardN'); i < n; i++) treeShot('g_lightshard', o.x, o.y, o.ang + (i - (n - 1) / 2) * 1.1, { id: 'swordspirit', dmg: v * 0.45, left: 280, speed: 460, w: 20, max: 1, homing: true, size: 40 });
+    }
+  });
+  const g = T.dragon; if (!g) return;
+  g.t += dt;
+  const e = G.enemies.filter(e => !e.dead && !e.under && farOf(e, P.x, P.y) < 420 && G.t - (g.hit.get(e) ?? -9) > 0.5).sort((a, b) => farOf(a, g.x, g.y) - farOf(b, g.x, g.y))[0], to = e || P;
+  let d = Math.atan2(to.y - g.y, to.x - g.x) - g.ang; d = Math.atan2(Math.sin(d), Math.cos(d));
+  g.ang += clamp(d, -4.2 * dt, 4.2 * dt) + Math.sin(g.t * 7) * 0.02; g.x += Math.cos(g.ang) * 330 * dt; g.y += Math.sin(g.ang) * 330 * dt;
+  g.path.push([g.x, g.y, g.ang]); if (g.path.length > 220) g.path.shift();
+  for (const [x, y] of dragonBody(g)) for (const e of G.enemies) if (!e.dead && !e.under && farOf(e, x, y) <= 22 + e.r && G.t - (g.hit.get(e) ?? -9) >= 0.5) { g.hit.set(e, G.t); growHit(e, v * 0.75, 'swordspirit'); }
+  if (g.t >= g.dur) T.dragon = null;
+}
+// 龍身：沿著龍頭走過的路，每隔 30 距離放一節。
+function dragonBody(g) {
+  const out = [], p = g.path; let last = p.at(-1), want = 30;
+  if (!last) return out;
+  out.push(last);
+  for (let i = p.length - 2; i >= 0 && out.length < g.n; i--) if (Math.hypot(p[i][0] - last[0], p[i][1] - last[1]) >= want) { out.push(p[i]); last = p[i]; }
+  return out;
+}
+function castDance() {
+  const s = G.skills.bladedance, r = 135 * swArea('bladedance');
+  if (!nearest(r)) return;
+  treeState().dance = { t: 0, dur: 3 + (s.b.dur || 0) + swUp('sworddance', 'danceT'), r, tick: 0.2 };
+  SFX.play('domain'); s.cd = cooldown('bladedance');
+}
+function tickDance(dt) {
+  const T = treeState(), o = T.dance, P = G.P, v = BASE_DMG.bladedance;
+  if (!o || !G.skills.bladedance) return;
+  o.t += dt;
+  const inside = foesNear(o.r);
+  for (const e of inside) if (!(e.slowT > 0.3 && e.slowK < 0.65)) { e.slowT = 0.25; e.slowK = 0.65; }
+  if (swEvery(o, 'tick', 0.4, dt)) for (const e of shuffled(inside)) hitEnemy(e, v, 'bladedance');
+  if (grown('bladedance', 1) && swEvery(o, 'spike', 0.4, dt)) for (const e of shuffled(inside).slice(0, 3 + swUp('sworddance', 'spikeN'))) { art('swordspike', e.x, e.y + 8, 112, 0.42, { stand: true }); growHit(e, v * 0.8, 'bladedance'); }
+  if (grown('bladedance', 2) && swEvery(o, 'hold', 0.3, dt)) for (const e of foesNear(o.r * 1.25)) if (farOf(e, P.x, P.y) > o.r * 0.55) pullTo(e, P.x, P.y, Math.min(0.6, 0.28 * (1 + swUp('sworddance', 'pull'))));
+  if (o.t < o.dur) return;
+  T.dance = null;
+  if (grown('bladedance', 3)) { const { x, y } = P; art('swordcage', x, y - 4, o.r * 2.2, 0.6); later(0.2, () => { swRing(x, y, o.r * 1.2, v * 3.4 * (1 + swUp('sworddance', 'cageD')), 'bladedance', e => stunEnemy(e, 0.5)); shake(5); SFX.play('impact'); }); }
+}
+
+// ---- 每一步與畫面 ----
+GROW_HOOK.bladesaint = {
+  before() {
+    const S = G.skills, P = G.P, e = nearest(400);
+    return { n: S.flurry?.n || 0, ang: e ? Math.atan2(e.y - P.y, e.x - P.x) : 0 };
+  },
+  after(dt, was) {
+    const S = G.skills;
+    if (S.flurry && S.flurry.n > was.n) flurryAfter(was.ang);
+    if (S.iai?.wait === 0) {   // 居合剛斬出去的那一步，凝神的時間會歸零
+      const b = G.bslines.filter(b => !b.warn && b.len > 300 && !b.seen).at(-1); if (b) { b.seen = true; iaiAfter(b); }
+    }
+    if (S.swallow?.cd <= 0) castSwallow();
+    if (S.bladescar?.cd <= 0) castScar();
+    if (S.mindeye?.cd <= 0) castEye();
+    if (S.ironcut?.cd <= 0) castIron();
+    if (S.swordspirit?.cd <= 0) castSpirit();
+    if (S.bladedance?.cd <= 0) castDance();
+    tickPhoenix(dt); tickScars(dt); tickInks(dt); tickEye(dt); tickFlysword(dt); tickSpirits(dt); tickDance(dt);
+    // 連斬流的刀光用紅色（普攻的刀光是 0.16 秒，維持原色）；居合畫成一道墨跡。
+    for (const f of G.fx) if (f.file === 'fx_slash.webp' && f.dur > 0.16) f.tone = 'red';
+    for (const b of G.bslines) if (b.len > 300 && !b.warn && !b.ink) { b.ink = true; growList('strokes').push({ x: b.x + Math.cos(b.ang) * b.len / 2, y: b.y + Math.sin(b.ang) * b.len / 2, ang: b.ang, len: b.len, h: b.len > 1000 ? 200 : 150, t: 0, dur: b.len > 1000 ? 0.4 : 0.26 }); }
+    const T = treeState(); T.inner = G.bsSwords; swLive(T, 'splits', dt, () => {}); if (T.still && (T.still.t += dt) >= T.still.dur) T.still = null;
+  },
+};
+GROW_ART.bladesaint = {
+  sheet: { leafring: [0, 0.82, .5], redcut: [1, 0.82, .5], phoenix: [2, .7, .5], scarburst: [3, 0.91, .5], inkcut: [4, 0.84, .5], inklotus: [5, 0.73, .5], shatter: [6, 0.76, .6], skysplit: [7, 0.88], swordspike: [8, 0.9], bladeseal: [9, .8, .5], swordcage: [10, 0.82, .55], swordbloom: [11, 0.74, .5] },
+  one: { swallow: [0, 218, 168], scar: [1, 212, 218], inkblade: [2, 217, 218], jadesword: [3, 218, 121], spiritsword: [4, 218, 124], dragonhead: [5, 218, 148], inkstroke: [6, 218, 69], lightshard: [7, 218, 71], leaf: [8, 216, 218] },
+  max: { leafring: 330, shatter: 270, swordcage: 330, skysplit: 230, swordbloom: 240 },
+  hide: ['bsSwords'], upright: ['swallow', 'dragonhead'],
+  draw(T, P, now) {
+    const loop = (name, x, y, size, o, fps = 10) => growCell(name, Math.floor(now * fps) % 6, x, y, size, o), seal = o => o.t < 0.1 ? 1 : 2 + Math.floor(now * 3) % 2;
+    if (T.dance) { const o = T.dance, a = Math.min(1, o.t * 5, (o.dur - o.t) * 4); growCell('bladeseal', seal(o), P.x, P.y, Math.min(320, o.r * 2.1), { floor: true, alpha: a * 0.62 }); }
+    if (T.eye) { const o = T.eye, a = Math.min(1, o.t * 5, (o.dur - o.t) * 5); loop('inklotus', P.x, P.y + 12, 150, { floor: true, alpha: a * 0.9 }, 6); }
+    if (T.still) { const o = T.still; growCell('shatter', Math.min(1, Math.floor(o.t * 3)), o.x, o.y, Math.min(270, o.r * 1.6), { floor: true, alpha: Math.min(1, o.t * 6) * 0.8 }); }
+    for (const k of T.inks || []) { const n = Math.max(2, Math.round(k.len / 165)), c = Math.cos(k.ang), s = Math.sin(k.ang); for (let i = 0; i < n; i++) { const d = (i + 0.5) / n * k.len; growOne('inkstroke', k.x + c * d, k.y + 8 + s * d, k.len / n * 1.12, { rot: k.ang, floor: true, alpha: Math.min(1, (k.dur - k.t) * 3) * 0.85 }); } }
+    for (const k of T.strokes || []) for (let n = Math.round(k.len / k.h * 1.15), i = 0; i < n; i++) growOne('inkstroke', k.x + Math.cos(k.ang) * k.len * ((i + 0.5) / n - 0.5), k.y + Math.sin(k.ang) * k.len * ((i + 0.5) / n - 0.5), k.h, { rot: k.ang, alpha: Math.min(1, (1 - k.t / k.dur) * 2) });
+    for (const s of T.splits || []) for (const a of s.dirs) prop('crack', s.x + Math.cos(a) * s.len / 2, s.y + Math.sin(a) * s.len / 2, s.len, { rot: a, floor: true, grow: Math.min(1, s.t / 0.12), alpha: (1 - s.t / s.dur) * 1.8, slot: 4 });
+    for (const c of T.scars || []) growOne('scar', c.e.x, c.e.y - Math.min(40, (c.e.h || c.e.r * 2) * 0.45), 50 * (1 + 0.25 * Math.max(0, 1 - (c.dur - c.t) * 4)), { alpha: Math.min(1, c.t * 8) });
+    for (const p of T.phoenix || []) loop('phoenix', p.x, p.y - 20, Math.min(230, p.h * 2.6), { rot: p.ang, flipY: Math.cos(p.ang) < 0, alpha: Math.min(1, p.t * 6, (p.dur - p.t) * 5) }, 12);
+    if (G.skills.flysword) for (const w of outerSwords()) growOne('jadesword', w.x, w.y, 74, { rot: w.a - Math.PI / 2 });
+    if (G.skills.flysword) for (const w of T.inner || []) growOne('jadesword', w.x, w.y, 74, { rot: w.a + Math.PI / 2 });
+    if (T.myriad) for (const w of myriadSwords(T.myriad)) growOne('jadesword', w.x, w.y, 82, { rot: w.a, alpha: Math.min(1, (T.myriad.dur - T.myriad.t) * 6) });
+    if (T.dragon) { const g = T.dragon, a = Math.min(1, g.t * 4, (g.dur - g.t) * 4), body = dragonBody(g); for (let i = body.length - 1; i > 0; i--) growOne('spiritsword', body[i][0], body[i][1] - 18, 78 - i * 3, { rot: body[i][2], alpha: a }); growOne('dragonhead', g.x, g.y - 18, 92, { rot: g.ang, flipY: Math.cos(g.ang) < 0, alpha: a }); }
+    for (const o of T.spirits || []) growOne('spiritsword', o.x, o.y - 18 + (o.go > 0 ? 0 : Math.sin(now * 5) * 4), 88, { rot: o.ang, alpha: Math.min(1, o.t * 5, (o.dur - o.t) * 4) });
+  },
+};
+
+// 狂戰士的進化天賦：血怒流（血與狼）、旋斧流（鋼斧與鐵鍊）、裂地流（岩石與熔岩）。
+// 共用零件（swRing、swLive、swEvery、thickest、nearLine…）在 growth_swordsman.js。
+addGrowTrees('berserker', [{
+  blood: '0 1 2|0 0 area:0 3 P|0 1 dmg:1 5 P|0 2 cdr:2 3 P|1 0 dmg:0 5 00|1 1 s2 1 01|1 2 s3 1 02|1 3 haste 3 12|2 0 s1 1 10|2 2 dmg:2 5 12|3 0 cdr:0 3 20|3 1 area:1 3 11|3 3 hp 3 13|4 1 crit 5 31|4 2 area:2 3 22|4 3 shield 3 33',
+  cyclone: '0 2 3|0 0 dmg:0 5 P|0 2 cdr:1 3 P|0 3 dmg:2 5 P|1 0 s1 1 00|1 2 dmg:1 5 02|2 1 critd 5 22|2 2 s2 1 12|2 3 s3 1 03|3 0 area:0 3 10|3 2 count:1 1 22|3 3 crit 5 23|4 0 boss 3 30|4 1 haste 3 21|4 3 dur:2 3 33',
+  earth: '0 1 3|0 0 targets:0 1 P|0 1 dmg:1 5 P|0 3 crit 5 P|1 0 dmg:0 5 00|1 1 s2 1 01|1 3 s3 1 03|2 0 s1 1 10|2 2 haste 3 23|2 3 dmg:2 5 13|3 1 cdr:1 3 11|3 2 critd 5 22|4 0 cdr:0 3 20|4 1 boss 3 31|4 3 area:2 3 23',
+}, {
+  blood: '1 2 3|0 1 dmg:0 5 P|0 2 dmg:1 5 P|0 3 dmg:2 5 P|1 0 def 3 11|1 1 s1 1 01|1 3 s3 1 03|2 1 bleedD 5 11|2 2 s2 1 02|2 3 guardN 3 13|3 0 hp 3 10|3 1 cdr:0 3 21|3 2 wolfT 3 22|3 3 furyT 3 23|4 0 critd 5 30|4 1 boss 3 31|4 2 crit 5 32',
+  cyclone: '0 1 3|0 0 dur:0 3 P|0 1 dmg:1 5 P|0 3 cdr:2 3 P|1 0 s1 1 00|1 1 s2 1 01|1 3 dmg:2 5 03|2 0 chainD 5 10|2 1 splitD 5 11|2 2 critd 5 23|2 3 s3 1 13|3 0 boss 3 20|3 2 crit 5 22|3 3 trackT 3 23|4 1 cdr:1 3 21|4 2 haste 3 32|4 3 trackD 5 33',
+  earth: '0 2 3|0 0 cdr:0 3 P|0 2 fistN 1 P|0 3 pulseD 5 P|1 0 s1 1 00|1 2 s2 1 02|1 3 dmg:2 5 03|2 1 crit 5 22|2 2 dmg:1 5 12|2 3 s3 1 13|3 0 lavaD 5 10|3 1 critd 5 21|3 3 dur:2 3 23|4 0 lavaT 3 30|4 1 def 3 31|4 2 stoneT 3 22',
+}, {
+  blood: '0 1 3|0 0 bleedD 5 P|0 1 wolfN 1 P|0 3 guardN 2 P|1 0 dmg:0 5 00|1 1 dmg:1 5 01|1 3 s3 1 03|2 0 s1 1 10|2 1 s2 1 11|2 3 demonD 5 13|3 0 novaR 3 20|3 1 kingR 3 21|3 2 crit 5 33|3 3 dmg:2 5 23|4 0 boss 5 30|4 2 critd 5 32|4 3 cdr:2 3 33',
+  cyclone: '0 2 3|0 0 chainR 3 P|0 2 dmg:1 5 P|0 3 wheelN 1 P|1 0 s1 1 00|1 2 splitD 5 02|1 3 dmg:2 5 03|2 0 stormN 2 10|2 1 boss 5 20|2 2 s2 1 12|2 3 s3 1 13|3 0 dmg:0 5 20|3 1 crit 5 21|3 2 giantR 3 22|3 3 burstR 3 23|4 0 cdr:0 3 30|4 2 critd 5 32',
+  earth: '0 1 3|0 0 lavaD 5 P|0 1 stoneT 2 P|0 3 dmg:2 5 P|1 0 dmg:0 5 00|1 1 dmg:1 5 01|1 3 crit 5 03|2 0 s1 1 10|2 1 s2 1 11|2 3 s3 1 13|3 0 eruptR 3 20|3 1 titanR 3 21|3 2 critd 5 33|3 3 volcR 3 23|4 1 boss 5 31|4 3 cdr:2 3 33',
+}]);
+Object.assign(GROW_STATS, {
+  bleedD: ['talent_mastery', 0.1, '%', ['流血傷害', 'Bleed Damage', '出血ダメージ']], novaR: ['talent_reach', 0.1, '%', ['血祭範圍', 'Rite Area', '血祭の範囲']],
+  wolfT: ['talent_head_start', 0.4, 's', ['血狼時間', 'Wolf Time', '狼の時間']], wolfN: ['icon_wave_mastery', 1, 'n', ['血狼數量', 'Wolves', '狼の数']], kingR: ['talent_reach', 0.12, '%', ['狼王體型', 'Alpha Size', '狼王の大きさ']],
+  furyT: ['talent_head_start', 0.6, 's', ['狂怒時間', 'Fury Time', '狂怒の時間']], guardN: ['talent_shield', 0.15, '%', ['血盾厚度', 'Shield Power', '血盾の厚さ']], demonD: ['talent_mastery', 0.1, '%', ['血魔傷害', 'Demon Damage', '血魔ダメージ']],
+  chainD: ['talent_mastery', 0.1, '%', ['鏈斧傷害', 'Chain Damage', '鎖斧ダメージ']], chainR: ['talent_reach', 0.08, '%', ['鏈斧長度', 'Chain Length', '鎖の長さ']], stormN: ['icon_wave_mastery', 2, 'n', ['斧暴數量', 'Storm Axes', '斧嵐の数']],
+  splitD: ['talent_mastery', 0.1, '%', ['裂斧傷害', 'Split Damage', '裂斧ダメージ']], giantR: ['talent_reach', 0.12, '%', ['巨斧大小', 'Giant Axe Size', '巨斧の大きさ']],
+  trackT: ['talent_head_start', 0.4, 's', ['火軌時間', 'Track Time', '火跡の時間']], trackD: ['talent_mastery', 0.1, '%', ['火軌傷害', 'Track Damage', '火跡ダメージ']], wheelN: ['icon_wave_mastery', 1, 'n', ['斧輪數量', 'Axe Wheels', '斧輪の数']], burstR: ['talent_reach', 0.12, '%', ['爆輪範圍', 'Burst Area', '爆輪の範囲']],
+  lavaD: ['talent_mastery', 0.1, '%', ['熔岩傷害', 'Lava Damage', '溶岩ダメージ']], lavaT: ['talent_head_start', 0.4, 's', ['地裂時間', 'Fissure Time', '地割れの時間']], eruptR: ['talent_reach', 0.12, '%', ['噴發範圍', 'Eruption Area', '噴火の範囲']],
+  fistN: ['icon_wave_mastery', 1, 'n', ['岩拳數量', 'Fists', '岩拳の数']], stoneT: ['icon_shield_bash', 0.2, 's', ['石化時間', 'Stone Time', '石化時間']], titanR: ['talent_reach', 0.12, '%', ['巨掌範圍', 'Titan Area', '巨掌の範囲']],
+  pulseD: ['talent_mastery', 0.1, '%', ['震地傷害', 'Tremor Damage', '地鳴りダメージ']], volcR: ['talent_reach', 0.12, '%', ['火山範圍', 'Volcano Area', '火山の範囲']],
+});
+GROW_MOVES.berserker = {
+  blood: [
+    { skill: 'rageslash', art: 'rageslash', base: 1.22, step: 0.826, name: ['血怒斬', 'Rage Slash', '血怒斬'], text: ['掄起斧頭，劈開身前一大片', 'A huge axe swing in front of you', '斧で目の前を大きくなぎ払う'], steps: [
+      ['bloodbath', ['浴血', 'Bloodbath', '血浴び'], ['每第 3 刀劈一整圈，生命低於一半時每刀都是', 'Every 3rd swing hits all around; below half HP, every swing does', '3回ごとに周り全部を斬る。HP半分以下なら毎回']],
+      [17, ['血潮', 'Blood Tide', '血潮'], ['砍中會流血，流血的敵人倒下會爆開', 'Enemies bleed, and burst when they fall', '斬られた敵は出血し、倒れると破裂する']],
+      ['bloodrite', ['血祭', 'Blood Rite', '血祭'], ['每第 5 刀引爆四周的血，並回復生命', 'Every 5th swing erupts blood all around and heals you', '5回ごとに周りの血を爆発させ、HPを回復']]] },
+    { skill: 'bloodclaw', art: 18, like: 'bloodlust', cd: 2.6, dmg: 24, base: 1.42, step: 0.806, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['血爪', 'Blood Claw', '血の爪'], text: ['往前抓出三道長長的血痕', 'Tears three long claw marks ahead', '前方に3本の長い爪痕を刻む'], steps: [
+      [19, ['撕裂', 'Rend', '引き裂き'], ['再交叉抓一次', 'Claws again across the first', '交差するようにもう一度かく']],
+      [20, ['血狼', 'Blood Wolves', '血の狼'], ['血痕變成 2 隻血狼，追著敵人咬', 'The marks become 2 wolves that hunt enemies', '爪痕が2匹の狼になり、敵を追って噛む']],
+      [21, ['狼王', 'Alpha Wolf', '狼王'], ['每第 3 次衝出一頭巨狼，撞開整排敵人', 'Every 3rd cast an alpha charges through, throwing enemies aside', '3回ごとに巨大な狼が突進し、敵をはね飛ばす']]] },
+    { skill: 'bloodroar', art: 22, like: 'laststand', cd: 5, dmg: 34, base: 1.52, step: 1.01, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['怒吼', 'War Roar', '怒号'], text: ['大吼一聲，震傷並震退四周的敵人', 'A roar that hurts and pushes back everyone around', '雄叫びで周りの敵を傷つけ、押し返す'], steps: [
+      [23, ['狂怒', 'Fury', '狂怒'], ['吼完 4 秒內，攻擊速度 +25%', 'Attack speed +25% for 4 seconds', '4秒間、攻撃速度 +25%']],
+      [24, ['血盾', 'Blood Shield', '血の盾'], ['震到越多敵人，身上的血盾越厚', 'The more enemies hit, the thicker your shield', '当てた敵が多いほど、血の盾が厚くなる']],
+      [25, ['血魔', 'Blood Demon', '血魔'], ['身後站起一尊血魔，掄斧連砸 3 次', 'A blood demon rises and smashes 3 times', '背後に血魔が現れ、斧で3回叩きつける']]] },
+  ],
+  cyclone: [
+    { skill: 'axespin', art: 'axespin', base: 1.37, step: 1.05, name: ['旋風斧', 'Axe Spin', '旋風斧'], text: ['掄著斧頭旋轉 3 秒', 'Spin with your axe for 3 seconds', '斧を振り回して3秒間回転する'], steps: [
+      ['endless', ['無盡旋風', 'Endless Spin', '終わらぬ旋風'], ['旋轉時打倒敵人，就能轉更久', 'Every kill keeps you spinning longer', '回転中に敵を倒すほど長く回る']],
+      [26, ['鏈斧', 'Chain Axes', '鎖斧'], ['再甩出 3 把鐵鍊斧，打到更外圈', '3 chained axes sweep an outer ring', '鎖つきの斧3本がさらに外側をなぎ払う']],
+      [27, ['斧暴', 'Axe Storm', '斧の嵐'], ['轉完把 8 把斧頭甩向四面八方', 'It ends by hurling 8 axes in every direction', '終わりに8本の斧を四方へ投げる']]] },
+    { skill: 'throwaxe', art: 'throwaxe', base: 4.16, step: 1.1, name: ['擲斧', 'Axe Throw', '投げ斧'], text: ['丟出斧頭，飛到底再飛回來', 'Throws an axe that flies out and returns', '斧を投げ、飛んで戻ってくる'], steps: [
+      [28, ['雙斧', 'Twin Axes', '双斧'], ['左右再各丟一把', 'Throws one more on each side', '左右にもう1本ずつ投げる']],
+      [29, ['裂斧', 'Splitting Axe', '裂け斧'], ['飛到底時裂成 3 把，一起飛回來', 'At the far end it splits into 3 that all return', '端で3本に分かれ、まとめて戻る']],
+      [30, ['巨斧', 'Colossal Axe', '巨斧'], ['每第 2 次丟出巨大的斧頭，慢慢輾過去', 'Every 2nd throw is a colossal axe that grinds forward', '2回ごとに巨大な斧がゆっくり敵をひき潰す']]] },
+    { skill: 'axewheel', free: true, art: 31, like: 'spinM', cd: 5, dmg: 16, base: 0.525, step: 0.993, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['斧輪', 'Axe Wheel', '斧輪'], text: ['放出滾動的斧輪，自己追敵人 4 秒', 'A rolling blade wheel chases enemies for 4 seconds', '転がる斧輪が4秒間、敵を追う'], steps: [
+      [32, ['雙輪', 'Twin Wheels', '双輪'], ['一次放出 2 個', 'Releases 2 at once', '一度に2つ放つ']],
+      [33, ['火軌', 'Fire Track', '火の跡'], ['滾過的地方留下火', 'Leaves fire wherever it rolls', '転がった跡に火が残る']],
+      [34, ['爆輪', 'Wheel Burst', '爆輪'], ['最後炸開，鋼刃四射', 'It ends in a burst of flying steel', '最後に爆発し、鋼の刃が飛び散る']]] },
+  ],
+  earth: [
+    { skill: 'quakeslash', art: 'quakeslash', base: 1.02, step: 0.895, name: ['裂地斬', 'Earth Splitter', '裂地斬'], text: ['往前劈出一條裂地的衝擊波', 'Splits the ground in a long line', '地面を一直線に割る'], steps: [
+      ['quakeM', ['三裂', 'Triple Split', '三つ裂き'], ['兩側再各裂出一條', 'Splits one more line on each side', '左右にも1本ずつ割れる']],
+      ['cleft', ['地裂', 'Fissure', '地割れ'], ['裂縫湧出熔岩，踩到就燒傷', 'Lava fills the cracks and burns whoever stands there', '割れ目に溶岩が満ち、踏んだ敵を焼く']],
+      [35, ['熔岩噴發', 'Lava Eruption', '溶岩噴出'], ['裂縫過一會往上噴出熔岩柱', 'Pillars of lava erupt along the crack', '割れ目から溶岩の柱が噴き上がる']]] },
+    { skill: 'rockfist', art: 36, like: 'quakeM', cd: 3.4, dmg: 36, base: 1.06, step: 0.796, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['岩拳', 'Rock Fist', '岩拳'], text: ['敵人最多的地方，從地下轟出一顆岩拳', 'A stone fist punches up under the thickest crowd', '敵が一番多い場所に岩の拳を突き上げる'], steps: [
+      [37, ['連環岩拳', 'Fist Barrage', '連続岩拳'], ['往前再連轟 2 拳', '2 more fists follow in a line', '続けて前方へもう2発']],
+      [38, ['石化', 'Petrify', '石化'], ['打中的敵人變成石頭，接著碎開', 'Enemies turn to stone, then shatter', '当たった敵は石になり、砕ける']],
+      [39, ['泰坦之掌', 'Titan Hands', '巨人の手'], ['每第 3 次，兩隻巨掌把一整群敵人拍扁', 'Every 3rd cast, two giant hands crush a whole crowd', '3回ごとに2つの巨大な手が群れを挟み潰す']]] },
+    { skill: 'warbanner', art: 40, like: 'daze', cd: 7, dmg: 18, base: 1.11, step: 0.995, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, dur: 0.5 }, name: ['戰旗', 'War Banner', '戦旗'], text: ['插下戰旗 4 秒，附近的敵人受傷並變慢', 'A banner that hurts and slows nearby enemies for 4 seconds', '4秒間、旗の近くの敵を傷つけて遅くする'], steps: [
+      [41, ['震地', 'Tremor', '地鳴り'], ['戰旗每秒震一次地面', 'The banner shakes the ground every second', '旗が1秒ごとに地面を揺らす']],
+      ['warfield', ['戰意', 'Battle Spirit', '戦意'], ['站在旗子附近，攻擊速度 +20%、不停回血', 'Near the banner: attack speed +20% and steady healing', '旗の近くで攻撃速度 +20%、HPが回復し続ける']],
+      [42, ['火山', 'Volcano', '火山'], ['最後戰旗下面爆出火山，岩漿彈四射', 'It ends in a volcano that throws lava rocks', '最後に火山が噴き、溶岩弾が飛び散る']]] },
+  ],
+};
+
+// ---- 血怒流 ----
+const bzMelee = id => BZ_SLASH_R * swArea(id);
+function ragesAfter(ang) {
+  const s = G.skills.rageslash, P = G.P, r = bzMelee('rageslash'), v = BASE_DMG.rageslash; s.k = (s.k || 0) + 1;
+  if (grown('rageslash', 1) && (s.k % 3 === 0 || bzFrac() < 0.5)) later(0.1, () => { const R = r * 1.1; swRing(G.P.x, G.P.y, R, v * 0.75, 'rageslash', bleed); art('bloodring', G.P.x, G.P.y - 4, R * 2.1, 0.34, { gap: 0.1 }); });
+  if (grown('rageslash', 2)) for (const e of foesNear(r)) if (angleDiff(Math.atan2(e.y - P.y, e.x - P.x), ang) <= 1.22) bleed(e);
+  if (grown('rageslash', 3) && s.k % 5 === 0) later(0.15, () => {
+    const R = 190 * swArea('rageslash') * (1 + swUp('blood', 'novaR')), { x, y } = G.P;
+    swRing(x, y, R, v * 1.8, 'rageslash', bleed); art('bloodnova', x, y - 4, R * 2, 0.5); shake(5); SFX.play('bloodrite');
+    G.P.hp = Math.min(G.st.maxHp, G.P.hp + G.st.maxHp * 0.03);
+  });
+}
+const bleed = e => { if (grown('rageslash', 2) && !e.dead) { e.bzBleed = 3; if (!(e.bzBleedTick > 0)) e.bzBleedTick = 0.5; } };
+function tickBleed(dt) {
+  if (!grown('rageslash', 2)) return;
+  const v = BASE_DMG.rageslash * 0.14 * (1 + swUp('blood', 'bleedD'));
+  for (const e of [...G.enemies]) if (!e.dead && !e.under && e.bzBleed > 0) { e.bzBleed -= dt; if (swEvery(e, 'bzBleedTick', 0.5, dt)) growHit(e, v, 'rageslash'); }
+}
+function castClaw() {
+  const s = G.skills.bloodclaw, P = G.P, k = swArea('bloodclaw'), wolf = grown('bloodclaw', 2), e = nearest(wolf ? 330 : 200 * k), v = BASE_DMG.bloodclaw;
+  if (!e) return;
+  const a = Math.atan2(e.y - P.y, e.x - P.x), len = 210 * k, w = 55 * k;
+  const claw = (ang, run) => { const x2 = G.P.x + Math.cos(ang) * len, y2 = G.P.y + Math.sin(ang) * len; for (const o of [...G.enemies]) if (!o.dead && !o.under && nearLine(o, G.P.x, G.P.y, x2, y2) <= w + o.r) run(o); art('claw', G.P.x + Math.cos(ang) * len * 0.55, G.P.y - 10 + Math.sin(ang) * len * 0.55, len * 1.05, 0.32, { rot: ang + (Math.cos(ang) < 0 ? -0.6 : 0.6), flipY: Math.cos(ang) < 0 }); };
+  claw(a, o => hitEnemy(o, v, 'bloodclaw'));
+  if (grown('bloodclaw', 1)) later(0.2, () => { claw(a + 0.55, o => growHit(o, v * 0.35, 'bloodclaw')); claw(a - 0.55, o => growHit(o, v * 0.35, 'bloodclaw')); });
+  if (wolf) for (let i = 0, n = 2 + swUp('blood', 'wolfN'); i < n; i++) growList('wolves').push({ x: P.x, y: P.y, ang: a + (i - (n - 1) / 2) * 1.1, t: 0, dur: 2.4 + swUp('blood', 'wolfT'), hit: new Map() });
+  if (grown('bloodclaw', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) { growList('kings').push({ x: P.x - Math.cos(a) * 60, y: P.y - Math.sin(a) * 60, ang: a, t: 0, dur: 1.5, h: 78 * G.st.area * (1 + swUp('blood', 'kingR')), hit: new Set() }); SFX.play('roar'); shake(4); }
+  SFX.play('cleave'); s.cd = cooldown('bloodclaw'); faceTo(e);
+}
+// 會自己追敵人跑的東西（血狼、斧輪）：剛打過的先放過，換下一隻；sp＝速度、gap＝同一隻隔多久再打。
+function bzChase(w, dt, sp, r, gap, hit) {
+  const P = G.P; let to = null, d0 = 1e9;
+  for (const e of G.enemies) if (!e.dead && !e.under && G.t - (w.hit.get(e) ?? -9) > 0.8 && farOf(e, P.x, P.y) < 300) { const d = farOf(e, w.x, w.y); if (d < d0) { d0 = d; to = e; } }
+  to = to || P; let d = Math.atan2(to.y - w.y, to.x - w.x) - w.ang; d = Math.atan2(Math.sin(d), Math.cos(d));
+  w.ang += clamp(d, -5 * dt, 5 * dt); w.x += Math.cos(w.ang) * sp * dt; w.y += Math.sin(w.ang) * sp * dt;
+  for (const e of G.enemies) if (!e.dead && !e.under && farOf(e, w.x, w.y) <= r + e.r && G.t - (w.hit.get(e) ?? -9) >= gap) { w.hit.set(e, G.t); hit(e); }
+}
+function tickKings(dt) {
+  if (!G.skills.bloodclaw) return;
+  swLive(treeState(), 'wolves', dt, w => bzChase(w, dt, 290, 28, 0.6, e => growHit(e, BASE_DMG.bloodclaw * 0.26, 'bloodclaw')));
+  swLive(treeState(), 'kings', dt, k => {
+    k.x += Math.cos(k.ang) * 400 * dt; k.y += Math.sin(k.ang) * 400 * dt;
+    for (const e of G.enemies) if (!e.dead && !e.under && !k.hit.has(e) && farOf(e, k.x, k.y) <= k.h + e.r) { k.hit.add(e); growHit(e, BASE_DMG.bloodclaw * 1.9, 'bloodclaw'); if (!e.dead) pushAway(e, k.x, k.y, 60); }
+  });
+}
+function castRoar() {
+  const s = G.skills.bloodroar, P = G.P, r = 150 * swArea('bloodroar'), v = BASE_DMG.bloodroar, T = treeState();
+  if (!nearest(r)) return;
+  const near = foesNear(r);
+  for (const e of near) { hitEnemy(e, v, 'bloodroar'); if (!e.dead) pushAway(e, P.x, P.y, 45); }
+  art('roar', P.x, P.y - 4, r * 2.1, 0.45); SFX.play('roar'); shake(3);
+  if (grown('bloodroar', 1)) T.furyT = 4 + swUp('blood', 'furyT');
+  if (grown('bloodroar', 2)) P.extraShield = Math.max(P.extraShield || 0, Math.min(0.25, 0.04 + 0.012 * near.length) * G.st.maxHp * (1 + swUp('blood', 'guardN')));
+  if (grown('bloodroar', 3)) for (let i = 0; i < 3; i++) later(0.35 + i * 0.6, () => {
+    const c = thickest(230, 80) || nearest(260), a = c ? Math.atan2(c.y - G.P.y, c.x - G.P.x) : 0, d = c ? Math.min(150, farOf(c, G.P.x, G.P.y)) : 90, x = G.P.x + Math.cos(a) * d, y = G.P.y + Math.sin(a) * d;
+    art('demon', x, y + 14, 215, 0.55, { stand: true });
+    later(0.28, () => { const R = 105 * swArea('bloodroar'); swRing(x, y, R, v * 0.4 * (1 + swUp('blood', 'demonD')), 'bloodroar', e => stunEnemy(e, 0.4)); art('bloodnova', x, y, R * 1.9, 0.36); shake(5); SFX.play('impact'); });
+  });
+  s.cd = cooldown('bloodroar');
+}
+
+// ---- 旋斧流 ----
+const chainLong = () => BZ_SPIN_R * swArea('axespin') * 1.75 * (1 + swUp('cyclone', 'chainR'));
+function bzTickSpin(dt, was) {
+  const s = G.skills.axespin, T = treeState(), P = G.P, on = G.bzSpin > 0, v = BASE_DMG.axespin;
+  if (!s) return;
+  if (on && grown('axespin', 2) && swEvery(T, 'chainTick', 0.3, dt)) { const r = BZ_SPIN_R * swArea('axespin') * 0.8, R = chainLong(); for (const e of foesNear(R)) if (farOf(e, P.x, P.y) > r - e.r) growHit(e, v * 0.35 * (1 + swUp('cyclone', 'chainD')), 'axespin'); }
+  if (!on && was.spin > 0 && grown('axespin', 3)) { const n = 8 + swUp('cyclone', 'stormN'); for (let i = 0; i < n; i++) treeShot('g_axe', P.x, P.y, i / n * TAU, { id: 'axespin', dmg: v * 2.6, left: 380, speed: 440, w: 46, max: 6, size: 66, spin: true }); art('axeblast', P.x, P.y - 6, 170, 0.4); SFX.play('impact'); shake(4); }
+}
+// 飛出去再飛回來的斧頭（擲斧多出來的那幾把）。
+const addAxe = (x, y, ang, k, o = {}) => growList('axes').push({ x, y, ang, k, t: 0, dur: 4, out: 400, back: false, hit: new Map(), ...o });
+// 往外飛到底（out 用完）再飛回來；sp＝速度、r＝碰撞半徑、gap＝同一個敵人隔多久再打。
+function flyBack(a, dt, sp, r, gap, hit) {
+  const P = G.P, go = sp * dt;
+  if (!a.back) { a.x += Math.cos(a.ang) * go; a.y += Math.sin(a.ang) * go; if ((a.out -= go) <= 0) a.back = true; }
+  else { const dx = P.x - a.x, dy = P.y - 20 - a.y, d = Math.hypot(dx, dy); if (d < 24) { a.gone = true; return; } a.x += dx / d * go * 1.1; a.y += dy / d * go * 1.1; }
+  for (const e of G.enemies) if (!e.dead && !e.under && farOf(e, a.x, a.y) <= r + e.r && G.t - (a.hit.get(e) ?? -9) >= gap) { a.hit.set(e, G.t); hit(e); }
+}
+function castThrowMore() {
+  const s = G.skills.throwaxe, fresh = G.bzaxes.filter(a => !a.seen); if (!fresh.length) return;
+  for (const a of fresh) a.seen = true;
+  const a = fresh[0], P = G.P;
+  if (grown('throwaxe', 1)) for (const d of [-0.5, 0.5]) addAxe(P.x, P.y - 20, a.ang + d, 0.5);
+  if (grown('throwaxe', 3) && (s.k = (s.k || 0) + 1) % 2 === 0) { growList('giants').push({ x: P.x, y: P.y, ang: a.ang, t: 0, dur: 2.4, r: 74 * G.st.area * (1 + swUp('cyclone', 'giantR')), tick: 0.05 }); shake(4); SFX.play('whirl'); }
+}
+function tickAxes(dt) {
+  const T = treeState(), v = BASE_DMG.throwaxe;
+  if (!G.skills.throwaxe) return;
+  if (grown('throwaxe', 2)) for (const a of G.bzaxes) if (a.back && !a.split) { a.split = true; for (const d of [-1, 1]) addAxe(a.x - Math.sin(a.ang) * d * 95, a.y + Math.cos(a.ang) * d * 95, a.ang, 0.9 * (1 + swUp('cyclone', 'splitD')), { back: true }); art('axeblast', a.x, a.y, 110, 0.3); }
+  swLive(T, 'axes', dt, a => {
+    flyBack(a, dt, 520, 34, 0.2, e => growHit(e, v * a.k, 'throwaxe'));
+  });
+  swLive(T, 'giants', dt, g => { g.x += Math.cos(g.ang) * 170 * dt; g.y += Math.sin(g.ang) * 170 * dt; if (swEvery(g, 'tick', 0.25, dt)) swRing(g.x, g.y, g.r, v * 0.9, 'throwaxe'); });
+}
+function castWheel() {
+  const s = G.skills.axewheel, P = G.P, e = nearest(360);
+  if (!e) return;
+  const a = Math.atan2(e.y - P.y, e.x - P.x), n = (grown('axewheel', 1) ? 2 : 1) + swUp('cyclone', 'wheelN');
+  for (let i = 0; i < n; i++) growList('wheels').push({ x: P.x, y: P.y, ang: a + (i - (n - 1) / 2) * 1.2, t: 0, dur: 4 + (s.b.dur || 0), hit: new Map() });
+  SFX.play('whirl'); s.cd = cooldown('axewheel'); faceTo(e);
+}
+function tickWheels(dt) {
+  if (!G.skills.axewheel) return;
+  const v = BASE_DMG.axewheel;
+  swLive(treeState(), 'wheels', dt, w => {
+    bzChase(w, dt, 270, 34, 0.45, e => growHit(e, v, 'axewheel'));
+    if (grown('axewheel', 2) && swEvery(w, 'fire', 0.18, dt)) growZone('fire', w.x, w.y, v * 0.12 * (1 + swUp('cyclone', 'trackD')), 'axewheel', { r: 40, dur: 1.6 + swUp('cyclone', 'trackT'), trail: true });
+    if (w.t < w.dur || !grown('axewheel', 3)) return;
+    const R = 115 * G.st.area * (1 + swUp('cyclone', 'burstR')); swRing(w.x, w.y, R, v * 3, 'axewheel'); art('axeblast', w.x, w.y - 6, R * 1.9, 0.45); SFX.play('impact'); shake(4);
+  });
+}
+
+// ---- 裂地流 ----
+function quakeAfter(c) {
+  const v = BASE_DMG.quakeslash, all = [c];
+  if (grown('quakeslash', 1)) for (const d of [-0.4, 0.4]) { freely(() => bzLine(c.x, c.y, c.ang + d, c.len, c.w, v * 0.45, 'quakeslash')); const k = G.bzcracks.at(-1); k.seen = true; all.push(k); }
+  for (const k of all) {
+    const c1 = Math.cos(k.ang), s1 = Math.sin(k.ang), side = k !== c;
+    if (grown('quakeslash', 2)) growList('rifts').push({ x: k.x, y: k.y, ang: k.ang, len: k.len, x2: k.x + c1 * k.len, y2: k.y + s1 * k.len, w: k.w, t: 0, dur: 2.6 + swUp('earth', 'lavaT'), tick: 0.4, k: side ? 0.5 : 1 });
+    if (grown('quakeslash', 3)) for (const [i, f] of (side ? [0.7] : [0.3, 0.6, 0.9]).entries()) later(0.55 + i * 0.13, () => { const x = k.x + c1 * k.len * f, y = k.y + s1 * k.len * f, R = 62 * G.st.area * (1 + swUp('earth', 'eruptR')); swRing(x, y, R, v * 0.8, 'quakeslash'); art('lava', x, y + 12, 170, 0.5, { stand: true }); SFX.play('fireboom'); });
+  }
+}
+function bzTickRifts(dt) {
+  if (!G.skills.quakeslash) return;
+  swLive(treeState(), 'rifts', dt, k => { if (swEvery(k, 'tick', 0.5, dt)) for (const e of [...G.enemies]) if (!e.dead && !e.under && nearLine(e, k.x, k.y, k.x2, k.y2) <= k.w / 2 + e.r) growHit(e, BASE_DMG.quakeslash * 0.12 * k.k * (1 + swUp('earth', 'lavaD')), 'quakeslash'); });
+}
+function castFist() {
+  const s = G.skills.rockfist, P = G.P, e = thickest(300, 75) || nearest(320), v = BASE_DMG.rockfist, r = 72 * swArea('rockfist');
+  if (!e) return;
+  const a = Math.atan2(e.y - P.y, e.x - P.x), x0 = e.x, y0 = e.y;
+  const stone = o => { if (!grown('rockfist', 2)) return; const sec = 0.9 + swUp('earth', 'stoneT'); stunEnemy(o, sec); o.bzStone = G.t + sec; later(sec, () => { if (!o.dead) { growHit(o, v * 0.4, 'rockfist'); art('pulse', o.x, o.y, 80, 0.3, { gap: 0.04 }); } }); };
+  const punch = (x, y, main, k) => { for (const o of [...G.enemies]) if (!o.dead && !o.under && farOf(o, x, y) <= r + o.r) { if (main) hitEnemy(o, v, 'rockfist'); else growHit(o, v * k, 'rockfist'); if (!o.dead) stone(o); } art('fist', x, y + 14, 150, 0.5, { stand: true }); SFX.play('quake'); shake(3); };
+  punch(x0, y0, true);
+  if (grown('rockfist', 1)) for (let i = 1; i <= 2 + swUp('earth', 'fistN'); i++) later(i * 0.16, () => punch(x0 + Math.cos(a) * 85 * i, y0 + Math.sin(a) * 85 * i, false, 0.6));
+  if (grown('rockfist', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) later(0.3, () => {
+    const c = thickest(300, 120) || e, x = c.x, y = c.y, R = 125 * swArea('rockfist') * (1 + swUp('earth', 'titanR'));
+    art('titan', x, y + 26, 260, 0.75, { stand: true }); for (const o of G.enemies) if (!o.dead && farOf(o, x, y) < R * 1.2 + o.r) pullTo(o, x, y, 0.35);
+    later(0.4, () => { swRing(x, y, R, v * 2.1, 'rockfist', stone); shake(7); SFX.play('impact'); });
+  });
+  s.cd = cooldown('rockfist'); faceTo(e);
+}
+function castBanner() {
+  const s = G.skills.warbanner, P = G.P, e = nearest(240), T = treeState();
+  if (!e || T.flag) return;
+  T.flag = { x: P.x + (e.x < P.x ? -40 : 40), y: P.y, t: 0, dur: 4 + (s.b.dur || 0), r: 140 * swArea('warbanner'), tick: 0.15, pulse: 0.5 };
+  SFX.play('quake'); shake(2); s.cd = cooldown('warbanner');
+}
+function tickBanner(dt) {
+  const T = treeState(), f = T.flag, P = G.P, v = BASE_DMG.warbanner;
+  if (!f || !G.skills.warbanner) return;
+  f.t += dt; const inside = () => G.enemies.filter(e => !e.dead && !e.under && farOf(e, f.x, f.y) <= f.r + e.r);
+  if (swEvery(f, 'tick', 0.5, dt)) for (const e of shuffled(inside())) { hitEnemy(e, v, 'warbanner'); bzSlow(e, 0.65, 0.7); }
+  if (grown('warbanner', 1) && swEvery(f, 'pulse', 1, dt)) { swRing(f.x, f.y, f.r, v * 0.5 * (1 + swUp('earth', 'pulseD')), 'warbanner'); art('pulse', f.x, f.y, f.r * 2, 0.5, { floor: true }); SFX.play('quake'); }
+  f.near = grown('warbanner', 2) && farOf(P, f.x, f.y) <= f.r + 30;
+  if (f.near && P.hp < G.st.maxHp) P.hp = Math.min(G.st.maxHp, P.hp + G.st.maxHp * 0.012 * dt);
+  if (f.t < f.dur) return;
+  T.flag = null;
+  if (!grown('warbanner', 3)) return;
+  const { x, y } = f, R = f.r * 1.1 * (1 + swUp('earth', 'volcR'));
+  art('volcano', x, y + 20, 230, 0.9, { stand: true });
+  later(0.3, () => { swRing(x, y, R, v * 3.4, 'warbanner', e => stunEnemy(e, 0.5)); shake(7); SFX.play('impact'); for (let i = 0; i < 8; i++) treeShot('g_lavarock', x, y, i / 8 * TAU + 0.2, { id: 'warbanner', dmg: v * 1.4, left: 300, speed: 360, w: 34, max: 3, size: 54 }); });
+}
+
+// ---- 每一步與畫面 ----
+const killBeforeRage = killEnemy;
+killEnemy = function (e, byPlayer) {
+  const live = !e.dead; killBeforeRage(e, byPlayer);
+  if (!live || !e.dead || !byPlayer || !G.grow || !bzIs()) return;
+  // 旋轉時打倒敵人：多轉 0.25 秒，一次最多多轉 3 秒。
+  if (G.bzSpin > 0 && G.bzSpinExt < 3 && grown('axespin', 1)) { const add = Math.min(0.25, 3 - G.bzSpinExt); G.bzSpin += add; G.bzSpinExt += add; }
+  if (e.bzBleed > 0 && G.skills.rageslash) { const { x, y } = e; later(0.08, () => { swRing(x, y, 70 * G.st.area, BASE_DMG.rageslash * 0.45 * (1 + swUp('blood', 'bleedD')), 'rageslash'); art('bloodnova', x, y, 110, 0.34, { gap: 0.07 }); }); }
+};
+GROW_HOOK.berserker = {
+  before() { return { spin: G.bzSpin }; },
+  after(dt) {
+    const S = G.skills, T = treeState();
+    for (const f of G.fx) if (f.dur === 0.22 && f.file === 'fx_slash.webp' && !f.seen) { f.seen = true; if (S.rageslash) ragesAfter(f.rot); }
+    for (const c of G.bzcracks.filter(c => !c.seen)) { c.seen = true; quakeAfter(c); }
+    castThrowMore();
+    if (S.bloodclaw?.cd <= 0) castClaw();
+    if (S.bloodroar?.cd <= 0) castRoar();
+    if (S.axewheel?.cd <= 0) castWheel();
+    if (S.rockfist?.cd <= 0) castFist();
+    if (S.warbanner?.cd <= 0) castBanner();
+    bzTickSpin(dt, { spin: T.spinWas || 0 }); T.spinWas = G.bzSpin;
+    tickBleed(dt); tickKings(dt); tickAxes(dt); tickWheels(dt); bzTickRifts(dt); tickBanner(dt);
+    if (T.furyT > 0) T.furyT -= dt;
+    // 狂怒、戰意的攻擊速度：有變才重算。
+    const k = (T.furyT > 0 ? 0.25 : 0) + (T.flag?.near ? 0.2 : 0); if (k !== (T.hasteK || 0)) { T.hasteK = k; recalc(); }
+  },
+};
+GROW_ART.berserker = {
+  sheet: { bloodnova: [0, .71, .5], claw: [1, .82, .5], wolf: [2, .7, .5], roar: [3, .67, .5], demon: [4, .94], bloodring: [5, .79, .5], axeblast: [6, .9, .5], lava: [7, .83], fist: [8, .88], titan: [9, .86], volcano: [10, .84], pulse: [11, .8, .5] },
+  one: { axe: [0, 218, 218], giantaxe: [1, 218, 218], chainaxe: [2, 218, 107], wheel: [3, 210, 218], banner: [4, 124, 218], lavarock: [5, 218, 108], bleed: [6, 181, 218], bloodwave: [7, 150, 218], stone: [8, 218, 218] },
+  max: { bloodnova: 330, roar: 320, bloodring: 320, claw: 260, titan: 270, volcano: 240, pulse: 300 },
+  upright: ['wolf'], hide: ['bzaxes'],
+  draw(T, P, now) {
+    for (const k of T.rifts || []) prop('crack', (k.x + k.x2) / 2, (k.y + k.y2) / 2 + 8, k.len, { rot: k.ang, floor: true, grow: Math.min(1, k.t / 0.15), alpha: Math.min(1, (k.dur - k.t) * 2) * 0.95, slot: 4 });
+    if (T.flag) { const f = T.flag, a = Math.min(1, f.t * 5, (f.dur - f.t) * 4); growCell('pulse', 3, f.x, f.y, Math.min(290, f.r * 1.9), { floor: true, alpha: a * 0.35 }); growOne('banner', f.x, f.y + 8, 140, { stand: true, alpha: a }); }
+    let drops = 0; for (const e of G.enemies) if (!e.dead && e.bzBleed > 0 && drops++ < 8) growOne('bleed', e.x, e.y - (e.h || e.r * 2) - 6, 20, { alpha: Math.min(1, e.bzBleed * 2) });
+    let stones = 0; for (const e of G.enemies) if (!e.dead && e.bzStone > now && stones++ < 12) growOne('stone', e.x, e.y - e.r * 0.6, clamp(e.r * 2.2, 36, 90), { alpha: 0.9 });
+    if (G.bzSpin > 0 && grown('axespin', 2)) { const R = chainLong(); for (let i = 0; i < 3; i++) { const a = now * 9 + i / 3 * TAU; growOne('chainaxe', P.x + Math.cos(a) * R * 0.62, P.y - 14 + Math.sin(a) * R * 0.62 * 0.86, R * 0.8, { rot: Math.atan2(Math.sin(a) * 0.86, Math.cos(a)) }); } }
+    for (const a of [...(G.bzaxes || []), ...(T.axes || [])]) growOne('axe', a.x, a.y, 74, { rot: now * 16 });
+    for (const g of T.giants || []) growOne('giantaxe', g.x, g.y - 20, Math.min(230, g.r * 2.3), { rot: now * 9, alpha: Math.min(1, g.t * 6, (g.dur - g.t) * 4) });
+    for (const w of T.wheels || []) growOne('wheel', w.x, w.y - 18, 76, { rot: now * 14 * (Math.cos(w.ang) < 0 ? -1 : 1), alpha: Math.min(1, w.t * 6, (w.dur - w.t) * 5) });
+    for (const w of T.wolves || []) growCell('wolf', Math.floor((now + w.ang) * 12) % 6, w.x, w.y - 16, 104, { rot: w.ang, flipY: Math.cos(w.ang) < 0, alpha: Math.min(1, w.t * 6, (w.dur - w.t) * 5) });
+    for (const k of T.kings || []) growCell('wolf', Math.floor(now * 12) % 6, k.x, k.y - 24, Math.min(230, k.h * 2.6), { rot: k.ang, flipY: Math.cos(k.ang) < 0, alpha: Math.min(1, k.t * 6, (k.dur - k.t) * 5) });
+  },
+};
+
+// 重騎士的進化天賦：荊棘流（尖刺與藤蔓）、震地流（巨鎚與城牆）、衝鋒流（長槍與幽靈騎兵）。
+// 共用零件（swRing、swLive、swEvery、thickest、nearLine…）在 growth_swordsman.js。
+addGrowTrees('knight', [{
+  thorns: '0 2 3|0 0 dmg:0 5 P|0 2 dmg:1 5 P|0 3 dmg:2 5 P|1 0 s1 1 00|1 2 area:1 3 02|1 3 s3 1 03|2 0 area:0 3 10|2 1 crit 5 20|2 2 s2 1 12|3 1 def 3 21|3 2 cdr:1 3 22|3 3 cdr:2 3 13|4 0 cdr:0 3 20|4 2 hp 3 32|4 3 area:2 3 33',
+  seism: '0 2 3|0 0 dmg:0 5 P|0 2 dmg:1 5 P|0 3 dmg:2 5 P|1 0 cdr:0 3 00|1 2 s2 1 02|1 3 area:2 3 03|2 0 s1 1 10|2 2 area:1 3 12|2 3 s3 1 13|3 0 area:0 3 20|3 1 crit 5 32|3 2 cdr:1 3 22|3 3 cdr:2 3 23|4 0 def 3 30|4 1 hp 3 31|4 2 haste 3 32',
+  lancer: '1 2 3|0 1 dmg:0 5 P|0 2 dmg:1 5 P|0 3 dmg:2 5 P|1 1 s1 1 01|1 2 s2 1 02|1 3 cdr:2 3 03|2 0 haste 3 21|2 1 area:0 3 11|2 2 cdr:1 3 12|2 3 s3 1 13|3 0 crit 5 20|3 2 area:1 3 22|3 3 ridersN 1 23|4 0 hp 3 30|4 2 def 3 32',
+}, {
+  thorns: '0 2 3|0 0 volleyN 2 P|0 2 dmg:1 5 P|0 3 dmg:2 5 P|1 0 dmg:0 5 00|1 2 s2 1 02|1 3 bindT 3 03|2 0 s1 1 10|2 2 cageT 3 12|2 3 s3 1 13|3 0 area:0 3 20|3 1 critd 5 32|3 2 area:1 3 22|3 3 area:2 3 23|4 0 cdr:0 3 30|4 1 hp 3 31|4 2 cdr:1 3 32',
+  seism: '1 2 3|0 1 pillarT 3 P|0 2 hammersN 1 P|0 3 wallT 3 P|1 1 s1 1 01|1 2 s2 1 02|1 3 dmg:2 5 03|2 0 critd 5 21|2 1 dmg:0 5 11|2 2 dmg:1 5 12|2 3 s3 1 13|3 0 haste 3 20|3 2 stakeT 3 22|3 3 area:2 3 23|4 0 crit 5 30|4 2 cdr:1 3 32',
+  lancer: '0 1 3|0 0 printT 3 P|0 1 dmg:1 5 P|0 3 ridersN 1 P|1 0 s1 1 00|1 1 lanceD 5 01|1 3 s3 1 03|2 1 s2 1 11|2 2 crit 5 23|2 3 dragT 3 13|3 0 dmg:0 5 10|3 1 area:1 3 21|3 2 critd 5 22|4 0 area:0 3 30|4 1 cdr:1 3 31|4 3 dmg:2 5 23',
+}, {
+  thorns: '1 2 3|0 1 bushR 3 P|0 2 thornR 3 P|0 3 flowerT 3 P|1 1 s1 1 01|1 2 s2 1 02|1 3 flowerD 5 03|2 0 boss 3 21|2 1 spiteR 3 11|2 2 dmg:1 5 12|2 3 s3 1 13|3 0 critd 5 20|3 2 cageT 3 22|3 3 dmg:2 5 23|4 0 crit 5 30|4 2 cdr:1 3 32',
+  seism: '0 1 3|0 0 rockN 2 P|0 1 stakeT 3 P|0 3 towerD 5 P|1 0 s1 1 00|1 1 colossR 3 01|1 3 s3 1 03|2 1 s2 1 11|2 2 boss 3 23|2 3 rubbleN 2 13|3 0 dmg:0 5 10|3 1 dmg:1 5 21|3 2 crit 5 22|4 0 pillarT 3 30|4 1 cdr:1 3 31|4 3 dmg:2 5 23',
+  lancer: '0 1 3|0 0 stompR 3 P|0 1 lanceD 5 P|0 3 dragT 3 P|1 0 ramR 3 00|1 1 s2 1 01|1 3 floodD 5 03|2 0 s1 1 10|2 1 spearN 2 11|2 3 s3 1 13|3 0 dmg:0 5 20|3 1 dmg:1 5 21|3 2 boss 3 31|3 3 dmg:2 5 23|4 1 cdr:1 3 31|4 2 critd 5 32|4 3 cdr:2 3 33',
+}]);
+Object.assign(GROW_STATS, {
+  volleyN: ['icon_wave_mastery', 2, 'n', ['尖刺數量', 'Thorns', 'トゲの数']], bushR: ['talent_reach', 0.1, '%', ['荊棘叢範圍', 'Bramble Area', '茨の範囲']], spiteR: ['talent_reach', 0.12, '%', ['怒刺範圍', 'Spite Area', '怒棘の範囲']],
+  cageT: ['talent_head_start', 0.4, 's', ['棘籠時間', 'Cage Time', '棘の檻の時間']], thornR: ['talent_reach', 0.12, '%', ['巨棘範圍', 'Great Thorn Area', '巨棘の範囲']],
+  bindT: ['icon_shield_bash', 0.2, 's', ['纏繞時間', 'Bind Time', '絡みつく時間']], flowerT: ['talent_head_start', 0.6, 's', ['食人花時間', 'Flower Time', '人食い花の時間']], flowerD: ['talent_mastery', 0.1, '%', ['食人花傷害', 'Flower Damage', '人食い花ダメージ']],
+  pillarT: ['icon_shield_bash', 0.2, 's', ['石柱暈眩', 'Pillar Stun', '石柱の気絶']], rockN: ['icon_wave_mastery', 2, 'n', ['落石數量', 'Boulders', '落石の数']],
+  hammersN: ['icon_wave_mastery', 1, 'n', ['巨鎚數量', 'Hammers', '大槌の数']], stakeT: ['talent_head_start', 0.5, 's', ['共鳴時間', 'Resonance Time', '共鳴の時間']], colossR: ['talent_reach', 0.12, '%', ['泰坦鎚範圍', 'Titan Area', '巨人の槌の範囲']],
+  wallT: ['talent_head_start', 0.5, 's', ['城牆時間', 'Wall Time', '城壁の時間']], towerD: ['talent_mastery', 0.1, '%', ['箭塔傷害', 'Tower Damage', '矢塔ダメージ']], rubbleN: ['icon_wave_mastery', 1, 'n', ['滾石數量', 'Rolling Rocks', '転がる岩の数']],
+  printT: ['talent_head_start', 0.4, 's', ['蹄火時間', 'Hoof Fire Time', '蹄火の時間']], stompR: ['talent_reach', 0.12, '%', ['踐踏範圍', 'Trample Area', '踏みつけ範囲']], ramR: ['talent_reach', 0.1, '%', ['槍陣大小', 'Wedge Size', '槍陣の大きさ']],
+  lanceD: ['talent_mastery', 0.1, '%', ['飛槍傷害', 'Flying Lance Damage', '飛槍ダメージ']], spearN: ['icon_wave_mastery', 2, 'n', ['槍雨數量', 'Falling Lances', '槍の雨の数']],
+  ridersN: ['icon_wave_mastery', 1, 'n', ['騎兵數量', 'Riders', '騎兵の数']], dragT: ['talent_head_start', 0.15, 's', ['拖行時間', 'Drag Time', '引きずる時間']], floodD: ['talent_mastery', 0.1, '%', ['洪流傷害', 'Stampede Damage', '鉄騎ダメージ']],
+});
+EVO_COUNT.cavalry = 2;   // 增員：一次多 2 名騎兵
+GROW_MOVES.knight = {
+  thorns: [
+    { skill: 'thornmail', art: 'thornmail', dmg: 20, base: 1.36, step: 0.861, name: ['荊棘甲', 'Thornmail', '茨の鎧'], text: ['碰到你的敵人會被刺傷，生命越多刺得越痛', 'Enemies touching you are pricked; more max HP, more damage', '触れた敵を刺す。最大HPが高いほど痛い'], steps: [
+      ['thornM', ['飛刺', 'Thorn Volley', '飛び棘'], ['每 1.6 秒往四面八方射出尖刺', 'Shoots thorns in every direction every 1.6 seconds', '1.6秒ごとに四方へトゲを飛ばす']],
+      [17, ['荊棘叢', 'Brambles', '茨の茂み'], ['腳下長出跟著你的荊棘叢，踩到會受傷、變慢', 'A bramble patch follows you, hurting and slowing enemies', '足元の茨がついてきて、敵を傷つけて遅くする']],
+      ['spite', ['怒刺', 'Spite', '怒棘'], ['每 4 秒爆開一大圈巨刺，被打會更快爆', 'Huge thorns burst every 4 seconds, sooner when you are hit', '4秒ごとに巨大なトゲが弾ける。攻撃されると早まる']]] },
+    { skill: 'spikering', art: 'spikering', dmg: 40, base: 1.63, step: 0.953, name: ['鋼棘陣', 'Steel Spikes', '鋼棘陣'], text: ['腳下刺出一圈鋼棘，把敵人頂開', 'A ring of steel spikes stabs up and shoves enemies away', '足元から鋼のトゲが突き出し、敵を押し返す'], steps: [
+      [18, ['雙重棘陣', 'Double Ring', '二重棘陣'], ['外面再刺出更大的一圈', 'A second, larger ring follows', '外側にもう一回り大きく突き出す']],
+      [19, ['棘籠', 'Spike Cage', '棘の檻'], ['鋼棘留下 3 秒，外面的敵人進不來', 'The spikes stay 3 seconds and keep enemies out', 'トゲが3秒残り、外の敵を入れない']],
+      [20, ['擎天巨棘', 'Great Thorn', '天突く巨棘'], ['每第 2 次，怪堆裡竄出一根巨棘', 'Every 2nd cast, a colossal thorn erupts under a crowd', '2回ごとに群れの中から巨大なトゲが突き出る']]] },
+    { skill: 'vinewhip', art: 21, like: 'taunt', cd: 2.8, dmg: 26, base: 2.29, step: 0.84, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['荊棘鞭', 'Thorn Whip', '茨の鞭'], text: ['甩出荊棘長鞭，把敵人勾到身邊', 'Lashes a long vine and drags enemies to you', '茨の長い鞭で敵を引き寄せる'], steps: [
+      [22, ['雙鞭', 'Twin Whips', '双鞭'], ['背後也同時甩出一鞭', 'Lashes behind you as well', '背後にも同時に振るう']],
+      [23, ['纏繞', 'Entangle', '絡みつき'], ['被打中的敵人被藤蔓綁住，持續受傷', 'Struck enemies are bound by vines and keep taking damage', '当たった敵を蔓で縛り、傷つけ続ける']],
+      [24, ['食人花', 'Man-Eater', '人食い花'], ['種下一朵食人花，一直咬附近的敵人', 'Plants a flower that keeps biting nearby enemies', '人食い花を植え、近くの敵を噛み続ける']]] },
+  ],
+  seism: [
+    { skill: 'earthquake', art: 'earthquake', base: 1.64, step: 0.745, name: ['大地震擊', 'Earthquake', '大地震撃'], text: ['重踏地面，震傷四周的敵人', 'Stomps the ground and hurts everyone around', '地面を踏み鳴らし、周りの敵を傷つける'], steps: [
+      ['aftershock', ['餘震', 'Aftershock', '余震'], ['過一會再震一次，範圍更大', 'A second, wider quake follows', '少し後に、より広くもう一度揺れる']],
+      [25, ['石林', 'Stone Pillars', '石林'], ['外圈竄起 8 根石柱，把敵人撞暈', '8 pillars rise around the edge and stun enemies', '外側に8本の石柱が突き出し、敵を気絶させる']],
+      [26, ['落石', 'Rockfall', '落石'], ['震完從天上砸下一堆巨石', 'Boulders rain down after the quake', '揺れた後、空から巨岩が降る']]] },
+    { skill: 'skyhammer', art: 'fallhammer', like: 'fallhammer', cd: 4.4, dmg: 54, base: 1.64, step: 0.745, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['天降巨鎚', 'Sky Hammer', '天降る大槌'], text: ['敵人最多的地方，從天上砸下巨鎚', 'A giant hammer drops on the thickest crowd', '敵が一番多い場所に大槌を落とす'], steps: [
+      [27, ['連環鎚', 'Hammer Chain', '連続大槌'], ['接著再砸 2 把，各找不同的敵人', '2 more hammers fall on other enemies', '続けて2本、別の敵に落ちる']],
+      [28, ['共鳴', 'Resonance', '共鳴'], ['巨鎚插在地上 3 秒，不停震動', 'The hammer stays planted 3 seconds and keeps pulsing', '大槌が3秒間突き立ち、震え続ける']],
+      [29, ['泰坦巨鎚', 'Titan Hammer', '巨人の大槌'], ['每第 3 次砸下特大的巨鎚，震暈一大片', 'Every 3rd cast drops a titanic hammer that stuns a huge area', '3回ごとに特大の槌が落ち、広範囲を気絶させる']]] },
+    { skill: 'stonewall', free: 0, art: 30, like: 'heavystep', cd: 5.5, dmg: 34, base: 2.38, step: 0.987, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['城牆', 'Castle Wall', '城壁'], text: ['身前升起城牆 3.5 秒，擋住敵人和子彈', 'Raises a wall for 3.5 seconds that blocks enemies and shots', '3.5秒間、敵と弾を防ぐ城壁を立てる'], steps: [
+      [31, ['推進', 'Advance', '前進'], ['城牆往前推，把敵人一路推開', 'The wall marches forward, shoving enemies along', '城壁が前へ進み、敵を押していく']],
+      [32, ['箭塔', 'Arrow Tower', '矢塔'], ['城牆上的箭塔不停射箭', 'A tower on the wall keeps shooting arrows', '城壁の塔が矢を撃ち続ける']],
+      [33, ['崩城', 'Wall Collapse', '崩城'], ['最後城牆崩塌，巨石往前滾', 'It ends by collapsing into rolling boulders', '最後に崩れ、巨石が前へ転がる']]] },
+  ],
+  lancer: [
+    { skill: 'ironhoof', art: 'ironhoof', base: 1.58, step: 0.84, name: ['鐵蹄', 'Iron Hoof', '鉄蹄'], text: ['移動時撞傷並撞開敵人', 'Ram and push enemies while you move', '移動中、敵にぶつかって押しのける'], steps: [
+      [34, ['蹄火', 'Hoof Fire', '蹄火'], ['跑過的地方留下藍火蹄印', 'Leaves burning blue hoofprints behind you', '走った跡に青い炎の蹄跡が残る']],
+      ['trample', ['踐踏', 'Trample', '踏みつけ'], ['每撞 8 下，就重踏一次地面', 'Every 8 hits, a heavy stomp shakes the ground', '8回ぶつかるごとに地面を強く踏む']],
+      [35, ['破陣槍尖', 'Lance Wedge', '破陣の槍先'], ['跑 1.5 秒後身前凝成槍尖，撞飛一切還能擋子彈', 'After 1.5 seconds of running, a wedge rams everything and blocks shots', '1.5秒走ると槍先の光が現れ、すべてをはね飛ばし弾も防ぐ']]] },
+    { skill: 'lancethrust', art: 36, like: 'chargeM', cd: 1.8, dmg: 34, base: 1.69, step: 0.84, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['長槍突刺', 'Lance Thrust', '長槍突き'], text: ['往前刺出一條長長的直線', 'Stabs a long straight line ahead', '前方へまっすぐ長く突く'], steps: [
+      [37, ['三連刺', 'Triple Thrust', '三段突き'], ['左右再各刺一下', 'Stabs once more to each side', '左右にも一突きずつ']],
+      [38, ['飛槍', 'Flying Lance', '飛槍'], ['槍飛出去，貫穿一整排敵人', 'The lance flies out and pierces a whole row', '槍が飛び、一列の敵を貫く']],
+      [39, ['槍雨', 'Lance Rain', '槍の雨'], ['每第 3 次，天上落下一陣長槍', 'Every 3rd cast, lances rain from the sky', '3回ごとに空から長槍が降り注ぐ']]] },
+    { skill: 'cavalry', free: true, art: 40, like: 'gallop', cd: 6, dmg: 40, base: 0.628, step: 1.15, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['騎兵衝鋒', 'Cavalry Charge', '騎兵突撃'], text: ['召來 3 名幽靈騎兵，橫越戰場衝過去', '3 ghost riders charge across the field', '3騎の幽霊騎兵が戦場を駆け抜ける'], steps: [
+      [41, ['夾擊', 'Pincer', '挟み撃ち'], ['另一邊也衝來一隊', 'Another squad charges from the other side', '反対側からも一隊が突撃する']],
+      [42, ['拖行', 'Drag', '引きずり'], ['撞到的敵人被一路拖著走', 'Enemies hit are dragged along', 'ぶつかった敵を引きずっていく']],
+      [43, ['鐵騎洪流', 'Stampede', '鉄騎の奔流'], ['後面再衝來 2 波騎兵', '2 more waves of riders follow', '続けて2波の騎兵が押し寄せる']]] },
+  ],
+};
+
+// ---- 荊棘流 ----
+// 荊棘甲、鋼棘陣原本看最大生命，照樣吃進化的倍率。
+const rawBeforeGrow = knRaw;
+knRaw = function (e, v, id, extra) { return rawBeforeGrow(e, G.grow && (id === 'thornmail' || id === 'spikering') ? v * BASE_DMG[id] / GROW_DMG[id] : v, id, extra); };
+const hurtBeforeThorn = hurtPlayer;
+hurtPlayer = function (a, m) {
+  const P = G?.P, was = P && P.hp + P.shield + P.extraShield, r = hurtBeforeThorn(a, m);
+  if (G?.grow && knIs() && was > P.hp + P.shield + P.extraShield && grown('thornmail', 3)) { const T = treeState(); T.spiteT = (T.spiteT ?? 4) - 0.6; }
+  return r;
+};
+const bushArea = () => 95 * swArea('thornmail') * (1 + swUp('thorns', 'bushR'));
+function tickThornmail(dt) {
+  if (!G.skills.thornmail) return;
+  const T = treeState(), P = G.P, v = BASE_DMG.thornmail;
+  if (grown('thornmail', 1) && nearest(280) && swEvery(T, 'volleyT', 1.6, dt)) { const n = 8 + swUp('thorns', 'volleyN'), a0 = Math.random() * TAU; for (let i = 0; i < n; i++) treeShot('g_thornspike', P.x, P.y, a0 + i / n * TAU, { id: 'thornmail', dmg: v * 0.8, left: 270, speed: 430, w: 24, max: 3, size: 46 }); SFX.play('thorn'); }
+  if (grown('thornmail', 2) && swEvery(T, 'bushT', 0.5, dt)) for (const e of foesNear(bushArea())) { growHit(e, v * 0.3, 'thornmail'); knSlow(e, 0.65, 0.7); }
+  if (grown('thornmail', 3)) {
+    T.spiteT = (T.spiteT ?? 4) - dt;
+    if (T.spiteT <= 0 && nearest(220)) { T.spiteT = 4; const R = 170 * swArea('thornmail') * (1 + swUp('thorns', 'spiteR')); swRing(P.x, P.y, R, v * 2.4, 'thornmail'); art('thornburst', P.x, P.y - 4, R * 2, 0.5); SFX.play('thorn'); shake(4); }
+  }
+}
+function spikesAfter(k) {
+  const s = G.skills.spikering, v = BASE_DMG.spikering, { x, y, r } = k; if (!s) return;
+  art('spikeburst', x, y - 2, r * 2.05, 0.5);
+  if (grown('spikering', 1)) later(0.22, () => { swRing(x, y, r * 1.55, v * 0.8, 'spikering'); art('spikeburst', x, y - 2, r * 3, 0.5); SFX.play('spikes'); });
+  if (grown('spikering', 2)) growList('cages').push({ x, y, r, t: 0, dur: 3 + swUp('thorns', 'cageT'), tick: 0.3 });
+  if (grown('spikering', 3) && (s.k = (s.k || 0) + 1) % 2 === 0) later(0.35, () => {
+    const c = thickest(330, 90) || nearest(330); if (!c) return;
+    const R = 95 * swArea('spikering') * (1 + swUp('thorns', 'thornR')); swRing(c.x, c.y, R, v * 2.4, 'spikering', e => stunEnemy(e, 0.8)); art('thorntower', c.x, c.y + 20, 240, 0.7, { stand: true }); shake(5); SFX.play('impact');
+  });
+}
+function castWhip() {
+  const s = G.skills.vinewhip, P = G.P, len = 235 * swArea('vinewhip'), e = nearest(len), v = BASE_DMG.vinewhip;
+  if (!e) return;
+  const a = Math.atan2(e.y - P.y, e.x - P.x);
+  const lash = (ang, main) => {
+    const x2 = P.x + Math.cos(ang) * len, y2 = P.y + Math.sin(ang) * len;
+    for (const o of [...G.enemies]) if (!o.dead && !o.under && nearLine(o, P.x, P.y, x2, y2) <= 24 * swArea('vinewhip') + o.r) {
+      if (main) hitEnemy(o, v, 'vinewhip'); else growHit(o, v * 0.7, 'vinewhip');
+      if (o.dead) continue; pullTo(o, P.x + Math.cos(ang) * 34, P.y + Math.sin(ang) * 34, 0.35);
+      if (grown('vinewhip', 2)) { const sec = 0.9 + swUp('thorns', 'bindT'); stunEnemy(o, sec); o.knBind = G.t + sec; for (let i = 1; i <= Math.round(sec / 0.3); i++) later(i * 0.3, () => { if (!o.dead) growHit(o, v * 0.16, 'vinewhip'); }); }
+    }
+    art('vinewhip', P.x + Math.cos(ang) * len * 0.5, P.y - 12 + Math.sin(ang) * len * 0.5, len * 1.1, 0.45, { rot: ang, flipY: Math.cos(ang) < 0 });
+  };
+  lash(a, true); if (grown('vinewhip', 1)) lash(a + Math.PI, false);
+  if (grown('vinewhip', 3)) { const F = growList('flowers'); if (F.length < 2) F.push({ x: P.x + Math.cos(a) * 90, y: P.y + Math.sin(a) * 90, t: 0, dur: 5 + swUp('thorns', 'flowerT'), tick: 0.6 }); }
+  SFX.play('gust'); s.cd = cooldown('vinewhip'); faceTo(e);
+}
+function tickThornThings(dt) {
+  const T = treeState();
+  if (G.skills.spikering) swLive(T, 'cages', dt, c => {
+    const hit = swEvery(c, 'tick', 0.5, dt);
+    for (const e of [...G.enemies]) { if (e.dead || e.under) continue; const d = farOf(e, c.x, c.y); if (Math.abs(d - c.r) > 22 + e.r) continue; if (d > c.r - 6 && !e.rank) { const k = 170 * dt / (d || 1); e.x += (e.x - c.x) * k; e.y += (e.y - c.y) * k; } if (hit) growHit(e, BASE_DMG.spikering * 0.3, 'spikering'); }
+  });
+  if (G.skills.vinewhip) swLive(T, 'flowers', dt, f => {
+    if (!swEvery(f, 'tick', 0.7, dt)) return;
+    const e = nearestTo(f.x, f.y, 135); if (!e) return;
+    f.bite = G.t; f.face = e.x < f.x; swRing(e.x, e.y, 58 * G.st.area, BASE_DMG.vinewhip * 0.6 * (1 + swUp('thorns', 'flowerD')), 'vinewhip'); SFX.play('hit');
+  });
+}
+
+// ---- 震地流 ----
+const quakeBeforeGrow = knQuake;
+knQuake = function (x, y, ratio) {
+  const hit = quakeBeforeGrow(x, y, ratio); if (!G.grow || ratio !== 1) return hit;
+  const r = knQuakeR(), v = BASE_DMG.earthquake;
+  if (grown('earthquake', 1)) later(0.7, () => { swRing(x, y, r * 1.2, v * 0.5, 'earthquake'); art('hammerfall', x, y, r * 2, 0.45); SFX.play('quake'); shake(3); });
+  if (grown('earthquake', 2)) for (let i = 0; i < 8; i++) later(0.25 + i * 0.03, () => { const a = i / 8 * TAU + 0.2, px = x + Math.cos(a) * r * 0.92, py = y + Math.sin(a) * r * 0.8; swRing(px, py, 46 * G.st.area, v * 0.4, 'earthquake', e => stunEnemy(e, 0.5 + swUp('seism', 'pillarT'))); art('pillar', px, py + 12, 125, 0.65, { stand: true }); });
+  if (grown('earthquake', 3)) for (let i = 0, n = 6 + swUp('seism', 'rockN'); i < n; i++) later(0.6 + i * 0.14, () => { const o = shuffled(foesNear(r * 1.5))[0]; if (!o) return; const px = o.x, py = o.y; art('boulderfall', px, py + 14, 150, 0.6, { stand: true }); later(0.25, () => { swRing(px, py, 60 * G.st.area, v * 0.55, 'earthquake'); SFX.play('quake'); }); });
+  return hit;
+};
+function hammerDown(x, y, R, size, run) { art('greathammer', x, y, size, 0.3); later(0.28, () => { run(); art('hammerfall', x, y, R * 2.2, 0.45); SFX.play('impact'); }); }
+function castSkyhammer() {
+  const s = G.skills.skyhammer, e = thickest(330, 90) || nearest(330), v = BASE_DMG.skyhammer, R = 88 * swArea('skyhammer');
+  if (!e) return;
+  const drop = (x, y, main) => hammerDown(x, y, R, 150, () => {
+    for (const o of [...G.enemies]) if (!o.dead && !o.under && farOf(o, x, y) <= R + o.r) { if (main) hitEnemy(o, v, 'skyhammer'); else growHit(o, v * 0.6, 'skyhammer'); }
+    shake(main ? 4 : 2); if (grown('skyhammer', 2)) growList('stakes').push({ x, y, r: R * 1.1, t: 0, dur: 3 + swUp('seism', 'stakeT'), tick: 0.6, k: main ? 1 : 0.5 });
+  });
+  drop(e.x, e.y, true);
+  if (grown('skyhammer', 1)) shuffled(foesNear(330).filter(o => farOf(o, e.x, e.y) > 60)).slice(0, 2 + swUp('seism', 'hammersN')).forEach((o, i) => later(0.22 * (i + 1), () => drop(o.x, o.y, false)));
+  if (grown('skyhammer', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) later(0.7, () => { const c = thickest(330, 140) || e, x = c.x, y = c.y, B = 170 * swArea('skyhammer') * (1 + swUp('seism', 'colossR')); hammerDown(x, y, B, 270, () => { swRing(x, y, B, v * 2.2, 'skyhammer', o => stunEnemy(o, 1)); shake(8); }); });
+  s.cd = cooldown('skyhammer'); faceTo(e);
+}
+function castWall() {
+  const s = G.skills.stonewall, P = G.P, e = nearest(300), v = BASE_DMG.stonewall, half = 96 * swArea('stonewall');
+  if (!e) return;
+  const a = Math.atan2(e.y - P.y, e.x - P.x), w = { x: P.x + Math.cos(a) * 92, y: P.y + Math.sin(a) * 92, ang: a, half, t: 0, dur: 3.5 + swUp('seism', 'wallT'), tick: 0.5, shot: 0.4 };
+  growList('walls').push(w);
+  const [x1, y1, x2, y2] = wallEnds(w); for (const o of shuffled(G.enemies)) if (!o.dead && !o.under && nearLine(o, x1, y1, x2, y2) <= 46 + o.r) hitEnemy(o, v, 'stonewall');
+  SFX.play('quake'); shake(3); s.cd = cooldown('stonewall'); faceTo(e);
+}
+const wallEnds = w => { const c = Math.cos(w.ang), s = Math.sin(w.ang); return [w.x - s * w.half, w.y + c * w.half, w.x + s * w.half, w.y - c * w.half]; };
+function tickSeismThings(dt) {
+  const T = treeState();
+  if (G.skills.skyhammer) swLive(T, 'stakes', dt, k => { if (swEvery(k, 'tick', 0.75, dt)) { swRing(k.x, k.y, k.r, BASE_DMG.skyhammer * 0.17 * k.k, 'skyhammer'); art('hammerfall', k.x, k.y, k.r * 1.8, 0.35); } });
+  if (!G.skills.stonewall) return;
+  const v = BASE_DMG.stonewall;
+  swLive(T, 'walls', dt, w => {
+    const c = Math.cos(w.ang), n = Math.sin(w.ang), go = grown('stonewall', 1) ? 75 * dt : 0; w.x += c * go; w.y += n * go;
+    const ends = wallEnds(w), hit = swEvery(w, 'tick', 0.5, dt);
+    for (const e of [...G.enemies]) if (!e.dead && !e.under && nearLine(e, ...ends) <= 22 + e.r) { if (!e.rank) { const side = (e.x - w.x) * c + (e.y - w.y) * n > -8 ? 1 : -1; e.x += c * side * 190 * dt; e.y += n * side * 190 * dt; } if (hit) growHit(e, v * 0.3, 'stonewall'); }
+    for (const b of G.shots) if (b.left > 0 && nearLine(b, ...ends) < 26) { b.left = 0; addParts(b.x, b.y, 5, '#cfc6b4', 160, 0.3, 4); }
+    if (grown('stonewall', 2) && swEvery(w, 'shot', 0.35, dt)) { const e = shuffled(G.enemies.filter(o => !o.dead && !o.under && farOf(o, w.x, w.y) < 340))[0]; if (e) treeShot('g_arrow', w.x, w.y - 40, Math.atan2(e.y - w.y + 40, e.x - w.x), { id: 'stonewall', dmg: v * 0.45 * (1 + swUp('seism', 'towerD')), left: 400, speed: 640, w: 22, max: 2, size: 44 }); }
+    if (w.t < w.dur || !grown('stonewall', 3)) return;
+    for (let i = 0, m = 5 + swUp('seism', 'rubbleN'); i < m; i++) { const o = (i / (m - 1) - 0.5) * 2 * w.half; treeShot('g_boulder', w.x - n * o, w.y + c * o, w.ang + o / w.half * 0.35, { id: 'stonewall', dmg: v * 1.1, left: 380, speed: 330, w: 50, max: 12, size: 62, spin: true }); }
+    SFX.play('impact'); shake(4);
+  });
+}
+
+// ---- 衝鋒流 ----
+const hoofBeforeGrow = knHoof;
+knHoof = function (o, big) {
+  hoofBeforeGrow(o, big); if (!G.grow || !grown('ironhoof', 2)) return;
+  const T = treeState(); if ((T.hoofs = (T.hoofs || 0) + 1) % 8) return;
+  const P = G.P, R = 115 * swArea('ironhoof') * (1 + swUp('lancer', 'stompR')); swRing(P.x, P.y, R, BASE_DMG.ironhoof * 1.5, 'ironhoof', e => stunEnemy(e, 0.5)); addRing(P.x, P.y, 10, R, 0.35, '#8ab0d8', 8); SFX.play('quake'); shake(3);
+};
+const wedgeOn = () => G.skills.ironhoof && grown('ironhoof', 3) && G.knMoveT >= 1.5;
+function tickHoof(dt) {
+  const T = treeState(), P = G.P, v = BASE_DMG.ironhoof;
+  if (!G.skills.ironhoof) return;
+  if (grown('ironhoof', 1) && P.moving && swEvery(T, 'printT', 0.17, dt)) growList('prints').push({ x: P.x, y: P.y, t: 0, dur: 1.8 + swUp('lancer', 'printT'), tick: 0.1 });
+  swLive(T, 'prints', dt, p => { if (swEvery(p, 'tick', 0.5, dt)) swRing(p.x, p.y, 34 * G.st.area, v * 0.22, 'ironhoof'); });
+  if (!wedgeOn()) return;
+  T.ramA = Math.atan2(G.knVy, G.knVx); const R = 66 * swArea('ironhoof') * (1 + swUp('lancer', 'ramR')), x = P.x + Math.cos(T.ramA) * 44, y = P.y + Math.sin(T.ramA) * 44;
+  for (const b of G.shots) if (b.left > 0 && farOf(b, x, y) < R) b.left = 0;
+  if (swEvery(T, 'ramT', 0.3, dt)) swRing(x, y, R, v * 1.1, 'ironhoof', e => pushAway(e, P.x, P.y, 70));
+}
+function castThrust() {
+  const s = G.skills.lancethrust, P = G.P, len = 240 * swArea('lancethrust'), e = nearest(len), v = BASE_DMG.lancethrust;
+  if (!e) return;
+  const a = Math.atan2(e.y - P.y, e.x - P.x);
+  const stab = (ang, main) => { const x2 = G.P.x + Math.cos(ang) * len, y2 = G.P.y + Math.sin(ang) * len; for (const o of [...G.enemies]) if (!o.dead && !o.under && nearLine(o, G.P.x, G.P.y, x2, y2) <= 20 + o.r) { if (main) hitEnemy(o, v, 'lancethrust'); else growHit(o, v * 0.5, 'lancethrust'); } growList('thrusts').push({ ang, len, t: 0, dur: 0.24 }); SFX.play('lance'); };
+  stab(a, true);
+  if (grown('lancethrust', 1)) [-0.4, 0.4].forEach((d, i) => later(0.1 + i * 0.1, () => stab(a + d, false)));
+  if (grown('lancethrust', 2)) later(0.16, () => treeShot('g_lance', G.P.x, G.P.y, a, { id: 'lancethrust', dmg: v * 0.6 * (1 + swUp('lancer', 'lanceD')), left: 500, speed: 640, w: 42, max: 99, size: 130 }));
+  if (grown('lancethrust', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) for (let i = 0, n = 8 + swUp('lancer', 'spearN'); i < n; i++) later(0.3 + i * 0.08, () => { const o = shuffled(foesNear(320))[0]; if (!o) return; const { x, y } = o; art('skylance', x, y, 130, 0.26); later(0.22, () => { swRing(x, y, 54 * G.st.area, v * 0.7, 'lancethrust'); addParts(x, y, 6, '#bfe0ff', 200, 0.3, 4); }); });
+  s.cd = cooldown('lancethrust'); faceTo(e);
+}
+function castCavalry() {
+  const s = G.skills.cavalry, P = G.P, e = thickest(330, 110) || nearest(330);
+  if (!e) return;
+  const dir = e.x < P.x ? -1 : 1, y0 = (e.y + P.y) / 2, n = 3 + (s.b.count || 0) + swUp('lancer', 'ridersN');
+  const squad = (d, k) => { for (let i = 0; i < n; i++) growList('riders').push({ x: G.P.x - d * (330 + (i % 2) * 46), y: y0 + (i - (n - 1) / 2) * 58, dir: d, k, t: 0, dur: 1.75, hit: new Set() }); SFX.play('hoof'); shake(2); };
+  squad(dir, 1);
+  if (grown('cavalry', 1)) later(0.45, () => squad(-dir, 0.6));
+  if (grown('cavalry', 3)) for (const t of [0.95, 1.9]) later(t, () => squad(dir, 0.7 * (1 + swUp('lancer', 'floodD'))));
+  s.cd = cooldown('cavalry'); faceTo(e);
+}
+function tickLancerThings(dt) {
+  const T = treeState();
+  for (const t of T.thrusts || []) t.t += dt; if (T.thrusts) T.thrusts = T.thrusts.filter(t => t.t < t.dur);
+  if (G.skills.cavalry) swLive(T, 'riders', dt, r => {
+    r.x += r.dir * 430 * dt;
+    for (const e of G.enemies) if (!e.dead && !e.under && !r.hit.has(e) && farOf(e, r.x, r.y) <= 34 + e.r) {
+      r.hit.add(e); growHit(e, BASE_DMG.cavalry * r.k, 'cavalry'); if (e.dead || e.rank) continue;
+      if (grown('cavalry', 2)) { const sec = 0.4 + swUp('lancer', 'dragT'); e.pull = null; e.kb = { vx: r.dir * 330, vy: 0, t: sec }; stunEnemy(e, sec); } else pushAway(e, r.x, r.y, 26);
+    }
+  });
+}
+
+GROW_HOOK.knight = {
+  before() {},
+  after(dt) {
+    const S = G.skills;
+    for (const k of G.knspikes.filter(k => !k.seen)) { k.seen = true; spikesAfter(k); }
+    if (S.vinewhip?.cd <= 0) castWhip();
+    if (S.skyhammer?.cd <= 0) castSkyhammer();
+    if (S.stonewall?.cd <= 0) castWall();
+    if (S.lancethrust?.cd <= 0) castThrust();
+    if (S.cavalry?.cd <= 0) castCavalry();
+    tickThornmail(dt); tickThornThings(dt); tickSeismThings(dt); tickHoof(dt); tickLancerThings(dt);
+  },
+};
+GROW_ART.knight = {
+  sheet: { thornburst: [0, 0.855, .5], bramble: [1, 0.725, .5], vinewhip: [2, 0.645, .5], flower: [3, 0.912], spikeburst: [4, 0.716, .5], thorntower: [5, 0.885], pillar: [6, 0.887], hammerfall: [7, 0.753, .5], boulderfall: [8, 0.875], wall: [9, 0.848], rider: [10, 0.824, .5], wedge: [11, 0.804, .5] },
+  one: { thornspike: [0, 218, 114], lance: [1, 218, 57], arrow: [2, 218, 65], steelspike: [3, 158, 218], boulder: [4, 217, 218], hoofmark: [5, 212, 218], greathammer: [6, 147, 218], vineknot: [7, 218, 209], skylance: [8, 47, 218] },
+  max: { thornburst: 330, spikeburst: 330, hammerfall: 330, thorntower: 250, vinewhip: 280, greathammer: 280 },
+  upright: ['lance'], hide: ['knspikes'],
+  draw(T, P, now) {
+    if (G.skills.thornmail && grown('thornmail', 2)) growCell('bramble', Math.floor(now * 6) % 6, P.x, P.y + 4, Math.min(260, bushArea() * 2), { floor: true, alpha: 0.75 });
+    for (const p of T.prints || []) growOne('hoofmark', p.x, p.y + 4, 34, { floor: true, alpha: Math.min(1, (p.dur - p.t) * 2) });
+    for (const c of T.cages || []) { const a = Math.min(1, c.t * 6, (c.dur - c.t) * 4), n = Math.min(20, Math.round(c.r / 8)); for (let i = 0; i < n; i++) { const b = i / n * TAU; growOne('steelspike', c.x + Math.cos(b) * c.r, c.y + Math.sin(b) * c.r * 0.8 + 10, 58, { stand: true, alpha: a }); } }
+    for (const f of T.flowers || []) { const i = f.t < 0.25 ? 0 : f.dur - f.t < 0.3 ? 5 : now - (f.bite ?? -9) < 0.25 ? 3 : Math.floor(now * 3) % 2 ? 2 : 4; growCell('flower', i, f.x, f.y + 12, 130, { stand: true, flip: f.face }); }
+    for (const k of T.stakes || []) growOne('greathammer', k.x, k.y + 8, 120, { stand: true, alpha: Math.min(1, (k.dur - k.t) * 4) });
+    for (const w of T.walls || []) {
+      const c = Math.cos(w.ang), n = Math.sin(w.ang), i = w.t < 0.12 ? 0 : w.t < 0.24 ? 1 : w.dur - w.t < 0.14 ? 5 : w.dur - w.t < 0.4 ? 4 : 2, m = Math.max(3, Math.round(w.half / 30 * (1 + Math.abs(c)))), S = 84;
+      const seg = [...Array(m)].map((_, j) => { const o = (j / (m - 1) - 0.5) * 2 * (w.half - 20); return [w.x - n * o, w.y + c * o]; }).sort((a, b) => a[1] - b[1]);
+      for (const [x, y] of seg) growCell('wall', i, x, y + 16, S, { stand: true });
+    }
+    for (const t of T.thrusts || []) { const k = t.t / t.dur, d = t.len * (0.3 + 0.3 * Math.sin(Math.min(1, k * 1.3) * Math.PI * 0.6)); growOne('lance', P.x + Math.cos(t.ang) * d, P.y - 14 + Math.sin(t.ang) * d, Math.min(230, t.len * 0.8), { rot: t.ang, flipY: Math.cos(t.ang) < 0, alpha: Math.min(1, (1 - k) * 4) }); }
+    if (wedgeOn()) { const a = T.ramA || 0; growCell('wedge', Math.floor(now * 14) % 6, P.x + Math.cos(a) * 46, P.y - 12 + Math.sin(a) * 46, 150, { rot: a, flipY: Math.cos(a) < 0, alpha: 0.9 }); }
+    for (const r of [...(T.riders || [])].sort((a, b) => a.y - b.y)) growCell('rider', Math.floor((now + r.y) * 12) % 6, r.x, r.y - 26, 132, { flip: r.dir < 0, alpha: Math.min(0.92, r.t * 5, (r.dur - r.t) * 4) });
+    let binds = 0; for (const e of G.enemies) if (!e.dead && e.knBind > now && binds++ < 12) growOne('vineknot', e.x, e.y - e.r * 0.5, clamp(e.r * 2.4, 40, 96));
+  },
+};
+
+// 聖騎士的進化天賦：聖盾流（聖光與羽翼）、聖錘流（飛錘與聖鏈）、聖域流（聖殿、光柱與聖鐘）。
+// 共用零件（swRing、swLive、swEvery、thickest、nearLine…）在 growth_swordsman.js，飛出去再飛回來的 flyBack 在 growth_berserker.js。
+addGrowTrees('paladin', [{
+  radiant: '0 1 3|0 0 dmg:0 5 P|0 1 dmg:1 5 P|0 3 dmg:2 5 P|1 0 s1 1 00|1 1 cdr:1 3 01|1 3 s3 1 03|2 1 s2 1 11|2 2 shield 3 23|2 3 cdr:2 3 13|3 0 cdr:0 3 10|3 1 count:1 2 21|3 2 crit 5 22|4 0 area:0 3 30|4 1 hp 3 31|4 3 area:2 3 23',
+  verdict: '0 1 3|0 0 dmg:0 5 P|0 1 dmg:1 5 P|0 3 dmg:2 5 P|1 0 cdr:0 3 00|1 1 s2 1 01|1 3 cdr:2 3 03|2 0 s1 1 10|2 1 cdr:1 3 11|2 3 s3 1 13|3 0 crit 5 20|3 1 critd 5 21|3 2 haste 3 31|3 3 boss 3 23|4 1 hp 3 31|4 2 def 3 32|4 3 shield 3 33',
+  sanct: '0 1 2|0 0 dmg:0 5 P|0 1 dmg:1 5 P|0 2 dmg:2 5 P|1 0 area:0 3 00|1 1 s2 1 01|1 2 s3 1 02|2 0 s1 1 10|2 1 area:1 3 11|2 2 area:2 3 12|2 3 haste 3 22|3 0 dur:0 3 20|3 1 cdr:1 3 21|3 3 crit 5 23|4 1 def 3 31|4 3 hp 3 33',
+}, {
+  radiant: '0 1 3|0 0 glowR 3 P|0 1 dmg:1 5 P|0 3 dur:2 3 P|1 0 dmg:0 5 00|1 1 s2 1 01|1 3 dmg:2 5 03|2 0 s1 1 10|2 1 quillD 5 11|2 3 s3 1 13|3 0 mendV 3 20|3 1 count:1 2 21|3 2 crit 5 31|3 3 count:2 2 23|4 1 cdr:1 3 31|4 2 shield 3 32|4 3 cdr:2 3 33',
+  verdict: '0 1 2|0 0 twinD 5 P|0 1 crossD 5 P|0 2 linkN 2 P|1 0 dmg:0 5 00|1 1 s2 1 01|1 2 s3 1 02|2 0 s1 1 10|2 1 dmg:1 5 11|2 2 dmg:2 5 12|2 3 critd 5 22|3 0 spinN 1 20|3 1 cdr:1 3 21|3 3 boss 3 23|4 1 haste 3 31|4 3 crit 5 33',
+  sanct: '0 2 3|0 0 refugeV 3 P|0 2 smiteN 1 P|0 3 tollT 3 P|1 0 s1 1 00|1 2 dmg:1 5 02|1 3 s3 1 03|2 0 dmg:0 5 10|2 1 crit 5 20|2 2 s2 1 12|3 1 critd 5 21|3 2 area:1 3 22|3 3 dmg:2 5 13|4 0 dur:0 3 20|4 2 cdr:1 3 32|4 3 tollN 1 33',
+}, {
+  radiant: '0 1 2|0 0 mendV 3 P|0 1 quillD 5 P|0 2 rayD 5 P|1 0 novaK 3 00|1 1 s2 1 01|1 2 s3 1 02|2 0 s1 1 10|2 1 seraphR 3 11|2 2 crestR 3 12|2 3 boss 3 22|3 0 dmg:0 5 20|3 1 dmg:1 5 21|3 3 critd 5 23|4 1 cdr:1 3 31|4 3 crit 5 33',
+  verdict: '0 2 3|0 0 spinN 1 P|0 2 pathD 5 P|0 3 chainT 3 P|1 0 s1 1 00|1 2 splitN 2 02|1 3 s3 1 03|2 0 zapR 3 10|2 1 boss 3 20|2 2 s2 1 12|3 1 crit 5 21|3 2 dmg:1 5 22|3 3 scaleR 3 13|4 0 dmg:0 5 20|4 2 cdr:1 3 32|4 3 dmg:2 5 33',
+  sanct: '0 2 3|0 0 landR 3 P|0 2 beamT 3 P|0 3 bellV 3 P|1 0 templeD 5 00|1 2 s2 1 02|1 3 slamR 3 03|2 0 s1 1 10|2 2 gateN 3 12|2 3 s3 1 13|3 0 dmg:0 5 20|3 1 boss 3 32|3 2 dmg:1 5 22|3 3 dmg:2 5 23|4 0 cdr:0 3 30|4 1 critd 5 31|4 2 cdr:1 3 32',
+}]);
+Object.assign(GROW_STATS, {
+  glowR: ['talent_reach', 0.1, '%', ['餘暉範圍', 'Afterglow Area', '残光の範囲']], mendV: ['talent_shield', 0.15, '%', ['光盾厚度', 'Light Shield', '光盾の厚さ']], novaK: ['talent_reach', 0.1, '%', ['新星範圍', 'Nova Area', '新星の範囲']],
+  quillD: ['talent_mastery', 0.1, '%', ['光羽傷害', 'Quill Damage', '光羽ダメージ']], seraphR: ['talent_reach', 0.12, '%', ['熾天使範圍', 'Seraph Area', '熾天使の範囲']],
+  rayD: ['talent_mastery', 0.1, '%', ['聖光彈傷害', 'Ray Damage', '光弾ダメージ']], crestR: ['talent_reach', 0.12, '%', ['聖徽爆炸範圍', 'Crest Burst Area', '聖紋の爆発範囲']],
+  twinD: ['talent_mastery', 0.1, '%', ['側錘傷害', 'Side Hammer Damage', '側面の槌ダメージ']], spinN: ['icon_wave_mastery', 1, 'n', ['環繞數量', 'Circling Hammers', '周回の数']], zapR: ['talent_reach', 0.12, '%', ['聖雷範圍', 'Lightning Area', '聖雷の範囲']],
+  crossD: ['talent_mastery', 0.1, '%', ['十字傷害', 'Cross Damage', '十字ダメージ']], pathD: ['talent_mastery', 0.1, '%', ['光路傷害', 'Path Damage', '光の道ダメージ']], splitN: ['icon_wave_mastery', 1, 'n', ['分裂數量', 'Split Hammers', '分裂の数']],
+  linkN: ['icon_wave_mastery', 1, 'n', ['鎖鏈目標', 'Chain Targets', '鎖の対象数']], chainT: ['icon_shield_bash', 0.2, 's', ['束縛時間', 'Chain Time', '束縛時間']], scaleR: ['talent_reach', 0.12, '%', ['審判範圍', 'Judgement Area', '審判の範囲']],
+  refugeV: ['talent_shield', 0.15, '%', ['庇護厚度', 'Refuge Shield', '庇護の厚さ']], landR: ['talent_reach', 0.08, '%', ['領域大小', 'Domain Size', '領域の広さ']], templeD: ['talent_mastery', 0.1, '%', ['聖殿傷害', 'Temple Damage', '聖殿ダメージ']],
+  smiteN: ['icon_wave_mastery', 1, 'n', ['光柱數量', 'Pillars', '光柱の数']], beamT: ['talent_head_start', 0.4, 's', ['巡行時間', 'Roaming Time', '巡行時間']], gateN: ['icon_wave_mastery', 2, 'n', ['天門光柱', 'Gate Pillars', '天門の光柱']],
+  tollN: ['icon_wave_mastery', 1, 'n', ['鐘響次數', 'Tolls', '鐘の回数']], tollT: ['icon_shield_bash', 0.15, 's', ['震暈時間', 'Toll Stun', '鐘の気絶']], bellV: ['talent_affinity', 0.03, '%', ['破防加深', 'Weaken Power', '弱体の強化']], slamR: ['talent_reach', 0.12, '%', ['巨鐘範圍', 'Great Bell Area', '大鐘の範囲']],
+});
+Object.assign(HIT_NAMED, { holychain: 4 });
+EVO_COUNT.lightwing = 2;   // 增員：一次多 2 片光羽
+GROW_MOVES.paladin = {
+  radiant: [
+    { skill: 'holyshock', art: 'holyshock', base: 1.32, step: 1.02, name: ['聖光衝擊', 'Holy Shock', '聖光衝撃'], text: ['往四周震出聖光，身上有護盾時更痛', 'Light bursts around you; stronger while shielded', '周囲へ聖光を放つ。シールド中は強くなる'], steps: [
+      [17, ['餘暉', 'Afterglow', '残光'], ['過一會原地再震一次，範圍更大', 'A second, wider burst follows in the same spot', '少し後、同じ場所でより広くもう一度']],
+      ['prayer', ['聖盾回復', 'Mending Light', '癒しの光盾'], ['每震到一個敵人，光盾就厚一點', 'Each enemy hit thickens your light shield', '敵に当てるたび、光の盾が厚くなる']],
+      ['holynova', ['聖光新星', 'Holy Nova', '聖光新星'], ['每第 3 次爆出巨大的星芒', 'Every 3rd cast bursts into a giant star', '3回ごとに巨大な星の光が弾ける']]] },
+    { skill: 'lightwing', free: true, art: 18, like: 'shieldM', cd: 2.4, dmg: 17, base: 0.754, step: 1.02, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['光翼', 'Wings of Light', '光の翼'], text: ['往前射出一扇 5 片光羽', 'Fires a fan of 5 feathers of light', '前方へ光の羽を5枚放つ'], steps: [
+      [19, ['雙翼', 'Both Wings', '双翼'], ['背後也射出一扇', 'Fires a second fan behind you', '背後にも同じように放つ']],
+      [20, ['爆羽', 'Bursting Quill', '爆ぜる羽'], ['光羽插在敵人身上，過一會爆開', 'Feathers stick to enemies, then burst', '羽が敵に刺さり、少し後に弾ける']],
+      [21, ['熾天使', 'Seraph', '熾天使'], ['每第 3 次，熾天使降臨揮劍', 'Every 3rd cast, a seraph descends and swings its sword', '3回ごとに熾天使が降臨し、剣を振るう']]] },
+    { skill: 'holycrest', free: true, art: 22, like: 'prayer', cd: 6.5, dmg: 16, base: 0.376, step: 1.29, ups: { dmg: 0.2, cdr: 0.05, count: 1, dur: 0.5 }, name: ['聖徽', 'Holy Crests', '聖紋'], text: ['3 面聖徽繞著你轉 4 秒，撞傷敵人', '3 crests circle you for 4 seconds, hurting enemies', '3つの聖紋が4秒間周りを回り、敵を傷つける'], steps: [
+      [23, ['擋彈', 'Warding Crests', '弾よけ'], ['聖徽會打掉子彈', 'Crests destroy enemy shots', '聖紋が敵の弾を消す']],
+      [24, ['聖光彈', 'Radiant Bolts', '光弾'], ['聖徽一邊轉一邊射出光彈', 'Crests shoot bolts of light as they circle', '回りながら光の弾を撃つ']],
+      [25, ['聖徽爆散', 'Crest Burst', '聖紋爆散'], ['最後往外飛出去，各自爆炸', 'They end by flying outward and exploding', '最後に外へ飛び、それぞれ爆発する']]] },
+  ],
+  verdict: [
+    { skill: 'judgehammer', art: 'judgehammer', base: 0.86, step: 1.06, name: ['審判之錘', 'Judgement Hammer', '審判の槌'], text: ['丟出戰錘，飛到底再飛回來', 'Throws a hammer that flies out and returns', '槌を投げ、飛んで戻ってくる'], steps: [
+      ['twinhammer', ['三錘', 'Triple Hammer', '三つの槌'], ['左右再各丟一把', 'Throws one more on each side', '左右にもう1本ずつ投げる']],
+      ['spinhammer', ['旋轉聖錘', 'Circling Hammers', '回る聖槌'], ['飛回來後繞著你轉 3 秒', 'Returning hammers circle you for 3 seconds', '戻った後、3秒間周りを回る']],
+      [26, ['聖雷', 'Holy Lightning', '聖雷'], ['戰錘飛到底時，引來一道聖雷', 'Calls down holy lightning at the far end', '端まで飛ぶと、聖なる雷を呼ぶ']]] },
+    { skill: 'heavenhammer', art: 'heavenhammer', base: 1.8, step: 1.01, name: ['天罰之錘', "Heaven's Hammer", '天罰の槌'], text: ['丟出巨大光錘，穿過敵人後爆炸', 'A giant hammer passes through enemies, then explodes', '巨大な光の槌が敵を貫き、最後に爆発する'], steps: [
+      [27, ['十字爆', 'Cross Burst', '十字爆発'], ['爆炸變成巨大的十字聖光', 'The blast becomes a giant cross of light', '爆発が巨大な十字の光になる']],
+      [28, ['光路', 'Path of Light', '光の道'], ['飛過的路上落下一排光柱', 'Pillars of light strike along its path', '通った道に光柱が次々と落ちる']],
+      [29, ['萬錘', 'Hammer Storm', '万の槌'], ['爆炸後分裂成 6 把小錘飛散', 'Splits into 6 small hammers', '爆発後、6本の小さな槌に分かれて飛び散る']]] },
+    { skill: 'holychain', art: 30, like: 'hammerM', cd: 4, dmg: 26, base: 1.72, step: 1.01, ups: { dmg: 0.2, cdr: 0.05 }, name: ['聖鏈', 'Holy Chain', '聖鎖'], text: ['光鏈一個接一個，鎖住 4 個敵人', 'A chain of light binds 4 enemies in a row', '光の鎖が次々と4体の敵を縛る'], steps: [
+      [31, ['長鏈', 'Long Chain', '長い鎖'], ['再多鎖住 4 個敵人', 'Binds 4 more enemies', 'さらに4体を縛る']],
+      [32, ['收鏈', 'Reel In', '引き締め'], ['光鏈收緊，把他們拉成一團', 'The chain tightens and drags them together', '鎖が締まり、敵を一か所に集める']],
+      [33, ['最終審判', 'Final Judgement', '最後の審判'], ['每第 3 次，審判天秤降下重擊', 'Every 3rd cast, the scales of judgement strike', '3回ごとに審判の天秤が降り、強打する']]] },
+  ],
+  sanct: [
+    { skill: 'sanctum', art: 'sanctum', base: 3.44, step: 0.972, name: ['聖域', 'Sanctum', '聖域'], text: ['腳下展開聖域 6 秒，裡面的敵人持續受傷', 'Holy ground for 6 seconds that hurts enemies inside', '足元に6秒間の聖域。中の敵を傷つけ続ける'], steps: [
+      ['refuge', ['庇護', 'Refuge', '庇護'], ['站在聖域裡會回血，光盾也越來越厚', 'Standing inside heals you and builds a light shield', '中にいるとHPが回復し、光の盾が厚くなる']],
+      ['holyland', ['神聖領域', 'Holy Domain', '神聖領域'], ['聖域變大，還會跟著你走', 'The sanctum grows and follows you', '聖域が広がり、ついてくる']],
+      [34, ['聖殿', 'Temple', '聖殿'], ['升起 6 根聖柱，不停落下光柱，最後爆成十字', '6 columns rise, light keeps striking, then a cross bursts', '6本の聖柱が立ち、光柱が降り続け、最後に十字に弾ける']]] },
+    { skill: 'smite', art: 'smite', base: 0.859, step: 0.89, name: ['聖裁', 'Smite', '聖裁'], text: ['一道光柱落在敵人身上', 'A pillar of light strikes an enemy', '敵に光の柱を落とす'], steps: [
+      [35, ['三重聖裁', 'Triple Smite', '三重の聖裁'], ['再打 2 道，各找不同的敵人', '2 more pillars strike other enemies', 'さらに2本、別の敵に落ちる']],
+      [36, ['巡行光柱', 'Roaming Pillar', '巡る光柱'], ['光柱不會消失，自己追著敵人走', 'The pillar stays and walks toward enemies', '光柱が残り、敵を追って動く']],
+      [37, ['天門', "Heaven's Gate", '天の門'], ['每第 3 次打開天門，落下一大片光柱', "Every 3rd cast opens heaven's gate and pillars pour down", '3回ごとに天の門が開き、光柱が降り注ぐ']]] },
+    { skill: 'holybell', art: 38, like: 'sanctM', cd: 6.2, dmg: 22, base: 1.38, step: 0.839, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['聖鐘', 'Holy Bell', '聖なる鐘'], text: ['頭上的聖鐘敲 3 下，每下都震傷四周', 'A bell above you tolls 3 times, hurting those around', '頭上の鐘が3回鳴り、周りの敵を傷つける'], steps: [
+      [39, ['震耳', 'Deafening Toll', '轟く鐘'], ['每一下都把敵人震暈', 'Every toll stuns', '鳴るたびに敵を気絶させる']],
+      [40, ['破防鐘聲', 'Weakening Toll', '守り崩しの鐘'], ['被震到的敵人，受到的傷害提高 15%', 'Enemies hit take 15% more damage', '当たった敵の受けるダメージ +15%']],
+      [41, ['巨鐘', 'Great Bell', '大鐘'], ['敲完後，巨鐘砸進怪堆', 'It ends with a colossal bell crashing into a crowd', '鳴り終わると、巨大な鐘が群れに落ちる']]] },
+  ],
+};
+
+// ---- 聖盾流 ----
+// 光盾：最多疊到最大生命的 cap。
+const lightShield = (add, cap) => { const P = G.P, m = G.st.maxHp * cap; if ((P.extraShield || 0) < m) P.extraShield = Math.min(m, (P.extraShield || 0) + G.st.maxHp * add); };
+const shockBeforeGrow = plShock;
+plShock = function (x, y, ratio) {
+  const hit = shockBeforeGrow(x, y, ratio); if (!G.grow) return hit;
+  const s = G.skills.holyshock, r = PL_SHOCK_R * swArea('holyshock'), v = BASE_DMG.holyshock; art('shockring', x, y - 4, r * 2.1, 0.4);
+  if (grown('holyshock', 1)) later(0.7, () => { const R = r * 1.25 * (1 + swUp('radiant', 'glowR')); swRing(x, y, R, v * 0.6, 'holyshock'); art('shockring', x, y - 4, R * 2.1, 0.4); SFX.play('holynova'); });
+  if (grown('holyshock', 2)) { const k = 1 + swUp('radiant', 'mendV'); lightShield(0.008 * Math.min(10, foesNear(r).length) * k, 0.12 * k); }
+  if (grown('holyshock', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) later(0.3, () => { const R = 200 * swArea('holyshock') * (1 + swUp('radiant', 'novaK')); swRing(G.P.x, G.P.y, R, v * 1.9, 'holyshock'); art('starburst', G.P.x, G.P.y - 8, R * 1.8, 0.5); SFX.play('holynova'); shake(5); });
+  return hit;
+};
+function castLightwing() {
+  const s = G.skills.lightwing, P = G.P, e = nearest(320), v = BASE_DMG.lightwing;
+  if (!e) return;
+  const a = Math.atan2(e.y - P.y, e.x - P.x), n = 5 + (s.b.count || 0);
+  const fan = (a0, k) => { for (let i = 0; i < n; i++) { treeShot('g_feather', P.x, P.y, a0 + (i / (n - 1) - 0.5) * 1.1, { id: 'lightwing', dmg: v * k * 0.6, left: 360, speed: 500, w: 24, max: 12, size: 66 }); const t = treeState().shots.at(-1); if (t && grown('lightwing', 2)) growList('plumes').push(t); } };
+  fan(a, 1); if (grown('lightwing', 1)) fan(a + Math.PI, 0.7);
+  if (grown('lightwing', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) {
+    art('seraph', P.x, P.y - 34, 230, 1); later(0.6, () => { const R = 185 * swArea('lightwing') * (1 + swUp('radiant', 'seraphR')), { x, y } = G.P; swRing(x, y, R, v * 3, 'lightwing'); art('shockring', x, y - 4, R * 2, 0.4); art('featherburst', x, y - 12, R * 1.6, 0.5); SFX.play('smite'); shake(5); });
+  }
+  SFX.play('gust'); s.cd = cooldown('lightwing'); faceTo(e);
+}
+function tickPlumes() {
+  const T = treeState(); if (!T.plumes?.length) return;
+  for (const s of T.plumes) if (s.hit.size > (s.seen || 0)) {
+    for (const e of [...s.hit].slice(s.seen || 0)) if (!(e.plQuill > G.t)) { e.plQuill = G.t + 0.7; later(0.7, () => { const { x, y } = e; swRing(x, y, 46 * G.st.area, BASE_DMG.lightwing * 0.4 * (1 + swUp('radiant', 'quillD')), 'lightwing'); art('featherburst', x, y - 10, 90, 0.35, { gap: 0.05 }); }); }
+    s.seen = s.hit.size;
+  }
+  T.plumes = T.plumes.filter(s => s.left > 0);
+}
+function castCrest() {
+  const s = G.skills.holycrest, T = treeState();
+  if (!nearest(230)) return;
+  T.orbits.push(T.crest = { kind: 'g_crest', still: true, n: 3 + (s.b.count || 0), r: 82 * swArea('holycrest'), t: 0, dur: 4 + (s.b.dur || 0), dmg: BASE_DMG.holycrest, id: 'holycrest', hit: new Map(), size: 48 });
+  SFX.play('holy'); s.cd = cooldown('holycrest');
+}
+const orbitAt = (o, i) => { const a = o.t * 3.6 + i * TAU / o.n; return [G.P.x + Math.cos(a) * o.r, G.P.y - 10 + Math.sin(a) * o.r, a]; };
+function tickCrest(dt) {
+  const T = treeState(), o = T.crest, v = BASE_DMG.holycrest; if (!o || !G.skills.holycrest) return;
+  if (o.t >= o.dur) {
+    T.crest = null; if (!grown('holycrest', 3)) return;
+    for (let i = 0; i < o.n; i++) { const a = orbitAt(o, i)[2], R = 88 * swArea('holycrest') * (1 + swUp('radiant', 'crestR')); treeShot('g_crest', G.P.x + Math.cos(a) * o.r, G.P.y + Math.sin(a) * o.r, a, { id: 'holycrest', dmg: v, left: 85, speed: 420, w: 30, max: 9, size: 52 }); later(0.2, () => { const x = G.P.x + Math.cos(a) * (o.r + 85), y = G.P.y + Math.sin(a) * (o.r + 85); swRing(x, y, R, v * 2.6, 'holycrest'); art('starburst', x, y - 8, R * 2, 0.4); SFX.play('holynova'); }); }
+    shake(4); return;
+  }
+  if (grown('holycrest', 1)) blockShots(o);
+  if (grown('holycrest', 2) && swEvery(o, 'ray', 0.7, dt)) for (let i = 0; i < o.n; i++) { const [x, y] = orbitAt(o, i), e = nearestTo(x, y, 260); if (e) treeShot('g_ray', x, y, Math.atan2(e.y - y, e.x - x), { id: 'holycrest', dmg: v * 0.8 * (1 + swUp('radiant', 'rayD')), left: 320, speed: 600, w: 22, max: 4, size: 50 }); }
+}
+
+// ---- 聖錘流 ----
+const throwBeforeGrow = plThrow;
+plThrow = function (ang, main, mult) {
+  throwBeforeGrow(ang, main, mult); if (!G.grow || !main || !grown('judgehammer', 1)) return;
+  for (const d of [-0.45, 0.45]) growList('hams').push({ x: G.P.x, y: G.P.y - 20, ang: ang + d, k: 0.55 * (1 + swUp('verdict', 'twinD')), t: 0, dur: 4, out: PL_HAMMER_OUT, back: false, hit: new Map() });
+};
+function tickHammers(dt) {
+  const T = treeState(), P = G.P, v = BASE_DMG.judgehammer;
+  if (!G.skills.judgehammer) return;
+  swLive(T, 'hams', dt, h => flyBack(h, dt, 560, 32, 0.35, e => growHit(e, v * h.k, 'judgehammer')));
+  for (const h of G.plhammers) {
+    if (h.back && !h.zap) { h.zap = true; if (grown('judgehammer', 3)) { const R = 92 * swArea('judgehammer') * (1 + swUp('verdict', 'zapR')); swRing(h.x, h.y + 20, R, v * 2, 'judgehammer', e => stunEnemy(e, 0.4)); art('holybolt', h.x, h.y + 34, 230, 0.4, { stand: true }); SFX.play('smite'); shake(3); } }
+    if (h.back && !h.caught && farOf(h, P.x, P.y - 20) < 40) { h.caught = true; if (grown('judgehammer', 2)) { T.orbits = T.orbits.filter(o => o.kind !== 'g_hammer'); T.orbits.push({ kind: 'g_hammer', n: 3 + swUp('verdict', 'spinN'), r: 74, t: 0, dur: 3, dmg: v * 0.45, id: 'judgehammer', hit: new Map(), size: 58 }); } }
+  }
+}
+function tickBigHammer() {
+  const T = treeState(), v = BASE_DMG.heavenhammer, big = growList('bigs');
+  if (!G.skills.heavenhammer) return;
+  for (const b of G.plbig) if (!b.seen) { b.seen = true; b.left = Math.min(b.left, 290); b.next = b.left - 70; big.push(b); }
+  for (const b of big) {
+    if (grown('heavenhammer', 2) && b.left < b.next && b.left > 20) { b.next -= 85; const { x, y } = b; later(0.12, () => { swRing(x, y + 16, 56 * G.st.area, v * 0.55 * (1 + swUp('verdict', 'pathD')), 'heavenhammer'); art('lightpillar', x, y + 32, 165, 0.45, { stand: true }); }); }
+    if (!b.done) continue;
+    const x = b.x, y = b.y + 20; SFX.play('holynova');
+    if (grown('heavenhammer', 1)) { for (const e of [...G.enemies]) if (!e.dead && !e.under && (nearLine(e, x - 180, y, x + 180, y) <= 34 + e.r || nearLine(e, x, y - 150, x, y + 150) <= 34 + e.r)) growHit(e, v * 1.1 * (1 + swUp('verdict', 'crossD')), 'heavenhammer'); art('lightcross', x, y, 330, 0.5); shake(4); } else art('starburst', x, y - 8, 200, 0.4);
+    if (grown('heavenhammer', 3)) { const n = 6 + swUp('verdict', 'splitN'); for (let i = 0; i < n; i++) treeShot('g_hammer', x, y, i / n * TAU + 0.3, { id: 'heavenhammer', dmg: v * 0.8, left: 270, speed: 430, w: 40, max: 6, size: 62, spin: true }); }
+  }
+  T.bigs = big.filter(b => !b.done);
+}
+function castChain() {
+  const s = G.skills.holychain, P = G.P, v = BASE_DMG.holychain, first = nearest(300);
+  if (!first) return;
+  const main = hitShown('holychain'), n = main + (grown('holychain', 1) ? 4 : 0) + swUp('verdict', 'linkN'), list = [first], skip = new Set(list), sec = 1.3 + swUp('verdict', 'chainT');
+  // 盡量挑隔開一點的，光鏈才拉得出來；都擠在一起時就鎖旁邊的。
+  while (list.length < n) { const a = list.at(-1), far = foesNear(330).filter(e => !skip.has(e) && farOf(e, a.x, a.y) < 200 && list.every(o => farOf(o, e.x, e.y) > 48)), o = far.sort((p, q) => farOf(p, a.x, a.y) - farOf(q, a.x, a.y))[0] || nearestTo(a.x, a.y, 190, skip); if (!o) break; list.push(o); skip.add(o); }
+  list.forEach((e, i) => { if (i < main) hitEnemy(e, v, 'holychain'); else growHit(e, v, 'holychain'); if (!e.dead) stunEnemy(e, sec * 0.7); });
+  const cx = list.reduce((a, e) => a + e.x, 0) / list.length, cy = list.reduce((a, e) => a + e.y, 0) / list.length;
+  growList('links').push({ list, at: list.map(e => ({ x: e.x, y: e.y })), t: 0, dur: sec, tick: 0.35 });
+  if (grown('holychain', 2)) for (const e of list) pullTo(e, cx, cy, 0.45);
+  if (grown('holychain', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) { art('scales', cx, cy + 26, 230, 0.95, { stand: true }); later(0.65, () => { const R = 145 * G.st.area * (1 + swUp('verdict', 'scaleR')); swRing(cx, cy, R, v * 2.4, 'holychain'); art('starburst', cx, cy - 6, R * 1.9, 0.45); SFX.play('smite'); shake(6); }); }
+  SFX.play('holy'); s.cd = cooldown('holychain'); faceTo(first);
+}
+
+// ---- 聖域流 ----
+const dropPillar = (x, y, R, v, id, size = 165) => { swRing(x, y, R, v, id); art('lightpillar', x, y + 14, size, 0.45, { stand: true }); };
+function tickSanctum(dt) {
+  const P = G.P, v = BASE_DMG.sanctum; if (!G.skills.sanctum) return;
+  for (const z of G.plzones) {
+    if (!z.seen) { z.seen = true; z.beat = 0.6; if (grown('sanctum', 2)) { z.follow = true; z.r *= 1.2 * (1 + swUp('sanct', 'landR')); } growList('temples').push(z); }
+    if (grown('sanctum', 1) && farOf(P, z.x, z.y) <= z.r) { const k = 1 + swUp('sanct', 'refugeV'); plHeal(G.st.maxHp * 0.012 * dt); lightShield(0.02 * k * dt, 0.12 * k); }
+    if (grown('sanctum', 3) && swEvery(z, 'beat', 0.8, dt)) { const e = shuffled(G.enemies.filter(o => !o.dead && !o.under && farOf(o, z.x, z.y) <= z.r + o.r))[0]; if (e) { dropPillar(e.x, e.y, 58 * G.st.area, v * 1.1 * (1 + swUp('sanct', 'templeD')), 'sanctum'); SFX.play('smite'); } }
+  }
+  const T = treeState(); if (!T.temples?.length) return;
+  for (const z of T.temples) if (z.done && grown('sanctum', 3)) { swRing(z.x, z.y, z.r * 1.25, v * 2.8 * (1 + swUp('sanct', 'templeD')), 'sanctum'); art('lightcross', z.x, z.y, z.r * 2.4, 0.55); SFX.play('holynova'); shake(5); }
+  T.temples = T.temples.filter(z => !z.done);
+}
+const pillarBeforeGrow = plPillar;
+plPillar = function (x, y, r, base, id, extra) {
+  const hit = pillarBeforeGrow(x, y, r, base, id, extra); if (!G.grow) return hit;
+  art('lightpillar', x, y + 16, 185, 0.45, { stand: true }); if (id !== 'smite' || !growReady('smite', 0.3)) return hit;
+  const s = G.skills.smite, v = BASE_DMG.smite;
+  if (grown('smite', 1)) shuffled(foesNear(380).filter(o => farOf(o, x, y) > 50)).slice(0, 2 + swUp('sanct', 'smiteN')).forEach((o, i) => later(0.12 * (i + 1), () => dropPillar(o.x, o.y, r * 0.85, v * 0.55, 'smite')));
+  if (grown('smite', 2)) growList('beams').push({ x, y, t: 0, dur: 2.6 + swUp('sanct', 'beamT'), tick: 0.3 });
+  if (grown('smite', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) {
+    const c = thickest(330, 160) || nearest(330) || { x, y }, cx = c.x, cy = c.y; growList('gates').push({ x: cx, y: cy, t: 0, dur: 1.8 });
+    for (let i = 0, n = 10 + swUp('sanct', 'gateN'); i < n; i++) later(0.35 + i * 0.1, () => { const o = shuffled(G.enemies.filter(e => !e.dead && !e.under && farOf(e, cx, cy) < 190))[0], a = Math.random() * TAU, d = Math.random() * 150; dropPillar(o ? o.x : cx + Math.cos(a) * d, o ? o.y : cy + Math.sin(a) * d, 56 * G.st.area, v * 0.4, 'smite', 140); });
+    SFX.play('smite'); shake(3);
+  }
+  return hit;
+};
+function castBell() {
+  const s = G.skills.holybell, T = treeState();
+  if (T.bell || !nearest(200)) return;
+  T.bell = { t: 0, left: 3 + swUp('sanct', 'tollN'), next: 0.35 }; s.cd = cooldown('holybell');
+}
+function tickBell(dt) {
+  const T = treeState(), b = T.bell, P = G.P, v = BASE_DMG.holybell; if (!b || !G.skills.holybell) return;
+  b.t += dt; if (b.t < b.next) return;
+  if (b.left > 0) {
+    b.left--; b.next += 0.65; const R = 165 * swArea('holybell');
+    for (const e of shuffled(foesNear(R))) { hitEnemy(e, v, 'holybell'); if (e.dead) continue; if (grown('holybell', 1)) stunEnemy(e, 0.35 + swUp('sanct', 'tollT')); if (grown('holybell', 2)) { growHit(e, v * 0.5, 'holybell'); plVuln(e, 0.15 + swUp('sanct', 'bellV'), 3); } }
+    art('bellwave', P.x, P.y - 4, R * 2.05, 0.5); SFX.play('holynova'); shake(2); return;
+  }
+  T.bell = null; if (!grown('holybell', 3)) return;
+  const c = thickest(320, 130) || nearest(320); if (!c) return;
+  const { x, y } = c, R = 145 * swArea('holybell') * (1 + swUp('sanct', 'slamR')); art('bellslam', x, y + 26, 260, 0.8, { stand: true });
+  later(0.3, () => { swRing(x, y, R, v * 3.6, 'holybell', e => stunEnemy(e, 0.7)); art('bellwave', x, y, R * 2.1, 0.5); SFX.play('impact'); shake(7); });
+}
+
+GROW_HOOK.paladin = {
+  before() {},
+  after(dt) {
+    const S = G.skills, T = treeState();
+    if (S.lightwing?.cd <= 0) castLightwing();
+    if (S.holycrest?.cd <= 0) castCrest();
+    if (S.holychain?.cd <= 0) castChain();
+    if (S.holybell?.cd <= 0) castBell();
+    tickPlumes(); tickCrest(dt); tickHammers(dt); tickBigHammer(); tickSanctum(dt); tickBell(dt);
+    if (S.holychain) swLive(T, 'links', dt, l => { if (swEvery(l, 'tick', 0.4, dt)) for (const e of l.list) if (!e.dead) growHit(e, BASE_DMG.holychain * 0.2, 'holychain'); });
+    if (S.smite) swLive(T, 'beams', dt, b => { const e = nearestTo(b.x, b.y, 300); if (e) { const d = farOf(e, b.x, b.y) || 1, k = Math.min(d, 120 * dt) / d; b.x += (e.x - b.x) * k; b.y += (e.y - b.y) * k; } if (swEvery(b, 'tick', 0.35, dt)) swRing(b.x, b.y, 58 * swArea('smite'), BASE_DMG.smite * 0.2, 'smite'); });
+    for (const g of T.gates || []) g.t += dt; if (T.gates) T.gates = T.gates.filter(g => g.t < g.dur);
+  },
+};
+GROW_ART.paladin = {
+  sheet: { shockring: [0, 0.701, .5], starburst: [1, 0.818, .5], seraph: [2, 0.868, .5], holybolt: [3, 0.909], lightcross: [4, 0.769, .5], lightpillar: [5, 0.87], scales: [6, 0.834], gate: [7, 0.855, .5], bell: [8, 0.834, .5], bellslam: [9, 0.968], bellwave: [10, 0.711, .5], featherburst: [11, 0.855, .5] },
+  one: { feather: [0, 218, 78], crest: [1, 216, 218], hammer: [2, 218, 206], bighammer: [3, 218, 215], chain: [4, 218, 43], ray: [5, 218, 59], mark: [6, 180, 218], column: [7, 127, 218], halo: [8, 218, 89] },
+  max: { shockring: 330, starburst: 330, seraph: 250, lightcross: 330, bellwave: 330, bellslam: 270, featherburst: 260 },
+  hide: ['plhammers', 'plbig', 'plpillars'],
+  draw(T, P, now) {
+    for (const z of T.temples || []) if (grown('sanctum', 3)) { const a = Math.min(1, z.t * 4, (z.dur - z.t) * 4); for (const i of [4, 5, 3, 0, 2, 1]) { const b = i / 6 * TAU; growOne('column', z.x + Math.cos(b) * z.r * 0.95, z.y + Math.sin(b) * z.r * 0.72 + 12, 92, { stand: true, alpha: a }); } }
+    for (const l of T.links || []) { const spots = l.list.map((e, i) => e.dead ? l.at[i] : (l.at[i] = { x: e.x, y: e.y }));   // 打死了，光鏈也留在原地
+      let a = P; for (const b of spots) { const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); for (let i = 0, m = Math.max(1, Math.round(d / 58)); i < m && d < 330; i++) { const q = (i + 0.5) / m; growOne('chain', a.x + dx * q, a.y + dy * q - 14, 74, { rot: Math.atan2(dy, dx), alpha: Math.min(1, l.t * 8, (l.dur - l.t) * 4) }); } a = b; } for (const b of spots.slice(0, 10)) growOne('mark', b.x, b.y - 16, 34); }
+    for (const b of T.beams || []) growCell('lightpillar', 2 + Math.floor(now * 8) % 2, b.x, b.y + 16, 160, { stand: true, alpha: Math.min(1, b.t * 5, (b.dur - b.t) * 4) });
+    for (const g of T.gates || []) growCell('gate', g.t < 0.12 ? 0 : g.t < 0.25 ? 1 : g.dur - g.t < 0.12 ? 5 : g.dur - g.t < 0.25 ? 4 : 2 + Math.floor(now * 5) % 2, g.x, g.y - 135, 200);
+    if (T.bell) { const b = T.bell; growCell('bell', Math.floor(b.t * 9) % 6, P.x, P.y - 96, 110, { alpha: Math.min(1, b.t * 6) }); }
+    for (const h of [...G.plhammers, ...(T.hams || [])]) growOne('hammer', h.x, h.y, 64, { rot: now * 14 });
+    for (const b of T.bigs || []) growOne('bighammer', b.x, b.y, 150, { rot: now * 9 });
+  },
+};
+
+// 刺客的進化天賦：暗殺流（飛刀與死亡印記）、毒刃流（毒瓶與蛛網）、殘影流（煙霧與夜鴉）。
+// 共用零件（swRing、swLive、swEvery、thickest、nearLine…）在 growth_swordsman.js；會自己追敵人的 bzChase、飛出去再回來的 flyBack 在 growth_berserker.js。
+addGrowTrees('assassin', [{
+  kill: '0 2 3|0 0 dmg:0 5 P|0 2 dmg:1 5 P|0 3 dmg:2 5 P|1 0 s1 1 00|1 2 cdr:1 3 02|1 3 s3 1 03|2 0 cdr:0 3 10|2 1 crit 5 20|2 2 s2 1 12|3 1 critd 5 21|3 2 count:1 2 22|3 3 cdr:2 3 13|4 0 area:0 3 20|4 2 haste 3 32|4 3 hp 3 33',
+  venom: '0 2 3|0 0 dmg:0 5 P|0 2 dmg:1 5 P|0 3 dmg:2 5 P|1 0 cdr:0 3 00|1 2 s2 1 02|1 3 cdr:2 3 03|2 0 s1 1 10|2 2 cdr:1 3 12|2 3 s3 1 13|3 0 area:0 3 20|3 1 crit 5 32|3 2 area:1 3 22|3 3 area:2 3 23|4 0 hp 3 30|4 1 haste 3 31|4 2 critd 5 32',
+  shade: '1 2 3|0 1 dmg:0 5 P|0 2 dmg:1 5 P|0 3 dmg:2 5 P|1 1 s1 1 01|1 2 s2 1 02|1 3 cdr:2 3 03|2 0 crit 5 21|2 1 cdr:0 3 11|2 2 cdr:1 3 12|2 3 s3 1 13|3 0 critd 5 20|3 2 area:1 3 22|3 3 dur:2 3 23|4 0 haste 3 30|4 2 hp 3 32',
+}, {
+  kill: '0 2 3|0 0 aExec 3 P|0 2 aBack 5 P|0 3 aSpread 2 P|1 0 dmg:0 5 00|1 2 s2 1 02|1 3 dmg:2 5 03|2 0 s1 1 10|2 2 dmg:1 5 12|2 3 s3 1 13|3 0 aLeap 2 20|3 1 critd 5 32|3 2 aHop 2 22|3 3 aCross 3 23|4 0 cdr:0 3 30|4 1 boss 3 31|4 2 cdr:1 3 32',
+  venom: '1 2 3|0 1 aCloud 3 P|0 2 aFlask 2 P|0 3 aSpider 2 P|1 1 s1 1 01|1 2 s2 1 02|1 3 dmg:2 5 03|2 0 critd 5 21|2 1 dmg:0 5 11|2 2 dmg:1 5 12|2 3 s3 1 13|3 0 boss 3 20|3 2 aAcid 3 22|3 3 aReel 5 23|4 0 crit 5 30|4 2 cdr:1 3 32',
+  shade: '0 1 3|0 0 aClone 5 P|0 1 aHidden 5 P|0 3 aCrow 2 P|1 0 s1 1 00|1 1 dmg:1 5 01|1 3 s3 1 03|2 1 s2 1 11|2 2 critd 5 23|2 3 dmg:2 5 13|3 0 dmg:0 5 10|3 1 aSmoke 3 21|3 2 boss 3 22|4 0 aShade 3 30|4 1 cdr:1 3 31|4 3 aPeck 3 23',
+}, {
+  kill: '1 2 3|0 1 aLeap 2 P|0 2 aHop 2 P|0 3 aCross 3 P|1 1 s1 1 01|1 2 s2 1 02|1 3 aReap 3 03|2 0 boss 3 21|2 1 aMoon 3 11|2 2 aRain 2 12|2 3 s3 1 13|3 0 crit 5 20|3 2 dmg:1 5 22|3 3 dmg:2 5 23|4 0 critd 5 30|4 2 cdr:1 3 32',
+  venom: '0 1 3|0 0 aBurst 3 P|0 1 aAcid 3 P|0 3 aReel 5 P|1 0 s1 1 00|1 1 aGeyser 3 01|1 3 s3 1 03|2 1 s2 1 11|2 2 boss 3 23|2 3 aQueen 3 13|3 0 aSnake 5 10|3 1 dmg:1 5 21|3 2 crit 5 22|4 0 dmg:0 5 30|4 1 cdr:1 3 31|4 3 dmg:2 5 23',
+  shade: '0 1 3|0 0 aShade 3 P|0 1 aSmoke 3 P|0 3 aPeck 3 P|1 0 aForm 5 00|1 1 s2 1 01|1 3 aKing 5 03|2 0 s1 1 10|2 1 aBlast 3 11|2 3 s3 1 13|3 0 dmg:0 5 20|3 1 dmg:1 5 21|3 2 boss 3 31|3 3 dmg:2 5 23|4 1 cdr:1 3 31|4 2 crit 5 32|4 3 cdr:2 3 33',
+}]);
+Object.assign(GROW_STATS, {
+  aExec: ['talent_mastery', 0.03, '%', ['斬殺門檻', 'Execute Threshold', '処刑ライン']], aLeap: ['icon_wave_mastery', 1, 'n', ['連斬目標', 'Chain Targets', '連斬の対象数']], aMoon: ['talent_reach', 0.12, '%', ['血月範圍', 'Blood Moon Area', '血月の範囲']],
+  aBack: ['talent_mastery', 0.1, '%', ['回刃傷害', 'Return Damage', '戻り刃ダメージ']], aHop: ['icon_wave_mastery', 1, 'n', ['彈射次數', 'Ricochets', '跳弾の回数']], aRain: ['icon_wave_mastery', 2, 'n', ['刃雨數量', 'Falling Daggers', '刃の雨の数']],
+  aSpread: ['icon_wave_mastery', 1, 'n', ['蔓延數量', 'Spread Marks', '広がる刻印の数']], aCross: ['talent_reach', 0.12, '%', ['處刑範圍', 'Execution Area', '処刑の範囲']], aReap: ['talent_reach', 0.12, '%', ['鐮刀範圍', 'Scythe Area', '大鎌の範囲']],
+  aCloud: ['talent_head_start', 0.5, 's', ['毒霧時間', 'Miasma Time', '毒霧の時間']], aBurst: ['talent_reach', 0.12, '%', ['毒爆範圍', 'Burst Area', '毒爆の範囲']], aSnake: ['talent_mastery', 0.1, '%', ['巨蛇傷害', 'Serpent Damage', '大蛇ダメージ']],
+  aFlask: ['icon_wave_mastery', 1, 'n', ['毒瓶數量', 'Flasks', '毒瓶の数']], aAcid: ['talent_affinity', 0.03, '%', ['酸蝕加深', 'Acid Power', '酸の強化']], aGeyser: ['talent_reach', 0.12, '%', ['毒泉範圍', 'Geyser Area', '毒泉の範囲']],
+  aSpider: ['icon_wave_mastery', 1, 'n', ['毒蛛數量', 'Spiders', '毒蜘蛛の数']], aReel: ['talent_mastery', 0.1, '%', ['收網傷害', 'Reel Damage', '引き網ダメージ']], aQueen: ['talent_reach', 0.12, '%', ['蛛后範圍', 'Queen Area', '女王の範囲']],
+  aClone: ['talent_mastery', 0.1, '%', ['分身傷害', 'Clone Damage', '分身ダメージ']], aShade: ['talent_reach', 0.12, '%', ['影爆範圍', 'Burst Area', '影爆の範囲']], aForm: ['talent_mastery', 0.1, '%', ['影陣傷害', 'Formation Damage', '影陣ダメージ']],
+  aHidden: ['talent_mastery', 0.1, '%', ['藏刃傷害', 'Hidden Blade Damage', '隠し刃ダメージ']], aSmoke: ['talent_head_start', 0.5, 's', ['煙霧時間', 'Smoke Time', '煙幕の時間']], aBlast: ['talent_reach', 0.12, '%', ['爆燃範圍', 'Blast Area', '爆燃の範囲']],
+  aCrow: ['icon_wave_mastery', 1, 'n', ['夜鴉數量', 'Crows', '鴉の数']], aPeck: ['icon_shield_bash', 0.15, 's', ['啄擊暈眩', 'Peck Stun', 'ついばみ気絶']], aKing: ['talent_mastery', 0.1, '%', ['鴉王傷害', 'King Damage', '鴉王ダメージ']],
+});
+Object.assign(HIT_NAMED, { deathmark: 4 });
+GROW_MOVES.assassin = {
+  kill: [
+    { skill: 'ambush', art: 'ambush', base: 1.19, step: 0.904, name: ['影襲', 'Ambush', '影襲'], text: ['瞬間斬擊最近的敵人，旁邊的也會受傷', 'Instantly slashes the nearest enemy and those beside it', '一番近い敵を瞬時に斬り、周りも傷つける'], steps: [
+      ['lethal', ['致命一擊', 'Lethal Strike', '致命の一撃'], ['敵人生命低於 30% 時，補上重重的一刀', 'Enemies below 30% health take a second, brutal cut', 'HP30%以下の敵に、さらに重い一太刀を加える']],
+      ['killM', ['連環影襲', 'Chain Ambush', '連環影襲'], ['斬完立刻閃到下一個，再斬 3 個敵人', 'Flashes on to slash 3 more enemies in a row', '斬った後、続けて3体の敵を斬る']],
+      [17, ['血月', 'Blood Moon', '血月'], ['每第 3 次，斬出一輪巨大的血月', 'Every 3rd cast cuts a giant blood moon', '3回ごとに巨大な血の月を描いて斬る']]] },
+    { skill: 'throwdagger', free: true, art: 18, like: 'killM', cd: 1.6, dmg: 20, base: 0.332, step: 1.18, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['飛刀', 'Throwing Daggers', '投げナイフ'], text: ['丟出 3 把飛刀，各找不同的敵人', 'Throws 3 daggers at different enemies', '3本のナイフを別々の敵に投げる'], steps: [
+      [19, ['回刃', 'Returning Blade', '戻り刃'], ['飛刀飛到底會折回來，再割一次', 'Daggers fly back and cut again', 'ナイフが戻ってきて、もう一度斬る']],
+      [20, ['彈射', 'Ricochet', '跳弾'], ['打中後彈向別的敵人，最多 3 次', 'Bounces to other enemies up to 3 times', '当たると別の敵へ跳ね、最大3回']],
+      [21, ['刃雨', 'Rain of Blades', '刃の雨'], ['每第 3 次，怪堆上空落下一陣刀雨', 'Every 3rd cast rains daggers on a crowd', '3回ごとに群れの上から刃が降り注ぐ']]] },
+    { skill: 'deathmark', art: 22, like: 'weak', cd: 4.5, dmg: 34, base: 0.867, step: 0.849, ups: { dmg: 0.2, cdr: 0.05 }, name: ['死亡印記', 'Death Mark', '死の刻印'], text: ['在 4 個敵人身上刻印記，1 秒後引爆', 'Marks 4 enemies, then the marks detonate after 1 second', '4体の敵に刻印し、1秒後に弾ける'], steps: [
+      [23, ['蔓延', 'Spreading Mark', '広がる刻印'], ['引爆時，印記會跳到旁邊 2 個敵人身上', 'When it detonates, the mark jumps to 2 nearby enemies', '弾けると、近くの2体に刻印が移る']],
+      [24, ['處刑', 'Execution', '処刑'], ['引爆變成十字斬，連旁邊一起砍', 'Detonation becomes a cross slash that hits everyone nearby', '弾けると十字斬りになり、周りも斬る']],
+      [25, ['死神', 'Reaper', '死神'], ['每第 3 次，死神現身橫掃一大片', 'Every 3rd cast a reaper appears and sweeps a huge area', '3回ごとに死神が現れ、広範囲を刈り取る']]] },
+  ],
+  venom: [
+    { skill: 'pblade', art: 'pblade', base: 1.14, step: 1.27, name: ['毒刃', 'Poison Blade', '毒刃'], text: ['斬擊身前的敵人，讓他們中毒', 'Slashes ahead and poisons those hit', '前方を斬り、当たった敵を毒にする'], steps: [
+      ['miasma', ['毒霧', 'Miasma', '毒霧'], ['斬過的地方留下一片毒霧', 'Leaves a cloud of poison where you slashed', '斬った場所に毒の霧が残る']],
+      ['toxic', ['毒爆', 'Toxic Burst', '毒爆'], ['中毒的敵人倒下時炸開，把毒傳給旁邊', 'Poisoned enemies burst when they fall, poisoning others', '毒の敵が倒れると弾け、周りにも毒が移る']],
+      [26, ['巨蛇', 'Great Serpent', '大蛇'], ['每第 4 次，放出一條毒蛇往前衝', 'Every 4th cast sends a giant serpent charging ahead', '4回ごとに毒の大蛇が前へ突進する']]] },
+    { skill: 'poisonflask', art: 27, like: 'venomM', cd: 3, dmg: 18, base: 0.31, step: 1.25, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['毒瓶', 'Poison Flask', '毒瓶'], text: ['往怪堆丟毒瓶，留下 3 秒毒池', 'Throws a flask at a crowd, leaving a poison pool for 3 seconds', '群れに毒瓶を投げ、3秒間の毒だまりを残す'], steps: [
+      [28, ['連瓶', 'Triple Flask', '三連瓶'], ['一次丟 3 瓶，各砸不同的地方', 'Throws 3 flasks at different spots', '3本を別々の場所へ投げる']],
+      [29, ['酸蝕', 'Acid', '酸'], ['毒池裡的敵人變慢，受到的傷害提高 15%', 'Enemies in the pool slow down and take 15% more damage', '毒だまりの敵は遅くなり、受けるダメージ +15%']],
+      [30, ['毒泉', 'Venom Geyser', '毒泉'], ['毒池最後噴發成一道毒泉', 'The pool ends by erupting into a geyser', '毒だまりが最後に噴き上がる']]] },
+    { skill: 'spiderweb', art: 31, like: 'miasma', cd: 5, dmg: 16, base: 0.342, step: 1.29, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['蛛網', 'Spider Web', '蜘蛛の巣'], text: ['在怪堆張開蛛網 3 秒，踩到的敵人走不快', 'Spreads a web for 3 seconds that hurts and slows enemies', '群れに3秒間の蜘蛛の巣を張り、敵を遅くする'], steps: [
+      [32, ['毒蛛', 'Venom Spiders', '毒蜘蛛'], ['網裡爬出 3 隻毒蛛，自己去咬敵人', '3 spiders crawl out and hunt enemies', '巣から3匹の毒蜘蛛が出て、敵を襲う']],
+      [33, ['收網', 'Reel In', '引き網'], ['最後蛛網收緊，把敵人拉成一團', 'The web tightens at the end and drags enemies together', '最後に巣が締まり、敵を一か所に集める']],
+      [34, ['蛛后', 'Spider Queen', '蜘蛛の女王'], ['每第 2 次，蛛后從天而降撲咬', 'Every 2nd cast the spider queen drops down and bites', '2回ごとに蜘蛛の女王が降ってきて噛みつく']]] },
+  ],
+  shade: [
+    { skill: 'shade', art: 'shade', base: 1.57, step: 0.81, name: ['殘影', 'Shade', '残影'], text: ['走過的地方會留下殘影，殘影會刺向敵人', 'You leave shades behind that stab at enemies', '通った場所に残影が残り、敵を突く'], steps: [
+      ['clone', ['影分身', 'Shadow Clone', '影分身'], ['殘影刺完不消失，還會再刺 2 次', 'Shades stay to stab 2 more times', '残影が消えず、さらに2回突く']],
+      [35, ['影爆', 'Shadow Burst', '影爆'], ['每次突刺都炸出一團暗影', 'Every stab bursts into shadow', '突くたびに影が弾ける']],
+      [36, ['影陣', 'Shadow Formation', '影陣'], ['每刺 6 次，三道影子同時斬過怪堆', 'Every 6 stabs, three shadows cut through a crowd at once', '6回突くごとに、三つの影が群れを斬り抜ける']]] },
+    { skill: 'smokebomb', art: 37, like: 'dashstep', cd: 6, dmg: 14, base: 0.535, step: 1.24, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['煙霧彈', 'Smoke Bomb', '煙玉'], text: ['腳下炸開煙霧 3 秒，嗆傷裡面的敵人並讓他們變慢', 'Smoke fills the area for 3 seconds, choking and slowing enemies', '足元に3秒間の煙幕。中の敵を傷つけ、遅くする'], steps: [
+      [38, ['藏刃', 'Hidden Blades', '隠し刃'], ['煙霧裡不停飛出影刃', 'Shadow blades keep flying out of the smoke', '煙の中から影の刃が飛び続ける']],
+      [39, ['隨身煙幕', 'Moving Smoke', '動く煙幕'], ['煙霧跟著你走，在裡面能打掉子彈', 'The smoke follows you and swallows enemy shots', '煙幕がついてきて、敵の弾を消す']],
+      [40, ['爆燃', 'Ignition', '爆燃'], ['煙霧散去前猛烈爆炸', 'The smoke explodes violently at the end', '煙が消える前に激しく爆発する']]] },
+    { skill: 'nightcrow', free: true, art: 41, like: 'shadeM', cd: 5.5, dmg: 13, base: 0.223, step: 1.52, ups: { dmg: 0.2, cdr: 0.05, count: 1, dur: 0.5 }, name: ['夜鴉', 'Night Crows', '夜鴉'], text: ['放出 3 隻夜鴉，追著敵人啄 4 秒', '3 crows hunt enemies for 4 seconds', '3羽の夜鴉が4秒間、敵を追ってつつく'], steps: [
+      [42, ['鴉群', 'Murder of Crows', '鴉の群れ'], ['再多 3 隻夜鴉', '3 more crows join', 'さらに3羽増える']],
+      [43, ['啄目', 'Eye Peck', '目つぶし'], ['被啄到的敵人會暈眩', 'Pecked enemies are stunned', 'つつかれた敵が気絶する']],
+      ['nightveil', ['鴉王', 'Crow King', '鴉王'], ['每第 2 次，巨大的鴉王俯衝而過', 'Every 2nd cast a giant crow swoops across the field', '2回ごとに巨大な鴉王が急降下して駆け抜ける']]] },
+  ],
+};
+
+// ---- 暗殺流 ----
+const ambushBeforeGrow = asAmbushHit;
+asAmbushHit = function (e, ratio, fx, fy) {
+  const killed = ambushBeforeGrow(e, ratio, fx, fy); if (!G.grow || ratio !== 1) return killed;
+  const s = G.skills.ambush, v = BASE_DMG.ambush, R = 64 * swArea('ambush'), low = o => o.hp < o.maxHp * (0.3 + swUp('kill', 'aExec'));
+  const finish = o => { if (grown('ambush', 1) && !o.dead && low(o)) { growHit(o, v * 2.6, 'ambush'); art('deathcross', o.x, o.y - 14, 120, 0.3); } };
+  for (const o of foesNear(400)) if (farOf(o, e.x, e.y) <= R + o.r) finish(o);
+  if (grown('ambush', 2)) { const seen = new Set([e]); let a = e; for (let i = 0; i < 3 + swUp('kill', 'aLeap'); i++) later(0.1 * (i + 1), () => { const o = nearestTo(a.x, a.y, 260, seen); if (!o) return; seen.add(o); asSlashFx(a.x, a.y - 18, o.x, o.y - o.h * 0.5); art('deathcross', o.x, o.y - 14, 95, 0.25); const { x, y } = o; swRing(x, y, R * 0.8, v * 0.5, 'ambush', finish); a = { x, y }; SFX.play('stab'); }); }
+  if (grown('ambush', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) { const { x, y } = e; later(0.25, () => { const B = 150 * swArea('ambush') * (1 + swUp('kill', 'aMoon')); swRing(x, y, B, v * 1.8, 'ambush'); art('bloodmoon', x, y - 6, B * 2.1, 0.5); SFX.play('ambush'); shake(5); }); }
+  return killed;
+};
+function castDaggers() {
+  const s = G.skills.throwdagger, P = G.P, v = BASE_DMG.throwdagger, foes = foesNear(330);
+  if (!foes.length) return;
+  const n = 3 + (s.b.count || 0), near = foes.sort((a, b) => farOf(a, P.x, P.y) - farOf(b, P.x, P.y));
+  for (let i = 0; i < n; i++) {
+    const e = near[i % near.length], a = Math.atan2(e.y - P.y, e.x - P.x) + (i >= near.length ? (Math.random() - 0.5) * 0.7 : 0);
+    growList('knives').push({ x: P.x, y: P.y - 16, ang: a, k: 1, t: 0, dur: 4, out: 300, back: !1, hop: grown('throwdagger', 2) ? 3 + swUp('kill', 'aHop') : 0, hit: new Map() });
+  }
+  if (grown('throwdagger', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) { const c = thickest(330, 110) || near[0], { x, y } = c; for (let i = 0, m = 10 + swUp('kill', 'aRain'); i < m; i++) later(0.2 + i * 0.06, () => { const o = shuffled(G.enemies.filter(e => !e.dead && !e.under && farOf(e, x, y) < 150))[0], q = Math.random() * TAU, d = Math.random() * 110, px = o ? o.x : x + Math.cos(q) * d, py = o ? o.y : y + Math.sin(q) * d; art('daggerfall', px, py, 74, 0.22); later(0.2, () => swRing(px, py, 40 * G.st.area, v * 0.7, 'throwdagger')); }); }
+  SFX.play('dagger'); s.cd = cooldown('throwdagger'); faceTo(near[0]);
+}
+function tickKnives(dt) {
+  const T = treeState(), v = BASE_DMG.throwdagger; if (!G.skills.throwdagger) return;
+  swLive(T, 'knives', dt, k => {
+    const was = k.back;
+    flyBack(k, dt, 560, 18, 0.3, e => {
+      growHit(e, v * k.k * (k.back ? 0.7 * (1 + swUp('kill', 'aBack')) : 1), 'throwdagger');
+      if (k.back || k.turned === G.t) return; k.turned = G.t;
+      const o = k.hop > 0 && nearestTo(e.x, e.y, 240, new Set(k.hit.keys())); if (o) { k.hop--; k.k *= 0.85; k.ang = Math.atan2(o.y - e.y, o.x - e.x); k.out = 260; } else if (k.hit.size >= 3) k.out = 0;
+    });
+    if (k.back && !was) { if (!grown('throwdagger', 1)) k.gone = true; else k.hit = new Map(); }
+  });
+}
+const addMark = (e, gen) => { const M = growList('marks'); if (e.dead || M.length > 40 || M.some(m => m.e === e)) return; M.push({ e, gen, x: e.x, y: e.y, t: 0, dur: gen ? 0.7 : 1 }); };
+function castMark() {
+  const s = G.skills.deathmark, foes = foesNear(320).sort((a, b) => !!b.rank - !!a.rank || b.hp - a.hp);
+  if (!foes.length) return;
+  for (const e of foes.slice(0, hitShown('deathmark'))) addMark(e, 0);
+  if (grown('deathmark', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) later(0.5, () => { const c = thickest(320, 130) || nearest(320); if (!c) return; const { x, y } = c, R = 165 * swArea('deathmark') * (1 + swUp('kill', 'aReap')); art('reaper', x, y + 24, 250, 0.9, { stand: true }); later(0.5, () => { swRing(x, y, R, BASE_DMG.deathmark * 2.2, 'deathmark'); SFX.play('ambush'); shake(6); }); });
+  SFX.play('veil'); s.cd = cooldown('deathmark'); faceTo(foes[0]);
+}
+function tickMarks(dt) {
+  if (!G.skills.deathmark) return; const v = BASE_DMG.deathmark;
+  for (const m of [...growList('marks')]) {
+    m.t += dt; if (!m.e.dead) { m.x = m.e.x; m.y = m.e.y; } if (m.t < m.dur) continue;
+    m.gone = true; const k = m.gen ? 0.55 : 1, { x, y } = m;
+    if (grown('deathmark', 2)) { const R = 78 * swArea('deathmark') * (1 + swUp('kill', 'aCross')); swRing(x, y, R, v * k, 'deathmark'); art('deathcross', x, y - 12, R * 2.1, 0.35); } else { if (!m.e.dead) { if (m.gen) growHit(m.e, v * k, 'deathmark'); else hitEnemy(m.e, v, 'deathmark'); } art('deathcross', x, y - 12, 90, 0.3); }
+    SFX.play('stab');
+    if (grown('deathmark', 1) && m.gen < 1) shuffled(foesNear(420).filter(e => e !== m.e && farOf(e, x, y) < 170)).slice(0, 2 + swUp('kill', 'aSpread')).forEach(e => addMark(e, m.gen + 1));
+  }
+  treeState().marks = treeState().marks.filter(m => !m.gone);
+}
+
+// ---- 毒刃流 ----
+const poisonBeforeGrow = asPoison;
+asPoison = function (e, full) {
+  poisonBeforeGrow(e, full); if (!G.grow || e.dead) return;
+  e.psnDps = BASE_DMG.pblade * 0.24; const s = G.skills.pblade, P = G.P, v = BASE_DMG.pblade; if (!s || !growReady('pbladeCast', 0.25)) return;
+  const a = Math.atan2(e.y - P.y, e.x - P.x), x = P.x + Math.cos(a) * 62, y = P.y + Math.sin(a) * 62;
+  if (grown('pblade', 1) && growReady('pbladeMist', 1)) growList('pools').push({ id: 'pblade', mist: true, x, y, r: 62 * swArea('pblade'), v: v * 0.3, t: 0, dur: 2.5 + swUp('venom', 'aCloud'), tick: 0.3 });
+  if (grown('pblade', 3) && (s.k = (s.k || 0) + 1) % 4 === 0) { growList('snakes').push({ x: P.x, y: P.y, ang: a, t: 0, dur: 0.95, hit: new Set() }); SFX.play('poison'); shake(2); }
+};
+const killBeforeVenom = CLS_HOOK.assassin.kill;
+CLS_HOOK.assassin.kill = function (e) {
+  killBeforeVenom.call(this, e); if (!G.grow || !(e.psnT > 0) || !G.skills.pblade || !grown('pblade', 2) || !growReady('toxicPop', 0.06)) return;
+  const { x, y } = e; later(0.08, () => { const R = 74 * swArea('pblade') * (1 + swUp('venom', 'aBurst')); art('venomgeyser', x, y + 10, R * 1.6, 0.4, { stand: true }); swRing(x, y, R, BASE_DMG.pblade * 1.3, 'pblade', o => { o.psn = 1; o.psnT = AS_PSN_TIME; o.psnAge = 0; o.psnId = 'pblade'; o.psnDps = BASE_DMG.pblade * 0.24; if (!(o.psnTick > 0)) o.psnTick = 0.5; }); });
+};
+function castFlask() {
+  const s = G.skills.poisonflask, P = G.P, e = thickest(320, 90) || nearest(320);
+  if (!e) return;
+  const n = grown('poisonflask', 1) ? 3 + swUp('venom', 'aFlask') : 1, more = shuffled(foesNear(320).filter(o => farOf(o, e.x, e.y) > 70)), at = [e, ...more].slice(0, n);
+  while (at.length < n) { const a = Math.random() * TAU; at.push({ x: e.x + Math.cos(a) * 80, y: e.y + Math.sin(a) * 60 }); }
+  at.forEach((o, i) => growList('flasks').push({ x0: P.x, y0: P.y - 20, x: o.x, y: o.y, k: i ? 0.6 : 1, t: -0.08 * i, dur: 0.4 })); SFX.play('gust'); s.cd = cooldown('poisonflask'); faceTo(e);
+}
+function castWeb() {
+  const s = G.skills.spiderweb, e = thickest(320, 110) || nearest(320), v = BASE_DMG.spiderweb, R = 105 * swArea('spiderweb');
+  if (!e) return;
+  const { x, y } = e; for (const o of shuffled(foesNear(480))) if (farOf(o, x, y) <= R + o.r) hitEnemy(o, v, 'spiderweb');
+  growList('webs').push({ x, y, r: R, t: 0, dur: 3, tick: 0.5 });
+  if (grown('spiderweb', 1)) for (let i = 0, n = 3 + swUp('venom', 'aSpider'); i < n; i++) growList('spiders').push({ x: x + Math.cos(i * 2.1) * 30, y: y + Math.sin(i * 2.1) * 24, ang: i * 2.1, t: 0, dur: 4, hit: new Map() });
+  if (grown('spiderweb', 3) && (s.k = (s.k || 0) + 1) % 2 === 0) later(0.5, () => { const c = thickest(330, 120) || nearest(330); if (!c) return; const { x, y } = c, B = 130 * swArea('spiderweb') * (1 + swUp('venom', 'aQueen')); art('spiderqueen', x, y + 30, 230, 0.95, { stand: true }); for (const t of [0.35, 0.65]) later(t, () => { swRing(x, y, B, v * 1.9, 'spiderweb', o => stunEnemy(o, 0.4)); SFX.play('impact'); shake(4); }); });
+  SFX.play('veil'); s.cd = cooldown('spiderweb'); faceTo(e);
+}
+function tickVenomThings(dt) {
+  const T = treeState(), S = G.skills;
+  swLive(T, 'snakes', dt, k => { k.x += Math.cos(k.ang) * 400 * dt; k.y += Math.sin(k.ang) * 400 * dt; for (const e of G.enemies) if (!e.dead && !e.under && !k.hit.has(e) && farOf(e, k.x, k.y) <= 52 + e.r) { k.hit.add(e); growHit(e, BASE_DMG.pblade * 4 * (1 + swUp('venom', 'aSnake')), 'pblade'); if (!e.dead) pushAway(e, k.x, k.y, 40); } });
+  swLive(T, 'flasks', dt, f => {
+    if (f.t < f.dur || !S.poisonflask) return;
+    const R = 78 * swArea('poisonflask'), v = BASE_DMG.poisonflask; let i = 0;
+    for (const o of shuffled(G.enemies)) if (!o.dead && !o.under && farOf(o, f.x, f.y) <= R + o.r) { if (f.k === 1) hitEnemy(o, v, 'poisonflask'); else growHit(o, v * f.k, 'poisonflask'); }
+    growList('pools').push({ id: 'poisonflask', x: f.x, y: f.y, r: R, v: v * 0.3 * f.k, k: f.k, t: 0, dur: 3, tick: 0.4 }); addParts(f.x, f.y, 10, '#8fd94a', 220, 0.35, 5); SFX.play('poison');
+  });
+  swLive(T, 'pools', dt, p => {
+    const flask = !p.mist, hit = swEvery(p, 'tick', 0.5, dt);
+    if (hit) swRing(p.x, p.y, p.r, p.v, p.id, e => { if (flask && grown('poisonflask', 2)) { e.slowK = Math.min(e.slowT > 0 && e.slowK || 1, 0.65); e.slowT = Math.max(e.slowT || 0, 0.7); e.vuln = Math.max(e.vulnT > 0 && e.vuln ? e.vuln : 0, 0.15 + swUp('venom', 'aAcid')); e.vulnT = Math.max(e.vulnT || 0, 0.7); } });
+    if (flask && p.t >= p.dur && grown('poisonflask', 3)) { const R = p.r * 1.3 * (1 + swUp('venom', 'aGeyser')); swRing(p.x, p.y, R, BASE_DMG.poisonflask * 1.7 * p.k, 'poisonflask'); art('venomgeyser', p.x, p.y + 14, 190, 0.5, { stand: true }); SFX.play('impact'); shake(2); }
+  });
+  if (!S.spiderweb) return;
+  const v = BASE_DMG.spiderweb;
+  swLive(T, 'webs', dt, w => {
+    if (swEvery(w, 'tick', 0.5, dt)) swRing(w.x, w.y, w.r, v * 0.28, 'spiderweb', e => { e.slowK = Math.min(e.slowT > 0 && e.slowK || 1, 0.45); e.slowT = Math.max(e.slowT || 0, 0.7); });
+    if (w.t >= w.dur && grown('spiderweb', 2)) { swRing(w.x, w.y, w.r * 1.35, v * 1.4 * (1 + swUp('venom', 'aReel')), 'spiderweb', e => { pullTo(e, w.x, w.y, 0.4); stunEnemy(e, 0.5); e.asWeb = G.t + 0.8; }); SFX.play('gust'); }
+  });
+  swLive(T, 'spiders', dt, w => bzChase(w, dt, 230, 18, 0.6, e => growHit(e, v * 0.5, 'spiderweb')));
+}
+
+// ---- 殘影流 ----
+const stabBeforeGrow = asShadeStab;
+asShadeStab = function (sh, ratio) {
+  const e = G.grow && nearestTo(sh.x, sh.y, AS_SHADE_RANGE * swArea('shade')), at = e && { x: e.x, y: e.y }, ok = stabBeforeGrow(sh, sh.gen ? ratio * 0.7 * (1 + swUp('shade', 'aClone')) : ratio); if (!ok || !at) return ok;
+  const s = G.skills.shade, v = BASE_DMG.shade;
+  if (grown('shade', 1) && (sh.gen || 0) < 2 && G.shades.length < 24) G.shades.push({ x: sh.x, y: sh.y, t: 0.2, face: sh.face, gen: (sh.gen || 0) + 1 });
+  if (grown('shade', 2)) { const R = 58 * swArea('shade') * (1 + swUp('shade', 'aShade')); swRing(at.x, at.y, R, v * 0.6, 'shade'); art('shadowburst', at.x, at.y - 12, R * 2, 0.35, { gap: 0.05 }); }
+  if (grown('shade', 3) && (s.k = (s.k || 0) + 1) % 6 === 0) {
+    const c = thickest(330, 110) || nearest(330); if (!c) return ok; const { x, y } = c, a0 = Math.random() * TAU, L = 170 * swArea('shade');
+    for (let i = 0; i < 3; i++) later(0.12 * i, () => { const a = a0 + i * TAU / 3 / 2, x1 = x - Math.cos(a) * L, y1 = y - Math.sin(a) * L, x2 = x + Math.cos(a) * L, y2 = y + Math.sin(a) * L; for (const o of [...G.enemies]) if (!o.dead && !o.under && nearLine(o, x1, y1, x2, y2) <= 30 + o.r) growHit(o, v * 1.7 * (1 + swUp('shade', 'aForm')), 'shade'); growList('formcuts').push({ x1, y1, ang: a, len: L * 2, t: 0, dur: 0.22 }); SFX.play('ambush'); shake(2); });
+  }
+  return ok;
+};
+function castSmoke() {
+  const s = G.skills.smokebomb, P = G.P, R = 125 * swArea('smokebomb');
+  if (!nearest(R)) return;
+  for (const o of shuffled(foesNear(R))) hitEnemy(o, BASE_DMG.smokebomb, 'smokebomb');
+  growList('smokes').push({ x: P.x, y: P.y, r: R, t: 0, dur: 3 + swUp('shade', 'aSmoke'), tick: 0.5, knife: 0.2 }); art('shadowburst', P.x, P.y - 6, R * 1.6, 0.35); SFX.play('veil'); s.cd = cooldown('smokebomb');
+}
+function tickSmoke(dt) {
+  const v = BASE_DMG.smokebomb, P = G.P; if (!G.skills.smokebomb) return;
+  swLive(treeState(), 'smokes', dt, z => {
+    if (grown('smokebomb', 2)) { z.x = P.x; z.y = P.y; for (const b of G.shots) if (b.left > 0 && farOf(b, z.x, z.y) < z.r * 0.8) { b.left = 0; addParts(b.x, b.y, 4, '#8f7fc0', 140, 0.3, 4); } }
+    if (swEvery(z, 'tick', 0.5, dt)) swRing(z.x, z.y, z.r, v * 0.32, 'smokebomb', e => { e.slowK = Math.min(e.slowT > 0 && e.slowK || 1, 0.7); e.slowT = Math.max(e.slowT || 0, 0.7); });
+    if (grown('smokebomb', 1) && swEvery(z, 'knife', 0.22, dt)) { const e = shuffled(G.enemies.filter(o => !o.dead && !o.under && farOf(o, z.x, z.y) < z.r * 1.8))[0]; if (e) { const q = Math.random() * TAU, x = z.x + Math.cos(q) * z.r * 0.5, y = z.y + Math.sin(q) * z.r * 0.4; treeShot('g_shadowblade', x, y, Math.atan2(e.y - y, e.x - x), { id: 'smokebomb', dmg: v * 0.6 * (1 + swUp('shade', 'aHidden')), left: 260, speed: 560, w: 26, max: 3, size: 52 }); } }
+    if (z.t >= z.dur && grown('smokebomb', 3)) { const R = z.r * 1.25 * (1 + swUp('shade', 'aBlast')); swRing(z.x, z.y, R, v * 3.2, 'smokebomb', e => pushAway(e, z.x, z.y, 60)); art('shadowburst', z.x, z.y - 6, R * 2, 0.5); SFX.play('impact'); shake(5); }
+  });
+}
+function castCrow() {
+  const s = G.skills.nightcrow, P = G.P, e = nearest(330);
+  if (!e) return;
+  const n = 3 + (s.b.count || 0) + (grown('nightcrow', 1) ? 3 : 0) + swUp('shade', 'aCrow');
+  for (let i = 0; i < n; i++) growList('crows').push({ x: P.x, y: P.y - 10, ang: i / n * TAU, t: 0, dur: 4 + (s.b.dur || 0), hit: new Map() });
+  if (grown('nightcrow', 3) && (s.k = (s.k || 0) + 1) % 2 === 0) { const c = thickest(330, 110) || e, a = Math.atan2(c.y - P.y, c.x - P.x); growList('crowkings').push({ x: P.x - Math.cos(a) * 230, y: P.y - Math.sin(a) * 230, ang: a, t: 0, dur: 1.2, hit: new Set() }); shake(3); }
+  SFX.play('gust'); s.cd = cooldown('nightcrow'); faceTo(e);
+}
+function tickCrows(dt) {
+  const T = treeState(), v = BASE_DMG.nightcrow; for (const f of T.formcuts || []) f.t += dt; if (T.formcuts) T.formcuts = T.formcuts.filter(f => f.t < f.dur);
+  if (!G.skills.nightcrow) return;
+  swLive(T, 'crows', dt, w => bzChase(w, dt, 310, 18, 0.6, e => { growHit(e, v * 0.7, 'nightcrow'); if (!e.dead && grown('nightcrow', 2)) stunEnemy(e, 0.35 + swUp('shade', 'aPeck')); }));
+  swLive(T, 'crowkings', dt, k => { k.x += Math.cos(k.ang) * 560 * dt; k.y += Math.sin(k.ang) * 560 * dt; for (const e of G.enemies) if (!e.dead && !e.under && !k.hit.has(e) && farOf(e, k.x, k.y) <= 80 + e.r) { k.hit.add(e); growHit(e, v * 5 * (1 + swUp('shade', 'aKing')), 'nightcrow'); if (!e.dead) pushAway(e, k.x, k.y, 50); } });
+}
+
+GROW_HOOK.assassin = {
+  before() {},
+  after(dt) {
+    const S = G.skills, T = treeState();
+    // 站著不動時，殘影每 2 秒也會留一個。
+    if (S.shade) { if (G.shades.length !== T.shadeLen) T.shadeT = 2; T.shadeLen = G.shades.length; if ((T.shadeT = (T.shadeT ?? 2) - dt) <= 0) { T.shadeT = 2; asAddShade(G.P.x, G.P.y); } }
+    if (S.throwdagger?.cd <= 0) castDaggers();
+    if (S.deathmark?.cd <= 0) castMark();
+    if (S.poisonflask?.cd <= 0) castFlask();
+    if (S.spiderweb?.cd <= 0) castWeb();
+    if (S.smokebomb?.cd <= 0) castSmoke();
+    if (S.nightcrow?.cd <= 0) castCrow();
+    tickKnives(dt); tickMarks(dt); tickVenomThings(dt); tickSmoke(dt); tickCrows(dt);
+  },
+};
+GROW_ART.assassin = {
+  sheet: { bloodmoon: [0, 0.848, .5], deathcross: [1, 0.812, .5], reaper: [2, 0.91], snake: [3, 0.676, .5], poisonpool: [4, 0.693, .5], venomgeyser: [5, 0.885], web: [6, 0.791, .5], spider: [7, 0.698, .5], spiderqueen: [8, 0.858], shadowburst: [9, 0.856, .5], smoke: [10, 0.752, .5], crow: [11, 0.806, .5] },
+  one: { dagger: [0, 218, 83], daggerfall: [1, 87, 218], skull: [2, 184, 218], flask: [3, 160, 218], venomglob: [4, 218, 97], fang: [5, 218, 106], shadowblade: [6, 214, 218], raven: [7, 218, 74], cocoon: [8, 218, 217] },
+  max: { bloodmoon: 330, reaper: 260, spiderqueen: 240, shadowburst: 300, deathcross: 220 },
+  upright: ['dagger'],
+  draw(T, P, now) {
+    const fade = (o, a = 5, b = 3) => Math.min(1, o.t * a, (o.dur - o.t) * b);
+    for (const w of T.webs || []) growCell('web', w.t < 0.1 ? 0 : w.t < 0.2 ? 1 : w.dur - w.t < 0.2 ? 4 : 2 + Math.floor(now * 3) % 2, w.x, w.y, Math.min(300, w.r * 2.2), { floor: true, alpha: 0.85 });
+    for (const p of T.pools || []) growCell('poisonpool', Math.floor((now + p.x) * 7) % 6, p.x, p.y, Math.min(260, p.r * 2.2), { floor: true, alpha: fade(p) * (p.mist ? 0.55 : 0.85) });
+    for (const z of T.smokes || []) growCell('smoke', Math.floor(now * 7) % 6, z.x, z.y - 6, Math.min(320, z.r * 2.3), { alpha: fade(z) * 0.72 });
+    for (const f of T.flasks || []) if (f.t > 0) { const k = f.t / f.dur; growOne('flask', f.x0 + (f.x - f.x0) * k, f.y0 + (f.y - f.y0) * k - Math.sin(k * Math.PI) * 60, 44, { rot: k * 9 }); }
+    for (const k of T.knives || []) growOne('dagger', k.x, k.y, 52, { rot: k.back ? Math.atan2(P.y - 20 - k.y, P.x - k.x) : k.ang });
+    for (const k of T.snakes || []) growCell('snake', Math.floor(now * 14) % 6, k.x, k.y - 16, 190, { rot: k.ang, flipY: Math.cos(k.ang) < 0, alpha: fade(k, 8, 5) });
+    for (const w of T.spiders || []) growCell('spider', Math.floor((now + w.ang) * 14) % 6, w.x, w.y - 10, 62, { flip: Math.cos(w.ang) < 0, alpha: fade(w) });
+    for (const w of T.crows || []) growCell('crow', Math.floor((now * 1.3 + w.dur + w.ang) * 11) % 6, w.x, w.y - 26, 74, { rot: w.ang, flipY: Math.cos(w.ang) < 0, alpha: fade(w) });
+    for (const k of T.crowkings || []) growCell('crow', Math.floor(now * 10) % 6, k.x, k.y - 30, 230, { rot: k.ang, flipY: Math.cos(k.ang) < 0, alpha: fade(k, 6, 5) });
+    for (const f of T.formcuts || []) { const k = f.t / f.dur, d = f.len * Math.min(1, k * 1.4); growOne('shadowblade', f.x1 + Math.cos(f.ang) * d, f.y1 + Math.sin(f.ang) * d - 14, 150, { rot: f.ang, alpha: Math.min(1, (1 - k) * 4) }); }
+    let n = 0; for (const m of T.marks || []) if (n++ < 14) growOne('skull', m.x, m.y - (m.e.h || 40) * 0.9 - 8 + Math.sin(now * 8) * 2, 34, { alpha: Math.min(1, m.t * 8) });
+    n = 0; for (const e of G.enemies) if (!e.dead && e.asWeb > now && n++ < 12) growOne('cocoon', e.x, e.y - e.r * 0.5, clamp(e.r * 2.4, 40, 90), { alpha: 0.9 });
+  },
+};
+
+// 武僧的進化天賦：連拳流（拳影、升龍與虎靈）、氣功流（氣蓮與遊龍）、震腳流（佛掌與巨石）。
+// 共用零件（swRing、swLive、swEvery、thickest、nearLine…）在 growth_swordsman.js；bzChase 在 growth_berserker.js。
+addGrowTrees('monk', [{
+  fist: '0 1 3|0 0 dmg:0 5 P|0 1 dmg:1 5 P|0 3 dmg:2 5 P|1 0 s1 1 00|1 1 cdr:1 3 01|1 3 s3 1 03|2 1 s2 1 11|2 2 crit 5 23|2 3 cdr:2 3 13|3 0 cdr:0 3 10|3 1 area:1 3 21|3 2 critd 5 22|4 0 area:0 3 30|4 1 haste 3 31|4 3 area:2 3 23',
+  qi: '0 1 3|0 0 dmg:0 5 P|0 1 dmg:1 5 P|0 3 dmg:2 5 P|1 0 cdr:0 3 00|1 1 s2 1 01|1 3 cdr:2 3 03|2 0 s1 1 10|2 1 cdr:1 3 11|2 3 s3 1 13|3 0 crit 5 20|3 1 area:1 3 21|3 2 critd 5 31|3 3 dur:2 3 23|4 1 haste 3 31|4 2 hp 3 32|4 3 def 3 33',
+  tremor: '0 1 2|0 0 dmg:0 5 P|0 1 dmg:1 5 P|0 2 dmg:2 5 P|1 0 cdr:0 3 00|1 1 s2 1 01|1 2 s3 1 02|2 0 s1 1 10|2 1 cdr:1 3 11|2 2 cdr:2 3 12|2 3 crit 5 22|3 0 area:0 3 20|3 1 area:1 3 21|3 3 critd 5 23|4 1 hp 3 31|4 3 haste 3 33',
+}, {
+  fist: '0 1 3|0 0 mPhan 5 P|0 1 mSpin 5 P|0 3 mTiger 5 P|1 0 dmg:0 5 00|1 1 s2 1 01|1 3 dmg:2 5 03|2 0 s1 1 10|2 1 dmg:1 5 11|2 3 s3 1 13|3 0 mInch 3 20|3 1 mTwist 3 21|3 2 critd 5 31|3 3 mRip 5 23|4 1 cdr:1 3 31|4 2 boss 3 32|4 3 cdr:2 3 33',
+  qi: '0 1 2|0 0 mPop 3 P|0 1 mPetal 2 P|0 2 mDrake 5 P|1 0 dmg:0 5 00|1 1 s2 1 01|1 2 s3 1 02|2 0 s1 1 10|2 1 dmg:1 5 11|2 2 dmg:2 5 12|2 3 critd 5 22|3 0 mOrb 5 20|3 1 mPure 3 21|3 3 boss 3 23|4 1 cdr:1 3 31|4 3 crit 5 33',
+  tremor: '0 2 3|0 0 mWave 3 P|0 2 mPush 3 P|0 3 mShard 2 P|1 0 s1 1 00|1 2 dmg:1 5 02|1 3 s3 1 03|2 0 dmg:0 5 10|2 1 critd 5 20|2 2 s2 1 12|3 1 boss 3 21|3 2 mPalm 5 22|3 3 dmg:2 5 13|4 0 mCrack 2 20|4 2 cdr:1 3 32|4 3 mHop 2 33',
+}, {
+  fist: '0 1 2|0 0 mInch 3 P|0 1 mTwist 3 P|0 2 mRip 5 P|1 0 mFlur 3 00|1 1 s2 1 01|1 2 s3 1 02|2 0 s1 1 10|2 1 mRise 3 11|2 2 mRoar 3 12|2 3 boss 3 22|3 0 dmg:0 5 20|3 1 dmg:1 5 21|3 3 crit 5 23|4 1 cdr:1 3 31|4 3 critd 5 33',
+  qi: '0 2 3|0 0 mOrb 5 P|0 2 mPure 3 P|0 3 mTrail 3 P|1 0 s1 1 00|1 2 mBloom 3 02|1 3 s3 1 03|2 0 mBeam 5 10|2 1 boss 3 20|2 2 s2 1 12|3 1 crit 5 21|3 2 dmg:1 5 22|3 3 mCore 3 13|4 0 dmg:0 5 20|4 2 cdr:1 3 32|4 3 dmg:2 5 33',
+  tremor: '0 2 3|0 0 mCrack 2 P|0 2 mPalm 5 P|0 3 mHop 2 P|1 0 mRock 3 00|1 2 s2 1 02|1 3 mMeteor 3 03|2 0 s1 1 10|2 2 mBuddha 3 12|2 3 s3 1 13|3 0 dmg:0 5 20|3 1 boss 3 32|3 2 dmg:1 5 22|3 3 dmg:2 5 23|4 0 cdr:0 3 30|4 1 crit 5 31|4 2 cdr:1 3 32',
+}]);
+Object.assign(GROW_STATS, {
+  mPhan: ['talent_mastery', 0.1, '%', ['拳影傷害', 'Phantom Damage', '拳影ダメージ']], mInch: ['talent_reach', 0.12, '%', ['寸勁距離', 'Punch Reach', '寸勁の距離']], mFlur: ['talent_head_start', 0.25, 's', ['百裂時間', 'Flurry Time', '百裂の時間']],
+  mSpin: ['talent_mastery', 0.1, '%', ['迴旋傷害', 'Spin Damage', '回し蹴りダメージ']], mTwist: ['talent_head_start', 0.4, 's', ['龍捲時間', 'Whirlwind Time', '竜巻の時間']], mRise: ['talent_reach', 0.12, '%', ['升龍範圍', 'Rising Dragon Area', '昇龍の範囲']],
+  mTiger: ['talent_mastery', 0.1, '%', ['側虎傷害', 'Tiger Damage', '側虎ダメージ']], mRip: ['talent_mastery', 0.1, '%', ['撕裂傷害', 'Rend Damage', '裂傷ダメージ']], mRoar: ['talent_reach', 0.12, '%', ['虎嘯範圍', 'Tiger Roar Area', '虎の咆哮の範囲']],
+  mPop: ['talent_reach', 0.12, '%', ['氣爆範圍', 'Chi Burst Area', '気爆の範囲']], mOrb: ['talent_mastery', 0.1, '%', ['氣團傷害', 'Chi Orb Damage', '気団ダメージ']], mBeam: ['talent_mastery', 0.1, '%', ['氣功砲傷害', 'Chi Cannon Damage', '気功砲ダメージ']],
+  mPetal: ['icon_wave_mastery', 2, 'n', ['花瓣數量', 'Petals', '花びらの数']], mPure: ['talent_shield', 0.15, '%', ['淨化回復', 'Purify Healing', '浄化の回復']], mBloom: ['talent_reach', 0.12, '%', ['千葉範圍', 'Great Lotus Area', '千葉蓮の範囲']],
+  mDrake: ['talent_mastery', 0.1, '%', ['遊龍傷害', 'Dragon Damage', '遊龍ダメージ']], mTrail: ['talent_head_start', 0.4, 's', ['龍息時間', 'Breath Time', '龍の息の時間']], mCore: ['talent_reach', 0.12, '%', ['歸元範圍', 'Return Burst Area', '帰元の範囲']],
+  mWave: ['talent_head_start', 0.5, 's', ['震波時間', 'Tremor Time', '震波の時間']], mCrack: ['icon_wave_mastery', 1, 'n', ['裂縫數量', 'Fissures', '地割れの数']], mRock: ['talent_reach', 0.12, '%', ['石筍範圍', 'Rock Spike Area', '石筍の範囲']],
+  mPush: ['talent_reach', 0.12, '%', ['推山範圍', 'Push Area', '推山の範囲']], mPalm: ['talent_mastery', 0.1, '%', ['副掌傷害', 'Palm Damage', '副掌ダメージ']], mBuddha: ['talent_reach', 0.12, '%', ['神掌範圍', 'Divine Palm Area', '神掌の範囲']],
+  mShard: ['icon_wave_mastery', 2, 'n', ['碎石數量', 'Stone Shards', '石片の数']], mHop: ['icon_wave_mastery', 1, 'n', ['彈跳次數', 'Bounces', '跳ねる回数']], mMeteor: ['talent_reach', 0.12, '%', ['隕石範圍', 'Meteor Area', '隕石の範囲']],
+});
+GROW_MOVES.monk = {
+  fist: [
+    { skill: 'combo', art: 'combo', base: 1.72, step: 0.895, name: ['連環拳', 'Combo Punch', '連環拳'], text: ['對身前的敵人快速出拳', 'Rapid punches at enemies in front', '前方の敵に素早く拳を打つ'], steps: [
+      [17, ['拳影', 'Phantom Fists', '拳影'], ['每第 2 拳，打出一道貫穿怪群的拳影', 'Every 2nd punch sends a phantom fist through the crowd', '2発ごとに群れを貫く拳影を放つ']],
+      ['inch', ['寸勁', 'Inch Punch', '寸勁'], ['每第 6 拳蓄滿寸勁，打穿一整排並擊退', 'Every 6th punch blasts through a whole row and knocks it back', '6発ごとに寸勁で一列を打ち抜き、吹き飛ばす']],
+      ['hundred', ['百裂', 'Hundred Fists', '百裂'], ['每 6 秒爆發 1.5 秒，拳頭往四面八方亂打', 'Every 6 seconds, fists fly in every direction for 1.5 seconds', '6秒ごとに1.5秒間、四方へ拳を連打する']]] },
+    { skill: 'risekick', art: 18, like: 'comboM', cd: 2.4, dmg: 30, base: 1.58, step: 0.76, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['升空踢', 'Rising Kick', '昇り蹴り'], text: ['往上踢出一道弧形氣浪，把敵人踢開', 'Kicks up an arc of wind that launches enemies back', '弧を描く風を蹴り上げ、敵を吹き飛ばす'], steps: [
+      [19, ['迴旋踢', 'Spinning Kick', '回し蹴り'], ['接著再轉身踢一整圈', 'Follows with a full spinning kick', '続けて一回転の蹴りを放つ']],
+      [20, ['龍捲腿', 'Whirlwind Legs', '竜巻脚'], ['踢出一道龍捲風，捲著敵人往前走', 'Kicks out a whirlwind that carries enemies along', '敵を巻き込んで進む竜巻を蹴り出す']],
+      [21, ['升龍', 'Rising Dragon', '昇龍'], ['每第 3 次，火龍從地面衝上天', 'Every 3rd cast a fire dragon bursts from the ground', '3回ごとに火の龍が地面から天へ昇る']]] },
+    { skill: 'tigerclaw', free: true, art: 22, like: 'inch', cd: 3, dmg: 34, base: 0.529, step: 1.08, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['虎爪', 'Tiger Claw', '虎爪'], text: ['放出虎靈往前撲，抓傷一整排敵人', 'A tiger spirit pounces ahead and claws a whole row', '虎の霊が前へ飛びかかり、一列を引き裂く'], steps: [
+      [23, ['三虎', 'Three Tigers', '三虎'], ['左右再各撲出一隻', 'One more pounces on each side', '左右からも1頭ずつ飛びかかる']],
+      [24, ['撕裂', 'Rend', '引き裂き'], ['被抓到的敵人 3 秒內持續流血', 'Clawed enemies bleed for 3 seconds', '引き裂かれた敵は3秒間出血する']],
+      [25, ['虎嘯', 'Tiger Roar', '虎の咆哮'], ['每第 3 次，虎嘯震暈四周的敵人', 'Every 3rd cast a roar stuns everyone around', '3回ごとに咆哮で周りの敵を気絶させる']]] },
+  ],
+  qi: [
+    { skill: 'qiball', art: 'qiball', base: 1.58, step: 0.97, name: ['氣功彈', 'Chi Blast', '気功弾'], text: ['往敵人打出一顆會穿透的氣彈', 'Fires a piercing ball of chi', '貫通する気の弾を放つ'], steps: [
+      ['qiM', ['氣爆', 'Chi Burst', '気爆'], ['氣功彈每打中一個敵人就炸開', 'Explodes on every enemy it hits', '敵に当たるたびに弾ける']],
+      ['gather', ['蓄氣', 'Gathered Chi', '蓄気'], ['每第 3 發，再推出一顆緩慢的巨大氣團', 'Every 3rd shot also pushes out a huge slow orb', '3発ごとに、ゆっくり進む巨大な気団も放つ']],
+      ['qicannon', ['氣功砲', 'Chi Cannon', '気功砲'], ['每第 5 發，射出貫穿全場的光束', 'Every 5th shot fires a beam across the field', '5発ごとに戦場を貫く光線を放つ']]] },
+    { skill: 'qilotus', art: 26, like: 'gather', cd: 5, dmg: 16, base: 0.821, step: 0.935, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['氣蓮', 'Chi Lotus', '気蓮'], text: ['腳下綻放氣蓮 4 秒，灼傷踩上來的敵人', 'A lotus blooms at your feet for 4 seconds, hurting enemies on it', '足元に4秒間の気蓮が咲き、踏んだ敵を傷つける'], steps: [
+      [27, ['飛瓣', 'Flying Petals', '舞う花びら'], ['蓮花不停往外射出花瓣', 'The lotus keeps shooting petals outward', '蓮が花びらを外へ放ち続ける']],
+      [28, ['淨化', 'Purify', '浄化'], ['站在蓮花上會回血、凝出氣盾，還會消掉子彈', 'Standing on it heals you, builds a chi shield and erases shots', '蓮の上でHPが回復し、気の盾が張られ、弾も消える']],
+      [29, ['千葉蓮', 'Thousand-Petal Lotus', '千葉蓮'], ['凋謝時綻放成巨蓮，炸開一大圈', 'It ends by bursting into a giant lotus', '最後に巨大な蓮となって弾ける']]] },
+    { skill: 'qidragon', free: true, art: 30, like: 'qiM', cd: 5.5, dmg: 18, base: 0.356, step: 0.996, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['遊龍', 'Chi Dragon', '遊龍'], text: ['放出氣龍，自己追著敵人咬 3.5 秒', 'A chi dragon hunts enemies for 3.5 seconds', '気の龍が3.5秒間、敵を追って噛みつく'], steps: [
+      [31, ['雙龍', 'Twin Dragons', '双龍'], ['再多一條氣龍', 'A second dragon joins', '気の龍がもう1匹増える']],
+      [32, ['龍息', 'Dragon Breath', '龍の息'], ['氣龍飛過的地方留下青色火焰', 'Leaves blue flames where it flies', '飛んだ跡に青い炎が残る']],
+      [33, ['歸元', 'Return to Origin', '帰元'], ['消失前捲起敵人，再猛烈爆開', 'Before fading it gathers enemies and explodes', '消える前に敵を巻き込み、激しく弾ける']]] },
+  ],
+  tremor: [
+    { skill: 'stomp', art: 'stomp', base: 2.75, step: 0.667, name: ['震腳', 'Stomp', '震脚'], text: ['重踏地面，震開四周的敵人', 'Stomps the ground and knocks back everyone around', '地面を踏み、周りの敵を吹き飛ばす'], steps: [
+      ['stompM', ['震波', 'Tremor', '震波'], ['地面繼續震動 2.5 秒', 'The ground keeps shaking for 2.5 seconds', '地面が2.5秒間揺れ続ける']],
+      ['rumble', ['裂地', 'Fissures', '地割れ'], ['往 4 個方向裂開，沿路竄出石筍', 'The ground splits 4 ways and spikes burst out', '4方向に地が割れ、石筍が突き出す']],
+      [34, ['石筍陣', 'Ring of Spikes', '石筍の陣'], ['每第 3 次，外圈竄起一整圈石筍，撞暈敵人', 'Every 3rd cast raises a ring of spikes that stuns', '3回ごとに外側へ石筍の輪が突き出し、気絶させる']]] },
+    { skill: 'goldpalm', free: true, art: 35, like: 'vajra', cd: 3.8, dmg: 36, base: 0.509, step: 1.02, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['金剛掌', 'Golden Palm', '金剛掌'], text: ['推出一隻金色巨掌，把敵人一路推走', 'A giant golden palm pushes enemies away', '黄金の巨大な掌が敵を押し流す'], steps: [
+      [36, ['推山', 'Move Mountains', '推山'], ['巨掌推到底時猛烈爆開', 'The palm explodes at the end of its path', '巨大な掌が端まで進むと激しく弾ける']],
+      [37, ['雙掌', 'Twin Palms', '双掌'], ['背後也同時推出一掌', 'Pushes another palm behind you', '背後にも同時に掌を放つ']],
+      [38, ['如來神掌', 'Divine Palm', '如来神掌'], ['每第 3 次，天上壓下特大的神掌', 'Every 3rd cast a colossal palm crashes from the sky', '3回ごとに天から特大の掌が落ちる']]] },
+    { skill: 'rollstone', free: true, art: 39, like: 'stompM', cd: 3, dmg: 28, base: 0.826, step: 0.792, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['踢石', 'Boulder Kick', '岩蹴り'], text: ['踢出一顆巨石，輾過一整排敵人', 'Kicks a boulder that rolls over a whole row', '巨石を蹴り、一列の敵をひき潰す'], steps: [
+      [40, ['碎石', 'Shatter', '砕石'], ['巨石停下時碎成 6 塊飛散', 'It shatters into 6 flying pieces', '止まると6つに砕けて飛び散る']],
+      [41, ['彈石', 'Bouncing Boulder', '跳ね岩'], ['巨石會在敵人之間彈跳 3 次', 'It bounces between enemies 3 times', '敵の間を3回跳ね回る']],
+      [42, ['隕石', 'Meteor', '隕石'], ['每第 3 次，天上砸下一顆火隕石', 'Every 3rd cast calls down a burning meteor', '3回ごとに燃える隕石が落ちる']]] },
+  ],
+};
+
+// ---- 連拳流 ----
+function punchAfter(f) {
+  const s = G.skills.combo, P = G.P, v = BASE_DMG.combo, k = s.k = (s.k || 0) + 1, a = f.ang;
+  art('fistburst', f.x, f.y, 72, 0.22);
+  if (grown('combo', 1) && k % 2 === 0) treeShot('g_glove', P.x, P.y, a + (Math.random() - 0.5) * 0.3, { id: 'combo', dmg: v * 0.55 * (1 + swUp('fist', 'mPhan')), left: 340, speed: 480, w: 34, max: 14, size: 78 });
+  if (grown('combo', 2) && k % 6 === 0) {
+    const L = 230 * swArea('combo') * (1 + swUp('fist', 'mInch')), x2 = P.x + Math.cos(a) * L, y2 = P.y + Math.sin(a) * L;
+    for (const e of [...G.enemies]) if (!e.dead && !e.under && nearLine(e, P.x, P.y, x2, y2) <= 34 + e.r) { growHit(e, v * 2, 'combo'); if (!e.dead) pushAway(e, P.x, P.y, 60); }
+    for (let i = 1; i < 4; i++) later(i * 0.05, () => art('fistburst', P.x + Math.cos(a) * L * i / 3.3, P.y - 14 + Math.sin(a) * L * i / 3.3, 70 + i * 22, 0.3)); SFX.play('impact'); shake(3);
+  }
+}
+function tickFlurry(dt) {
+  const T = treeState(), P = G.P; if (!G.skills.combo || !grown('combo', 3)) return;
+  T.flurCd = (T.flurCd ?? 3) - dt; if (T.flurCd <= 0 && nearest(170)) { T.flurCd = 6; T.flurT = 1.5 + swUp('fist', 'mFlur'); }
+  if (!(T.flurT > 0)) return; T.flurT -= dt;
+  if (!swEvery(T, 'flurN', 0.09, dt)) return;
+  const e = shuffled(foesNear(190 * swArea('combo')))[0], a = e ? Math.atan2(e.y - P.y, e.x - P.x) : Math.random() * TAU, d = e ? Math.min(150, farOf(e, P.x, P.y)) : 80, x = P.x + Math.cos(a) * d, y = P.y + Math.sin(a) * d;
+  swRing(x, y, 48 * G.st.area, BASE_DMG.combo * 0.85, 'combo'); art('fistburst', x, y - 14, 86, 0.24); if (growReady('flurSnd', 0.18)) SFX.play('punch');
+}
+function castKick() {
+  const s = G.skills.risekick, P = G.P, R = 125 * swArea('risekick'), e = nearest(R), v = BASE_DMG.risekick;
+  if (!e) return;
+  const a = Math.atan2(e.y - P.y, e.x - P.x), left = Math.cos(a) < 0;
+  for (const o of foesNear(R)) if (angleDiff(Math.atan2(o.y - P.y, o.x - P.x), a) < 1.3) { hitEnemy(o, v, 'risekick'); if (!o.dead) pushAway(o, P.x, P.y, 55); }
+  art('kickwave', P.x + Math.cos(a) * R * 0.5, P.y - 16 + Math.sin(a) * R * 0.5, R * 1.7, 0.35, { flip: left });
+  if (grown('risekick', 1)) later(0.25, () => { const B = R * 1.15; swRing(G.P.x, G.P.y, B, v * 0.65 * (1 + swUp('fist', 'mSpin')), 'risekick', o => pushAway(o, G.P.x, G.P.y, 30)); for (const f of [false, true]) art('kickwave', G.P.x + (f ? -1 : 1) * B * 0.4, G.P.y - 14, B * 1.3, 0.32, { flip: f }); SFX.play('gust'); });
+  if (grown('risekick', 2)) growList('gales').push({ x: P.x, y: P.y, ang: a, t: 0, dur: 1.8 + swUp('fist', 'mTwist'), tick: 0.1 });
+  if (grown('risekick', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) later(0.4, () => { const c = thickest(260, 90) || nearest(260); if (!c) return; const { x, y } = c, B = 115 * swArea('risekick') * (1 + swUp('fist', 'mRise')); art('risedragon', x, y + 22, 260, 0.75, { stand: true }); for (const t of [0.1, 0.35]) later(t, () => swRing(x, y, B, v * 1.3, 'risekick', o => stunEnemy(o, 0.5))); SFX.play('roar'); shake(5); });
+  SFX.play('gust'); s.cd = cooldown('risekick'); faceTo(e);
+}
+function castTiger() {
+  const s = G.skills.tigerclaw, P = G.P, e = nearest(290), v = BASE_DMG.tigerclaw;
+  if (!e) return;
+  const a = Math.atan2(e.y - P.y, e.x - P.x), go = (d, k) => growList('tigers').push({ x: P.x, y: P.y, ang: a + d, k, t: 0, dur: 0.62, hit: new Set() });
+  go(0, 1); if (grown('tigerclaw', 1)) for (const d of [-0.6, 0.6]) go(d, 0.5 * (1 + swUp('fist', 'mTiger')));
+  if (grown('tigerclaw', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) later(0.4, () => { const R = 180 * swArea('tigerclaw') * (1 + swUp('fist', 'mRoar')); swRing(G.P.x, G.P.y, R, v * 1.6, 'tigerclaw', o => stunEnemy(o, 0.9)); art('tigerroar', G.P.x, G.P.y - 4, R * 2, 0.5); SFX.play('roar'); shake(5); });
+  SFX.play('roar'); s.cd = cooldown('tigerclaw'); faceTo(e);
+}
+function tickFistThings(dt) {
+  const T = treeState(), S = G.skills;
+  if (S.risekick) swLive(T, 'gales', dt, w => { w.x += Math.cos(w.ang) * 150 * dt; w.y += Math.sin(w.ang) * 150 * dt; if (swEvery(w, 'tick', 0.3, dt)) swRing(w.x, w.y, 62 * swArea('risekick'), BASE_DMG.risekick * 0.3, 'risekick', e => pullTo(e, w.x + Math.cos(w.ang) * 30, w.y + Math.sin(w.ang) * 30, 0.3)); });
+  if (!S.tigerclaw) return;
+  const v = BASE_DMG.tigerclaw;
+  swLive(T, 'tigers', dt, k => { k.x += Math.cos(k.ang) * 520 * dt; k.y += Math.sin(k.ang) * 520 * dt; for (const e of G.enemies) if (!e.dead && !e.under && !k.hit.has(e) && farOf(e, k.x, k.y) <= 46 * swArea('tigerclaw') + e.r) { k.hit.add(e); growHit(e, v * k.k, 'tigerclaw'); if (!e.dead && grown('tigerclaw', 2)) { e.mkRip = G.t + 3; e.mkRipN = 0.4; } } });
+  if (grown('tigerclaw', 2)) for (const e of G.enemies) if (!e.dead && e.mkRip > G.t && (e.mkRipN -= dt) <= 0) { e.mkRipN = 0.5; growHit(e, v * 0.16 * (1 + swUp('fist', 'mRip')), 'tigerclaw'); }
+}
+
+// ---- 氣功流 ----
+const shootBeforeGrow = mkShoot;
+mkShoot = function (ang, kind) {
+  shootBeforeGrow(ang, kind); if (!G.grow || kind !== 'ball') return;
+  const s = G.skills.qiball, P = G.P, v = BASE_DMG.qiball, k = s.k = (s.k || 0) + 1;
+  if (grown('qiball', 2) && k % 3 === 0) growList('orbs2').push({ x: P.x, y: P.y, ang, r: 58 * G.st.area, t: 0, dur: 2.6, tick: 0.1 });
+  if (grown('qiball', 3) && k % 5 === 0) later(0.15, () => { const x = G.P.x, y = G.P.y, L = 520, x2 = x + Math.cos(ang) * L, y2 = y + Math.sin(ang) * L; for (const e of [...G.enemies]) if (!e.dead && !e.under && nearLine(e, x, y, x2, y2) <= 34 + e.r) growHit(e, v * 2.6 * (1 + swUp('qi', 'mBeam')), 'qiball'); growList('rays').push({ x, y: y - 18, ang, len: L, t: 0, dur: 0.4 }); SFX.play('beam'); shake(4); });
+};
+function tickQiball(dt) {
+  const T = treeState(), v = BASE_DMG.qiball; for (const r of T.rays || []) r.t += dt; if (T.rays) T.rays = T.rays.filter(r => r.t < r.dur);
+  if (!G.skills.qiball) return;
+  if (grown('qiball', 1)) for (const b of new Set([...G.mkballs, ...(T.ballsWas || [])])) if (b.hit.size > (b.seen || 0)) { for (const e of [...b.hit].slice(b.seen || 0)) { const R = 52 * G.st.area * (1 + swUp('qi', 'mPop')); swRing(e.x, e.y, R, v * 0.5, 'qiball'); art('chiburst', e.x, e.y - 14, R * 2, 0.32, { gap: 0.04 }); } b.seen = b.hit.size; }
+  T.ballsWas = [...G.mkballs];
+  swLive(T, 'orbs2', dt, o => { o.x += Math.cos(o.ang) * 130 * dt; o.y += Math.sin(o.ang) * 130 * dt; if (swEvery(o, 'tick', 0.3, dt)) swRing(o.x, o.y, o.r, v * 0.55 * (1 + swUp('qi', 'mOrb')), 'qiball'); });
+}
+function castLotus() {
+  const s = G.skills.qilotus, P = G.P, R = 105 * swArea('qilotus');
+  if (!nearest(R * 1.2)) return;
+  for (const o of shuffled(foesNear(R))) hitEnemy(o, BASE_DMG.qilotus, 'qilotus');
+  growList('lotuses').push({ x: P.x, y: P.y, r: R, t: 0, dur: 4, tick: 0.5, leaf: 0.4 }); SFX.play('holy'); s.cd = cooldown('qilotus');
+}
+function tickLotus(dt) {
+  const v = BASE_DMG.qilotus, P = G.P; if (!G.skills.qilotus) return;
+  swLive(treeState(), 'lotuses', dt, z => {
+    if (swEvery(z, 'tick', 0.5, dt)) swRing(z.x, z.y, z.r, v * 0.34, 'qilotus');
+    if (grown('qilotus', 1) && swEvery(z, 'leaf', 0.7, dt)) for (let i = 0, n = 6 + swUp('qi', 'mPetal'); i < n; i++) treeShot('g_petal', z.x, z.y, z.t * 0.9 + i / n * TAU, { id: 'qilotus', dmg: v * 0.5, left: 260, speed: 380, w: 24, max: 3, size: 46 });
+    if (grown('qilotus', 2) && farOf(P, z.x, z.y) <= z.r) { const k = 1 + swUp('qi', 'mPure'); P.hp = Math.min(G.st.maxHp, P.hp + G.st.maxHp * 0.015 * k * dt); lightShield(0.025 * k * dt, 0.1 * k); for (const b of G.shots) if (b.left > 0 && farOf(b, z.x, z.y) < z.r) { b.left = 0; addParts(b.x, b.y, 4, '#a8f0ff', 140, 0.3, 4); } }
+    if (z.t >= z.dur && grown('qilotus', 3)) { const R = z.r * 1.6 * (1 + swUp('qi', 'mBloom')); swRing(z.x, z.y, R, v * 3.4, 'qilotus', e => pushAway(e, z.x, z.y, 40)); art('lotus', z.x, z.y, R * 2.1, 0.6); SFX.play('holynova'); shake(5); }
+  });
+}
+function castDragon() {
+  const s = G.skills.qidragon, P = G.P, e = nearest(320);
+  if (!e) return;
+  const a = Math.atan2(e.y - P.y, e.x - P.x), n = grown('qidragon', 1) ? 2 : 1;
+  for (let i = 0; i < n; i++) growList('drakes').push({ x: P.x, y: P.y, ang: a + (n > 1 ? (i ? 0.9 : -0.9) : 0), k: 1 + (n > 1 ? swUp('qi', 'mDrake') : 0), t: 0, dur: 3.5 + (s.b.dur || 0), tick: 0.1, hit: new Map() });
+  SFX.play('roar'); s.cd = cooldown('qidragon'); faceTo(e);
+}
+function tickDrakes(dt) {
+  const T = treeState(), v = BASE_DMG.qidragon; if (!G.skills.qidragon) return;
+  swLive(T, 'drakes', dt, w => {
+    bzChase(w, dt, 330, 34 * G.st.area, 0.5, e => growHit(e, v * w.k, 'qidragon'));
+    if (grown('qidragon', 2) && swEvery(w, 'tick', 0.16, dt)) growList('bluefires').push({ x: w.x, y: w.y, t: 0, dur: 1.2 + swUp('qi', 'mTrail'), tick: 0.2 });
+    if (w.t >= w.dur && grown('qidragon', 3)) { const { x, y } = w, R = 125 * G.st.area * (1 + swUp('qi', 'mCore')); for (const e of foesNear(500)) if (farOf(e, x, y) < R * 1.2) pullTo(e, x, y, 0.3); later(0.32, () => { swRing(x, y, R, v * 3.2, 'qidragon'); art('chiburst', x, y - 8, R * 2.1, 0.5); SFX.play('holynova'); shake(4); }); }
+  });
+  swLive(T, 'bluefires', dt, f => { if (swEvery(f, 'tick', 0.45, dt)) swRing(f.x, f.y, 30 * G.st.area, v * 0.22, 'qidragon'); });
+}
+
+// ---- 震腳流 ----
+const stompBeforeGrow = mkStomp;
+const rockUp = (x, y, R, v, id, sec, size = 105) => { swRing(x, y, R, v, id, e => sec && stunEnemy(e, sec)); art('rockspike', x, y + 12, size, 0.55, { stand: true }); };
+mkStomp = function (ratio) {
+  const hit = stompBeforeGrow(ratio); if (!G.grow || ratio !== 1) return hit;
+  const s = G.skills.stomp, { x, y } = G.P, r = MK_STOMP_R * swArea('stomp'), v = BASE_DMG.stomp; art('groundbreak', x, y, r * 2, 0.45);
+  if (grown('stomp', 1)) growList('tremors').push({ x, y, r, t: 0, dur: 2.5 + swUp('tremor', 'mWave'), tick: 0.5 });
+  if (grown('stomp', 2)) { const n = 4 + swUp('tremor', 'mCrack'), a0 = Math.random() * TAU; for (let i = 0; i < n; i++) for (let j = 1; j <= 3; j++) later(0.08 * j, () => { const a = a0 + i / n * TAU, d = r * (0.35 + j * 0.42); rockUp(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.85, 42 * G.st.area, v * 0.45, 'stomp', 0, 84); }); }
+  if (grown('stomp', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) { const n = 10, R = 48 * G.st.area * (1 + swUp('tremor', 'mRock')); for (let i = 0; i < n; i++) later(0.4 + i * 0.025, () => { const a = i / n * TAU; rockUp(x + Math.cos(a) * r * 1.15, y + Math.sin(a) * r, R, v * 0.9, 'stomp', 0.8, 120); }); later(0.45, () => { swRing(x, y, r, v * 0.8, 'stomp'); SFX.play('quake'); shake(6); }); }
+  return hit;
+};
+function castPalm() {
+  const s = G.skills.goldpalm, P = G.P, e = nearest(290), v = BASE_DMG.goldpalm;
+  if (!e) return;
+  const a = Math.atan2(e.y - P.y, e.x - P.x), go = (ang, k) => growList('palms').push({ x: P.x + Math.cos(ang) * 30, y: P.y + Math.sin(ang) * 30, ang, k, t: 0, dur: 0.75, hit: new Set() });
+  go(a, 1); if (grown('goldpalm', 2)) go(a + Math.PI, 0.6 * (1 + swUp('tremor', 'mPalm')));
+  if (grown('goldpalm', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) later(0.5, () => { const c = thickest(330, 140) || nearest(330); if (!c) return; const { x, y } = c, R = 160 * swArea('goldpalm') * (1 + swUp('tremor', 'mBuddha')); art('buddhapalm', x, y + 20, 250, 0.36); later(0.34, () => { swRing(x, y, R, v * 2.3, 'goldpalm', o => stunEnemy(o, 1)); growList('prints2').push({ x, y, t: 0, dur: 1.4, size: Math.min(250, R * 1.6) }); art('groundbreak', x, y, R * 2.1, 0.5); SFX.play('impact'); shake(8); }); });
+  SFX.play('gust'); s.cd = cooldown('goldpalm'); faceTo(e);
+}
+function kickStone(x, y, ang, k, hop) { growList('stones').push({ x, y, ang, k, hop, left: 340, t: 0, dur: 3, hit: new Set() }); }
+function castStone() {
+  const s = G.skills.rollstone, P = G.P, e = nearest(330), v = BASE_DMG.rollstone;
+  if (!e) return;
+  const a = Math.atan2(e.y - P.y, e.x - P.x), n = 1 + (s.b.count || 0);
+  for (let i = 0; i < n; i++) kickStone(P.x, P.y, a + (i - (n - 1) / 2) * 0.35, 1, grown('rollstone', 2) ? 3 + swUp('tremor', 'mHop') : 0);
+  if (grown('rollstone', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) later(0.4, () => { const c = thickest(330, 120) || nearest(330); if (!c) return; const { x, y } = c; art('boulder', x, y, 120, 0.4); later(0.38, () => { const R = 130 * G.st.area * (1 + swUp('tremor', 'mMeteor')); swRing(x, y, R, v * 2.6, 'rollstone', o => stunEnemy(o, 0.6)); art('groundbreak', x, y, R * 2.1, 0.5); SFX.play('impact'); shake(6); }); });
+  SFX.play('stomp'); s.cd = cooldown('rollstone'); faceTo(e);
+}
+function tickTremorThings(dt) {
+  const T = treeState(), S = G.skills;
+  if (S.stomp) swLive(T, 'tremors', dt, z => { if (swEvery(z, 'tick', 0.5, dt)) { swRing(z.x, z.y, z.r, BASE_DMG.stomp * 0.24, 'stomp'); const a = Math.random() * TAU, d = z.r * 0.6 * Math.random(); art('groundbreak', z.x + Math.cos(a) * d, z.y + Math.sin(a) * d, z.r, 0.4); } });
+  if (T.prints2) { for (const p of T.prints2) p.t += dt; T.prints2 = T.prints2.filter(p => p.t < p.dur); }
+  if (S.goldpalm) swLive(T, 'palms', dt, k => {
+    const c = Math.cos(k.ang), n = Math.sin(k.ang), go = 360 * dt, R = 58 * swArea('goldpalm'), v = BASE_DMG.goldpalm; k.x += c * go; k.y += n * go;
+    for (const e of G.enemies) if (!e.dead && !e.under && farOf(e, k.x, k.y) <= R + e.r) { if (!k.hit.has(e)) { k.hit.add(e); growHit(e, v * k.k, 'goldpalm'); } if (!e.rank && !e.dead) { e.x += c * go * 0.9; e.y += n * go * 0.9; } }
+    if (k.t >= k.dur && grown('goldpalm', 1)) { const B = 100 * swArea('goldpalm') * (1 + swUp('tremor', 'mPush')); swRing(k.x, k.y, B, v * k.k, 'goldpalm', e => stunEnemy(e, 0.5)); art('groundbreak', k.x, k.y, B * 2, 0.45); SFX.play('impact'); shake(3); }
+  });
+  if (S.rollstone) swLive(T, 'stones', dt, b => {
+    const go = 330 * dt, v = BASE_DMG.rollstone; b.x += Math.cos(b.ang) * go; b.y += Math.sin(b.ang) * go; b.left -= go;
+    for (const e of G.enemies) if (!e.dead && !e.under && !b.hit.has(e) && farOf(e, b.x, b.y) <= 32 + e.r) { b.hit.add(e); growHit(e, v * b.k, 'rollstone'); if (!e.dead) pushAway(e, b.x, b.y, 24); }
+    if (b.left > 0) return;
+    if (b.hop > 0) { const o = nearestTo(b.x, b.y, 320, b.hit) || nearestTo(b.x, b.y, 320); if (o) { b.hop--; b.k *= 0.8; b.hit = new Set(); b.ang = Math.atan2(o.y - b.y, o.x - b.x); b.left = Math.max(120, farOf(o, b.x, b.y) + 60); return; } }
+    b.gone = true; if (grown('rollstone', 1)) { const n = 6 + swUp('tremor', 'mShard'); for (let i = 0; i < n; i++) treeShot('g_boulder', b.x, b.y, i / n * TAU, { id: 'rollstone', dmg: v * 0.5, left: 170, speed: 380, w: 26, max: 3, size: 30, spin: true }); SFX.play('quake'); }
+  });
+}
+
+GROW_HOOK.monk = {
+  before() {},
+  after(dt) {
+    const S = G.skills;
+    if (S.combo) for (const f of G.mkfists.filter(f => !f.seen && f.dur < 0.2)) { f.seen = true; punchAfter(f); }
+    if (S.risekick?.cd <= 0) castKick();
+    if (S.tigerclaw?.cd <= 0) castTiger();
+    if (S.qilotus?.cd <= 0) castLotus();
+    if (S.qidragon?.cd <= 0) castDragon();
+    if (S.goldpalm?.cd <= 0) castPalm();
+    if (S.rollstone?.cd <= 0) castStone();
+    tickFlurry(dt); tickFistThings(dt); tickQiball(dt); tickLotus(dt); tickDrakes(dt); tickTremorThings(dt);
+  },
+};
+GROW_ART.monk = {
+  sheet: { fistburst: [0, 0.872, .5], kickwave: [1, 0.855, .5], gale: [2, 0.821], risedragon: [3, 0.939], tiger: [4, 0.721, .5], tigerroar: [5, 0.755, .5], lotus: [6, 0.78, .5], drake: [7, 0.655, .5], chiburst: [8, 0.821, .5], palm: [9, 0.828, .5], rockspike: [10, 0.843], groundbreak: [11, 0.721, .5] },
+  one: { glove: [0, 218, 154], petal: [1, 218, 113], chiorb: [2, 218, 217], raybit: [3, 218, 71], palmprint: [4, 218, 133], buddhapalm: [5, 144, 218], boulder: [6, 218, 212], clawmark: [7, 218, 203], blueflame: [8, 166, 218] },
+  max: { risedragon: 270, tigerroar: 330, lotus: 330, groundbreak: 330, chiburst: 280 },
+  upright: ['glove'],
+  draw(T, P, now) {
+    const fade = (o, a = 5, b = 3) => Math.min(1, o.t * a, (o.dur - o.t) * b);
+    for (const z of T.lotuses || []) growCell('lotus', z.t < 0.12 ? 0 : z.t < 0.24 ? 1 : z.t < 0.36 ? 2 : 3, z.x, z.y, Math.min(290, z.r * 2.1), { floor: true, alpha: fade(z) * (0.8 + 0.08 * Math.sin(now * 5)) });
+    for (const p of T.prints2 || []) growOne('palmprint', p.x, p.y, p.size, { floor: true, alpha: Math.min(1, (p.dur - p.t) * 1.5) });
+    for (const f of T.bluefires || []) growOne('blueflame', f.x, f.y + 8, 38 + 4 * Math.sin(now * 14 + f.x), { stand: true, alpha: fade(f, 8, 3) * 0.9 });
+    for (const w of T.gales || []) growCell('gale', Math.floor(now * 14) % 6, w.x, w.y + 14, 150, { stand: true, alpha: fade(w) * 0.92 });
+    for (const k of T.tigers || []) growCell('tiger', Math.floor(k.t * 14) % 6, k.x, k.y - 18, k.k === 1 ? 165 : 135, { rot: k.ang, flipY: Math.cos(k.ang) < 0, alpha: fade(k, 10, 6) });
+    for (const w of T.drakes || []) growCell('drake', Math.floor(now * 12) % 6, w.x, w.y - 18, 150, { rot: w.ang, flipY: Math.cos(w.ang) < 0, alpha: fade(w) });
+    for (const o of T.orbs2 || []) growOne('chiorb', o.x, o.y - 14, o.r * 2.1, { rot: now * 5, alpha: fade(o) * 0.92 });
+    for (const r of T.rays || []) { const a = Math.min(1, (r.dur - r.t) * 6); for (let i = 0, n = Math.ceil(r.len / 118); i < n; i++) growOne('raybit', r.x + Math.cos(r.ang) * (i + 0.55) * 118, r.y + Math.sin(r.ang) * (i + 0.55) * 118, 132, { rot: r.ang, alpha: a }); }
+    for (const k of T.palms || []) growCell('palm', Math.floor(now * 10) % 6, k.x, k.y - 20, k.k === 1 ? 150 : 125, { rot: k.ang, flipY: Math.cos(k.ang) < 0, alpha: fade(k, 8, 6) });
+    for (const b of T.stones || []) growOne('boulder', b.x, b.y - 14, 66, { rot: b.t * 12 * (Math.cos(b.ang) < 0 ? -1 : 1) });
+    let n = 0; for (const e of G.enemies) if (!e.dead && e.mkRip > now && n++ < 14) growOne('clawmark', e.x, e.y - e.r * 0.6, clamp(e.r * 1.8, 30, 70), { alpha: 0.85 });
+  },
+};
+
+// 遊俠的進化天賦：連射流（裂羽與風行）、狙擊流（獵鷹與爆破箭）、箭雨流（種子箭與圍獵陣）。
+// 共用零件（swRing、swLive、swEvery、thickest、nearLine…）在 growth_swordsman.js；飛出去再回來的 flyBack 在 growth_berserker.js。
+addGrowTrees('ranger', [{
+  volley: '0 2 3|0 0 dmg:0 5 P|0 2 dmg:1 5 P|0 3 dmg:2 5 P|1 0 s1 1 00|1 2 cdr:1 3 02|1 3 s3 1 03|2 0 cdr:0 3 10|2 1 crit 5 20|2 2 s2 1 12|3 1 critd 5 21|3 2 count:1 2 22|3 3 cdr:2 3 13|4 0 count:0 2 20|4 2 haste 3 32|4 3 count:2 2 33',
+  snipe: '0 2 3|0 0 dmg:0 5 P|0 2 dmg:1 5 P|0 3 dmg:2 5 P|1 0 cdr:0 3 00|1 2 s2 1 02|1 3 cdr:2 3 03|2 0 s1 1 10|2 2 cdr:1 3 12|2 3 s3 1 13|3 0 critd 5 20|3 1 crit 5 32|3 2 area:1 3 22|3 3 area:2 3 23|4 0 def 3 30|4 1 hp 3 31|4 2 haste 3 32',
+  rain: '1 2 3|0 1 dmg:0 5 P|0 2 dmg:1 5 P|0 3 dmg:2 5 P|1 1 s1 1 01|1 2 s2 1 02|1 3 cdr:2 3 03|2 0 crit 5 21|2 1 cdr:0 3 11|2 2 cdr:1 3 12|2 3 s3 1 13|3 0 critd 5 20|3 2 dur:1 3 22|3 3 area:2 3 23|4 0 haste 3 30|4 2 hp 3 32',
+}, {
+  volley: '0 2 3|0 0 rSide 5 P|0 2 rSplit 2 P|0 3 rHaste 3 P|1 0 dmg:0 5 00|1 2 s2 1 02|1 3 dmg:2 5 03|2 0 s1 1 10|2 2 dmg:1 5 12|2 3 s3 1 13|3 0 rWind 2 20|3 1 critd 5 32|3 2 rBack 5 22|3 3 rBlade 5 23|4 0 cdr:0 3 30|4 1 boss 3 31|4 2 cdr:1 3 32',
+  snipe: '1 2 3|0 1 rTurn 5 P|0 2 rCut 3 P|0 3 rBomb 2 P|1 1 s1 1 01|1 2 s2 1 02|1 3 dmg:2 5 03|2 0 critd 5 21|2 1 dmg:0 5 11|2 2 dmg:1 5 12|2 3 s3 1 13|3 0 boss 3 20|3 2 rEye 3 22|3 3 rDraw 3 23|4 0 crit 5 30|4 2 cdr:1 3 32',
+  rain: '0 1 3|0 0 rFire 3 P|0 1 rPlant 2 P|0 3 rShrink 5 P|1 0 s1 1 00|1 1 dmg:1 5 01|1 3 s3 1 03|2 1 s2 1 11|2 2 critd 5 23|2 3 dmg:2 5 13|3 0 dmg:0 5 10|3 1 rSpore 3 21|3 2 boss 3 22|4 0 rStorm 2 30|4 1 cdr:1 3 31|4 3 rNet 3 23',
+}, {
+  volley: '1 2 3|0 1 rWind 2 P|0 2 rBack 5 P|0 3 rBlade 5 P|1 1 s1 1 01|1 2 s2 1 02|1 3 rStag 5 03|2 0 boss 3 21|2 1 rRing 2 11|2 2 rBurst 3 12|2 3 s3 1 13|3 0 crit 5 20|3 2 dmg:1 5 22|3 3 dmg:2 5 23|4 0 critd 5 30|4 2 cdr:1 3 32',
+  snipe: '0 1 3|0 0 rHeart 3 P|0 1 rEye 3 P|0 3 rDraw 3 P|1 0 s1 1 00|1 1 rKing 3 01|1 3 s3 1 03|2 1 s2 1 11|2 2 boss 3 23|2 3 rPhoe 5 13|3 0 rSky 5 10|3 1 dmg:1 5 21|3 2 crit 5 22|4 0 dmg:0 5 30|4 1 cdr:1 3 31|4 3 dmg:2 5 23',
+  rain: '0 1 3|0 0 rStorm 2 P|0 1 rSpore 3 P|0 3 rNet 3 P|1 0 rStar 2 00|1 1 s2 1 01|1 3 rCore 3 03|2 0 s1 1 10|2 1 rTree 3 11|2 3 s3 1 13|3 0 dmg:0 5 20|3 1 dmg:1 5 21|3 2 boss 3 31|3 3 dmg:2 5 23|4 1 cdr:1 3 31|4 2 crit 5 32|4 3 cdr:2 3 33',
+}]);
+Object.assign(GROW_STATS, {
+  rSide: ['talent_mastery', 0.1, '%', ['散射傷害', 'Spread Damage', '散射ダメージ']], rWind: ['icon_wave_mastery', 1, 'n', ['追風箭數量', 'Wind Arrows', '追風矢の数']], rRing: ['icon_wave_mastery', 4, 'n', ['箭幕數量', 'Barrage Arrows', '矢幕の数']],
+  rSplit: ['icon_wave_mastery', 1, 'n', ['分裂數量', 'Split Feathers', '分裂の数']], rBack: ['talent_mastery', 0.1, '%', ['回羽傷害', 'Return Damage', '戻り羽ダメージ']], rBurst: ['talent_reach', 0.12, '%', ['千羽範圍', 'Storm Area', '千羽の範囲']],
+  rHaste: ['talent_affinity', 0.04, '%', ['疾風攻速', 'Gale Attack Speed', '疾風の攻撃速度']], rBlade: ['talent_mastery', 0.1, '%', ['風刃傷害', 'Blade Damage', '風刃ダメージ']], rStag: ['talent_mastery', 0.1, '%', ['風鹿傷害', 'Stag Damage', '風鹿ダメージ']],
+  rTurn: ['talent_mastery', 0.1, '%', ['回馬箭傷害', 'Turnback Damage', '返し矢ダメージ']], rHeart: ['talent_reach', 0.12, '%', ['穿心範圍', 'Heartshot Area', '穿心の範囲']], rSky: ['talent_mastery', 0.1, '%', ['穹光傷害', 'Beam Damage', '穹光ダメージ']],
+  rCut: ['talent_reach', 0.12, '%', ['風切範圍', 'Wing Slash Area', '風切りの範囲']], rEye: ['talent_affinity', 0.03, '%', ['獵標加深', 'Prey Mark Power', '獲物の印の強化']], rKing: ['talent_reach', 0.12, '%', ['鷹王範圍', 'Eagle King Area', '鷹王の範囲']],
+  rBomb: ['icon_wave_mastery', 1, 'n', ['小炸彈數量', 'Small Bombs', '小型爆弾の数']], rDraw: ['talent_reach', 0.12, '%', ['吸引範圍', 'Pull Area', '引き寄せ範囲']], rPhoe: ['talent_mastery', 0.1, '%', ['鳳凰傷害', 'Phoenix Damage', '鳳凰ダメージ']],
+  rFire: ['talent_head_start', 0.5, 's', ['火焰時間', 'Flame Time', '炎の時間']], rStorm: ['icon_wave_mastery', 1, 'n', ['箭雨波數', 'Extra Waves', '矢の雨の波数']], rStar: ['icon_wave_mastery', 2, 'n', ['星隕數量', 'Extra Stars', '星の数']],
+  rPlant: ['icon_wave_mastery', 1, 'n', ['花的數量', 'Flowers', '花の数']], rSpore: ['talent_reach', 0.12, '%', ['孢子範圍', 'Spore Area', '胞子の範囲']], rTree: ['talent_reach', 0.12, '%', ['巨木範圍', 'Tree Area', '巨木の範囲']],
+  rShrink: ['talent_mastery', 0.1, '%', ['收攏傷害', 'Closing Damage', '包囲ダメージ']], rNet: ['icon_shield_bash', 0.2, 's', ['獵網定身', 'Net Hold', '網の拘束時間']], rCore: ['talent_reach', 0.12, '%', ['歸心範圍', 'Final Area', '帰心の範囲']],
+});
+GROW_MOVES.ranger = {
+  volley: [
+    { skill: 'volley', art: 'volley', base: 1.01, step: 1.1, name: ['連射', 'Rapid Shot', '連射'], text: ['朝最近的敵人快速射箭，可穿透', 'Quickly fires piercing arrows at the nearest enemy', '一番近い敵へ貫通する矢を素早く放つ'], steps: [
+      ['multi', ['散射', 'Spread Shot', '散射'], ['每第 2 次，往兩側再多射 4 箭', 'Every 2nd shot fires 4 more arrows to the sides', '2回ごとに左右へさらに4本放つ']],
+      ['windarrow', ['追風箭', 'Wind Arrow', '追風矢'], ['每次連射再放 1 支會自己追敵人的風箭', 'Each shot also releases an arrow that hunts enemies', '毎回、敵を追う風の矢も1本放つ']],
+      ['barrage', ['箭幕', 'Barrage', '矢幕'], ['每第 5 次，向四周射出一整圈箭', 'Every 5th shot fires a full ring of arrows', '5回ごとに全方向へ矢を放つ']]] },
+    { skill: 'splitarrow', free: true, art: 17, like: 'multi', cd: 1.7, dmg: 18, base: 1.22, step: 1.05, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['裂羽箭', 'Splinter Arrow', '裂羽の矢'], text: ['射中敵人後，箭會裂成 3 片羽刃飛散', 'On hit the arrow splits into 3 feather blades', '当たると矢が3枚の羽の刃に裂ける'], steps: [
+      [18, ['再分裂', 'Double Split', '再分裂'], ['羽刃打中敵人時會再裂一次', 'Feather blades split once more on hit', '羽の刃が当たると、もう一度裂ける']],
+      [19, ['回羽', 'Feather Return', '戻り羽'], ['羽刃飛完會收回手上，沿路再割一次', 'Feathers fly back to you, cutting again', '羽の刃が手元へ戻り、途中の敵をまた斬る']],
+      [20, ['千羽', 'Feather Storm', '千羽'], ['每第 3 次，身邊炸開一大圈羽毛', 'Every 3rd cast bursts a storm of feathers around you', '3回ごとに周囲へ無数の羽が弾ける']]] },
+    { skill: 'windstep', free: true, art: 21, like: 'volleyM', cd: 1.6, dmg: 15, base: 0.636, step: 0.999, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['風行箭', 'Windstep Shot', '風歩の矢'], text: ['自動射 2 個敵人；移動時射得更快', 'Shoots 2 enemies; fires much faster while moving', '2体を自動で射る。移動中は連射が速くなる'], steps: [
+      [22, ['疾風', 'Gale', '疾風'], ['射完 2 秒內，攻擊速度提高 15%', 'Attack speed +15% for 2 seconds after firing', '射った後2秒間、攻撃速度 +15%']],
+      [23, ['風刃', 'Wind Blades', '風刃'], ['同時往左右斬出兩道風刃', 'Also cuts a wind blade to each side', '同時に左右へ風の刃を放つ']],
+      [24, ['風鹿', 'Wind Stag', '風鹿'], ['每第 4 次，召喚風鹿往前衝撞', 'Every 4th cast a wind stag charges ahead', '4回ごとに風の鹿が前へ突進する']]] },
+  ],
+  snipe: [
+    { skill: 'snipe', art: 'snipe', base: 1.31, step: 1.01, name: ['貫穿箭', 'Piercing Arrow', '貫通の矢'], text: ['射出一支貫穿整條線的重箭', 'A heavy arrow that pierces everything in line', '一直線上の敵をすべて貫く重い矢'], steps: [
+      [40, ['回馬箭', 'Turnback Arrow', '返し矢'], ['箭飛到底會折回來，再貫穿一次', 'The arrow turns back and pierces again', '矢が折り返し、もう一度貫く']],
+      ['heartshot', ['穿心', 'Heartshot', '穿心'], ['每射穿一個敵人就炸開，越後面越痛', 'Bursts on each enemy pierced, growing stronger each time', '貫くたびに弾け、後の敵ほど大ダメージ']],
+      ['skyshot', ['穹光矢', 'Sky Arrow', '穹光の矢'], ['每第 3 次，射出貫穿全場的光束', 'Every 3rd cast fires a beam across the field', '3回ごとに戦場を貫く光を放つ']]] },
+    { skill: 'falconhunt', art: 25, like: 'eagle', cd: 3.8, dmg: 34, base: 0.417, step: 0.961, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['獵鷹', 'Hunting Hawk', '鷹狩り'], text: ['獵鷹先撲最強的敵人，連續俯衝 3 個', 'A hawk dives on 3 enemies, strongest first', '鷹が強い敵から順に3体へ急降下する'], steps: [
+      [26, ['風切', 'Wing Slash', '風切り'], ['每次俯衝都捲起風刃，連旁邊一起割', 'Each dive whips up blades that cut everyone nearby', '急降下のたびに風が巻き起こり、周りも斬る']],
+      ['eagle', ['獵標', 'Prey Mark', '獲物の印'], ['被抓過的敵人 4 秒內多受 15% 傷害', 'Clawed enemies take 15% more damage for 4 seconds', '爪を受けた敵は4秒間、受けるダメージ +15%']],
+      [27, ['鷹王', 'Eagle King', '鷹王'], ['每第 2 次，巨鷹降臨，拍翅震暈一大片', 'Every 2nd cast a giant eagle lands and stuns a wide area', '2回ごとに巨大な鷹が舞い降り、広範囲を気絶させる']]] },
+    { skill: 'bombarrow', free: true, art: 28, like: 'snipeM', cd: 3.2, dmg: 28, base: 0.329, step: 1.1, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['爆破箭', 'Bomb Arrow', '爆破の矢'], text: ['箭插在敵人身上，稍後炸傷一片', 'Sticks to an enemy, then blows up everyone around', '敵に刺さり、少し後に周りごと爆発する'], steps: [
+      [29, ['連爆', 'Cluster Bombs', '連爆'], ['爆炸時再噴出 4 顆小炸彈', 'The blast throws out 4 small bombs', '爆発で小さな爆弾を4つばらまく']],
+      [30, ['引力', 'Gravity Fuse', '引力'], ['爆炸前先把周圍的敵人吸過來', 'Drags enemies in before it explodes', '爆発の前に周りの敵を引き寄せる']],
+      [31, ['鳳凰', 'Phoenix', '鳳凰'], ['每第 3 次，放出鳳凰一路燒過去', 'Every 3rd cast a phoenix flies ahead, burning its path', '3回ごとに鳳凰が飛び、通り道を燃やす']]] },
+  ],
+  rain: [
+    { skill: 'rain', art: 'rain', base: 2.58, step: 0.848, name: ['箭雨', 'Arrow Rain', '矢の雨'], text: ['往怪最多的地方射下一陣箭雨', 'Rains arrows on the thickest crowd', '敵が一番多い所に矢の雨を降らせる'], steps: [
+      ['ember', ['火箭', 'Fire Arrows', '火矢'], ['箭雨落地後，地面燃燒 3 秒', 'The ground burns for 3 seconds', '落ちた場所が3秒間燃える']],
+      ['storm', ['暴風箭雨', 'Arrow Storm', '嵐の矢'], ['再連下 3 波，每波追著怪堆落下', '3 more waves follow the crowd', 'さらに3波、敵の群れを追って降る']],
+      ['starfield', ['星隕', 'Falling Stars', '星隕'], ['每第 3 次，天上砸下 6 顆流星', 'Every 3rd cast calls down 6 falling stars', '3回ごとに6つの流星が落ちる']]] },
+    { skill: 'seedarrow', free: true, art: 32, like: 'ember', cd: 4.6, dmg: 13, base: 0.966, step: 0.948, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['種子箭', 'Seed Arrow', '種の矢'], text: ['在怪堆種出荊花，射刺 5 秒', 'Plants a thorn flower that shoots for 5 seconds', '敵の群れに茨の花を植え、5秒間トゲを放つ'], steps: [
+      [33, ['花叢', 'Flower Patch', '花畑'], ['一次種下 3 朵', 'Plants 3 flowers at once', '一度に3輪植える']],
+      [34, ['孢子', 'Spores', '胞子'], ['花會噴出孢子，傷害並拖慢旁邊的敵人', 'Flowers puff spores that hurt and slow enemies', '花が胞子を出し、周りの敵を傷つけて遅くする']],
+      [35, ['巨木', 'Great Tree', '巨木'], ['花謝時長成巨木，撞開一大片敵人', 'Flowers end by bursting into a great tree', '花が枯れると巨木になり、周りの敵を吹き飛ばす']]] },
+    { skill: 'huntring', art: 36, like: 'rainM', cd: 5.2, dmg: 18, base: 0.451, step: 1.2, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['圍獵陣', 'Hunting Ring', '囲い狩り'], text: ['用箭圍住怪堆 3 秒，裡面的敵人持續受傷', 'Rings a crowd with arrows for 3 seconds, hurting all inside', '敵の群れを3秒間矢で囲み、中の敵を傷つけ続ける'], steps: [
+      [37, ['收攏', 'Closing In', '包囲'], ['圈子越縮越小，把敵人趕到中間', 'The ring shrinks and herds enemies to the middle', '輪が縮み、敵を真ん中へ追い込む']],
+      [38, ['獵網', 'Hunting Net', '狩りの網'], ['開場先撒網，定住敵人 0.8 秒', 'Opens with a net that holds enemies for 0.8 seconds', '最初に網を投げ、敵を0.8秒止める']],
+      [39, ['萬箭歸心', 'Convergence', '万矢帰心'], ['結束時所有的箭一起射向中心', 'All arrows shoot to the centre at the end', '最後にすべての矢が中心へ飛ぶ']]] },
+  ],
+};
+
+// ---- 共用：丟出去、落地才炸的東西（盜賊也用） ----
+function growToss(img, x0, y0, x, y, dur, o) { const L = growList('tossed'); if (L.length < 40) L.push({ img, x0, y0, x, y, t: 0, dur, size: 40, high: 60, ...o }); }
+const tickToss = dt => { for (const b of [...growList('tossed')]) { b.t += dt; if (b.t >= b.dur) { b.gone = true; if (G.skills[b.id]) b.land(b.x, b.y); } } treeState().tossed = treeState().tossed.filter(b => !b.gone); };
+const drawToss = T => { for (const b of T.tossed || []) { const k = clamp(b.t / b.dur, 0, 1); if (b.t >= 0) growOne(b.img, b.x0 + (b.x - b.x0) * k, b.y0 + (b.y - b.y0) * k - Math.sin(k * Math.PI) * b.high, b.size, { rot: b.still ? 0 : k * 9 }); } };
+// 地上的火：每 0.5 秒燒一次。
+const addFire = (id, x, y, r, v, dur) => { const L = growList('groundfires'); if (L.length < 30) L.push({ id, x, y, r, v, t: 0, dur, tick: 0.25 }); };
+const tickBurns = dt => swLive(treeState(), 'groundfires', dt, f => { if (G.skills[f.id] && swEvery(f, 'tick', 0.5, dt)) swRing(f.x, f.y, f.r, f.v, f.id); });
+// 一路衝過去的靈獸，碰到的敵人各傷一次。
+const addRunner = (key, id, x, y, ang, o) => growList('runners').push({ key, id, x, y, ang, t: 0, dur: 0.95, sp: 460, r: 54, push: 40, hit: new Set(), ...o });
+const tickRunners = dt => swLive(treeState(), 'runners', dt, k => {
+  k.x += Math.cos(k.ang) * k.sp * dt; k.y += Math.sin(k.ang) * k.sp * dt; if (k.trail) k.trail(k, dt);
+  for (const e of G.enemies) if (!e.dead && !e.under && !k.hit.has(e) && farOf(e, k.x, k.y) <= k.r + e.r) { k.hit.add(e); growHit(e, k.v, k.id); if (!e.dead && k.push) pushAway(e, k.x, k.y, k.push); }
+});
+
+// ---- 連射流、貫穿箭 ----
+const arrowBeforeGrow = rgShoot;
+rgShoot = function (ang, o) {
+  arrowBeforeGrow(ang, o); if (!G.grow || o.id !== 'volley' && o.id !== 'snipe') return;
+  const T = treeState(), s = G.skills[o.id], P = G.P, v = BASE_DMG[o.id], at = o.id + 'At';
+  if (o.id === 'snipe') { const L = o.range, { x, y } = P; if (grown('snipe', 1)) later(L / 980 + 0.05, () => treeShot('g_arrow', x + Math.cos(ang) * L, y + Math.sin(ang) * L, ang + Math.PI, { id: 'snipe', dmg: v * 0.6 * (1 + swUp('snipe', 'rTurn')), left: L, speed: 900, w: 30, max: 14, size: 92 })); }
+  if (T[at] === G.t) return; T[at] = G.t; const k = s.k = (s.k || 0) + 1;
+  if (o.id === 'snipe') {
+    if (grown('snipe', 3) && k % 3 === 0) later(0.2, () => { const x = G.P.x, y = G.P.y, L = 900, w = 80 * swArea('snipe'); for (const e of [...G.enemies]) if (!e.dead && !e.under && nearLine(e, x, y, x + Math.cos(ang) * L, y + Math.sin(ang) * L) <= w / 2 + e.r) growHit(e, v * 1.9 * (1 + swUp('snipe', 'rSky')), 'snipe'); G.rbeams.push({ x, y: y - 18, ang, w, len: L, t: 0 }); SFX.play('skyshot'); shake(5); });
+    return;
+  }
+  const shot = (a, dmg, more) => treeShot('g_arrow', P.x, P.y, a, { id: 'volley', dmg: v * dmg, left: 360, speed: 700, w: 22, max: 3, size: 58, ...more });
+  if (grown('volley', 1) && k % 2 === 0) for (const d of [-0.5, -0.26, 0.26, 0.5]) shot(ang + d, 0.75 * (1 + swUp('volley', 'rSide')));
+  if (grown('volley', 2)) for (let i = 0, n = 1 + swUp('volley', 'rWind'); i < n; i++) treeShot('g_windcut', P.x, P.y, ang + (i % 2 ? 1.3 : -1.3), { id: 'volley', dmg: v * 0.9, left: 640, speed: 430, w: 26, max: 4, size: 54, homing: true });
+  if (grown('volley', 3) && k % 5 === 0) { const n = 16 + swUp('volley', 'rRing'); for (let i = 0; i < n; i++) shot(ang + i / n * TAU, 1, { max: 4 }); SFX.play('bowheavy'); }
+};
+function tickHeart() {
+  const T = treeState(); if (!G.skills.snipe || !grown('snipe', 2)) return;
+  for (const a of new Set([...G.arrows.filter(a => a.id === 'snipe'), ...(T.heartWas || [])])) { let i = a.heart || 0; for (const e of [...a.hit].slice(i)) { const R = 48 * swArea('snipe') * (1 + swUp('snipe', 'rHeart')); swRing(e.x, e.y, R, BASE_DMG.snipe * Math.min(0.9, 0.25 + 0.1 * i++), 'snipe'); art('windburst', e.x, e.y - 12, R * 2.1, 0.3, { gap: 0.04 }); } a.heart = a.hit.size; }
+  T.heartWas = G.arrows.filter(a => a.id === 'snipe');
+}
+function castSplit() {
+  const s = G.skills.splitarrow, P = G.P, e = nearest(360), v = BASE_DMG.splitarrow;
+  if (!e) return;
+  const a = Math.atan2(e.y - P.y, e.x - P.x), n = 1 + (s.b.count || 0);
+  for (let i = 0; i < n; i++) growList('quills').push({ x: P.x, y: P.y, ang: a + (i - (n - 1) / 2) * 0.24, gen: 0, v, left: 380, t: 0, dur: 3, hit: new Set() });
+  if (grown('splitarrow', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) later(0.25, () => { const { x, y } = G.P, R = 135 * G.st.area * (1 + swUp('volley', 'rBurst')); swRing(x, y, R, v * 1.6, 'splitarrow'); art('featherburst', x, y - 4, R * 2.1, 0.5); for (let i = 0; i < 12; i++) treeShot('g_feather', x, y, i / 12 * TAU, { id: 'splitarrow', dmg: v * 0.4, left: 300, speed: 520, w: 24, max: 3, size: 44 }); SFX.play('gust'); shake(3); });
+  SFX.play('bow'); s.cd = cooldown('splitarrow'); faceTo(e);
+}
+function tickSplit(dt) {
+  const T = treeState(); if (!G.skills.splitarrow) return; const last = grown('splitarrow', 1) ? 2 : 1, born = [];
+  swLive(T, 'quills', dt, q => {
+    const go = (q.gen ? 480 : 640) * dt; q.x += Math.cos(q.ang) * go; q.y += Math.sin(q.ang) * go; q.left -= go; let e = null;
+    for (const o of G.enemies) if (!o.dead && !o.under && !q.hit.has(o) && farOf(o, q.x, q.y) <= 15 + o.r) { e = o; break; }
+    if (e) { growHit(e, q.v, 'splitarrow'); if (q.gen < last) { const n = 3 + swUp('volley', 'rSplit'); for (let i = 0; i < n; i++) born.push({ x: q.x, y: q.y, ang: q.ang + (i - (n - 1) / 2) * (q.gen ? 0.9 : 0.55), gen: q.gen + 1, v: q.v * 0.55, left: 190, t: 0, dur: 2, hit: new Set([e]) }); } }
+    if (!e && q.left > 0) return;
+    q.gone = true; if (q.gen && grown('splitarrow', 2) && growList('backs').length < 26) growList('backs').push({ x: q.x, y: q.y, ang: q.ang, back: true, out: 0, v: q.v, t: 0, dur: 3, hit: new Map() });
+  });
+  if (born.length) T.quills.push(...born.slice(0, Math.max(0, 70 - T.quills.length)));
+  swLive(T, 'backs', dt, b => flyBack(b, dt, 520, 16, 9, e => growHit(e, b.v * 0.6 * (1 + swUp('volley', 'rBack')), 'splitarrow')));
+}
+function castWindstep() {
+  const s = G.skills.windstep, P = G.P, v = BASE_DMG.windstep, foes = foesNear(360).sort((a, b) => farOf(a, P.x, P.y) - farOf(b, P.x, P.y));
+  if (!foes.length) return;
+  const n = 2 + (s.b.count || 0), a0 = Math.atan2(foes[0].y - P.y, foes[0].x - P.x);
+  for (let i = 0; i < n; i++) { const e = foes[i % foes.length]; treeShot('g_arrow', P.x, P.y, Math.atan2(e.y - P.y, e.x - P.x) + (i >= foes.length ? 0.15 * i : 0), { id: 'windstep', dmg: v, left: 400, speed: 720, w: 22, max: 2, size: 62 }); }
+  if (grown('windstep', 1)) treeState().gustT = 2;
+  if (grown('windstep', 2)) for (const d of [-Math.PI / 2, Math.PI / 2]) treeShot('g_windcut', P.x, P.y, a0 + d, { id: 'windstep', dmg: v * 0.9 * (1 + swUp('volley', 'rBlade')), left: 260, speed: 420, w: 40, max: 8, size: 92 });
+  if (grown('windstep', 3) && (s.k = (s.k || 0) + 1) % 4 === 0) { addRunner('stag', 'windstep', P.x, P.y, a0, { v: v * 4.2 * (1 + swUp('volley', 'rStag')) }); SFX.play('gust'); shake(3); }
+  SFX.play('bow'); s.cd = cooldown('windstep'); faceTo(foes[0]);
+}
+
+// ---- 狙擊流 ----
+function castFalcon() {
+  const s = G.skills.falconhunt, P = G.P, foes = foesNear(340).sort((a, b) => !!b.rank - !!a.rank || b.hp - a.hp);
+  if (!foes.length) return;
+  growList('hawks').push({ x: P.x - 40, y: P.y - 90, ang: 0, left: hitShown('falconhunt'), to: foes[0], seen: new Set(), t: 0, dur: 4 });
+  if (grown('falconhunt', 3) && (s.k = (s.k || 0) + 1) % 2 === 0) later(0.5, () => { const c = thickest(330, 140) || nearest(330); if (!c) return; const { x, y } = c, R = 150 * swArea('falconhunt') * (1 + swUp('snipe', 'rKing')); growList('kinghawk').push({ x, y, t: 0, dur: 1.1 }); for (const t of [0.35, 0.75]) later(t, () => { swRing(x, y, R, BASE_DMG.falconhunt * 1.3, 'falconhunt', e => { stunEnemy(e, 0.6); pushAway(e, x, y, 30); }); art('windburst', x, y, R * 2.1, 0.45); SFX.play('gust'); shake(5); }); });
+  SFX.play('gust'); s.cd = cooldown('falconhunt'); faceTo(foes[0]);
+}
+function tickFalcon(dt) {
+  const T = treeState(), v = BASE_DMG.falconhunt; for (const k of T.kinghawk || []) k.t += dt; if (T.kinghawk) T.kinghawk = T.kinghawk.filter(k => k.t < k.dur);
+  if (!G.skills.falconhunt) return;
+  swLive(T, 'hawks', dt, h => {
+    if (h.to?.dead) h.to = nearestTo(h.x, h.y, 360, h.seen); if (!h.to || h.left <= 0) { h.x += 420 * dt * Math.cos(h.ang); h.y -= 300 * dt; h.dur = Math.min(h.dur, h.t + 0.35); if (h.left > 0) h.left = 0; return; }
+    const e = h.to, d = farOf(e, h.x, h.y), go = 620 * dt; h.ang = Math.atan2(e.y - h.y, e.x - h.x);
+    if (d > go + 6) { h.x += Math.cos(h.ang) * go; h.y += Math.sin(h.ang) * go; return; }
+    h.x = e.x; h.y = e.y; const { x, y } = e, R = 46 * swArea('falconhunt'); hitFresh('falconhunt'); hitEnemy(e, v, 'falconhunt');
+    if (!e.dead && grown('falconhunt', 2)) { e.vuln = Math.max(e.vulnT > 0 && e.vuln ? e.vuln : 0, 0.15 + swUp('snipe', 'rEye')); e.vulnT = Math.max(e.vulnT || 0, 4); e.rgPrey = G.t + 4; }
+    if (grown('falconhunt', 1)) { const B = 74 * swArea('falconhunt') * (1 + swUp('snipe', 'rCut')); swRing(x, y, B, v * 0.6, 'falconhunt', o => o !== e && grown('falconhunt', 2) && (o.vuln = Math.max(o.vulnT > 0 && o.vuln ? o.vuln : 0, 0.15 + swUp('snipe', 'rEye')), o.vulnT = Math.max(o.vulnT || 0, 4))); art('windburst', x, y - 8, B * 2.1, 0.35); } else swRing(x, y, R, v * 0.25, 'falconhunt');
+    SFX.play('stab'); h.seen.add(e); h.left--; h.to = nearestTo(x, y, 300, h.seen);
+  });
+}
+function castBombArrow() {
+  const s = G.skills.bombarrow, P = G.P, e = thickest(360, 85) || nearest(360);
+  if (!e) return;
+  const a = Math.atan2(e.y - P.y, e.x - P.x); growList('sticks').push({ e, x0: P.x, y0: P.y - 14, x: e.x, y: e.y, ang: a, t: 0, dur: 1.05, tick: 0.3 });
+  if (grown('bombarrow', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) later(0.4, () => { const v = BASE_DMG.bombarrow * (1 + swUp('snipe', 'rPhoe')); addRunner('phoenix', 'bombarrow', G.P.x - Math.cos(a) * 80, G.P.y - Math.sin(a) * 80, a, { v: v * 2.4, dur: 1.1, sp: 440, r: 64, push: 0, trail: (k, dt) => swEvery(k, 'fire', 0.14, dt) && addFire('bombarrow', k.x, k.y, 44 * G.st.area, v * 0.22, 1.8) }); SFX.play('fire'); shake(4); });
+  SFX.play('bowheavy'); s.cd = cooldown('bombarrow'); faceTo(e);
+}
+function tickBombArrow(dt) {
+  const v = BASE_DMG.bombarrow; if (!G.skills.bombarrow) return;
+  swLive(treeState(), 'sticks', dt, b => {
+    if (!b.e.dead) { b.x = b.e.x; b.y = b.e.y; }
+    if (b.t > 0.25 && grown('bombarrow', 2) && swEvery(b, 'tick', 0.25, dt)) { const R = 135 * swArea('bombarrow') * (1 + swUp('snipe', 'rDraw')); for (const o of G.enemies) if (!o.dead && !o.under && o !== b.e && farOf(o, b.x, b.y) < R) pullTo(o, b.x, b.y, 0.3); }
+    if (b.t < b.dur) return;
+    const { x, y } = b, R = 82 * swArea('bombarrow'); let first = true;
+    for (const o of G.enemies) if (!o.dead && !o.under && farOf(o, x, y) <= R + o.r) { if (first) { hitFresh('bombarrow'); first = false; } growHit(o, v * (grown('bombarrow', 2) ? 1.15 : 1), 'bombarrow'); }
+    art('fireburst', x, y - 10, R * 2.2, 0.45); SFX.play('blast'); shake(3);
+    if (grown('bombarrow', 1)) for (let i = 0, n = 4 + swUp('snipe', 'rBomb'); i < n; i++) { const q = i / n * TAU + 0.5, d = 85; growToss('bombtip', x, y, x + Math.cos(q) * d, y + Math.sin(q) * d * 0.85, 0.4 + i * 0.05, { id: 'bombarrow', size: 38, land: (x, y) => { const B = 52 * swArea('bombarrow'); swRing(x, y, B, v * 0.5, 'bombarrow'); art('fireburst', x, y - 8, B * 2.1, 0.35); SFX.play('blast'); } }); }
+  });
+}
+
+// ---- 箭雨流 ----
+const rainBeforeGrow = rgRain;
+rgRain = function (x, y, r, echo) {
+  rainBeforeGrow(x, y, r, echo); if (!G.grow || echo) return;
+  const s = G.skills.rain, v = BASE_DMG.rain, k = s.k = (s.k || 0) + 1, fire = (x, y, k) => { if (grown('rain', 1)) addFire('rain', x, y, r * 0.9, v * 0.3 * k, 3 + swUp('rain', 'rFire')); };
+  art('arrowhail', x, y + 10, r * 1.9, 0.75, { stand: true }); later(RG_RAIN_DELAY, () => fire(x, y, 1));
+  if (grown('rain', 2)) for (let i = 0, n = 3 + swUp('rain', 'rStorm'); i < n; i++) later(0.75 + i * 0.4, () => { const c = thickest(RG_RAIN_AIM, r); if (!c) return; const { x, y } = c; art('arrowhail', x, y + 10, r * 1.9, 0.6, { stand: true }); later(0.2, () => { swRing(x, y, r, v * 0.55, 'rain'); fire(x, y, 0.5); SFX.play('arrowrain'); }); });
+  if (grown('rain', 3) && k % 3 === 0) for (let i = 0, n = 6 + swUp('rain', 'rStar'); i < n; i++) later(0.7 + i * 0.12, () => { const e = shuffled(foesNear(380))[0], q = Math.random() * TAU, X = e ? e.x : x + Math.cos(q) * r, Y = e ? e.y : y + Math.sin(q) * r; art('fallstar', X, Y, 120, 0.28); later(0.27, () => { const B = 66 * G.st.area; swRing(X, Y, B, v * 1.7, 'rain'); art('starfall', X, Y - 8, B * 2.1, 0.4); SFX.play('impact'); shake(2); }); });
+};
+function castSeed() {
+  const s = G.skills.seedarrow, P = G.P, e = thickest(340, 110) || nearest(340);
+  if (!e) return;
+  const n = grown('seedarrow', 1) ? 3 + swUp('rain', 'rPlant') : 1, a0 = Math.random() * TAU, M = growList('plants');
+  for (let i = 0; i < n; i++) { const a = a0 + i / n * TAU, d = n > 1 ? 72 : 0; if (M.length < 12) M.push({ x: e.x + Math.cos(a) * d, y: e.y + Math.sin(a) * d * 0.8, t: -0.06 * i, dur: 5 + (s.b.dur || 0), k: i ? 0.55 : 1, tick: 0.3, puff: 0.6 }); }
+  SFX.play('bow'); s.cd = cooldown('seedarrow'); faceTo(e);
+}
+function tickPlants(dt) {
+  const v = BASE_DMG.seedarrow; if (!G.skills.seedarrow) return;
+  swLive(treeState(), 'plants', dt, p => {
+    if (swEvery(p, 'tick', 0.5, dt)) { const e = nearestTo(p.x, p.y, 250); if (e) treeShot('g_thorn', p.x, p.y - 20, Math.atan2(e.y - p.y + 6, e.x - p.x), { id: 'seedarrow', dmg: v * p.k, left: 280, speed: 460, w: 24, max: 2, size: 42 }); }
+    if (grown('seedarrow', 2) && swEvery(p, 'puff', 1.1, dt)) { const R = 78 * G.st.area * (1 + swUp('rain', 'rSpore')); swRing(p.x, p.y, R, v * 0.7 * p.k, 'seedarrow', e => { e.slowK = Math.min(e.slowT > 0 && e.slowK || 1, 0.6); e.slowT = Math.max(e.slowT || 0, 1.2); }); art('spores', p.x, p.y + 2, R * (p.k === 1 ? 1.7 : 1.25), 0.8, { floor: true, alpha: 0.6 }); }
+    if (p.t >= p.dur && grown('seedarrow', 3)) { const R = 105 * G.st.area * (1 + swUp('rain', 'rTree')); swRing(p.x, p.y, R, v * 4 * p.k, 'seedarrow', e => { pushAway(e, p.x, p.y, 60); stunEnemy(e, 0.4); }); art('greattree', p.x, p.y + 18, p.k === 1 ? 230 : 135, 0.8, { stand: true }); SFX.play('quake'); shake(3); }
+  });
+}
+function castRing() {
+  const s = G.skills.huntring, v = BASE_DMG.huntring, e = thickest(340, 120) || nearest(340);
+  if (!e) return;
+  const { x, y } = e, R = 125 * swArea('huntring'); for (const o of shuffled(foesNear(500))) if (farOf(o, x, y) <= R + o.r) hitEnemy(o, v, 'huntring');
+  if (grown('huntring', 2)) { for (const o of G.enemies) if (!o.dead && !o.under && farOf(o, x, y) <= R + o.r) stunEnemy(o, 0.8 + swUp('rain', 'rNet')); growList('nets').push({ x, y, r: R, t: 0, dur: 1.1 }); }
+  growList('pens').push({ x, y, r0: R, r: R, t: 0, dur: 3, tick: 0.4 }); SFX.play('arrowrain'); s.cd = cooldown('huntring'); faceTo(e);
+}
+function tickPens(dt) {
+  const T = treeState(), v = BASE_DMG.huntring; for (const n of T.nets || []) n.t += dt; if (T.nets) T.nets = T.nets.filter(n => n.t < n.dur);
+  if (!G.skills.huntring) return;
+  swLive(T, 'pens', dt, p => {
+    const close = grown('huntring', 1); if (close) p.r = p.r0 * (1 - 0.55 * Math.min(1, p.t / p.dur));
+    for (const e of G.enemies) if (!e.dead && !e.under && !e.rank) { const d = farOf(e, p.x, p.y); if (d < p.r + 34 && d > p.r - 12 && d > 20) { e.x += (p.x - e.x) / d * 130 * dt; e.y += (p.y - e.y) / d * 130 * dt; } }
+    if (swEvery(p, 'tick', 0.5, dt)) swRing(p.x, p.y, p.r + 14, v * 0.3 * (close ? 1.25 + swUp('rain', 'rShrink') : 1), 'huntring');
+    if (p.t < p.dur || !grown('huntring', 3)) return;
+    const { x, y } = p, B = Math.max(80, p.r) * (1 + swUp('rain', 'rCore')); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; growList('dives').push({ x: x + Math.cos(a) * p.r, y: y + Math.sin(a) * p.r * 0.86, x2: x, y2: y, ang: Math.atan2(-Math.sin(a), -Math.cos(a)), t: 0, dur: 0.2 }); }
+    later(0.18, () => { swRing(x, y, B, v * 3, 'huntring'); art('featherburst', x, y - 6, B * 2, 0.45); SFX.play('impact'); shake(4); });
+  });
+}
+
+GROW_HOOK.ranger = {
+  before() {},
+  after(dt) {
+    const S = G.skills, T = treeState();
+    if (S.windstep && G.P.moving) S.windstep.cd -= dt * 0.8;
+    const k = S.windstep && (T.gustT = (T.gustT || 0) - dt) > 0 && grown('windstep', 1) ? 0.15 + swUp('volley', 'rHaste') : 0; if (k !== (T.hasteK || 0)) { T.hasteK = k; recalc(); }
+    if (S.splitarrow?.cd <= 0) castSplit();
+    if (S.windstep?.cd <= 0) castWindstep();
+    if (S.falconhunt?.cd <= 0) castFalcon();
+    if (S.bombarrow?.cd <= 0) castBombArrow();
+    if (S.seedarrow?.cd <= 0) castSeed();
+    if (S.huntring?.cd <= 0) castRing();
+    for (const n of T.dives || []) n.t += dt; if (T.dives) T.dives = T.dives.filter(n => n.t < n.dur);
+    tickHeart(); tickSplit(dt); tickFalcon(dt); tickBombArrow(dt); tickPlants(dt); tickPens(dt); tickToss(dt); tickBurns(dt); tickRunners(dt);
+  },
+};
+GROW_ART.ranger = {
+  sheet: { featherburst: [0, 0.902, .5], stag: [1, 0.811, .5], hawk: [2, 0.812, .5], phoenix: [3, 0.757, .5], fireburst: [4, 0.824, .5], windburst: [5, 0.758, .5], thornflower: [6, 0.926], greattree: [7, 0.867], starfall: [8, 0.74, .5], arrowhail: [9, 0.912], net: [10, 0.758, .5], spores: [11, 0.792, .5] },
+  one: { feather: [0, 218, 68], arrow: [1, 218, 81], stuck: [2, 107, 218], bombtip: [3, 218, 122], thorn: [4, 218, 97], fallstar: [5, 107, 218], prey: [6, 217, 218], flame: [7, 187, 218], windcut: [8, 205, 218] },
+  max: { featherburst: 330, windburst: 330, greattree: 240, arrowhail: 230, starfall: 200 },
+  upright: ['bombtip'],
+  draw(T, P, now) {
+    const fade = (o, a = 5, b = 3) => Math.min(1, o.t * a, (o.dur - o.t) * b);
+    for (const n of T.nets || []) growCell('net', n.t < 0.1 ? 0 : n.t < 0.2 ? 1 : n.dur - n.t < 0.2 ? 4 : 2 + Math.floor(now * 4) % 2, n.x, n.y, Math.min(300, n.r * 2.1), { floor: true, alpha: 0.9 });
+    let m = 0; for (const f of T.groundfires || []) if (m++ < 24) for (let i = 0; i < (f.r > 60 ? 4 : 2); i++) { const a = i * 1.57 + f.x, d = f.r * 0.52; growOne('flame', f.x + Math.cos(a) * d, f.y + Math.sin(a) * d * 0.7 + 10, 36 + 4 * Math.sin(now * 13 + i + f.x), { stand: true, alpha: fade(f, 6, 2.5) * 0.85 }); }
+    for (const p of T.pens || []) for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, k = Math.min(1, p.t * 6); growOne('stuck', p.x + Math.cos(a) * p.r, p.y + Math.sin(a) * p.r * 0.86 - (1 - k) * 80, 56, { stand: true, alpha: Math.min(1, k * 2, (p.dur - p.t) * 5) }); }
+    for (const p of T.plants || []) if (p.t > 0) { const g = Math.min(1, p.t * 4); growCell('thornflower', Math.floor((now + p.x) * 7) % 6, p.x, p.y + 10, (p.k === 1 ? 104 : 84) * g, { stand: true, alpha: Math.min(1, (p.dur - p.t) * 4) }); }
+    for (const q of T.quills || []) growOne(q.gen ? 'feather' : 'arrow', q.x, q.y - 14, q.gen ? 44 : 66, { rot: q.ang });
+    for (const b of T.backs || []) growOne('feather', b.x, b.y, 42, { rot: Math.atan2(P.y - 20 - b.y, P.x - b.x) });
+    for (const d of T.dives || []) { const k = d.t / d.dur; growOne('arrow', d.x + (d.x2 - d.x) * k, d.y + (d.y2 - d.y) * k - 12, 66, { rot: d.ang }); }
+    for (const k of T.runners || []) growCell(k.key, Math.floor(now * 13) % 6, k.x, k.y - 20, k.key === 'phoenix' ? 215 : 175, { rot: k.ang, flipY: Math.cos(k.ang) < 0, alpha: fade(k, 8, 5) });
+    for (const h of T.hawks || []) growCell('hawk', Math.floor(now * 14) % 6, h.x, h.y - 24, 96, { rot: h.ang, flipY: Math.cos(h.ang) < 0, alpha: fade(h, 8, 5) });
+    for (const h of T.kinghawk || []) { const k = Math.min(1, h.t * 4); growCell('hawk', Math.floor(now * 9) % 6, h.x, h.y - 50 - (1 - k) * 160, 250, { alpha: fade(h, 6, 5) }); }
+    for (const b of T.sticks || []) { const k = Math.min(1, b.t / 0.22), x = b.x0 + (b.x - b.x0) * k, y = b.y0 + (b.y - 16 - b.y0) * k; growOne('bombtip', x, y, 60 + (b.t > 0.6 && Math.floor(b.t * 14) % 2 ? 10 : 0), { rot: b.ang, flipY: Math.cos(b.ang) < 0 }); }
+    drawToss(T);
+    let n = 0; for (const e of G.enemies) if (!e.dead && e.rgPrey > now && n++ < 10) growOne('prey', e.x, e.y - (e.h || 40) * 0.9 - 6, 30, { alpha: 0.95 });
+  },
+};
+
+// 盜賊的進化天賦：鉤刃流（飛索與鋸輪）、陷阱流（火藥桶與鐵蒺藜）、財寶流（骰子與寶箱怪）。
+// 丟出去才炸的 growToss、地上的火 addFire、一路衝過去的 addRunner 在 growth_ranger.js。
+addGrowTrees('thief', [{
+  hook: '0 1 3|0 0 dmg:0 5 P|0 1 dmg:1 5 P|0 3 dmg:2 5 P|1 0 s1 1 00|1 1 cdr:1 3 01|1 3 s3 1 03|2 1 s2 1 11|2 2 crit 5 23|2 3 cdr:2 3 13|3 0 cdr:0 3 10|3 1 area:1 3 21|3 2 critd 5 22|4 0 area:0 3 30|4 1 haste 3 31|4 3 area:2 3 23',
+  trap: '0 1 3|0 0 dmg:0 5 P|0 1 dmg:1 5 P|0 3 dmg:2 5 P|1 0 cdr:0 3 00|1 1 s2 1 01|1 3 cdr:2 3 03|2 0 s1 1 10|2 1 cdr:1 3 11|2 3 s3 1 13|3 0 area:0 3 20|3 1 area:1 3 21|3 2 crit 5 31|3 3 area:2 3 23|4 1 critd 5 31|4 2 haste 3 32|4 3 hp 3 33',
+  loot: '0 1 2|0 0 dmg:0 5 P|0 1 dmg:1 5 P|0 2 dmg:2 5 P|1 0 cdr:0 3 00|1 1 s2 1 01|1 2 s3 1 02|2 0 s1 1 10|2 1 cdr:1 3 11|2 2 cdr:2 3 12|2 3 crit 5 22|3 0 haste 3 20|3 1 area:1 3 21|3 3 critd 5 23|4 1 def 3 31|4 3 hp 3 33',
+}, {
+  hook: '0 1 3|0 0 tBack 5 P|0 1 tTrip 3 P|0 3 tTwin 5 P|1 0 dmg:0 5 00|1 1 s2 1 01|1 3 dmg:2 5 03|2 0 s1 1 10|2 1 dmg:1 5 11|2 3 s3 1 13|3 0 tChain 2 20|3 1 tLine 5 21|3 2 critd 5 31|3 3 tSpark 3 23|4 1 cdr:1 3 31|4 2 boss 3 32|4 3 cdr:2 3 33',
+  trap: '0 1 2|0 0 tBait 3 P|0 1 tOil 3 P|0 2 tCut 5 P|1 0 dmg:0 5 00|1 1 s2 1 01|1 2 s3 1 02|2 0 s1 1 10|2 1 dmg:1 5 11|2 2 dmg:2 5 12|2 3 critd 5 22|3 0 tLink 5 20|3 1 tKeg 2 21|3 3 boss 3 23|4 1 cdr:1 3 31|4 3 crit 5 33',
+  loot: '0 2 3|0 0 tLoot 2 P|0 2 tDie 5 P|0 3 tSpit 5 P|1 0 s1 1 00|1 2 dmg:1 5 02|1 3 s3 1 03|2 0 dmg:0 5 10|2 1 critd 5 20|2 2 s2 1 12|3 1 boss 3 21|3 2 tLuck 3 22|3 3 dmg:2 5 13|4 0 tScat 2 20|4 2 cdr:1 3 32|4 3 tGulp 3 33',
+}, {
+  hook: '0 1 2|0 0 tChain 2 P|0 1 tLine 5 P|0 2 tSpark 3 P|1 0 tRing 2 00|1 1 s2 1 01|1 2 s3 1 02|2 0 s1 1 10|2 1 tFlail 3 11|2 2 tSaw 5 12|2 3 boss 3 22|3 0 dmg:0 5 20|3 1 dmg:1 5 21|3 3 crit 5 23|4 1 cdr:1 3 31|4 3 critd 5 33',
+  trap: '0 2 3|0 0 tLink 5 P|0 2 tKeg 2 P|0 3 tSpike 5 P|1 0 s1 1 00|1 2 tPile 3 02|1 3 s3 1 03|2 0 tBomb 2 10|2 1 boss 3 20|2 2 s2 1 12|3 1 crit 5 21|3 2 dmg:1 5 22|3 3 tFloor 3 13|4 0 dmg:0 5 20|4 2 cdr:1 3 32|4 3 dmg:2 5 33',
+  loot: '0 2 3|0 0 tScat 2 P|0 2 tLuck 3 P|0 3 tGulp 3 P|1 0 tGold 2 00|1 2 s2 1 02|1 3 tBoss 5 03|2 0 s1 1 10|2 2 tBigDie 3 12|2 3 s3 1 13|3 0 dmg:0 5 20|3 1 boss 3 32|3 2 dmg:1 5 22|3 3 dmg:2 5 23|4 0 cdr:0 3 30|4 1 crit 5 31|4 2 cdr:1 3 32',
+}]);
+Object.assign(GROW_STATS, {
+  tBack: ['talent_mastery', 0.1, '%', ['回鉤傷害', 'Return Damage', '戻り鉤ダメージ']], tChain: ['icon_wave_mastery', 1, 'n', ['連鉤次數', 'Chain Hooks', '連鎖の回数']], tRing: ['icon_wave_mastery', 4, 'n', ['鉤刃數量', 'Storm Hooks', '鉤刃の数']],
+  tTrip: ['icon_shield_bash', 0.2, 's', ['絆倒時間', 'Trip Time', '転倒時間']], tLine: ['talent_mastery', 0.1, '%', ['側索傷害', 'Rope Damage', '側索ダメージ']], tFlail: ['talent_reach', 0.12, '%', ['甩鎖範圍', 'Whirl Area', '振り回し範囲']],
+  tTwin: ['talent_mastery', 0.1, '%', ['副輪傷害', 'Twin Damage', '副輪ダメージ']], tSpark: ['talent_reach', 0.12, '%', ['火花範圍', 'Spark Area', '火花の範囲']], tSaw: ['talent_mastery', 0.1, '%', ['巨輪傷害', 'Saw Damage', '巨輪ダメージ']],
+  tBait: ['talent_reach', 0.12, '%', ['誘餌範圍', 'Bait Area', '餌の範囲']], tLink: ['talent_mastery', 0.1, '%', ['引爆傷害', 'Blast Damage', '連鎖爆発ダメージ']], tBomb: ['icon_wave_mastery', 1, 'n', ['炸彈數量', 'Bombs', '爆弾の数']],
+  tOil: ['talent_head_start', 0.5, 's', ['火油時間', 'Oil Fire Time', '油火の時間']], tKeg: ['icon_wave_mastery', 1, 'n', ['小桶數量', 'Small Kegs', '小樽の数']], tPile: ['talent_reach', 0.12, '%', ['火藥庫範圍', 'Stockpile Area', '火薬庫の範囲']],
+  tCut: ['talent_mastery', 0.1, '%', ['流血傷害', 'Bleed Damage', '出血ダメージ']], tSpike: ['talent_mastery', 0.1, '%', ['彈刺傷害', 'Spike Damage', '跳ね棘ダメージ']], tFloor: ['talent_reach', 0.12, '%', ['地刃範圍', 'Blade Area', '地刃の範囲']],
+  tLoot: ['icon_wave_mastery', 1, 'n', ['噴金數量', 'Burst Coins', '飛び散る金貨']], tScat: ['icon_wave_mastery', 2, 'n', ['散財數量', 'Scatter Coins', '散財の枚数']], tGold: ['icon_wave_mastery', 3, 'n', ['金雨數量', 'Rain Coins', '黄金の雨の数']],
+  tDie: ['talent_mastery', 0.1, '%', ['第二顆傷害', '2nd Die Power', '2個目ダメージ']], tLuck: ['talent_reach', 0.12, '%', ['大獎範圍', 'Jackpot Area', '大当たりの範囲']], tBigDie: ['talent_reach', 0.12, '%', ['巨骰範圍', 'Giant Die Area', '巨大サイコロの範囲']],
+  tSpit: ['talent_mastery', 0.1, '%', ['吐金傷害', 'Spit Damage', '金吐きダメージ']], tGulp: ['talent_reach', 0.12, '%', ['吞噬範圍', 'Gulp Area', '丸呑み範囲']], tBoss: ['talent_mastery', 0.1, '%', ['寶箱王傷害', 'King Damage', '宝箱王ダメージ']],
+});
+GROW_MOVES.thief = {
+  hook: [
+    { skill: 'hooksweep', art: 'hooksweep', base: 1.26, step: 1.13, name: ['鉤刃掃', 'Hook Sweep', '鉤刃払い'], text: ['朝最近的敵人甩出 3 道鉤刃，穿過敵人', 'Flings 3 piercing hooks at the nearest enemy', '一番近い敵へ貫通する鉤刃を3本放つ'], steps: [
+      ['backhook', ['回鉤', 'Backhook', '戻り鉤'], ['鉤刃拉回來時，沿路再割一次', 'Hooks cut again on the way back', '鉤刃が戻る時、もう一度斬る']],
+      ['chainhook', ['連環鉤', 'Chain Hook', '連鎖鉤'], ['打中後彈向旁邊 3 個敵人', 'On hit it jumps to 3 nearby enemies', '当たると近くの3体へ跳ねる']],
+      ['hookstorm', ['千鉤', 'Hook Storm', '千鉤'], ['每第 4 次，向四周甩出一整圈鉤刃', 'Every 4th cast flings hooks in every direction', '4回ごとに全方向へ鉤刃を放つ']]] },
+    { skill: 'grapple', free: true, art: 17, like: 'backhook', cd: 3, dmg: 26, base: 0.421, step: 1.34, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['飛索', 'Grapple', '飛び縄'], text: ['射出飛索，把整條線的敵人拖回來', 'Fires a grapple that drags a whole line of enemies to you', '縄を放ち、一列の敵を引き寄せる'], steps: [
+      [18, ['絆倒', 'Trip', '転倒'], ['被拖來的敵人會跌倒 0.7 秒', 'Dragged enemies are stunned for 0.7 seconds', '引き寄せた敵が0.7秒転ぶ']],
+      [19, ['三索', 'Triple Grapple', '三本縄'], ['左右再各射出一條飛索', 'Fires one more grapple on each side', '左右にも1本ずつ縄を放つ']],
+      [20, ['甩鎖', 'Chain Whirl', '鎖回し'], ['每第 2 次，抓著鎖鏈狠甩兩整圈', 'Every 2nd cast swings the chain around you twice', '2回ごとに鎖を2周振り回す']]] },
+    { skill: 'yoyoblade', free: true, art: 21, like: 'hookM', cd: 2.8, dmg: 12, base: 0.379, step: 1.29, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['鋸輪', 'Saw Yoyo', 'のこぎり輪'], text: ['甩出鋸輪，停在怪堆磨 1.2 秒再收回', 'A saw yoyo grinds in the crowd for 1.2 seconds, then returns', 'のこぎり輪が1.2秒敵を削り、手元に戻る'], steps: [
+      [22, ['雙輪', 'Twin Wheels', '双輪'], ['一次甩出兩個鋸輪', 'Throws two at once', '一度に2つ放つ']],
+      [23, ['火花', 'Sparks', '火花'], ['磨的時候噴出火花，燙傷旁邊的敵人', 'Grinding throws sparks that burn enemies nearby', '削る時に火花が散り、周りの敵も焼く']],
+      [24, ['巨輪', 'Giant Saw', '巨輪'], ['每第 3 次，巨大鋸輪一路輾過去', 'Every 3rd cast a giant saw rolls across the field', '3回ごとに巨大なのこぎり輪が駆け抜ける']]] },
+  ],
+  trap: [
+    { skill: 'beartrap', art: 'beartrap', base: 2.26, step: 0.841, name: ['捕獸夾', 'Bear Trap', 'トラバサミ'], text: ['在腳下放夾子，夾住踩到的敵人', 'Drops traps that snap on whoever steps in', '足元に罠を置き、踏んだ敵を捕らえる'], steps: [
+      ['bait', ['誘餌', 'Bait', '誘い餌'], ['夾子會一直把旁邊的敵人引過來', 'Traps keep luring nearby enemies in', '罠が周りの敵を誘い寄せ続ける']],
+      ['chaintrap', ['連環爆', 'Chain Blast', '連鎖爆発'], ['夾子夾住敵人就爆炸，其他夾子也跟著炸', 'Traps explode when they snap, setting off all the others', '罠が作動すると爆発し、他の罠も誘爆する']],
+      ['blasttrap', ['爆破', 'Demolition', '爆破'], ['每放第 3 個，往怪堆丟出 3 顆炸彈', 'Every 3rd trap also throws 3 bombs at a crowd', '3つ置くごとに、群れへ爆弾を3つ投げる']]] },
+    { skill: 'powderkeg', free: true, art: 25, like: 'trapM', cd: 3.6, dmg: 30, base: 0.63, step: 0.967, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['火藥桶', 'Powder Keg', '火薬樽'], text: ['把火藥桶滾向怪堆，滾到就炸', 'Rolls a keg into the crowd and blows it up', '火薬樽を群れへ転がして爆発させる'], steps: [
+      [26, ['火油', 'Oil Trail', '火の油'], ['滾過的地方留下燃燒的火油', 'Leaves burning oil where it rolls', '転がった跡に燃える油が残る']],
+      [27, ['連桶', 'Keg Cluster', '連なる樽'], ['爆炸時再噴出 3 個小火藥桶', 'The blast throws out 3 small kegs', '爆発で小さな樽が3つ飛び出す']],
+      [28, ['火藥庫', 'Stockpile', '火薬庫'], ['每第 3 次，天上砸下一整堆火藥桶', 'Every 3rd cast drops a whole pile of kegs', '3回ごとに樽の山が空から落ちる']]] },
+    { skill: 'caltrops', art: 29, like: 'bait', cd: 4.8, dmg: 9, base: 0.54, step: 0.967, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['鐵蒺藜', 'Caltrops', '撒菱'], text: ['在身邊撒一地尖刺 4 秒，踩到會受傷變慢', 'Scatters spikes for 4 seconds that hurt and slow enemies', '周りに4秒間トゲを撒き、踏んだ敵を傷つけ遅くする'], steps: [
+      [30, ['割傷', 'Laceration', '裂傷'], ['踩到的敵人離開後還會流血 3 秒', 'Enemies bleed for 3 seconds after stepping on them', '踏んだ敵は3秒間出血する']],
+      [31, ['彈刺', 'Spring Spikes', '跳ね棘'], ['每 1.3 秒從地面彈起一排鐵刺', 'Every 1.3 seconds spikes spring up from the ground', '1.3秒ごとに地面から鉄の棘が跳ね上がる']],
+      [32, ['地刃', 'Floor Blades', '地刃'], ['每第 2 次，腳下轉出一圈刀輪跟著你走', 'Every 2nd cast a ring of blades spins and follows you', '2回ごとに刃の輪が足元で回り、ついてくる']]] },
+  ],
+  loot: [
+    { skill: 'coinshot', art: 'coinshot', base: 2.66, step: 1.02, name: ['金幣彈', 'Coin Shot', '金貨弾'], text: ['彈出一枚金幣，可以打穿敵人', 'Flicks a piercing coin at the nearest enemy', '貫通する金貨を弾き飛ばす'], steps: [
+      ['plunder', ['噴金', 'Coin Burst', '金貨散り'], ['打倒的敵人會噴出 3 枚金幣彈', 'Defeated enemies burst into 3 flying coins', '倒した敵から金貨弾が3枚飛び出す']],
+      ['coinM', ['散財', 'Scatter', '散財'], ['每第 3 次，往八方彈出金幣', 'Every 3rd shot scatters coins in 8 directions', '3回ごとに八方へ金貨を放つ']],
+      ['goldrain', ['黃金雨', 'Golden Rain', '黄金の雨'], ['每第 5 次，怪堆上空落下黃金雨', 'Every 5th shot rains gold on a crowd', '5回ごとに群れの上へ黄金の雨が降る']]] },
+    { skill: 'dicethrow', free: true, art: 33, like: 'coinM', cd: 3, dmg: 20, base: 0.452, step: 1.12, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['骰子', 'Lucky Dice', 'サイコロ'], text: ['往怪堆丟骰子，骰到幾點就炸幾次', 'Throws a die that explodes once per pip', '群れにサイコロを投げ、出た目の数だけ爆発する'], steps: [
+      [34, ['雙骰', 'Double Dice', '二つ振り'], ['一次丟兩顆', 'Throws two dice', '一度に2つ投げる']],
+      [35, ['好手氣', 'Lucky Hand', '幸運の手'], ['最少 3 點；骰到 6 還會噴出黃金噴泉', 'Never below 3, and a 6 erupts in a fountain of gold', '最低でも3。6が出ると黄金の噴水が湧く']],
+      [36, ['巨骰', 'Giant Die', '巨大サイコロ'], ['每第 3 次，一顆巨骰砸下來震暈敵人', 'Every 3rd cast a giant die crashes down and stuns', '3回ごとに巨大なサイコロが落ち、敵を気絶させる']]] },
+    { skill: 'mimicbox', free: true, art: 37, like: 'plunder', cd: 6, dmg: 15, base: 0.452, step: 1.16, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['寶箱怪', 'Mimic', 'ミミック'], text: ['丟出寶箱怪，自己追著敵人咬 4 秒', 'Throws a mimic that chases and bites enemies for 4 seconds', 'ミミックを放ち、4秒間敵を追って噛みつく'], steps: [
+      [38, ['吐金', 'Coin Spit', '金吐き'], ['邊咬邊往外吐金幣', 'Spits coins while it bites', '噛みながら金貨を吐き出す']],
+      [39, ['吞噬', 'Gulp', '丸呑み'], ['會把旁邊的敵人吸到嘴邊', 'Sucks nearby enemies toward its mouth', '周りの敵を口元へ吸い寄せる']],
+      [40, ['寶箱王', 'Mimic King', '宝箱王'], ['每第 2 次，丟出的是巨大的寶箱王', 'Every 2nd cast throws a giant Mimic King', '2回ごとに巨大な宝箱王を放つ']]] },
+  ],
+};
+
+// ---- 鉤刃流 ----
+const hookBeforeGrow = thHook;
+thHook = function (ang, o) {
+  if (!G.grow || o.id !== 'hooksweep') return hookBeforeGrow(ang, o);
+  const T = treeState(), s = G.skills.hooksweep, first = T.hookAt !== G.t;
+  if (first) { const e = nearest(340); T.hookAt = G.t; T.hookTurn = e ? Math.atan2(e.y - G.P.y, e.x - G.P.x) - G.thDir : 0; if (e) faceTo(e); }   // 瞄準最近的敵人，不必一直往前走
+  hookBeforeGrow(ang += T.hookTurn, o); if (!first) return; s.k = (s.k || 0) + 1;
+  if (grown('hooksweep', 3) && s.k % 4 === 0) { const n = 14 + swUp('hook', 'tRing'); for (let i = 0; i < n; i++) growList('ringhooks').push({ x: G.P.x, y: G.P.y - 14, ang: ang + i / n * TAU, out: o.range * 0.85, t: 0, dur: 3, hit: new Map() }); SFX.play('hookstorm'); shake(2); }
+};
+function tickHooks(dt) {
+  const T = treeState(), v = BASE_DMG.hooksweep; if (!G.skills.hooksweep) return;
+  for (const h of G.thhooks) if (h.id === 'hooksweep') {
+    if (grown('hooksweep', 1) && !h.out) { h.gb ??= new Set(); for (const e of G.enemies) if (!e.dead && !e.under && !h.gb.has(e) && farOf(e, h.x, h.y) <= 18 + e.r) { h.gb.add(e); growHit(e, v * 0.6 * (1 + swUp('hook', 'tBack')), 'hooksweep'); } }
+    if (grown('hooksweep', 2) && !h.gc && h.hitOut.size) { h.gc = true; let a = [...h.hitOut][0]; const seen = new Set(h.hitOut); for (let i = 0, n = 3 + swUp('hook', 'tChain'); i < n; i++) { const o = nearestTo(a.x, a.y, 190, seen); if (!o) break; seen.add(o); G.thlines.push({ x1: a.x, y1: a.y, x2: o.x, y2: o.y, t: 0 }); a = { x: o.x, y: o.y }; growHit(o, v * 0.7, 'hooksweep'); } }
+  }
+  swLive(T, 'ringhooks', dt, h => flyBack(h, dt, 620, 18, 0.25, e => growHit(e, v * 0.7, 'hooksweep')));
+}
+function castGrapple() {
+  const s = G.skills.grapple, P = G.P, foes = foesNear(330);
+  if (!foes.length) return;
+  const e = thickest(330, 80) || foes[0], a = Math.atan2(e.y - P.y, e.x - P.x), L = 320 * swArea('grapple'), v = BASE_DMG.grapple;
+  const go = (ang, k) => growList('graps').push({ ang, len: L, k, t: 0, dur: 0.55, got: false }); go(a, 1); if (grown('grapple', 2)) for (const d of [-0.5, 0.5]) go(a + d, 0.65 * (1 + swUp('hook', 'tLine')));
+  if (grown('grapple', 3) && (s.k = (s.k || 0) + 1) % 2 === 0) for (const t of [0.6, 0.95]) later(t, () => { const R = 145 * swArea('grapple') * (1 + swUp('hook', 'tFlail')); swRing(G.P.x, G.P.y, R, v * 1.1, 'grapple', e => pushAway(e, G.P.x, G.P.y, 20)); art('chainwhirl', G.P.x, G.P.y - 6, R * 2.1, 0.4); SFX.play('hookstorm'); shake(3); });
+  SFX.play('hook'); s.cd = cooldown('grapple'); faceTo(e);
+}
+function tickGrapple(dt) {
+  const v = BASE_DMG.grapple; if (!G.skills.grapple) return;
+  swLive(treeState(), 'graps', dt, g => {
+    if (g.got || g.t < 0.18) return; g.got = true; const P = G.P, c = Math.cos(g.ang), n = Math.sin(g.ang);
+    for (const e of [...G.enemies]) if (!e.dead && !e.under && nearLine(e, P.x, P.y, P.x + c * g.len, P.y + n * g.len) <= 30 + e.r) { growHit(e, v * g.k, 'grapple'); if (e.dead) continue; pullTo(e, P.x + c * 60, P.y + n * 60, 0.35); if (grown('grapple', 1)) stunEnemy(e, 0.7 + swUp('hook', 'tTrip')); }
+    SFX.play('trap'); shake(2);
+  });
+}
+function castYoyo() {
+  const s = G.skills.yoyoblade, P = G.P, e = thickest(300, 80) || nearest(300), v = BASE_DMG.yoyoblade;
+  if (!e) return;
+  const a = Math.atan2(e.y - P.y, e.x - P.x), d = Math.min(240, farOf(e, P.x, P.y)); growList('yoyos').push({ x: P.x, y: P.y, ang: a, out: d, k: 1, t: 0, dur: 4, hold: 1.2, tick: 0.1, spark: 0.3 });
+  if (grown('yoyoblade', 1)) growList('yoyos').push({ x: P.x, y: P.y, ang: a + 0.9, out: Math.max(110, d * 0.85), k: 0.7 * (1 + swUp('hook', 'tTwin')), t: 0, dur: 4, hold: 1.2, tick: 0.2, spark: 0.4 });
+  if (grown('yoyoblade', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) later(0.3, () => { addRunner('sawyoyo', 'yoyoblade', G.P.x, G.P.y, a, { v: v * 5 * (1 + swUp('hook', 'tSaw')), sp: 380, dur: 1.15, r: 66, push: 20 }); SFX.play('hookstorm'); shake(4); });
+  SFX.play('hook'); s.cd = cooldown('yoyoblade'); faceTo(e);
+}
+function tickYoyo(dt) {
+  const v = BASE_DMG.yoyoblade, P = G.P; if (!G.skills.yoyoblade) return;
+  swLive(treeState(), 'yoyos', dt, y => {
+    if (y.out > 0) { const go = 520 * dt; y.x += Math.cos(y.ang) * go; y.y += Math.sin(y.ang) * go; y.out -= go; }
+    else if (y.hold > 0) { y.hold -= dt; if (grown('yoyoblade', 2) && swEvery(y, 'spark', 0.35, dt)) { const R = 78 * swArea('yoyoblade') * (1 + swUp('hook', 'tSpark')); swRing(y.x, y.y, R, v * 0.6 * y.k, 'yoyoblade'); art('sparkburst', y.x, y.y - 10, R * 1.8, 0.3); } }
+    else { const d = farOf(y, P.x, P.y), go = 560 * dt; if (d < 24) { y.gone = true; return; } y.x += (P.x - y.x) / d * go; y.y += (P.y - y.y) / d * go; }
+    if (swEvery(y, 'tick', 0.22, dt)) swRing(y.x, y.y, 40 * swArea('yoyoblade'), v * 0.62 * y.k, 'yoyoblade');
+  });
+}
+
+// ---- 陷阱流 ----
+const placeBeforeGrow = thPlaceTrap;
+thPlaceTrap = function (x, y) {
+  placeBeforeGrow(x, y); if (!G.grow) return; const s = G.skills.beartrap, v = BASE_DMG.beartrap;
+  if (!grown('beartrap', 3) || (s.k = (s.k || 0) + 1) % 3) return;
+  const c = thickest(340, 110) || nearest(340); if (!c) return; const n = 3 + swUp('trap', 'tBomb');
+  for (let i = 0; i < n; i++) { const a = i / n * TAU + Math.random(); growToss('bomb', x, y - 14, c.x + Math.cos(a) * 55, c.y + Math.sin(a) * 42, 0.5 + i * 0.1, { id: 'beartrap', size: 44, land: (x, y) => { const R = 92 * swArea('beartrap'); swRing(x, y, R, v * 0.85, 'beartrap'); art('powderblast', x, y - 14, R * 2, 0.45); SFX.play('blast'); shake(3); } }); }
+};
+const trapBeforeGrow = thTrapGo;
+thTrapGo = function (t, first) {
+  const was = t.done; trapBeforeGrow(t, first); if (!G.grow || was || !t.done || !first || !grown('beartrap', 2)) return;
+  [t, ...G.thtraps.filter(o => !o.done && o !== t)].forEach((o, i) => { o.done = true; const { x, y } = o; later(0.05 + 0.1 * i, () => { const R = 86 * swArea('beartrap'); swRing(x, y, R, BASE_DMG.beartrap * 0.75 * (1 + swUp('trap', 'tLink')), 'beartrap'); art('powderblast', x, y - 12, R * 1.9, 0.4); SFX.play('blast'); }); });
+};
+function tickBait(dt) {
+  if (!G.skills.beartrap || !grown('beartrap', 1)) return;
+  for (const t of G.thtraps) if (!t.done && swEvery(t, 'lure', 0.7, dt)) { const R = 135 * swArea('beartrap') * (1 + swUp('trap', 'tBait')); for (const e of G.enemies) if (!e.dead && !e.under && farOf(e, t.x, t.y) < R) pullTo(e, t.x, t.y, 0.4); swRing(t.x, t.y, R, BASE_DMG.beartrap * 0.07, 'beartrap'); }
+}
+const kegBoom = (x, y, k, R) => { const r = R * swArea('powderkeg'); swRing(x, y, r, BASE_DMG.powderkeg * k, 'powderkeg'); art('powderblast', x, y - 14, r * 2.1, 0.5); SFX.play('blast'); shake(k > 1 ? 7 : 3); };
+function castKeg() {
+  const s = G.skills.powderkeg, P = G.P, e = thickest(340, 95) || nearest(340);
+  if (!e) return;
+  const a = Math.atan2(e.y - P.y, e.x - P.x); growList('kegs').push({ x: P.x, y: P.y, ang: a, left: Math.max(60, farOf(e, P.x, P.y)), t: 0, dur: 2, fire: 0.05 });
+  if (grown('powderkeg', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) later(0.7, () => { const c = thickest(340, 150) || nearest(340); if (!c) return; const { x, y } = c; art('kegpile', x, y + 10, 160, 0.4); later(0.4, () => kegBoom(x, y, 2.3, 155 * (1 + swUp('trap', 'tPile')))); });
+  SFX.play('cointoss'); s.cd = cooldown('powderkeg'); faceTo(e);
+}
+function tickKegs(dt) {
+  if (!G.skills.powderkeg) return;
+  swLive(treeState(), 'kegs', dt, b => {
+    const go = 330 * dt; b.x += Math.cos(b.ang) * go; b.y += Math.sin(b.ang) * go; b.left -= go;
+    if (grown('powderkeg', 1) && swEvery(b, 'fire', 0.16, dt)) addFire('powderkeg', b.x, b.y, 46 * G.st.area, BASE_DMG.powderkeg * 0.16, 2.2 + swUp('trap', 'tOil'));
+    if (b.left > 0) return;
+    b.gone = true; kegBoom(b.x, b.y, 1, 92);
+    if (grown('powderkeg', 2)) for (let i = 0, n = 3 + swUp('trap', 'tKeg'); i < n; i++) { const q = i / n * TAU + b.ang; growToss('bomb', b.x, b.y - 10, b.x + Math.cos(q) * 105, b.y + Math.sin(q) * 85, 0.45 + i * 0.06, { id: 'powderkeg', size: 44, land: (x, y) => kegBoom(x, y, 0.55, 66) }); }
+  });
+}
+function castCaltrops() {
+  const s = G.skills.caltrops, P = G.P, R = 120 * swArea('caltrops');
+  if (!nearest(R * 1.2)) return;
+  for (const o of shuffled(foesNear(R))) hitEnemy(o, BASE_DMG.caltrops, 'caltrops');
+  growList('thorns2').push({ x: P.x, y: P.y, r: R, t: 0, dur: 4, tick: 0.4, up: 0.7, seed: Math.random() * TAU });
+  if (grown('caltrops', 3) && (s.k = (s.k || 0) + 1) % 2 === 0) growList('floors').push({ r: 115 * swArea('caltrops') * (1 + swUp('trap', 'tFloor')), t: 0, dur: 3.2, tick: 0.1 });
+  SFX.play('trap'); s.cd = cooldown('caltrops');
+}
+function tickCaltrops(dt) {
+  const T = treeState(), v = BASE_DMG.caltrops, P = G.P; if (!G.skills.caltrops) return;
+  swLive(T, 'thorns2', dt, z => {
+    if (swEvery(z, 'tick', 0.45, dt)) swRing(z.x, z.y, z.r, v * 0.5, 'caltrops', e => { e.slowK = Math.min(e.slowT > 0 && e.slowK || 1, 0.6); e.slowT = Math.max(e.slowT || 0, 0.6); if (grown('caltrops', 1)) { e.thCut = G.t + 3; e.thCutN ??= 0.5; } });
+    if (grown('caltrops', 2) && swEvery(z, 'up', 1.3, dt)) { swRing(z.x, z.y, z.r, v * 1.8 * (1 + swUp('trap', 'tSpike')), 'caltrops', e => stunEnemy(e, 0.2)); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + z.t, d = z.r * 0.62; art('ironspikes', z.x + Math.cos(a) * d, z.y + Math.sin(a) * d * 0.85 + 12, 92, 0.4, { stand: true }); } SFX.play('trap'); }
+  });
+  if (grown('caltrops', 1)) for (const e of G.enemies) if (!e.dead && e.thCut > G.t && (e.thCutN -= dt) <= 0) { e.thCutN = 0.5; growHit(e, v * 0.42 * (1 + swUp('trap', 'tCut')), 'caltrops'); }
+  swLive(T, 'floors', dt, f => { if (swEvery(f, 'tick', 0.3, dt)) swRing(P.x, P.y, f.r, v * 0.75, 'caltrops'); });
+}
+
+// ---- 財寶流 ----
+const coin = (x, y, a, k, id = 'coinshot') => treeShot('g_coin', x, y, a, { id, dmg: BASE_DMG[id] * k, left: 280, speed: 520, w: 24, max: 3, size: 36, spin: true });
+const coinBeforeGrow = thCoin;
+thCoin = function (x, y, ang, ratio) {
+  coinBeforeGrow(x, y, ang, ratio); if (!G.grow) return; const s = G.skills.coinshot, P = G.P, k = s.k = (s.k || 0) + 1, v = BASE_DMG.coinshot;
+  if (grown('coinshot', 2) && k % 3 === 0) for (let i = 0, n = 8 + swUp('loot', 'tScat'); i < n; i++) coin(P.x, P.y, ang + i / n * TAU, 0.75);
+  if (grown('coinshot', 3) && k % 5 === 0) { const c = thickest(360, 120) || nearest(360); if (!c) return; const cx = c.x, cy = c.y; for (let i = 0, n = 10 + swUp('loot', 'tGold'); i < n; i++) later(0.2 + i * 0.07, () => { const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * 105, X = cx + Math.cos(q) * d, Y = cy + Math.sin(q) * d * 0.85; art('coin', X, Y, 50, 0.24); later(0.23, () => { swRing(X, Y, 48 * G.st.area, v * 0.6, 'coinshot'); art('coinburst', X, Y - 8, 96, 0.35); }); }); SFX.play('cointoss'); }
+};
+function tickCoins() {
+  const T = treeState(); if (!G.skills.coinshot || !grown('coinshot', 1)) return;
+  const pop = e => { if (!e.dead || e.thPop) return; e.thPop = true; const a = Math.random() * TAU; for (let i = 0, n = 3 + swUp('loot', 'tLoot'); i < n; i++) coin(e.x, e.y, a + i / n * TAU, 0.6); art('coinburst', e.x, e.y - 12, 90, 0.35, { gap: 0.05 }); };
+  const live = [...G.thcoins, ...T.shots.filter(s => s.kind === 'g_coin' && s.id === 'coinshot')]; for (const c of new Set([...live, ...(T.coinWas || [])])) c.hit.forEach(pop); T.coinWas = live;
+}
+function dieLand(x, y, k) {
+  const v = BASE_DMG.dicethrow, lucky = grown('dicethrow', 2), n = Math.max(lucky ? 3 : 1, 1 + Math.floor(Math.random() * 6)), r = 64 * swArea('dicethrow');
+  G.nums.push({ x, y: y - 46, text: String(n), t: 0, own: true }); growList('faces').push({ x, y, t: 0, dur: 0.5 + n * 0.09 });
+  for (let i = 0; i < n; i++) later(0.09 * i, () => { const a = i * 2.4, d = i ? 46 : 0, X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d * 0.85; swRing(X, Y, r, v * 0.62 * k, 'dicethrow'); art('coinburst', X, Y - 10, r * 1.9, 0.35); if (growReady('diceSnd', 0.15)) SFX.play('impact'); });
+  if (lucky && n === 6) later(0.6, () => { const R = 135 * swArea('dicethrow') * (1 + swUp('loot', 'tLuck')); swRing(x, y, R, v * 2.2 * k, 'dicethrow'); art('goldfountain', x, y + 18, 230, 0.7, { stand: true }); SFX.play('cointoss'); shake(4); });
+}
+function castDice() {
+  const s = G.skills.dicethrow, P = G.P, e = thickest(330, 90) || nearest(330);
+  if (!e) return;
+  const go = (e, k, t) => growToss('die6', P.x, P.y - 20, e.x, e.y, t, { id: 'dicethrow', size: 46, high: 80, roll: true, land: (x, y) => dieLand(x, y, k) }); go(e, 1, 0.45);
+  if (grown('dicethrow', 1)) go(shuffled(foesNear(330).filter(o => farOf(o, e.x, e.y) > 60))[0] || e, 0.65 * (1 + swUp('loot', 'tDie')), 0.6);
+  if (grown('dicethrow', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) later(0.8, () => { const c = thickest(330, 140) || nearest(330); if (!c) return; const { x, y } = c; art('die6', x, y + 20, 170, 0.36); later(0.35, () => { const R = 145 * swArea('dicethrow') * (1 + swUp('loot', 'tBigDie')); swRing(x, y, R, BASE_DMG.dicethrow * 2.8, 'dicethrow', o => stunEnemy(o, 0.9)); art('coinburst', x, y - 6, R * 2.1, 0.5); growList('faces').push({ x, y: y + 20, t: 0, dur: 0.6, size: 170 }); SFX.play('impact'); shake(7); }); });
+  SFX.play('cointoss'); s.cd = cooldown('dicethrow'); faceTo(e);
+}
+function castMimic() {
+  const s = G.skills.mimicbox, P = G.P, e = thickest(320, 90) || nearest(320);
+  if (!e) return;
+  const king = grown('mimicbox', 3) && (s.k = (s.k || 0) + 1) % 2 === 0;
+  growToss('chestball', P.x, P.y - 20, e.x, e.y, 0.4, { id: 'mimicbox', size: king ? 110 : 60, high: 90, chest: true, land: (x, y) => { growList('chests').push({ x, y, king, k: king ? 1.7 * (1 + swUp('loot', 'tBoss')) : 1, r: (king ? 105 : 66) * G.st.area, t: 0, dur: 4 + (s.b.dur || 0), tick: 0, spit: 0.3, gulp: 0.2 }); if (king) shake(4); SFX.play('trap'); } });
+  s.cd = cooldown('mimicbox'); faceTo(e);
+}
+function tickMimic(dt) {
+  const v = BASE_DMG.mimicbox; if (!G.skills.mimicbox) return;
+  swLive(treeState(), 'chests', dt, c => {
+    const e = nearestTo(c.x, c.y, 380), d = e ? farOf(e, c.x, c.y) : 0; if (d > 26) { c.x += (e.x - c.x) / d * 120 * dt; c.y += (e.y - c.y) / d * 120 * dt; }
+    if (swEvery(c, 'tick', 0.45, dt)) { swRing(c.x, c.y, c.r, v * 0.8 * c.k, 'mimicbox'); if (growReady('mimicSnd', 0.6)) SFX.play('trap'); }
+    if (grown('mimicbox', 1) && swEvery(c, 'spit', 0.5, dt)) for (let i = 0; i < 3; i++) coin(c.x, c.y - 10, c.t * 2.6 + i / 3 * TAU, 0.55 * (1 + swUp('loot', 'tSpit')), 'mimicbox');
+    if (grown('mimicbox', 2) && swEvery(c, 'gulp', 0.8, dt)) { const R = 165 * G.st.area * (1 + swUp('loot', 'tGulp')); for (const o of G.enemies) if (!o.dead && !o.under && farOf(o, c.x, c.y) < R) pullTo(o, c.x, c.y, 0.45); swRing(c.x, c.y, R, v * 0.22, 'mimicbox'); }
+  });
+}
+
+GROW_HOOK.thief = {
+  before() {},
+  after(dt) {
+    const S = G.skills, T = treeState();
+    if (S.grapple?.cd <= 0) castGrapple();
+    if (S.yoyoblade?.cd <= 0) castYoyo();
+    if (S.powderkeg?.cd <= 0) castKeg();
+    if (S.caltrops?.cd <= 0) castCaltrops();
+    if (S.dicethrow?.cd <= 0) castDice();
+    if (S.mimicbox?.cd <= 0) castMimic();
+    for (const f of T.faces || []) f.t += dt; if (T.faces) T.faces = T.faces.filter(f => f.t < f.dur);
+    tickHooks(dt); tickGrapple(dt); tickYoyo(dt); tickBait(dt); tickKegs(dt); tickCaltrops(dt); tickCoins(); tickMimic(dt); tickToss(dt); tickBurns(dt); tickRunners(dt);
+  },
+};
+GROW_ART.thief = {
+  sheet: { sawyoyo: [0, 0.912, .5], chainwhirl: [1, 0.758, .5], sparkburst: [2, 0.807, .5], keg: [3, 0.824, .5], powderblast: [4, 0.821, .5], oilfire: [5, 0.657, .5], ironspikes: [6, 0.818], floorblade: [7, 0.843, .5], coinburst: [8, 0.843, .5], mimic: [9, 0.868], dietumble: [10, 0.811, .5], goldfountain: [11, 0.882] },
+  one: { hookhead: [0, 218, 132], chainbit: [1, 218, 51], coin: [2, 215, 218], caltrop: [3, 207, 218], die6: [4, 206, 218], bomb: [5, 187, 218], kegpile: [6, 218, 182], crown: [7, 218, 168], blood: [8, 217, 218] },
+  max: { chainwhirl: 330, powderblast: 320, goldfountain: 240, coinburst: 300 },
+  upright: ['hookhead'],
+  draw(T, P, now) {
+    const fade = (o, a = 5, b = 3) => Math.min(1, o.t * a, (o.dur - o.t) * b);
+    const rope = (x1, y1, x2, y2) => { const d = Math.hypot(x2 - x1, y2 - y1), a = Math.atan2(y2 - y1, x2 - x1), n = Math.min(12, Math.floor(d / 46)); for (let i = 0; i < n; i++) growOne('chainbit', x1 + Math.cos(a) * (i + 0.5) * d / n, y1 + Math.sin(a) * (i + 0.5) * d / n, d / n + 4, { rot: a }); };
+    for (const f of T.groundfires || []) growCell('oilfire', Math.floor((now + f.x) * 9) % 6, f.x, f.y, f.r * 2.3, { floor: true, alpha: fade(f, 6, 2.5) * 0.9 });
+    for (const f of T.floors || []) growCell('floorblade', f.t < 0.1 ? 0 : f.t < 0.2 ? 1 : f.dur - f.t < 0.15 ? 4 : 2 + Math.floor(now * 14) % 2, P.x, P.y, Math.min(300, f.r * 2.1), { floor: true, alpha: 0.95 });
+    for (const z of T.thorns2 || []) for (let i = 0; i < 14; i++) { const a = z.seed + i * 2.4, d = z.r * Math.sqrt((i + 0.7) / 14) * Math.min(1, z.t * 5); growOne('caltrop', z.x + Math.cos(a) * d, z.y + Math.sin(a) * d * 0.86, 36, { rot: i % 3 * 0.2 - 0.2, alpha: fade(z, 9, 3) }); }
+    for (const g of T.graps || []) { const k = g.t < 0.18 ? g.t / 0.18 : Math.max(0, 1 - (g.t - 0.18) / 0.37), d = g.len * k, x = P.x + Math.cos(g.ang) * d, y = P.y - 14 + Math.sin(g.ang) * d; rope(P.x, P.y - 14, x, y); growOne('hookhead', x, y, 74, { rot: g.ang, flipY: Math.cos(g.ang) < 0 }); }
+    for (const h of T.ringhooks || []) growOne('hookhead', h.x, h.y, 62, { rot: h.back ? Math.atan2(h.y - P.y + 20, h.x - P.x) : h.ang, flipY: Math.cos(h.ang) < 0 });
+    for (const y of T.yoyos || []) { rope(P.x, P.y - 16, y.x, y.y - 12); growCell('sawyoyo', Math.floor(now * 20) % 6, y.x, y.y - 12, 88); }
+    for (const k of T.runners || []) growCell('sawyoyo', Math.floor(now * 18) % 6, k.x, k.y - 26, 190, { alpha: fade(k, 8, 5) });
+    for (const b of T.kegs || []) growCell('keg', Math.floor(now * 14) % 6, b.x, b.y - 14, 72, { flip: Math.cos(b.ang) < 0 });
+    for (const f of T.faces || []) growOne('die6', f.x, f.y, f.size || 46, { stand: true, alpha: Math.min(1, (f.dur - f.t) * 5) });
+    for (const c of T.chests || []) { const s = c.king ? 170 : 92; growCell('mimic', Math.floor((now + c.dur) * 11) % 6, c.x, c.y + 16 - Math.abs(Math.sin(now * 8)) * 8, s, { stand: true, alpha: fade(c, 8, 4) }); if (c.king) growOne('crown', c.x, c.y + 16 - s * 0.7 - Math.abs(Math.sin(now * 8)) * 8, 58, { alpha: fade(c, 8, 4) }); }
+    for (const b of T.tossed || []) { const k = clamp(b.t / b.dur, 0, 1), x = b.x0 + (b.x - b.x0) * k, y = b.y0 + (b.y - b.y0) * k - Math.sin(k * Math.PI) * b.high; if (b.roll) growCell('dietumble', Math.floor(now * 16) % 6, x, y, b.size * 1.2); else if (b.chest) growCell('mimic', 0, x, y, b.size, { rot: k * 6.28 }); else growOne(b.img, x, y, b.size, { rot: k * 7 }); }
+    let n = 0; for (const e of G.enemies) if (!e.dead && e.thCut > now && n++ < 12) growOne('blood', e.x, e.y - e.r * 0.5, 24, { alpha: 0.85 });
+  },
+};
+
+// 時空法師的進化天賦：停滯流（時鐘指針與沙漏）、加速流（齒輪與機械梟）、裂隙流（晶隕與虛空觸手）。
+// 共用零件在 growth_swordsman.js；丟出去才落地的 growToss、一路衝過去的 addRunner 在 growth_ranger.js；自己追敵的 bzChase 在 growth_berserker.js。
+addGrowTrees('chrono', [{
+  stasis: '0 1 3|0 0 dmg:0 5 P|0 1 dmg:1 5 P|0 3 dmg:2 5 P|1 0 s1 1 00|1 1 cdr:1 3 01|1 3 s3 1 03|2 1 s2 1 11|2 2 crit 5 23|2 3 cdr:2 3 13|3 0 cdr:0 3 10|3 1 area:1 3 21|3 2 critd 5 22|4 0 area:0 3 30|4 1 haste 3 31|4 3 area:2 3 23',
+  accel: '0 1 3|0 0 dmg:0 5 P|0 1 dmg:1 5 P|0 3 dmg:2 5 P|1 0 cdr:0 3 00|1 1 s2 1 01|1 3 cdr:2 3 03|2 0 s1 1 10|2 1 cdr:1 3 11|2 3 s3 1 13|3 0 crit 5 20|3 1 count:1 2 21|3 2 critd 5 31|3 3 dur:2 3 23|4 1 haste 3 31|4 2 hp 3 32|4 3 def 3 33',
+  rift: '0 1 2|0 0 dmg:0 5 P|0 1 dmg:1 5 P|0 2 dmg:2 5 P|1 0 cdr:0 3 00|1 1 s2 1 01|1 2 s3 1 02|2 0 s1 1 10|2 1 cdr:1 3 11|2 2 cdr:2 3 12|2 3 crit 5 22|3 0 area:0 3 20|3 1 count:1 2 21|3 3 critd 5 23|4 1 hp 3 31|4 3 haste 3 33',
+}, {
+  stasis: '0 1 3|0 0 cHold 3 P|0 1 cBack 5 P|0 3 cSink 3 P|1 0 dmg:0 5 00|1 1 s2 1 01|1 3 dmg:2 5 03|2 0 s1 1 10|2 1 dmg:1 5 11|2 3 s3 1 13|3 0 cBreak 5 20|3 1 cChime 3 21|3 2 critd 5 31|3 3 cFlip 5 23|4 1 cdr:1 3 31|4 2 boss 3 32|4 3 cdr:2 3 33',
+  accel: '0 1 2|0 0 cFan 2 P|0 1 cTooth 2 P|0 2 cOwl 5 P|1 0 dmg:0 5 00|1 1 s2 1 01|1 2 s3 1 02|2 0 s1 1 10|2 1 dmg:1 5 11|2 2 dmg:2 5 12|2 3 critd 5 22|3 0 cEcho 3 20|3 1 cGrind 3 21|3 3 boss 3 23|4 1 cdr:1 3 31|4 3 crit 5 33',
+  rift: '0 2 3|0 0 cPull 3 P|0 2 cShard 2 P|0 3 cArms 2 P|1 0 s1 1 00|1 2 dmg:1 5 02|1 3 s3 1 03|2 0 dmg:0 5 10|2 1 critd 5 20|2 2 s2 1 12|3 1 boss 3 21|3 2 cCrys 3 22|3 3 dmg:2 5 13|4 0 cAfter 5 20|4 2 cdr:1 3 32|4 3 cWrap 5 33',
+}, {
+  stasis: '0 1 2|0 0 cBreak 5 P|0 1 cChime 3 P|0 2 cFlip 5 P|1 0 cJail 2 00|1 1 s2 1 01|1 2 s3 1 02|2 0 s1 1 10|2 1 cTower 5 11|2 2 cStorm 3 12|2 3 boss 3 22|3 0 dmg:0 5 20|3 1 dmg:1 5 21|3 3 crit 5 23|4 1 cdr:1 3 31|4 3 critd 5 33',
+  accel: '0 2 3|0 0 cEcho 3 P|0 2 cGrind 3 P|0 3 cHoot 3 P|1 0 s1 1 00|1 2 cTrain 5 02|1 3 s3 1 03|2 0 cRay 5 10|2 1 boss 3 20|2 2 s2 1 12|3 1 crit 5 21|3 2 dmg:1 5 22|3 3 cFlock 2 13|4 0 dmg:0 5 20|4 2 cdr:1 3 32|4 3 dmg:2 5 33',
+  rift: '0 2 3|0 0 cAfter 5 P|0 2 cCrys 3 P|0 3 cWrap 5 P|1 0 cHole 3 00|1 2 s2 1 02|1 3 cMaw 3 03|2 0 s1 1 10|2 2 cPlanet 3 12|2 3 s3 1 13|3 0 dmg:0 5 20|3 1 boss 3 32|3 2 dmg:1 5 22|3 3 dmg:2 5 23|4 0 cdr:0 3 30|4 1 crit 5 31|4 2 cdr:1 3 32',
+}]);
+Object.assign(GROW_STATS, {
+  cHold: ['icon_shield_bash', 0.2, 's', ['凍結時間', 'Freeze Time', '凍結時間']], cBreak: ['talent_mastery', 0.1, '%', ['碎時傷害', 'Shatter Damage', '砕時ダメージ']], cJail: ['icon_wave_mastery', 1, 'n', ['牢籠數量', 'Time Cages', '時の牢の数']],
+  cBack: ['talent_mastery', 0.1, '%', ['分針傷害', '2nd Hand Damage', '分針ダメージ']], cChime: ['talent_reach', 0.12, '%', ['鐘聲範圍', 'Chime Area', '鐘の音の範囲']], cTower: ['talent_mastery', 0.1, '%', ['鐘樓傷害', 'Tower Damage', '時計塔ダメージ']],
+  cSink: ['talent_reach', 0.12, '%', ['流沙範圍', 'Quicksand Area', '流砂の範囲']], cFlip: ['talent_mastery', 0.1, '%', ['翻轉傷害', 'Flip Damage', '反転ダメージ']], cStorm: ['talent_head_start', 0.5, 's', ['沙暴時間', 'Sandstorm Time', '砂嵐の時間']],
+  cFan: ['icon_wave_mastery', 1, 'n', ['齊射數量', 'Volley Bolts', '斉射の数']], cEcho: ['talent_reach', 0.12, '%', ['殘響範圍', 'Echo Area', '残響の範囲']], cRay: ['talent_mastery', 0.1, '%', ['洪流傷害', 'Torrent Damage', '奔流ダメージ']],
+  cTooth: ['icon_wave_mastery', 1, 'n', ['小齒輪數量', 'Small Gears', '小歯車の数']], cGrind: ['talent_head_start', 0.5, 's', ['咬合時間', 'Grind Time', '噛み合い時間']], cTrain: ['talent_mastery', 0.1, '%', ['列車傷害', 'Train Damage', '列車ダメージ']],
+  cOwl: ['talent_mastery', 0.1, '%', ['機械梟傷害', 'Owl Damage', '機械梟ダメージ']], cHoot: ['talent_reach', 0.12, '%', ['報時範圍', 'Hoot Area', '時報の範囲']], cFlock: ['icon_wave_mastery', 2, 'n', ['梟群數量', 'Flock Size', '梟の群れの数']],
+  cPull: ['talent_reach', 0.12, '%', ['引力範圍', 'Gravity Area', '引力の範囲']], cAfter: ['talent_mastery', 0.1, '%', ['餘震傷害', 'Quake Damage', '余震ダメージ']], cHole: ['talent_head_start', 0.3, 's', ['黑洞時間', 'Black Hole Time', 'ブラックホール時間']],
+  cShard: ['icon_wave_mastery', 1, 'n', ['碎晶數量', 'Crystal Shards', '砕晶の数']], cCrys: ['talent_head_start', 0.5, 's', ['晶簇時間', 'Crystal Time', '晶簇の時間']], cPlanet: ['talent_reach', 0.12, '%', ['星球範圍', 'Planet Area', '惑星の範囲']],
+  cArms: ['icon_wave_mastery', 1, 'n', ['觸手數量', 'Tentacles', '触手の数']], cWrap: ['icon_shield_bash', 0.1, 's', ['纏繞時間', 'Bind Time', '巻きつき時間']], cMaw: ['talent_reach', 0.12, '%', ['巨口範圍', 'Maw Area', '大口の範囲']],
+});
+GROW_MOVES.chrono = {
+  stasis: [
+    { skill: 'stopfield', art: 'stopfield', base: 2.44, step: 1.1, name: ['時停場', 'Time Field', '時停の場'], text: ['在怪堆展開時停場 4 秒，裡面的敵人變慢並持續受傷', 'Opens a 4-second field that slows and hurts enemies inside', '敵の群れに4秒間の場を張り、中の敵を遅くして傷つける'], steps: [
+      ['freezeT', ['時間凍結', 'Time Freeze', '時間凍結'], ['展開的瞬間，凍住裡面的敵人 1 秒', 'Freezes everyone inside for 1 second when it opens', '張った瞬間、中の敵を1秒凍らせる']],
+      ['stillness', ['碎時', 'Time Shatter', '砕時'], ['消失時整個場碎裂，炸傷裡面的敵人', 'The field shatters at the end, hurting all inside', '消える時に場が砕け、中の敵を傷つける']],
+      ['timeprison', ['時之牢', 'Time Prison', '時の牢'], ['每第 2 次，把 6 個敵人關進冰牢，1.2 秒後爆開', 'Every 2nd cast cages 6 enemies, bursting after 1.2 seconds', '2回ごとに6体を氷の牢に閉じ込め、1.2秒後に爆発']]] },
+    { skill: 'clockhand', free: true, art: 17, like: 'stasisM', cd: 3.6, dmg: 26, base: 0.329, step: 1.43, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['時鐘指針', 'Clock Hand', '時計の針'], text: ['巨大的指針繞著你掃一整圈', 'A giant clock hand sweeps a full circle around you', '巨大な針が周りをぐるりと一周なぎ払う'], steps: [
+      [18, ['雙針', 'Twin Hands', '双針'], ['再加一支反方向轉的分針', 'Adds a second hand sweeping the other way', '逆向きに回る分針も加わる']],
+      [19, ['整點鐘聲', 'Striking Hour', '時の鐘'], ['掃完敲響大鐘，震退周圍的敵人', 'A bell rings at the end, knocking enemies back', '払い終わると鐘が鳴り、周りの敵を押し返す']],
+      [20, ['大鐘樓', 'Great Clock Tower', '大時計塔'], ['每第 3 次，一座大鐘樓從天砸下，震暈敵人', 'Every 3rd cast a clock tower crashes down and stuns', '3回ごとに大時計塔が落ち、敵を気絶させる']]] },
+    { skill: 'hourglass', free: true, art: 21, like: 'stillness', cd: 4.6, dmg: 12, base: 0.292, step: 1.41, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['沙漏', 'Hourglass', '砂時計'], text: ['放下大沙漏 3 秒，流沙拖慢並磨傷敵人，漏完時炸開', 'Drops an hourglass for 3 seconds: sand slows and grinds, then bursts', '3秒間の砂時計。砂が敵を遅くして削り、最後に弾ける'], steps: [
+      [22, ['流沙', 'Quicksand', '流砂'], ['會把周圍的敵人吸向沙漏', 'Sucks nearby enemies toward the hourglass', '周りの敵を砂時計へ吸い寄せる']],
+      [23, ['翻轉', 'Flip', '反転'], ['漏完後自己翻過來，再流一次', 'Turns itself over and runs once more', '砂が尽きるとひっくり返り、もう一度流れる']],
+      [24, ['沙龍捲', 'Sand Tornado', '砂の竜巻'], ['每第 2 次，放出沙龍捲追著敵人跑', 'Every 2nd cast a sand tornado chases enemies', '2回ごとに砂の竜巻が敵を追いかける']]] },
+  ],
+  accel: [
+    { skill: 'timebolt', art: 'timebolt', base: 2.45, step: 0.898, name: ['時光彈', 'Time Bolt', '時光弾'], text: ['快速射出時光彈打最近的敵人', 'Rapidly fires time bolts at the nearest enemy', '一番近い敵へ時光弾を素早く放つ'], steps: [
+      ['accelM', ['齊射', 'Time Volley', '斉射'], ['每第 3 次，同時多射 3 發', 'Every 3rd shot fires 3 more bolts at once', '3回ごとに同時に3発多く放つ']],
+      ['quicken', ['殘響', 'Echo', '残響'], ['打中的地方 0.4 秒後再爆一次', 'Hits burst again 0.4 seconds later', '当たった場所が0.4秒後にもう一度弾ける']],
+      ['timebeam', ['時光洪流', 'Time Torrent', '時光の奔流'], ['每第 8 次，放出一道持續 1.6 秒、會轉向的光束', 'Every 8th shot fires a turning beam for 1.6 seconds', '8回ごとに1.6秒間、敵を追う光線を放つ']]] },
+    { skill: 'gearblade', free: true, art: 25, like: 'quicken', cd: 2.4, dmg: 20, base: 1.02, step: 0.854, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['飛旋齒輪', 'Flying Gear', '飛び歯車'], text: ['丟出齒輪，在敵人之間連彈 5 次', 'Throws a gear that bounces between enemies 5 times', '歯車を投げ、敵の間を5回跳ね回る'], steps: [
+      [26, ['崩齒', 'Broken Teeth', '欠け歯'], ['每彈一次，噴出 2 片小齒輪', 'Each bounce throws off 2 small gears', '跳ねるたびに小さな歯車が2つ飛び散る']],
+      [27, ['咬合', 'Meshing Gears', '噛み合い'], ['最後一下停在原地，再磨 1.5 秒', 'Stays on the last target, grinding for 1.5 seconds', '最後の敵の所に留まり、1.5秒削り続ける']],
+      [28, ['時光列車', 'Time Train', '時光列車'], ['每第 3 次，黃金列車從你身邊衝過去', 'Every 3rd cast a golden train charges past you', '3回ごとに黄金の列車が駆け抜ける']]] },
+    { skill: 'clockowl', free: true, art: 29, like: 'accelM', cd: 9, dmg: 13, base: 1.52, step: 0.872, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['機械梟', 'Clockwork Owl', '機械の梟'], text: ['召喚機械梟跟著你 5 秒，自動射擊敵人', 'A clockwork owl follows you for 5 seconds and shoots enemies', '機械の梟が5秒間ついてきて、敵を撃つ'], steps: [
+      [30, ['雙梟', 'Twin Owls', '双梟'], ['一次召喚兩隻', 'Summons two owls', '一度に2羽呼び出す']],
+      [31, ['報時', 'Hoot', '時報'], ['每 2 秒鳴叫，音波震傷並拖慢一群敵人', 'Hoots every 2 seconds, hurting and slowing a crowd', '2秒ごとに鳴き、音波で敵の群れを傷つけて遅くする']],
+      [32, ['梟群', 'Owl Flock', '梟の群れ'], ['每第 2 次，一大群機械梟向四周飛出', 'Every 2nd cast a flock of owls bursts out all around', '2回ごとに機械の梟の群れが四方へ飛び出す']]] },
+  ],
+  rift: [
+    { skill: 'riftgate', art: 'riftgate', base: 2.71, step: 0.872, name: ['時空裂隙', 'Time Rift', '時空の裂け目'], text: ['在怪最多的地方打開裂隙，1.5 秒後爆發', 'Opens a rift in the crowd that bursts after 1.5 seconds', '敵の群れに裂け目を開き、1.5秒後に爆発させる'], steps: [
+      ['gravity', ['引力', 'Gravity', '引力'], ['爆發前一直把周圍的敵人拉進來', 'Keeps dragging enemies in before it bursts', '爆発するまで周りの敵を引き込み続ける']],
+      ['riftM', ['餘震', 'Aftershock', '余震'], ['爆發後 0.6 秒，同一個地方再爆一次', 'Bursts again in the same spot 0.6 seconds later', '爆発の0.6秒後、同じ場所でもう一度爆発する']],
+      ['blackhole', ['黑洞', 'Black Hole', 'ブラックホール'], ['每第 3 次，爆發處留下黑洞 2 秒，不停吸怪並磨傷', 'Every 3rd rift leaves a black hole for 2 seconds', '3回ごとに2秒間のブラックホールが残り、敵を吸い込んで削る']]] },
+    { skill: 'crystalfall', free: true, art: 33, like: 'riftM', cd: 3.4, dmg: 20, base: 0.392, step: 1.29, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['晶隕', 'Crystal Meteor', '晶隕'], text: ['從天上砸下 3 顆紫晶隕石', 'Drops 3 violet crystal meteors', '空から3つの紫晶の隕石を落とす'], steps: [
+      [34, ['碎晶', 'Splintering', '砕晶'], ['落地彈出 2 顆小晶石，再炸一次', 'Each throws out 2 smaller crystals that burst again', '落ちると小さな晶石が2つ跳ね、また弾ける']],
+      [35, ['晶簇', 'Crystal Cluster', '晶簇'], ['落點長出水晶 2.5 秒，刺傷並拖慢敵人', 'Crystals grow there for 2.5 seconds, hurting and slowing', '落ちた所に2.5秒間水晶が生え、敵を刺して遅くする']],
+      [36, ['星球墜落', 'Falling Planet', '惑星落下'], ['每第 3 次，一整顆星球砸下來', 'Every 3rd cast a whole planet comes crashing down', '3回ごとに惑星がまるごと落ちてくる']]] },
+    { skill: 'voidarm', free: true, art: 37, like: 'gravity', cd: 5, dmg: 13, base: 0.346, step: 1.32, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['虛空觸手', 'Void Tentacle', '虚空の触手'], text: ['裂縫裡伸出觸手，抽打周圍的敵人 4 秒', 'A tentacle rises from a rift and lashes out for 4 seconds', '裂け目から触手が伸び、4秒間周りの敵を打つ'], steps: [
+      [38, ['群觸', 'Many Arms', '群れる触手'], ['一次伸出 3 根', 'Three tentacles rise at once', '一度に3本伸びる']],
+      [39, ['纏繞', 'Bind', '巻きつき'], ['抽到的敵人被纏住 0.3 秒，拖向裂縫', 'Struck enemies are held for 0.3 seconds and dragged in', '打たれた敵を0.3秒縛り、裂け目へ引きずる']],
+      [40, ['深淵巨口', 'Abyssal Maw', '深淵の大口'], ['每第 2 次，地面張開巨口，一口咬下', 'Every 2nd cast a giant maw opens and bites down', '2回ごとに地面から大口が開き、噛みつく']]] },
+  ],
+};
+
+// 有正反面的東西（列車、船、騎兵）斜著衝時只微微傾斜，不會整個豎起來。
+const levelAng = a => { const t = Math.asin(Math.sin(a)) * 0.35; return Math.cos(a) < 0 ? Math.PI - t : t; };
+// 時空法師和死靈有自己的爆炸圖，新天賦就不再畫舊的那圈細線。
+const ringBeforeGrow = addRing;
+addRing = function (x, y, r0, r1, dur, color, width, follow) { if (!G.grow || follow || !['chrono', 'necro', 'warlock', 'spellblade', 'engineer'].includes(heroClass()) || dur > 0.45) ringBeforeGrow(x, y, r0, r1, dur, color, width, follow); };
+// ---- 停滯流 ----
+const chSlowed = (e, k, t) => { e.slowK = Math.min(e.slowT > 0 && e.slowK || 1, k); e.slowT = Math.max(e.slowT || 0, t); };
+const fieldBeforeGrow = chField;
+chField = function (e, s) {
+  fieldBeforeGrow(e, s); if (!G.grow) return; const f = G.chfields.at(-1), v = BASE_DMG.stopfield, k = s.k = (s.k || 0) + 1, inside = G.enemies.filter(o => !o.dead && !o.under && farOf(o, f.x, f.y) <= f.r + o.r);
+  if (grown('stopfield', 1)) { for (const o of inside) stunEnemy(o, 1 + swUp('stasis', 'cHold')); art('clockface', f.x, f.y, f.r * 2, 0.6, { floor: true }); }
+  if (grown('stopfield', 3) && k % 2 === 0) {
+    const list = inside.sort((a, b) => !!b.rank - !!a.rank || b.hp - a.hp).slice(0, 6 + swUp('stasis', 'cJail'));
+    for (const o of list) { stunEnemy(o, 1.2); growList('jails').push({ e: o, x: o.x, y: o.y, h: o.h || 50, t: 0, dur: 1.2 }); }
+    later(1.2, () => { for (const j of list) { swRing(j.x, j.y, 46, v * 3, 'stopfield'); art('voidburst', j.x, j.y - 14, 110, 0.35); } SFX.play('impact'); });
+  }
+};
+function tickStop(dt) {
+  const T = treeState(), v = BASE_DMG.stopfield; if (!G.skills.stopfield) return;
+  if (grown('stopfield', 2)) for (const f of T.fieldWas || []) if (f.t >= f.dur && !f.broke) { f.broke = true; swRing(f.x, f.y, f.r, v * 5 * (1 + swUp('stasis', 'cBreak')), 'stopfield'); art('chime', f.x, f.y, f.r * 2.1, 0.4); SFX.play('impact'); shake(2); }
+  T.fieldWas = [...G.chfields]; for (const j of T.jails || []) { j.t += dt; if (!j.e.dead) { j.x = j.e.x; j.y = j.e.y; } } if (T.jails) T.jails = T.jails.filter(j => j.t < j.dur);
+}
+function castHand() {
+  const s = G.skills.clockhand, v = BASE_DMG.clockhand, L = 165 * swArea('clockhand'), e = nearest(L * 1.1);
+  if (!e) return;
+  const a = Math.atan2(e.y - G.P.y, e.x - G.P.x) - 0.6, go = (k, dir, len) => growList('hands').push({ a0: a, dir, k, len, t: 0, dur: 0.95, hit: new Set() }); go(1, 1, L); if (grown('clockhand', 1)) go(0.65 * (1 + swUp('stasis', 'cBack')), -1, L * 0.8);
+  treeState().dial = { r: L, t: 0, dur: 1.15 };
+  if (grown('clockhand', 2)) later(0.95, () => { const { x, y } = G.P, R = 135 * swArea('clockhand') * (1 + swUp('stasis', 'cChime')); swRing(x, y, R, v * 0.8, 'clockhand', e => pushAway(e, x, y, 50)); art('chime', x, y - 4, R * 2.1, 0.45); SFX.play('holy'); shake(3); });
+  if (grown('clockhand', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) later(0.6, () => { const c = thickest(330, 140) || nearest(330); if (!c) return; const { x, y } = c; art('tower', x, y + 26, 230, 0.36, { stand: true }); later(0.35, () => { const R = 140 * swArea('clockhand'); swRing(x, y, R, v * 3.2 * (1 + swUp('stasis', 'cTower')), 'clockhand', o => stunEnemy(o, 0.9)); growList('towers').push({ x, y: y + 26, t: 0, dur: 0.7 }); art('chime', x, y, R * 2.1, 0.5); SFX.play('quake'); shake(7); }); });
+  SFX.play('timestop'); s.cd = cooldown('clockhand'); faceTo(e);
+}
+function tickHands(dt) {
+  const T = treeState(), P = G.P, v = BASE_DMG.clockhand; if (T.dial && (T.dial.t += dt) >= T.dial.dur) T.dial = null; for (const b of T.towers || []) b.t += dt; if (T.towers) T.towers = T.towers.filter(b => b.t < b.dur);
+  if (!G.skills.clockhand) return;
+  swLive(T, 'hands', dt, h => { h.ang = h.a0 + h.dir * Math.min(1, h.t / 0.9) * TAU; const x = P.x + Math.cos(h.ang) * h.len, y = P.y + Math.sin(h.ang) * h.len; for (const e of G.enemies) if (!e.dead && !e.under && !h.hit.has(e) && nearLine(e, P.x, P.y, x, y) <= 16 + e.r) { h.hit.add(e); growHit(e, v * h.k, 'clockhand'); } });
+}
+function castGlass() {
+  const s = G.skills.hourglass, e = thickest(320, 95) || nearest(320);
+  if (!e) return;
+  growList('glasses').push({ x: e.x, y: e.y, r: 95 * swArea('hourglass'), k: 1, t: 0, dur: 3, tick: 0.3, left: grown('hourglass', 2) ? 1 : 0 });
+  if (grown('hourglass', 3) && (s.k = (s.k || 0) + 1) % 2 === 0) { growList('twisters').push({ x: G.P.x, y: G.P.y, ang: Math.atan2(e.y - G.P.y, e.x - G.P.x), t: 0, dur: 4 + swUp('stasis', 'cStorm'), hit: new Map() }); SFX.play('gust'); }
+  SFX.play('timestop'); s.cd = cooldown('hourglass'); faceTo(e);
+}
+function tickGlass(dt) {
+  const T = treeState(), v = BASE_DMG.hourglass; if (!G.skills.hourglass) return;
+  swLive(T, 'glasses', dt, g => {
+    if (swEvery(g, 'tick', 0.45, dt)) { swRing(g.x, g.y, g.r, v * 0.5 * g.k, 'hourglass', e => chSlowed(e, 0.55, 0.6)); if (grown('hourglass', 1)) { const R = 150 * swArea('hourglass') * (1 + swUp('stasis', 'cSink')); for (const e of G.enemies) if (!e.dead && !e.under && farOf(e, g.x, g.y) < R) pullTo(e, g.x, g.y, 0.4); } }
+    if (g.t < g.dur) return;
+    swRing(g.x, g.y, g.r, v * 2.4 * g.k, 'hourglass'); art('chime', g.x, g.y - 6, g.r * 2.1, 0.45); SFX.play('impact'); shake(2);
+    if (g.left-- > 0) { g.t = 0; g.dur = 2.4; g.k = 0.8 * (1 + swUp('stasis', 'cFlip')); g.turn = G.t; }
+  });
+  swLive(T, 'twisters', dt, w => bzChase(w, dt, 170, 48, 0.4, e => growHit(e, v * 1.1, 'hourglass')));
+}
+
+// ---- 加速流 ----
+const echoAt = (x, y) => { const R = 46 * G.st.area * (1 + swUp('accel', 'cEcho')); later(0.4, () => { swRing(x, y, R, BASE_DMG.timebolt * 0.4, 'timebolt'); art('chime', x, y - 10, R * 2, 0.3, { gap: 0.06 }); }); };
+function tickBolts(dt) {
+  const T = treeState(), s = G.skills.timebolt, v = BASE_DMG.timebolt, P = G.P; if (!s) return;
+  if (s.n !== s.was) {
+    const fired = s.was !== undefined || s.n > 0; s.was = s.n; const e = nearest(380), a = e ? Math.atan2(e.y - P.y, e.x - P.x) : 0;
+    if (fired && e && grown('timebolt', 1) && s.n % 3 === 0) for (let i = 0, n = 3 + swUp('accel', 'cFan'); i < n; i++) treeShot('g_bolt', P.x, P.y, a + (i % 2 ? -1 : 1) * 0.17 * (1 + (i >> 1)), { id: 'timebolt', dmg: v * 0.8, left: 400, speed: 720, w: 22, max: 2, size: 56 });
+    if (fired && e && grown('timebolt', 3) && s.n % 8 === 0 && !G.chbeam) { G.chbeam = { ang: a, t: 0, dur: 1.6, tick: 9, mine: 0 }; SFX.play('beam'); shake(3); }
+  }
+  if (grown('timebolt', 2)) { const live = G.chorbs.filter(a => a.id === 'timebolt'); for (const a of new Set([...live, ...(T.boltWas || [])])) { const all = [...a.hit]; for (const e of all.slice(a.rang || 0)) echoAt(e.x, e.y); a.rang = all.length; } T.boltWas = live; }
+  const b = G.chbeam; if (b && b.mine !== undefined) { b.tick = 9; if (swEvery(b, 'mine', 0.2, dt)) { const c = Math.cos(b.ang), n = Math.sin(b.ang); for (const e of [...G.enemies]) if (!e.dead && !e.under && nearLine(e, P.x, P.y, P.x + c * 420, P.y + n * 420) <= 24 + e.r) growHit(e, v * 0.75 * (1 + swUp('accel', 'cRay')), 'timebolt'); } }
+}
+function castGear() {
+  const s = G.skills.gearblade, P = G.P, e = nearest(340);
+  if (!e) return;
+  const n = 1 + (s.b.count || 0), near = foesNear(340).sort((a, b) => farOf(a, P.x, P.y) - farOf(b, P.x, P.y)); for (let i = 0; i < n; i++) growList('gears').push({ x: P.x, y: P.y, to: near[i % near.length], left: 5, seen: new Set(), t: 0, dur: 6 });
+  if (grown('gearblade', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) { const a = Math.atan2(e.y - P.y, e.x - P.x); later(0.35, () => { addRunner('train', 'gearblade', G.P.x - Math.cos(a) * 130, G.P.y - Math.sin(a) * 130, a, { v: BASE_DMG.gearblade * 4 * (1 + swUp('accel', 'cTrain')), sp: 560, dur: 1.05, r: 74, push: 60, size: 205 }); SFX.play('march'); shake(5); }); }
+  SFX.play('hook'); s.cd = cooldown('gearblade'); faceTo(e);
+}
+function tickGears(dt) {
+  const v = BASE_DMG.gearblade; if (!G.skills.gearblade) return;
+  swLive(treeState(), 'gears', dt, g => {
+    if (g.stay) { if (swEvery(g, 'tick', 0.25, dt)) swRing(g.x, g.y, 50 * G.st.area, v * 0.35, 'gearblade'); return; }
+    if (!g.to || g.to.dead) g.to = nearestTo(g.x, g.y, 260, g.seen); if (!g.to) { g.gone = true; return; }
+    const e = g.to, d = farOf(e, g.x, g.y), go = 600 * dt; if (d > go + 8) { g.x += (e.x - g.x) / d * go; g.y += (e.y - g.y) / d * go; return; }
+    g.x = e.x; g.y = e.y; g.seen.add(e); growHit(e, v, 'gearblade'); g.left--; if (growReady('gearSnd', 0.12)) SFX.play('stab');
+    if (grown('gearblade', 1)) for (let i = 0, n = 2 + swUp('accel', 'cTooth'); i < n; i++) treeShot('g_smallgear', g.x, g.y, g.t * 7 + i / n * TAU, { id: 'gearblade', dmg: v * 0.4, left: 190, speed: 420, w: 22, max: 3, size: 34, spin: true });
+    g.to = g.left > 0 && nearestTo(g.x, g.y, 240, g.seen); if (g.to) return;
+    if (grown('gearblade', 2)) { g.stay = true; g.t = 0; g.dur = 1.5 + swUp('accel', 'cGrind'); g.tick = 0.1; } else g.gone = true;
+  });
+}
+function castOwl() {
+  const s = G.skills.clockowl, P = G.P;
+  if (!nearest(380)) return;
+  const n = grown('clockowl', 1) ? 2 : 1; treeState().owls = Array.from({ length: n }, (_, i) => ({ i, x: P.x, y: P.y, t: 0, dur: 5 + (s.b.dur || 0), shot: 0.3 + i * 0.25, hoot: 1 + i * 0.7, face: 1 }));
+  if (grown('clockowl', 3) && (s.k = (s.k || 0) + 1) % 2 === 0) for (let i = 0, m = 10 + swUp('accel', 'cFlock'); i < m; i++) addRunner('owl', 'clockowl', P.x, P.y, i / m * TAU, { v: BASE_DMG.clockowl * 2.4, sp: 330, dur: 1.05, r: 34, push: 16, size: 74 });
+  SFX.play('summon'); s.cd = cooldown('clockowl');
+}
+function tickOwls(dt) {
+  const P = G.P, v = BASE_DMG.clockowl * (1 + swUp('accel', 'cOwl')); if (!G.skills.clockowl) return;
+  swLive(treeState(), 'owls', dt, o => {
+    const a = o.t * 1.3 + o.i * Math.PI, tx = P.x + Math.cos(a) * 58, ty = P.y - 40 + Math.sin(a) * 26; o.x += (tx - o.x) * Math.min(1, dt * 7); o.y += (ty - o.y) * Math.min(1, dt * 7);
+    const e = nearestTo(o.x, o.y + 40, 360); if (e) o.face = e.x < o.x ? -1 : 1;
+    if (e && swEvery(o, 'shot', 0.42, dt)) { treeShot('g_bolt', o.x, o.y + 18, Math.atan2(e.y - o.y - 18, e.x - o.x), { id: 'clockowl', dmg: v, left: 380, speed: 620, w: 22, max: 2, size: 46 }); if (growReady('owlSnd', 0.3)) SFX.play('timebolt'); }
+    if (grown('clockowl', 2) && swEvery(o, 'hoot', 2, dt)) { const c = thickest(320, 85); if (c) { const R = 85 * G.st.area * (1 + swUp('accel', 'cHoot')); swRing(c.x, c.y, R, v * 1.5, 'clockowl', q => chSlowed(q, 0.55, 1.5)); art('chime', c.x, c.y - 6, R * 2.1, 0.45); SFX.play('holy'); } }
+  });
+}
+
+// ---- 裂隙流 ----
+function tickGates(dt) {
+  const T = treeState(), s = G.skills.riftgate, v = BASE_DMG.riftgate; if (!s) return;
+  for (const r of new Set([...G.chrifts, ...(T.gateWas || [])])) {
+    if (!r.no) r.no = s.k = (s.k || 0) + 1;
+    if (!r.done) { if (grown('riftgate', 1) && swEvery(r, 'draw', 0.25, dt)) { const R = 180 * G.st.area * (1 + swUp('rift', 'cPull')); for (const e of G.enemies) if (!e.dead && !e.under && farOf(e, r.x, r.y) < R) pullTo(e, r.x, r.y, 0.3); if (r.t > 0.2) swRing(r.x, r.y, R, v * 0.05, 'riftgate'); } continue; }
+    if (r.after) continue; r.after = true; const { x, y } = r;
+    art('voidburst', x, y - 8, r.r * 2, 0.45);
+    if (grown('riftgate', 2)) later(0.6, () => { swRing(x, y, r.r, v * 0.55 * (1 + swUp('rift', 'cAfter')), 'riftgate'); art('voidburst', x, y - 8, r.r * 2, 0.45); SFX.play('riftboom'); shake(3); });
+    if (grown('riftgate', 3) && r.no % 3 === 0) { growList('holes').push({ x, y, t: 0, dur: 2 + swUp('rift', 'cHole'), tick: 0.1 }); SFX.play('rift'); }
+  }
+  T.gateWas = [...G.chrifts];
+  swLive(T, 'holes', dt, h => {
+    if (swEvery(h, 'tick', 0.25, dt)) { swRing(h.x, h.y, 105 * G.st.area, v * 0.3, 'riftgate'); for (const e of G.enemies) if (!e.dead && !e.under && farOf(e, h.x, h.y) < 240) pullTo(e, h.x, h.y, 0.3); }
+    if (h.t >= h.dur) { const R = 130 * G.st.area; swRing(h.x, h.y, R, v * 1.4, 'riftgate'); art('voidburst', h.x, h.y - 8, R * 2.1, 0.5); SFX.play('riftboom'); shake(5); }
+  });
+}
+function castCrystal() {
+  const s = G.skills.crystalfall, v = BASE_DMG.crystalfall, foes = shuffled(foesNear(350));
+  if (!foes.length) return;
+  const boom = (x, y, R, k) => { swRing(x, y, R * G.st.area, v * k, 'crystalfall'); art('voidburst', x, y - 8, R * 2.1 * G.st.area, 0.4); SFX.play('impact'); shake(1.5); };
+  const c = thickest(350, 80), n = 3 + (s.b.count || 0);
+  for (let i = 0; i < n; i++) later(i * 0.14, () => { const e = i || !c || c.dead ? foes[i % foes.length] : c, x = e.x, y = e.y; art('meteor', x, y, 118, 0.3); later(0.29, () => {
+    boom(x, y, 66, 1);
+    if (grown('crystalfall', 1)) for (let q = 0, m = 2 + swUp('rift', 'cShard'); q < m; q++) { const a = Math.random() * TAU; growToss('meteor', x, y, x + Math.cos(a) * 80, y + Math.sin(a) * 66, 0.36, { id: 'crystalfall', size: 48, high: 46, land: (x, y) => boom(x, y, 44, 0.45) }); }
+    if (grown('crystalfall', 2) && growList('crystals').length < 9) growList('crystals').push({ x, y, t: 0, dur: 2.5 + swUp('rift', 'cCrys'), tick: 0.3 });
+  }); });
+  if (grown('crystalfall', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) later(0.6, () => { const c = thickest(340, 150) || nearest(340); if (!c) return; const { x, y } = c; art('planet', x, y - 30, 220, 0.42); later(0.41, () => { const R = 165 * G.st.area * (1 + swUp('rift', 'cPlanet')); swRing(x, y, R, v * 3.6, 'crystalfall', e => stunEnemy(e, 0.5)); art('voidburst', x, y - 8, R * 2.1, 0.6); SFX.play('riftboom'); shake(9); }); });
+  SFX.play('rift'); s.cd = cooldown('crystalfall'); faceTo(foes[0]);
+}
+const tickCrystals = dt => G.skills.crystalfall && swLive(treeState(), 'crystals', dt, c => { if (swEvery(c, 'tick', 0.5, dt)) swRing(c.x, c.y, 58 * G.st.area, BASE_DMG.crystalfall * 0.22, 'crystalfall', e => chSlowed(e, 0.6, 0.7)); });
+function castArms() {
+  const s = G.skills.voidarm, v = BASE_DMG.voidarm, e = thickest(320, 90) || nearest(320);
+  if (!e) return;
+  const n = grown('voidarm', 1) ? 3 + swUp('rift', 'cArms') : 1, a0 = Math.random() * TAU, M = growList('arms'); for (let i = 0; i < n && M.length < 12; i++) { const a = a0 + i / n * TAU, d = n > 1 ? 74 : 0; M.push({ x: e.x + Math.cos(a) * d, y: e.y + Math.sin(a) * d * 0.8, k: i ? 0.55 : 1, t: -0.07 * i, dur: 4 + (s.b.dur || 0), tick: 0.3 }); }
+  if (grown('voidarm', 3) && (s.k = (s.k || 0) + 1) % 2 === 0) later(0.8, () => { const c = thickest(330, 130) || nearest(330); if (!c) return; const { x, y } = c, R = 135 * G.st.area * (1 + swUp('rift', 'cMaw')); for (const o of G.enemies) if (!o.dead && !o.under && farOf(o, x, y) < R * 1.4) pullTo(o, x, y, 0.45); art('maw', x, y + 34, 240, 1, { stand: true }); later(0.55, () => { swRing(x, y, R, v * 5, 'voidarm', o => stunEnemy(o, 0.6)); SFX.play('trap'); shake(7); }); });
+  SFX.play('rift'); s.cd = cooldown('voidarm'); faceTo(e);
+}
+const tickArms = dt => G.skills.voidarm && swLive(treeState(), 'arms', dt, a => { if (a.t > 0 && swEvery(a, 'tick', 0.55, dt)) { swRing(a.x, a.y, 84 * G.st.area, BASE_DMG.voidarm * a.k, 'voidarm', e => { if (grown('voidarm', 2)) { stunEnemy(e, 0.3 + swUp('rift', 'cWrap')); pullTo(e, a.x, a.y, 0.25); } }); if (growReady('armSnd', 0.4)) SFX.play('hook'); } });
+
+GROW_HOOK.chrono = {
+  before() {},
+  after(dt) {
+    const S = G.skills;
+    if (S.clockhand?.cd <= 0) castHand();
+    if (S.hourglass?.cd <= 0) castGlass();
+    if (S.gearblade?.cd <= 0) castGear();
+    if (S.clockowl?.cd <= 0) castOwl();
+    if (S.crystalfall?.cd <= 0) castCrystal();
+    if (S.voidarm?.cd <= 0) castArms();
+    tickStop(dt); tickHands(dt); tickGlass(dt); tickBolts(dt); tickGears(dt); tickOwls(dt); tickGates(dt); tickCrystals(dt); tickArms(dt); tickToss(dt); tickRunners(dt);
+  },
+};
+GROW_ART.chrono = {
+  sheet: { clockface: [0, 0.823, .5], chime: [1, 0.758, .5], glass: [2, 0.882], twister: [3, 0.89], gear: [4, 0.841, .5], train: [5, 0.875, .5], owl: [6, 0.834, .5], crystals: [7, 0.811], voidburst: [8, 0.811, .5], hole: [9, 0.814, .5], arm: [10, 0.892], maw: [11, 0.814] },
+  one: { hand1: [0, 218, 104], hand2: [1, 218, 87], smallgear: [2, 218, 212], tower: [3, 109, 218], meteor: [4, 88, 218], planet: [5, 218, 157], bolt: [6, 218, 89], cage: [7, 169, 218], gate: [8, 218, 107] },
+  max: { clockface: 340, chime: 330, voidburst: 340, maw: 250 },
+  draw(T, P, now) {
+    const fade = (o, a = 5, b = 3) => Math.min(1, o.t * a, (o.dur - o.t) * b), loop = (o, n = 10) => Math.floor((now + (o.x || 0)) * n) % 6;
+    if (T.dial) growCell('clockface', T.dial.t < 0.1 ? 0 : T.dial.t < 0.2 ? 1 : T.dial.dur - T.dial.t < 0.12 ? 4 : 2, P.x, P.y, Math.min(340, T.dial.r * 2.05), { floor: true, alpha: 0.85 });
+    for (const h of T.holes || []) growCell('hole', loop(h, 14), h.x, h.y - 4, 225 * Math.min(1, h.t * 5), { alpha: fade(h, 9, 5) });
+    for (const h of T.hands || []) if (h.ang !== undefined) for (const [d, al] of [[0.34, 0.25], [0.17, 0.5], [0, 1]]) { const a = h.ang - h.dir * d; if (h.t > d * 0.15) growOne(h.dir > 0 ? 'hand1' : 'hand2', P.x + Math.cos(a) * h.len * 0.52, P.y - 12 + Math.sin(a) * h.len * 0.52, h.len, { rot: a, alpha: al * fade(h, 9, 8) }); }
+    for (const b of T.towers || []) growOne('tower', b.x, b.y, 230, { stand: true, alpha: Math.min(1, (b.dur - b.t) * 4) });
+    for (const g of T.glasses || []) { const up = g.turn ? clamp((now - g.turn) / 0.3, 0, 1) : 1; growCell('glass', loop(g, 8), g.x, g.y + 18 - Math.sin(up * Math.PI) * 26, 116 * Math.min(1, g.t * 6 + (g.turn ? 1 : 0)), { stand: true, alpha: Math.min(1, (g.dur - g.t) * 6) }); }
+    for (const w of T.twisters || []) growCell('twister', loop(w, 14), w.x, w.y + 20, 150, { stand: true, alpha: fade(w) * 0.92 });
+    for (const j of T.jails || []) growOne('cage', j.x, j.y + 10, Math.max(66, j.h * 1.35), { stand: true, alpha: fade(j, 9, 9) });
+    for (const g of T.gears || []) growCell('gear', Math.floor(now * 22) % 6, g.x, g.y - 12, g.stay ? 104 : 66, { alpha: Math.min(1, (g.dur - g.t) * 6) });
+    for (const c of T.crystals || []) growCell('crystals', c.t < 0.1 ? 0 : c.t < 0.2 ? 1 : c.dur - c.t < 0.15 ? 4 : 2 + Math.floor(now * 3 + c.x) % 2, c.x, c.y + 12, 104, { stand: true, alpha: Math.min(1, (c.dur - c.t) * 5) });
+    for (const a of T.arms || []) if (a.t > 0) growCell('arm', loop(a, 10), a.x, a.y + 14, (a.k === 1 ? 136 : 104) * Math.min(1, a.t * 5), { stand: true, alpha: Math.min(1, (a.dur - a.t) * 5) });
+    for (const k of T.runners || []) growCell(k.key, Math.floor(now * 13) % 6, k.x, k.y - 20, k.size, { rot: levelAng(k.ang), flipY: Math.cos(k.ang) < 0, alpha: fade(k, 8, 5) });
+    for (const o of T.owls || []) growCell('owl', Math.floor(now * 12 + o.i * 3) % 6, o.x, o.y, 64, { flip: o.face < 0, alpha: fade(o, 5, 4) });
+    drawToss(T);
+  },
+};
+
+// 死靈的進化天賦：亡靈流（幽魂與墓碑）、骨矛流（地骨刺與骷髏環）、屍爆流（蟲群與大鍋）。
+// 共用零件在 growth_swordsman.js；growToss、addRunner 在 growth_ranger.js；自己追敵的 bzChase 在 growth_berserker.js。
+addGrowTrees('necro', [{
+  undead: '0 2 3|0 0 dmg:0 5 P|0 2 dmg:1 5 P|0 3 dmg:2 5 P|1 0 s1 1 00|1 2 cdr:1 3 02|1 3 s3 1 03|2 0 cdr:0 3 10|2 1 crit 5 20|2 2 s2 1 12|3 1 critd 5 21|3 2 count:1 2 22|3 3 cdr:2 3 13|4 0 haste 3 20|4 2 hp 3 32|4 3 area:2 3 33',
+  bone: '0 2 3|0 0 dmg:0 5 P|0 2 dmg:1 5 P|0 3 dmg:2 5 P|1 0 cdr:0 3 00|1 2 s2 1 02|1 3 cdr:2 3 03|2 0 s1 1 10|2 2 cdr:1 3 12|2 3 s3 1 13|3 0 critd 5 20|3 1 crit 5 32|3 2 area:1 3 22|3 3 dur:2 3 23|4 0 def 3 30|4 1 hp 3 31|4 2 haste 3 32',
+  plague: '1 2 3|0 1 dmg:0 5 P|0 2 dmg:1 5 P|0 3 dmg:2 5 P|1 1 s1 1 01|1 2 s2 1 02|1 3 cdr:2 3 03|2 0 crit 5 21|2 1 cdr:0 3 11|2 2 cdr:1 3 12|2 3 s3 1 13|3 0 critd 5 20|3 2 dur:1 3 22|3 3 area:2 3 23|4 0 haste 3 30|4 2 hp 3 32',
+}, {
+  undead: '0 2 3|0 0 nMore 2 P|0 2 nWail 3 P|0 3 nGrave 2 P|1 0 dmg:0 5 00|1 2 s2 1 02|1 3 dmg:2 5 03|2 0 s1 1 10|2 2 dmg:1 5 12|2 3 s3 1 13|3 0 nBlast 3 20|3 1 critd 5 32|3 2 nPossess 5 22|3 3 nRise 3 23|4 0 cdr:0 3 30|4 1 boss 3 31|4 2 cdr:1 3 32',
+  bone: '1 2 3|0 1 nSpur 5 P|0 2 nFork 5 P|0 3 nBite 5 P|1 1 s1 1 01|1 2 s2 1 02|1 3 dmg:2 5 03|2 0 critd 5 21|2 1 dmg:0 5 11|2 2 dmg:1 5 12|2 3 s3 1 13|3 0 boss 3 20|3 2 nCage 3 22|3 3 nChip 2 23|4 0 crit 5 30|4 2 cdr:1 3 32',
+  plague: '0 1 3|0 0 nChain 3 P|0 1 nSwarm 3 P|0 3 nBubble 2 P|1 0 s1 1 00|1 1 dmg:1 5 01|1 3 s3 1 03|2 1 s2 1 11|2 2 critd 5 23|2 3 dmg:2 5 13|3 0 dmg:0 5 10|3 1 nEgg 5 21|3 2 boss 3 22|4 0 nFrag 2 30|4 1 cdr:1 3 31|4 3 nRust 3 23',
+}, {
+  undead: '1 2 3|0 1 nBlast 3 P|0 2 nPossess 5 P|0 3 nRise 3 P|1 1 s1 1 01|1 2 s2 1 02|1 3 nRider 2 03|2 0 boss 3 21|2 1 nGiant 5 11|2 2 nShip 5 12|2 3 s3 1 13|3 0 crit 5 20|3 2 dmg:1 5 22|3 3 dmg:2 5 23|4 0 critd 5 30|4 2 cdr:1 3 32',
+  bone: '0 1 3|0 0 nFan 2 P|0 1 nCage 3 P|0 3 nChip 2 P|1 0 s1 1 00|1 1 nDragon 3 01|1 3 s3 1 03|2 1 s2 1 11|2 2 boss 3 23|2 3 nKing 5 13|3 0 nRain 2 10|3 1 dmg:1 5 21|3 2 crit 5 22|4 0 dmg:0 5 30|4 1 cdr:1 3 31|4 3 dmg:2 5 23',
+  plague: '0 1 3|0 0 nFrag 2 P|0 1 nEgg 5 P|0 3 nRust 3 P|1 0 nPlague 3 00|1 1 s2 1 01|1 3 nTide 3 03|2 0 s1 1 10|2 1 nLocust 2 11|2 3 s3 1 13|3 0 dmg:0 5 20|3 1 dmg:1 5 21|3 2 boss 3 31|3 3 dmg:2 5 23|4 1 cdr:1 3 31|4 2 crit 5 32|4 3 cdr:2 3 33',
+}]);
+Object.assign(GROW_STATS, {
+  nMore: ['icon_wave_mastery', 1, 'n', ['僕從上限', 'Max Minions', '従者の上限']], nBlast: ['talent_reach', 0.12, '%', ['殉爆範圍', 'Last Blast Area', '殉爆の範囲']], nGiant: ['talent_mastery', 0.1, '%', ['巨兵傷害', 'Giant Damage', '巨兵ダメージ']],
+  nWail: ['talent_reach', 0.12, '%', ['尖嘯範圍', 'Wail Area', '叫びの範囲']], nPossess: ['talent_mastery', 0.1, '%', ['附身傷害', 'Dive Damage', '憑依ダメージ']], nShip: ['talent_mastery', 0.1, '%', ['幽靈船傷害', 'Ship Damage', '幽霊船ダメージ']],
+  nGrave: ['icon_wave_mastery', 1, 'n', ['墓碑數量', 'Tombstones', '墓石の数']], nRise: ['talent_head_start', 0.5, 's', ['亡者時間', 'Risen Time', '亡者の時間']], nRider: ['icon_wave_mastery', 1, 'n', ['騎兵數量', 'Riders', '騎兵の数']],
+  nSpur: ['talent_mastery', 0.1, '%', ['骨刺傷害', 'Spur Damage', '骨棘ダメージ']], nFan: ['icon_wave_mastery', 1, 'n', ['扇矛數量', 'Extra Spears', '扇矛の数']], nRain: ['icon_wave_mastery', 2, 'n', ['骨雨數量', 'Rain Spears', '骨の雨の数']],
+  nFork: ['talent_mastery', 0.1, '%', ['分岔傷害', 'Fork Damage', '分岐ダメージ']], nCage: ['icon_shield_bash', 0.2, 's', ['骨牢時間', 'Cage Time', '骨牢の時間']], nDragon: ['talent_reach', 0.12, '%', ['骨龍範圍', 'Dragon Area', '骨竜の範囲']],
+  nBite: ['talent_mastery', 0.1, '%', ['咬擊傷害', 'Bite Damage', '噛みつきダメージ']], nChip: ['icon_wave_mastery', 1, 'n', ['碎骨數量', 'Bone Chips', '砕骨の数']], nKing: ['talent_mastery', 0.1, '%', ['骷髏王傷害', 'King Damage', '髑髏王ダメージ']],
+  nChain: ['talent_affinity', 0.04, '%', ['連爆機率', 'Chain Chance', '連爆の確率']], nFrag: ['icon_wave_mastery', 1, 'n', ['骨片數量', 'Bone Shards', '骨片の数']], nPlague: ['talent_head_start', 0.5, 's', ['毒池時間', 'Pool Time', '毒沼の時間']],
+  nSwarm: ['talent_head_start', 0.5, 's', ['蟲群時間', 'Swarm Time', '蟲群の時間']], nEgg: ['talent_mastery', 0.1, '%', ['幼蟲傷害', 'Hatch Damage', '幼虫ダメージ']], nLocust: ['icon_wave_mastery', 1, 'n', ['蝗群數量', 'Locust Swarms', '蝗の群れの数']],
+  nBubble: ['icon_wave_mastery', 1, 'n', ['毒泡數量', 'Poison Bubbles', '毒泡の数']], nRust: ['talent_affinity', 0.03, '%', ['腐蝕加深', 'Corrosion Power', '腐食の強化']], nTide: ['talent_reach', 0.12, '%', ['毒潮範圍', 'Tide Area', '毒潮の範囲']],
+});
+GROW_MOVES.necro = {
+  undead: [
+    { skill: 'raise', art: 'raise', base: 1.54, step: 0.87, name: ['喚靈', 'Raise Dead', '喚霊'], text: ['召喚骷髏僕從替你打架，存在 15 秒', 'Raises a skeleton that fights for you for 15 seconds', '骸骨の従者を呼び、15秒間戦わせる'], steps: [
+      ['legion', ['亡靈軍勢', 'Undead Legion', '亡霊の軍勢'], ['每次多召喚 1 隻，上限也多 2 隻', 'Raises 1 more each time, and 2 more can fight at once', '一度に1体多く呼び、上限も2体増える']],
+      [41, ['殉爆', 'Last Blast', '殉爆'], ['僕從消失時炸開綠火，燒傷一片敵人', 'Minions explode in green fire when they vanish', '従者は消える時、緑の炎で爆発する']],
+      ['giant', ['骸骨巨兵', 'Bone Giant', '骸骨の巨兵'], ['每第 4 次，召喚出一隻骸骨巨兵', 'Every 4th cast raises a bone giant', '4回ごとに骸骨の巨兵を呼び出す']]] },
+    { skill: 'ghostwisp', free: true, art: 17, like: 'legion', cd: 5, dmg: 12, base: 0.257, step: 1.33, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['幽魂', 'Ghosts', '幽魂'], text: ['放出 3 隻幽魂，追著敵人穿來穿去 4 秒', 'Three ghosts chase and pass through enemies for 4 seconds', '3体の幽魂が4秒間敵を追い、すり抜けて傷つける'], steps: [
+      [18, ['尖嘯', 'Wail', '叫び'], ['幽魂定時尖叫，震傷並拖慢周圍敵人', 'Ghosts wail now and then, hurting and slowing enemies nearby', '幽魂が時々叫び、周りの敵を傷つけて遅くする']],
+      [19, ['附身', 'Possession', '憑依'], ['消失前鑽進敵人身體炸開', 'They dive into enemies and explode at the end', '消える前に敵に入り込み、爆発する']],
+      [20, ['幽靈船', 'Ghost Ship', '幽霊船'], ['每第 3 次，一艘幽靈船橫衝過去', 'Every 3rd cast a ghost ship sails through', '3回ごとに幽霊船が突き進む']]] },
+    { skill: 'gravestone', free: true, art: 21, like: 'undeadM', cd: 5.2, dmg: 12, base: 0.347, step: 1.24, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['墓碑', 'Tombstone', '墓石'], text: ['立起墓碑 4 秒，地下伸出枯手抓傷、拖慢敵人', 'A tombstone for 4 seconds: hands from below claw and slow enemies', '4秒間の墓石。地面から手が伸び、敵を引っかいて遅くする'], steps: [
+      [22, ['墓園', 'Graveyard', '墓地'], ['一次立起 3 座', 'Raises three at once', '一度に3基立てる']],
+      [23, ['爬出', 'Rise Up', '這い出し'], ['每次都會爬出一隻骷髏，替你打 6 秒', 'A skeleton climbs out and fights for 6 seconds', '骸骨が1体這い出し、6秒間戦う']],
+      [24, ['亡者行軍', 'Dead March', '亡者の行軍'], ['每第 2 次，一排骸骨騎兵衝過去', 'Every 2nd cast a line of skeleton riders charges', '2回ごとに骸骨の騎兵が一列で突撃する']]] },
+  ],
+  bone: [
+    { skill: 'bonespear', art: 'bonespear', base: 1.15, step: 0.984, name: ['骨矛', 'Bone Spear', '骨の矛'], text: ['射出骨矛，貫穿一整條線', 'A bone spear that pierces everything in line', '一直線の敵をすべて貫く骨の矛'], steps: [
+      ['bonespur', ['骨刺', 'Bone Spurs', '骨棘'], ['每刺穿一個敵人，就濺出骨刺傷到旁邊', 'Each enemy pierced splashes spurs onto others', '貫くたびに骨の棘が飛び、周りも傷つける']],
+      ['boneM', ['扇矛', 'Spear Fan', '扇矛'], ['每第 2 次，多射 2 支成扇形', 'Every 2nd cast adds 2 more spears in a fan', '2回ごとに扇状に2本多く放つ']],
+      ['bonestorm', ['骨之雨', 'Bone Rain', '骨の雨'], ['每第 3 次，怪堆上空落下 8 支骨矛', 'Every 3rd cast rains 8 spears on a crowd', '3回ごとに群れの上へ8本の骨矛が降る']]] },
+    { skill: 'bonespine', free: true, art: 25, like: 'bonespur', cd: 2.8, dmg: 22, base: 0.359, step: 1.46, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['地骨刺', 'Bone Spikes', '地骨棘'], text: ['骨刺沿著地面一路冒出來，刺向敵人', 'Bone spikes erupt in a line toward the enemy', '骨の棘が地面を走り、敵を突き刺す'], steps: [
+      [26, ['三岔', 'Three Paths', '三つ又'], ['左右再各冒出一排', 'Adds one more line on each side', '左右にも1列ずつ生える']],
+      [27, ['骨牢', 'Bone Cage', '骨の牢'], ['終點升起骨牢，關住敵人 1 秒', 'A bone cage at the end holds enemies for 1 second', '終点に骨の牢が立ち、敵を1秒閉じ込める']],
+      [28, ['骨龍', 'Bone Dragon', '骨竜'], ['每第 3 次，骨龍破土而出，噴出綠火', 'Every 3rd cast a bone dragon rises and breathes green fire', '3回ごとに骨竜が現れ、緑の炎を吐く']]] },
+    { skill: 'skullorbit', free: true, art: 29, like: 'boneM', cd: 9, dmg: 11, base: 0.531, step: 1.24, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['骷髏環', 'Skull Ring', '髑髏の輪'], text: ['3 顆燃燒的骷髏頭繞著你轉 5 秒', 'Three burning skulls circle you for 5 seconds', '燃える髑髏が3つ、5秒間周りを回る'], steps: [
+      [30, ['咬擊', 'Skull Bite', '噛みつき'], ['定時飛出一顆骷髏頭，追著敵人咬', 'Now and then a skull flies out to bite enemies', '時々髑髏が飛び出し、敵を追って噛みつく']],
+      [31, ['骨盾', 'Bone Guard', '骨の盾'], ['會擋下敵人的子彈，並甩出碎骨', 'The ring blocks enemy shots and flings bone chips', '敵の弾を防ぎ、骨のかけらを飛ばす']],
+      [32, ['骷髏王', 'Skull King', '髑髏王'], ['每第 2 次，巨大的骷髏王壓向敵人', 'Every 2nd cast a giant Skull King crashes down', '2回ごとに巨大な髑髏王が敵を押しつぶす']]] },
+  ],
+  plague: [
+    { skill: 'corpse', art: 'corpse', base: 2.09, step: 1.14, name: ['屍爆', 'Corpse Burst', '屍爆'], text: ['射出骨片；打倒的敵人有機會爆炸', 'Fires bone shards; defeated enemies may explode', '骨片を放つ。倒した敵は爆発することがある'], steps: [
+      ['chainblast', ['連環爆', 'Chain Burst', '連鎖爆'], ['爆炸機率多 25%', 'Explosion chance +25%', '爆発する確率 +25%']],
+      ['corpseM', ['碎骨', 'Shrapnel', '砕骨'], ['每次爆炸向四周射出 6 片骨片', 'Each explosion fires 6 bone shards', '爆発のたびに骨片を6つ放つ']],
+      ['pestburst', ['瘟疫爆', 'Plague Burst', '疫病爆'], ['爆炸的地方留下毒池 3 秒', 'Explosions leave a poison pool for 3 seconds', '爆発した場所に3秒間毒沼が残る']]] },
+    { skill: 'bugswarm', free: true, art: 33, like: 'chainblast', cd: 5.4, dmg: 9, base: 0.376, step: 1.41, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['蟲群', 'Insect Swarm', '蟲の群れ'], text: ['放出一團毒蟲，追著敵人啃咬 4 秒', 'A swarm chases and gnaws enemies for 4 seconds', '毒蟲の群れが4秒間敵を追って噛む'], steps: [
+      [34, ['分群', 'Split Swarm', '分かれ群れ'], ['一次放出兩團', 'Releases two swarms', '一度に2つ放つ']],
+      [35, ['產卵', 'Hatching', '産卵'], ['蟲子打倒敵人時，會孵出一小團新的', 'Enemies killed by insects hatch a small new swarm', '蟲が敵を倒すと、小さな群れが新しく生まれる']],
+      [36, ['蝗災', 'Locust Plague', '蝗害'], ['每第 3 次，一整排蝗群掃過戰場', 'Every 3rd cast a wall of locusts sweeps the field', '3回ごとに蝗の大群が戦場を横切る']]] },
+    { skill: 'witchpot', free: true, art: 37, like: 'corpseM', cd: 5.6, dmg: 12, base: 0.32, step: 1.57, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['毒湯大鍋', 'Witch Cauldron', '毒の大釜'], text: ['架起大鍋 4 秒，滾出毒湯燙傷周圍的敵人', 'A cauldron for 4 seconds, boiling over onto enemies nearby', '4秒間大釜を置き、あふれる毒で周りの敵を焼く'], steps: [
+      [38, ['沸騰', 'Boiling Over', '沸騰'], ['不停往外噴出毒泡，落地爆開', 'Keeps throwing poison bubbles that burst', '毒の泡を次々と飛ばし、落ちると弾ける']],
+      [39, ['腐蝕', 'Corrosion', '腐食'], ['被燙到的敵人 3 秒內多受 15% 傷害', 'Scalded enemies take 15% more damage for 3 seconds', '焼かれた敵は3秒間、受けるダメージ +15%']],
+      [40, ['毒潮', 'Poison Tide', '毒潮'], ['每第 2 次，大鍋最後翻倒，湧出一大圈毒潮', 'Every 2nd cauldron tips over in a great wave of poison', '2回ごとに大釜が倒れ、大きな毒の波が広がる']]] },
+  ],
+};
+
+// ---- 亡靈流 ----
+const neSlowed = (e, k, t) => { e.slowK = Math.min(e.slowT > 0 && e.slowK || 1, k); e.slowT = Math.max(e.slowT || 0, t); };
+const greenBoom = (x, y, r, v, id, each) => { swRing(x, y, r, v, id, each); art('greenblast', x, y - 10, r * 2.1, 0.4); };
+const capBeforeGrow = ncCap;
+ncCap = function () { return capBeforeGrow() + (G.grow && grown('raise', 1) ? 2 + swUp('undead', 'nMore') : 0) + (G.grow && grown('gravestone', 2) ? 2 : 0); };
+const minionBeforeGrow = ncMinDmg;
+ncMinDmg = function (m) { return minionBeforeGrow(m) * (G.grow && m.big ? 1 + swUp('undead', 'nGiant') : 1); };
+const summonBeforeGrow = ncSummon;
+ncSummon = function (x, y, kind) {
+  summonBeforeGrow(x, y, kind); if (!G.grow || kind !== 'raise' || treeState().climb) return; const s = G.skills.raise; if (!s) return; s.k = (s.k || 0) + 1;
+  if (grown('raise', 3) && s.k % 4 === 0) { const m = G.ncmin.at(-1); m.big = true; }
+  if (grown('raise', 1)) summonBeforeGrow(x + 30, y, 'raise');
+};
+function tickMinions() {
+  const T = treeState(); if (!G.skills.raise) return;
+  if (grown('raise', 2)) for (const m of T.minWas || []) if (!G.ncmin.includes(m) && !m.climb) { greenBoom(m.x, m.y, (m.big ? 105 : 72) * G.st.area * (1 + swUp('undead', 'nBlast')), BASE_DMG.raise * (m.big ? 6 : 3), 'raise'); SFX.play('corpseboom'); }
+  T.minWas = [...G.ncmin];
+}
+function castGhosts() {
+  const s = G.skills.ghostwisp, P = G.P, v = BASE_DMG.ghostwisp, e = nearest(340);
+  if (!e) return;
+  const n = 3 + (s.b.count || 0), a = Math.atan2(e.y - P.y, e.x - P.x); for (let i = 0; i < n; i++) growList('ghosts').push({ x: P.x, y: P.y, ang: a + (i - (n - 1) / 2) * 0.8, t: 0, dur: 4, hit: new Map(), wail: 0.8 + i * 0.35 });
+  if (grown('ghostwisp', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) { addRunner('ship', 'ghostwisp', P.x - Math.cos(a) * 140, P.y - Math.sin(a) * 140, a, { v: v * 6 * (1 + swUp('undead', 'nShip')), sp: 380, dur: 1.4, r: 88, push: 50, size: 215 }); SFX.play('march'); shake(4); }
+  SFX.play('summon'); s.cd = cooldown('ghostwisp'); faceTo(e);
+}
+function tickGhosts(dt) {
+  const v = BASE_DMG.ghostwisp; if (!G.skills.ghostwisp) return;
+  swLive(treeState(), 'ghosts', dt, g => {
+    bzChase(g, dt, 250, 20, 0.5, e => growHit(e, v, 'ghostwisp'));
+    if (grown('ghostwisp', 1) && swEvery(g, 'wail', 1.3, dt)) { const R = 66 * G.st.area * (1 + swUp('undead', 'nWail')); swRing(g.x, g.y, R, v * 0.6, 'ghostwisp', e => neSlowed(e, 0.55, 1)); art('wave', g.x, g.y - 6, R * 2, 0.35, { alpha: 0.75 }); }
+    if (g.t >= g.dur && grown('ghostwisp', 2)) { const e = nearestTo(g.x, g.y, 160) || g; greenBoom(e.x, e.y, 70 * G.st.area, v * 1.8 * (1 + swUp('undead', 'nPossess')), 'ghostwisp'); SFX.play('corpseboom'); }
+  });
+}
+function castGrave() {
+  const s = G.skills.gravestone, P = G.P, v = BASE_DMG.gravestone, e = thickest(320, 90) || nearest(320);
+  if (!e) return;
+  const n = grown('gravestone', 1) ? 3 + swUp('undead', 'nGrave') : 1, a0 = Math.random() * TAU, M = growList('graves'), T = treeState();
+  for (let i = 0; i < n && M.length < 12; i++) { const a = a0 + i / n * TAU, d = n > 1 ? 82 : 0; M.push({ x: e.x + Math.cos(a) * d, y: e.y + Math.sin(a) * d * 0.8, k: i ? 0.55 : 1, r: 80 * swArea('gravestone'), t: -0.08 * i, dur: 4, tick: 0.2, hand: 0.1 }); }
+  if (grown('gravestone', 2)) { T.climb = true; ncSummon(e.x, e.y, 'raise'); T.climb = false; const m = G.ncmin.at(-1); if (m) { m.life = 6 + swUp('undead', 'nRise'); m.id = 'basic'; m.climb = true; } }
+  if (grown('gravestone', 3) && (s.k = (s.k || 0) + 1) % 2 === 0) { const a = Math.atan2(e.y - P.y, e.x - P.x), m = 3 + swUp('undead', 'nRider'); for (let i = 0; i < m; i++) { const d = (i - (m - 1) / 2) * 74; addRunner('rider', 'gravestone', P.x - Math.cos(a) * 110 - Math.sin(a) * d, P.y - Math.sin(a) * 110 + Math.cos(a) * d, a, { v: v * 3, sp: 500, dur: 1.05, r: 42, push: 50, size: 130 }); } SFX.play('march'); shake(4); }
+  SFX.play('bonespike'); s.cd = cooldown('gravestone'); faceTo(e);
+}
+const tickGraves = dt => G.skills.gravestone && swLive(treeState(), 'graves', dt, g => { if (g.t <= 0) return; if (swEvery(g, 'tick', 0.45, dt)) swRing(g.x, g.y, g.r, BASE_DMG.gravestone * 0.6 * g.k, 'gravestone', e => neSlowed(e, 0.55, 0.6)); if (swEvery(g, 'hand', 0.9, dt)) for (const d of [-1, 1]) art('hands', g.x + d * g.r * 0.55, g.y + 16 + d * 8, 78, 0.7, { stand: true }); });
+
+// ---- 骨矛流 ----
+const spearBeforeGrow = ncSpear;
+ncSpear = function (x, y, ang, child, mult) {
+  spearBeforeGrow(x, y, ang, child, mult); if (!G.grow || child) return; const s = G.skills.bonespear, v = BASE_DMG.bonespear, k = s.k = (s.k || 0) + 1;
+  if (grown('bonespear', 2) && k % 2 === 0) for (let i = 0, n = 2 + swUp('bone', 'nFan'); i < n; i++) spearBeforeGrow(x, y, ang + (i % 2 ? -1 : 1) * 0.2 * (1 + (i >> 1)), true, 0.7);
+  if (grown('bonespear', 3) && k % 3 === 0) { const c = thickest(360, 100) || nearest(360); if (!c) return; const cx = c.x, cy = c.y; for (let i = 0, n = 8 + swUp('bone', 'nRain'); i < n; i++) later(0.2 + i * 0.07, () => { const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * 95, X = cx + Math.cos(q) * d, Y = cy + Math.sin(q) * d * 0.85; art('spearfall', X, Y, 100, 0.24); later(0.23, () => { swRing(X, Y, 52 * G.st.area, v * 0.7, 'bonespear'); art('spikes', X, Y + 10, 80, 0.35, { stand: true }); }); }); SFX.play('bonerain'); }
+};
+function tickSpears() {
+  const T = treeState(); if (!G.skills.bonespear || !grown('bonespear', 1)) return; const live = G.ncshots.filter(a => a.kind === 'spear');
+  for (const a of new Set([...live, ...(T.spearWas || [])])) { const all = [...a.hit]; for (const e of all.slice(a.spur || 0)) { swRing(e.x, e.y, 56 * G.st.area, a.base * 0.3 * (1 + swUp('bone', 'nSpur')), 'bonespear'); art('spikes', e.x, e.y + 12, 78, 0.35, { stand: true, gap: 0.05 }); } a.spur = all.length; } T.spearWas = live;
+}
+function castSpine() {
+  const s = G.skills.bonespine, P = G.P, v = BASE_DMG.bonespine, e = thickest(320, 70) || nearest(320);
+  if (!e) return;
+  const a = Math.atan2(e.y - P.y, e.x - P.x), x0 = P.x, y0 = P.y, r = 42 * swArea('bonespine');
+  const row = (ang, k) => { const hit = new Set(); for (let i = 0; i < 6; i++) later(i * 0.055, () => { const x = x0 + Math.cos(ang) * (52 + i * 50), y = y0 + Math.sin(ang) * (52 + i * 50); for (const o of [...G.enemies]) if (!o.dead && !o.under && !hit.has(o) && farOf(o, x, y) <= r + o.r) { hit.add(o); growHit(o, v * k, 'bonespine'); } art('spikes', x, y + 14, 88 * swArea('bonespine'), 0.45, { stand: true }); }); };
+  row(a, 1); if (grown('bonespine', 1)) for (const d of [-0.42, 0.42]) row(a + d, 0.6 * (1 + swUp('bone', 'nFork')));
+  if (grown('bonespine', 2)) { const x = e.x, y = e.y; later(0.35, () => { swRing(x, y, 74 * swArea('bonespine'), v * 0.9, 'bonespine', o => { stunEnemy(o, 1 + swUp('bone', 'nCage')); pullTo(o, x, y, 0.2); }); growList('ribs').push({ x, y, t: 0, dur: 1 + swUp('bone', 'nCage') }); SFX.play('trap'); }); }
+  if (grown('bonespine', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) later(0.6, () => { const c = thickest(330, 140) || nearest(330); if (!c) return; const { x, y } = c, R = 135 * swArea('bonespine') * (1 + swUp('bone', 'nDragon')); art('dragon', x, y + 34, 260, 1.25, { stand: true }); later(0.3, () => { swRing(x, y, R, v * 1.3, 'bonespine', o => pushAway(o, x, y, 30)); SFX.play('quake'); shake(6); }); later(0.65, () => { greenBoom(x, y + 10, R, v * 1.8, 'bonespine'); SFX.play('corpseboom'); shake(5); }); });
+  SFX.play('bonespike'); s.cd = cooldown('bonespine'); faceTo(e); shake(2);
+}
+function castSkulls() {
+  const s = G.skills.skullorbit, v = BASE_DMG.skullorbit;
+  if (!nearest(240)) return;
+  treeState().skulls = { n: 3, r: 84 * G.st.area, t: 0, dur: 5 + (s.b.dur || 0), hit: new Map(), bite: 0.5, chip: 0.6 };
+  if (grown('skullorbit', 3) && (s.k = (s.k || 0) + 1) % 2 === 0) later(0.5, () => { const c = thickest(330, 140) || nearest(330); if (!c) return; const { x, y } = c; art('king', x, y - 6, 150, 0.38); later(0.37, () => { const R = 140 * G.st.area; swRing(x, y, R, v * 6 * (1 + swUp('bone', 'nKing')), 'skullorbit', o => stunEnemy(o, 0.7)); growList('kingskull').push({ x, y: y - 6, t: 0, dur: 0.55 }); art('greenblast', x, y - 6, R * 1.6, 0.5); SFX.play('corpseboom'); shake(7); }); });
+  SFX.play('summon'); s.cd = cooldown('skullorbit');
+}
+const skullAt = (o, i) => { const a = o.t * 3.4 + i / o.n * TAU; return { x: G.P.x + Math.cos(a) * o.r, y: G.P.y + Math.sin(a) * o.r * 0.9, a: a + Math.PI / 2 }; };
+function tickSkulls(dt) {
+  const T = treeState(), o = T.skulls, v = BASE_DMG.skullorbit; for (const k of T.kingskull || []) k.t += dt; if (T.kingskull) T.kingskull = T.kingskull.filter(k => k.t < k.dur);
+  if (!G.skills.skullorbit) return;
+  swLive(T, 'biters', dt, b => bzChase(b, dt, 420, 20, 0.45, e => growHit(e, v * 1.3 * (1 + swUp('bone', 'nBite')), 'skullorbit')));
+  if (!o) return; if ((o.t += dt) >= o.dur) { T.skulls = null; return; }
+  const guard = grown('skullorbit', 2);
+  for (let i = 0; i < o.n; i++) { const q = skullAt(o, i); for (const e of G.enemies) if (!e.dead && !e.under && farOf(e, q.x, q.y) <= 26 + e.r && G.t - (o.hit.get(e) ?? -9) >= 0.4) { o.hit.set(e, G.t); growHit(e, v, 'skullorbit'); } if (guard) for (const b of G.shots) if (b.left > 0 && farOf(b, q.x, q.y) < 34) { b.left = 0; addParts(b.x, b.y, 5, '#efe6cc', 120, 0.3, 4); } }
+  if (grown('skullorbit', 1) && swEvery(o, 'bite', 0.9, dt)) { const q = skullAt(o, Math.floor(o.t) % o.n), e = nearestTo(q.x, q.y, 300); if (e) growList('biters').push({ x: q.x, y: q.y, ang: Math.atan2(e.y - q.y, e.x - q.x), t: 0, dur: 1.3, hit: new Map() }); }
+  if (guard && swEvery(o, 'chip', 0.8, dt)) { const n = 3 + swUp('bone', 'nChip'); for (let i = 0; i < n; i++) { const q = skullAt(o, i % o.n), a = Math.atan2(q.y - G.P.y, q.x - G.P.x) + (i >= o.n ? 0.5 : 0); treeShot('g_splinter', q.x, q.y, a, { id: 'skullorbit', dmg: v * 0.6, left: 220, speed: 480, w: 22, max: 3, size: 40 }); } }
+}
+
+// ---- 屍爆流 ----
+const neKillBefore = CLS_HOOK.necro.kill;
+CLS_HOOK.necro.kill = function (e) { neKillBefore.call(this, e); if (G.grow && G.skills.corpse && grown('corpse', 1) && Math.random() < 0.25 + swUp('plague', 'nChain')) ncQueueBoom(e.x, e.y); };
+const boomBeforeGrow = ncBoom;
+ncBoom = function (b) {
+  boomBeforeGrow(b); if (!G.grow || !G.skills.corpse) return; const v = BASE_DMG.corpse, { x, y } = b;
+  art('greenblast', x, y - 10, 120 * swArea('corpse'), 0.4, { gap: 0.04 });
+  if (grown('corpse', 2)) for (let i = 0, n = 6 + swUp('plague', 'nFrag'); i < n; i++) treeShot('g_splinter', x, y, i / n * TAU + x, { id: 'corpse', dmg: v * 0.5, left: 170, speed: 480, w: 20, max: 2, size: 38 });
+  if (grown('corpse', 3) && growList('slimes').length < 8) growList('slimes').push({ x, y, r: 62 * swArea('corpse'), t: 0, dur: 3 + swUp('plague', 'nPlague'), tick: 0.2 });
+};
+const tickSlimes = dt => G.skills.corpse && swLive(treeState(), 'slimes', dt, p => { if (swEvery(p, 'tick', 0.5, dt)) swRing(p.x, p.y, p.r, BASE_DMG.corpse * 0.35, 'corpse'); });
+const addSwarm = (x, y, ang, k, dur) => { const L = growList('swarms'); if (L.length < 9) L.push({ x, y, ang, k, t: 0, dur, hit: new Map() }); };
+function castSwarm() {
+  const s = G.skills.bugswarm, P = G.P, v = BASE_DMG.bugswarm, e = nearest(340);
+  if (!e) return;
+  const a = Math.atan2(e.y - P.y, e.x - P.x), d = 4 + (s.b.dur || 0) + swUp('plague', 'nSwarm'); if (grown('bugswarm', 1)) for (const q of [-0.7, 0.7]) addSwarm(P.x, P.y, a + q, 1, d); else addSwarm(P.x, P.y, a, 1, d);
+  if (grown('bugswarm', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) { const n = 5 + swUp('plague', 'nLocust'); for (let i = 0; i < n; i++) { const o = (i - (n - 1) / 2) * 62; addRunner('swarm', 'bugswarm', P.x - Math.cos(a) * 160 - Math.sin(a) * o, P.y - Math.sin(a) * 160 + Math.cos(a) * o, a, { v: v * 3.6, sp: 370, dur: 1.4, r: 42, push: 0, size: 118 }); } SFX.play('summon'); shake(3); }
+  SFX.play('summon'); s.cd = cooldown('bugswarm'); faceTo(e);
+}
+const tickSwarms = dt => G.skills.bugswarm && swLive(treeState(), 'swarms', dt, w => bzChase(w, dt, 210, 38 * (w.k < 1 ? 0.8 : 1), 0.35, e => { growHit(e, BASE_DMG.bugswarm * w.k, 'bugswarm'); if (e.dead && grown('bugswarm', 2) && w.k === 1) addSwarm(e.x, e.y, Math.random() * TAU, 0.6 * (1 + swUp('plague', 'nEgg')) * 0.999, 2.4); }));
+function castPot() {
+  const s = G.skills.witchpot, e = thickest(310, 95) || nearest(310);
+  if (!e) return;
+  s.k = (s.k || 0) + 1; growList('pots').push({ x: e.x, y: e.y, r: 98 * swArea('witchpot'), t: 0, dur: 4, tick: 0.3, pop: 0.5, tip: grown('witchpot', 3) && s.k % 2 === 0 });
+  SFX.play('summon'); s.cd = cooldown('witchpot'); faceTo(e);
+}
+const rust = e => { if (grown('witchpot', 2)) { e.vuln = Math.max(e.vulnT > 0 && e.vuln || 0, 0.15 + swUp('plague', 'nRust')); e.vulnT = Math.max(e.vulnT || 0, 3); } };
+function tickPots(dt) {
+  const v = BASE_DMG.witchpot; if (!G.skills.witchpot) return;
+  swLive(treeState(), 'pots', dt, p => {
+    if (swEvery(p, 'tick', 0.45, dt)) swRing(p.x, p.y, p.r, v * 0.65, 'witchpot', rust);
+    if (grown('witchpot', 1) && swEvery(p, 'pop', 0.8, dt)) for (let i = 0, n = 2 + swUp('plague', 'nBubble'); i < n; i++) { const a = p.t * 2 + i / n * TAU, d = p.r * 1.05; growToss('bubble', p.x, p.y - 34, p.x + Math.cos(a) * d, p.y + Math.sin(a) * d * 0.85, 0.5, { id: 'witchpot', size: 36, high: 50, still: true, land: (x, y) => greenBoom(x, y, 50 * swArea('witchpot'), v * 0.7, 'witchpot', rust) }); }
+    if (p.t >= p.dur && p.tip) { const R = 165 * swArea('witchpot') * (1 + swUp('plague', 'nTide')); swRing(p.x, p.y, R, v * 4, 'witchpot', e => { rust(e); pushAway(e, p.x, p.y, 50); }); art('wave', p.x, p.y, R * 2.1, 0.6); SFX.play('corpseboom'); shake(5); }
+  });
+}
+
+GROW_HOOK.necro = {
+  before() {},
+  after(dt) {
+    const S = G.skills;
+    if (S.ghostwisp?.cd <= 0) castGhosts();
+    if (S.gravestone?.cd <= 0) castGrave();
+    if (S.bonespine?.cd <= 0) castSpine();
+    if (S.skullorbit?.cd <= 0) castSkulls();
+    if (S.bugswarm?.cd <= 0) castSwarm();
+    if (S.witchpot?.cd <= 0) castPot();
+    for (const r of treeState().ribs || []) r.t += dt; if (treeState().ribs) treeState().ribs = treeState().ribs.filter(r => r.t < r.dur);
+    tickMinions(); tickGhosts(dt); tickGraves(dt); tickSpears(); tickSkulls(dt); tickSlimes(dt); tickSwarms(dt); tickPots(dt); tickToss(dt); tickRunners(dt);
+  },
+};
+GROW_ART.necro = {
+  sheet: { ghost: [0, 0.716, .5], ship: [1, 0.867, .5], rider: [2, 0.802, .5], hands: [3, 0.831], spikes: [4, 0.831], dragon: [5, 0.841], skull: [6, 0.735, .5], greenblast: [7, 0.806, .5], swarm: [8, 0.801, .5], pot: [9, 0.899], wave: [10, 0.757, .5], slime: [11, 0.696, .5] },
+  one: { tomb: [0, 184, 218], spear: [1, 218, 64], spearfall: [2, 59, 218], ribcage: [3, 196, 218], king: [4, 192, 218], splinter: [5, 218, 87], bubble: [6, 218, 217], gflame: [7, 142, 218], bshield: [8, 213, 218] },
+  max: { greenblast: 330, wave: 350, dragon: 260 },
+  draw(T, P, now) {
+    const fade = (o, a = 5, b = 3) => Math.min(1, o.t * a, (o.dur - o.t) * b), loop = (o, n = 10) => Math.floor((now + (o.x || 0)) * n) % 6;
+    for (const p of T.slimes || []) growCell('slime', loop(p, 7), p.x, p.y, p.r * 2.2, { floor: true, alpha: fade(p, 6, 2.5) * 0.85 });
+    for (const p of T.pots || []) { growCell('slime', loop(p, 7), p.x, p.y + 6, Math.min(230, p.r * 2.1), { floor: true, alpha: fade(p, 4, 4) * 0.85 }); growCell('pot', loop(p, 9), p.x, p.y + 18, 106 * Math.min(1, p.t * 6), { stand: true, alpha: Math.min(1, (p.dur - p.t) * 6) }); }
+    for (const g of T.graves || []) if (g.t > 0) growOne('tomb', g.x, g.y + 14 + (1 - Math.min(1, g.t * 6)) * 20, g.k === 1 ? 84 : 66, { stand: true, alpha: fade(g, 7, 5) });
+    for (const r of T.ribs || []) growOne('ribcage', r.x, r.y + 26, 132 * Math.min(1, r.t * 9), { stand: true, alpha: Math.min(1, (r.dur - r.t) * 6) });
+    if (T.skulls) for (let i = 0; i < T.skulls.n; i++) { const q = skullAt(T.skulls, i); growCell('skull', loop(q, 9), q.x, q.y - 14, 66, { rot: q.a, flipY: Math.cos(q.a) < 0, alpha: fade(T.skulls, 5, 4) }); }
+    for (const b of T.biters || []) growCell('skull', loop(b, 12), b.x, b.y - 14, 72, { rot: b.ang, flipY: Math.cos(b.ang) < 0, alpha: fade(b, 9, 6) });
+    for (const k of T.kingskull || []) growOne('king', k.x, k.y, 150, { alpha: Math.min(1, (k.dur - k.t) * 5) });
+    for (const g of T.ghosts || []) growCell('ghost', loop(g, 10), g.x, g.y - 18, 78, { rot: g.ang, flipY: Math.cos(g.ang) < 0, alpha: fade(g, 6, 5) * 0.92 });
+    for (const w of T.swarms || []) growCell('swarm', Math.floor(now * 16 + w.x) % 6, w.x, w.y - 16, w.k === 1 ? 104 : 72, { alpha: fade(w, 6, 5) });
+    for (const k of T.runners || []) growCell(k.key, Math.floor(now * 13) % 6, k.x, k.y - 20, k.size, { rot: levelAng(k.ang), flipY: Math.cos(k.ang) < 0, alpha: fade(k, 8, 5) });
+    drawToss(T);
+  },
+};
+
+// 咒術師的進化天賦：瘟疫流（巫毒娃娃與飛符）、怨靈流（鬼燈籠與鬼鏡）、毒沼流（毒蟾蜍與毒雨）。
+// 共用零件在 growth_swordsman.js；addFire、addRunner 在 growth_ranger.js；自己追敵的 bzChase 在 growth_berserker.js；levelAng 在 growth_chrono.js。
+addGrowTrees('warlock', [{
+  hex: '0 1 3|0 0 dmg:0 5 P|0 1 dmg:1 5 P|0 3 dmg:2 5 P|1 0 s1 1 00|1 1 cdr:1 3 01|1 3 s3 1 03|2 1 s2 1 11|2 2 crit 5 23|2 3 cdr:2 3 13|3 0 cdr:0 3 10|3 1 area:1 3 21|3 2 critd 5 22|4 0 dur:0 3 30|4 1 haste 3 31|4 3 count:2 2 23',
+  wraith: '0 1 3|0 0 dmg:0 5 P|0 1 dmg:1 5 P|0 3 dmg:2 5 P|1 0 cdr:0 3 00|1 1 s2 1 01|1 3 cdr:2 3 03|2 0 s1 1 10|2 1 cdr:1 3 11|2 3 s3 1 13|3 0 area:0 3 20|3 1 dur:1 3 21|3 2 crit 5 31|3 3 dur:2 3 23|4 1 critd 5 31|4 2 haste 3 32|4 3 hp 3 33',
+  bog: '0 1 2|0 0 dmg:0 5 P|0 1 dmg:1 5 P|0 2 dmg:2 5 P|1 0 cdr:0 3 00|1 1 s2 1 01|1 2 s3 1 02|2 0 s1 1 10|2 1 cdr:1 3 11|2 2 cdr:2 3 12|2 3 crit 5 22|3 0 area:0 3 20|3 1 dur:1 3 21|3 3 critd 5 23|4 1 hp 3 31|4 3 haste 3 33',
+}, {
+  hex: '0 1 3|0 0 wlJump 2 P|0 1 wlPin 5 P|0 3 wlLink 2 P|1 0 dmg:0 5 00|1 1 s2 1 01|1 3 dmg:2 5 03|2 0 s1 1 10|2 1 dmg:1 5 11|2 3 s3 1 13|3 0 wlPop 3 20|3 1 wlNeed 2 21|3 2 critd 5 31|3 3 wlBind 3 23|4 1 cdr:1 3 31|4 2 boss 3 32|4 3 cdr:2 3 33',
+  wraith: '0 1 2|0 0 wlMini 5 P|0 1 wlWisp 2 P|0 2 wlBeam 5 P|1 0 dmg:0 5 00|1 1 s2 1 01|1 2 s3 1 02|2 0 s1 1 10|2 1 dmg:1 5 11|2 2 dmg:2 5 12|2 3 critd 5 22|3 0 wlThru 2 20|3 1 wlLure 3 21|3 3 boss 3 23|4 1 cdr:1 3 31|4 3 crit 5 33',
+  bog: '0 2 3|0 0 wlMud 3 P|0 2 wlLick 5 P|0 3 wlPool 3 P|1 0 s1 1 00|1 2 dmg:1 5 02|1 3 s3 1 03|2 0 dmg:0 5 10|2 1 critd 5 20|2 2 s2 1 12|3 1 boss 3 21|3 2 wlFrog 2 22|3 3 dmg:2 5 13|4 0 wlRot 3 20|4 2 cdr:1 3 32|4 3 wlCloud 5 33',
+}, {
+  hex: '0 1 2|0 0 wlPop 3 P|0 1 wlNeed 2 P|0 2 wlBind 3 P|1 0 wlEye 5 00|1 1 s2 1 01|1 2 s3 1 02|2 0 s1 1 10|2 1 wlIdol 5 11|2 2 wlPaper 3 12|2 3 boss 3 22|3 0 dmg:0 5 20|3 1 dmg:1 5 21|3 3 crit 5 23|4 1 cdr:1 3 31|4 3 critd 5 33',
+  wraith: '0 2 3|0 0 wlThru 2 P|0 2 wlLure 3 P|0 3 wlShard 2 P|1 0 s1 1 00|1 2 wlDemon 5 02|1 3 s3 1 03|2 0 wlOni 5 10|2 1 boss 3 20|2 2 s2 1 12|3 1 crit 5 21|3 2 dmg:1 5 22|3 3 wlHand 3 13|4 0 dmg:0 5 20|4 2 cdr:1 3 32|4 3 dmg:2 5 33',
+  bog: '0 2 3|0 0 wlRot 3 P|0 2 wlFrog 2 P|0 3 wlCloud 5 P|1 0 wlCroc 5 00|1 2 s2 1 02|1 3 wlFlood 5 03|2 0 s1 1 10|2 2 wlKing 5 12|2 3 s3 1 13|3 0 dmg:0 5 20|3 1 boss 3 32|3 2 dmg:1 5 22|3 3 dmg:2 5 23|4 0 cdr:0 3 30|4 1 crit 5 31|4 2 cdr:1 3 32',
+}]);
+Object.assign(GROW_STATS, {
+  wlJump: ['icon_wave_mastery', 1, 'n', ['傳染人數', 'Spread Targets', '感染の数']], wlPop: ['talent_reach', 0.12, '%', ['咒爆範圍', 'Burst Area', '呪爆の範囲']], wlEye: ['talent_mastery', 0.1, '%', ['邪眼傷害', 'Eye Damage', '邪眼ダメージ']],
+  wlPin: ['icon_shield_bash', 0.1, 's', ['釘住時間', 'Pin Time', '縫い止め時間']], wlNeed: ['icon_wave_mastery', 2, 'n', ['飛針數量', 'Needles', '飛針の数']], wlIdol: ['talent_mastery', 0.1, '%', ['巨偶傷害', 'Idol Damage', '巨大人形ダメージ']],
+  wlLink: ['icon_wave_mastery', 1, 'n', ['連符數量', 'Linked Charms', '連符の数']], wlBind: ['icon_shield_bash', 0.2, 's', ['定身時間', 'Bind Time', '金縛りの時間']], wlPaper: ['talent_head_start', 0.5, 's', ['符陣時間', 'Storm Time', '符陣の時間']],
+  wlMini: ['talent_mastery', 0.1, '%', ['分魂傷害', 'Split Damage', '分霊ダメージ']], wlThru: ['icon_wave_mastery', 1, 'n', ['穿魂次數', 'Extra Hits', '貫霊の回数']], wlOni: ['talent_mastery', 0.1, '%', ['厲鬼傷害', 'Fiend Damage', '悪霊ダメージ']],
+  wlWisp: ['icon_wave_mastery', 1, 'n', ['鬼火數量', 'Ghost Fires', '鬼火の数']], wlLure: ['talent_reach', 0.12, '%', ['勾魂範圍', 'Lure Area', '魂寄せの範囲']], wlDemon: ['talent_mastery', 0.1, '%', ['燈妖傷害', 'Demon Damage', '提灯妖ダメージ']],
+  wlBeam: ['talent_mastery', 0.1, '%', ['幽光傷害', 'Beam Damage', '幽光ダメージ']], wlShard: ['icon_wave_mastery', 2, 'n', ['碎鏡數量', 'Mirror Shards', '破片の数']], wlHand: ['talent_reach', 0.12, '%', ['鬼手範圍', 'Hand Area', '鬼の手の範囲']],
+  wlMud: ['talent_reach', 0.12, '%', ['泥淖範圍', 'Quagmire Area', '泥濘の範囲']], wlRot: ['talent_affinity', 0.03, '%', ['潰爛加深', 'Fester Power', '腐乱の強化']], wlCroc: ['talent_mastery', 0.1, '%', ['巨鱷傷害', 'Croc Damage', '巨大ワニダメージ']],
+  wlLick: ['talent_mastery', 0.1, '%', ['長舌傷害', 'Tongue Damage', '長い舌ダメージ']], wlFrog: ['icon_wave_mastery', 1, 'n', ['小蛙數量', 'Froglets', '子蛙の数']], wlKing: ['talent_mastery', 0.1, '%', ['蛙王傷害', 'King Damage', '蛙王ダメージ']],
+  wlPool: ['talent_head_start', 0.5, 's', ['積水時間', 'Puddle Time', '水たまり時間']], wlCloud: ['talent_mastery', 0.1, '%', ['雙雲傷害', 'Cloud Damage', '双雲ダメージ']], wlFlood: ['talent_mastery', 0.1, '%', ['泥流傷害', 'Flood Damage', '泥流ダメージ']],
+});
+GROW_MOVES.warlock = {
+  hex: [
+    { skill: 'curse', art: 'curse', base: 0.738, step: 0.809, name: ['詛咒', 'Curse', '呪い'], text: ['詛咒附近的敵人，5 秒內持續受傷', 'Curses nearby enemies, hurting them for 5 seconds', '近くの敵を呪い、5秒間傷つけ続ける'], steps: [
+      ['contagion', ['蔓延', 'Contagion', '蔓延'], ['中咒的敵人倒下時，再多傳給 2 個敵人', 'When a cursed enemy falls, the curse jumps to 2 more', '呪われた敵が倒れると、さらに2体へ広がる']],
+      ['hexM', ['咒爆', 'Hex Burst', '呪爆'], ['中咒的敵人倒下時會爆開', 'Cursed enemies explode when they fall', '呪われた敵は倒れる時に爆発する']],
+      [41, ['邪眼', 'Evil Eye', '邪眼'], ['每第 4 次，怪堆上空睜開邪眼，看到的全部中咒', 'Every 4th cast an evil eye opens and curses all it sees', '4回ごとに群れの上で邪眼が開き、見た敵をすべて呪う']]] },
+    { skill: 'voodoo', free: true, art: 17, like: 'hexM', cd: 5.6, dmg: 14, base: 0.345, step: 1.38, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['巫毒娃娃', 'Voodoo Doll', '呪いの人形'], text: ['放下娃娃 4 秒，針一扎，周圍的敵人都會痛', 'A doll for 4 seconds: each pin hurts every enemy around it', '4秒間人形を置く。針が刺さるたび周りの敵が傷つく'], steps: [
+      [18, ['釘魂', 'Soul Pin', '魂縫い'], ['扎針時把敵人釘在原地一下', 'Each pin also nails enemies in place for a moment', '針が刺さるたび、敵を一瞬縫い止める']],
+      [19, ['飛針', 'Needle Burst', '飛び針'], ['娃娃最後炸開，向四周射出 10 根針', 'The doll bursts at the end and shoots 10 needles', '最後に人形が弾け、周りに針を10本飛ばす']],
+      [20, ['巨偶', 'Giant Idol', '巨大人形'], ['每第 2 次，巨大的娃娃從天上壓下來', 'Every 2nd cast a giant doll crashes down', '2回ごとに巨大な人形が空から落ちる']]] },
+    { skill: 'papercharm', free: true, art: 21, like: 'curse', cd: 2.8, dmg: 20, base: 0.37, step: 1.38, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['飛符', 'Flying Charms', '飛び札'], text: ['丟出 3 張咒符貼在敵人身上，隨後爆開', 'Three charms stick to enemies, then explode', '3枚の札が敵に貼り付き、少しして爆発する'], steps: [
+      [22, ['連符', 'Linked Charms', '連符'], ['爆開後，再飛出 2 張貼到旁邊的敵人', 'Each blast sends 2 more charms to others nearby', '爆発すると、さらに2枚が近くの敵へ飛ぶ']],
+      [23, ['定身符', 'Binding Charm', '金縛り札'], ['被貼到的敵人動不了', 'Enemies with a charm cannot move', '札を貼られた敵は動けない']],
+      [24, ['百符陣', 'Charm Storm', '百符陣'], ['每第 3 次，滿天咒符繞著你飛 3 秒', 'Every 3rd cast a storm of charms circles you for 3 seconds', '3回ごとに無数の札が3秒間周りを舞う']]] },
+  ],
+  wraith: [
+    { skill: 'wraithbolt', art: 'wraithbolt', base: 1.68, step: 0.795, name: ['怨靈彈', 'Wraith Bolt', '怨霊弾'], text: ['放出怨靈，自己追著敵人撞上去炸開', 'A wraith that hunts an enemy and bursts on it', '怨霊が敵を追いかけ、ぶつかって弾ける'], steps: [
+      ['grudge', ['分魂', 'Split Souls', '分霊'], ['炸開後分出 2 個小怨靈，去追別的敵人', 'Each burst splits into 2 small wraiths that hunt others', '弾けると小さな怨霊が2体生まれ、別の敵を追う']],
+      ['wraithM', ['穿魂', 'Soul Pierce', '貫霊'], ['撞到敵人不會消失，再多追 2 個', 'It does not vanish, and hunts 2 more enemies', '当たっても消えず、さらに2体を追う']],
+      [42, ['厲鬼', 'Vengeful Fiend', '悪霊'], ['每第 4 次，放出巨大的厲鬼到處撕咬', 'Every 4th cast unleashes a giant fiend that mauls enemies', '4回ごとに巨大な悪霊が敵を食い荒らす']]] },
+    { skill: 'ghostlamp', free: true, art: 25, like: 'hundredghost', cd: 8, dmg: 12, base: 0.455, step: 1.33, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['鬼燈籠', 'Ghost Lantern', '鬼提灯'], text: ['燈籠飄向敵人，5 秒內用鬼火燒傷身邊的一切', 'A lantern drifts to enemies and burns all near it for 5 seconds', '提灯が敵へ漂い、5秒間鬼火で周りを焼く'], steps: [
+      [26, ['鬼火', 'Ghost Fire', '鬼火'], ['不停向四周甩出鬼火', 'Keeps flinging ghost fires all around', '周りへ鬼火を次々と飛ばす']],
+      [27, ['勾魂', 'Soul Lure', '魂寄せ'], ['敵人會被燈光勾過去，走得很慢', 'Its light draws enemies in and slows them', '灯りが敵を引き寄せ、足を遅くする']],
+      [28, ['燈籠妖', 'Lantern Demon', '提灯お化け'], ['每第 2 次，燈籠妖現身，噴出一大片藍火', 'Every 2nd cast a lantern demon breathes a sea of blue fire', '2回ごとに提灯お化けが現れ、青い炎を吐く']]] },
+    { skill: 'ghostmirror', free: true, art: 29, like: 'grudge', cd: 7, dmg: 16, base: 0.638, step: 1.28, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['鬼鏡', 'Ghost Mirror', '鬼鏡'], text: ['立起鬼鏡 4 秒，不停射出貫穿一整條線的幽光', 'A mirror for 4 seconds that fires piercing beams', '4秒間鏡が立ち、一直線を貫く幽光を放つ'], steps: [
+      [30, ['雙鏡', 'Twin Mirrors', '双鏡'], ['另一邊再立起一面', 'A second mirror stands on the other side', '反対側にもう1枚立つ']],
+      [31, ['碎鏡', 'Shattered Mirror', '砕け鏡'], ['消失時碎裂，碎片向四周飛射', 'It shatters at the end, sending shards everywhere', '消える時に砕け、破片が周りへ飛ぶ']],
+      [32, ['鏡中鬼手', 'Hand Beyond', '鏡の鬼の手'], ['每第 2 次，巨大的鬼手抓住怪堆，一把捏碎', 'Every 2nd cast a giant ghost hand crushes a crowd', '2回ごとに巨大な鬼の手が群れを握りつぶす']]] },
+  ],
+  bog: [
+    { skill: 'mire', free: true, art: 'mire', base: 0.824, step: 1.19, name: ['毒沼', 'Poison Bog', '毒沼'], text: ['在怪堆腳下放出毒沼 5 秒，踩到就受傷', 'A bog under a crowd that hurts for 5 seconds', '群れの足元に5秒間毒沼を作る'], steps: [
+      ['mireM', ['泥淖', 'Quagmire', '泥濘'], ['敵人會陷進沼中央，走不太動', 'Enemies sink toward the middle and can barely move', '敵は沼の中心へ沈み、ほとんど進めない']],
+      ['fester', ['潰爛', 'Fester', '腐乱'], ['沼裡的敵人多受 15% 傷害', 'Enemies in the bog take 15% more damage', '沼の中の敵は受けるダメージ +15%']],
+      [43, ['巨鱷', 'Bog Crocodile', '沼の巨大ワニ'], ['每第 2 次，巨鱷從沼裡撲出來咬', 'Every 2nd bog a giant crocodile lunges out', '2回ごとに沼から巨大なワニが飛び出して噛みつく']]] },
+    { skill: 'toad', free: true, art: 33, like: 'mireM', cd: 8, dmg: 22, base: 0.379, step: 1.25, ups: { dmg: 0.2, cdr: 0.05, dur: 0.8 }, name: ['毒蟾蜍', 'Poison Toad', '毒ガマ'], text: ['叫出大蟾蜍 5 秒，一直跳進怪堆裡砸', 'A big toad hops onto crowds for 5 seconds', '大きなガマが5秒間、群れへ跳んで押しつぶす'], steps: [
+      [34, ['長舌', 'Long Tongue', '長い舌'], ['落地後吐出長舌，把遠處的敵人捲過來', 'After landing, its tongue yanks in a distant enemy', '着地すると長い舌で遠くの敵を巻き取る']],
+      [35, ['小蛙', 'Froglets', '子蛙'], ['每次落地蹦出 2 隻小蛙，跳開後爆掉', 'Each landing drops 2 froglets that hop off and burst', '着地のたびに子蛙が2匹跳ね、弾ける']],
+      [36, ['蛙王', 'Toad King', '蛙王'], ['每第 2 次，超大的蛙王從天上砸下來', 'Every 2nd cast the huge Toad King lands on a crowd', '2回ごとに巨大な蛙王が空から落ちる']]] },
+    { skill: 'poisonrain', free: true, art: 37, like: 'rotmire', cd: 6.4, dmg: 9, base: 0.444, step: 1.23, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['毒雨', 'Poison Rain', '毒の雨'], text: ['毒雲追著怪堆，下 4 秒毒雨', 'A cloud follows crowds and rains poison for 4 seconds', '毒の雲が群れを追い、4秒間毒の雨を降らせる'], steps: [
+      [38, ['積水', 'Puddles', '毒だまり'], ['下過雨的地方留下毒水窪', 'Leaves poison puddles where it rained', '雨の降った場所に毒の水たまりが残る']],
+      [39, ['雙雲', 'Twin Clouds', '双雲'], ['一次飄出兩朵', 'Two clouds at once', '一度に2つの雲が出る']],
+      [40, ['泥石流', 'Mudslide', '土石流'], ['每第 3 次，毒泥巨浪橫掃過去', 'Every 3rd cast a wave of poison mud sweeps through', '3回ごとに毒の泥の大波が押し流す']]] },
+  ],
+};
+
+// ---- 瘟疫流 ----
+// 這一招這一格剛放出去了嗎（冷卻突然變長）。
+const justCast = id => { const s = G.skills[id]; if (!s) return false; const on = s.cd > (s.cdWas ?? 0) + 0.05; s.cdWas = s.cd; return on; };
+const tickBaseBeforeGrow = wlTickBase;
+wlTickBase = function () { return tickBaseBeforeGrow() * (G.grow ? BASE_DMG.curse / WL_CURSE : 1); };
+const wlKillBefore = CLS_HOOK.warlock.kill;
+CLS_HOOK.warlock.kill = function (e) {
+  const c = G.grow && G.skills.curse && wlCursed(e) ? e.wlC : null, n = c && c.n; wlKillBefore.call(this, e); if (!c) return; const T = treeState(), { x, y } = e;
+  if (grown('curse', 1)) { const seen = new Set(); for (let i = 0, m = 2 + swUp('hex', 'wlJump'); i < m; i++) { const o = nearestTo(x, y, 210 * G.st.area, seen); if (!o) break; seen.add(o); wlCurse(o, 'curse', n); G.wlpops.push({ spread: true, x1: x, y1: y, x2: o.x, y2: o.y, t: 0 }); } }
+  if (grown('curse', 2) && !T.hexing) later(0.1, () => { T.hexing = true; const R = 68 * G.st.area * (1 + swUp('hex', 'wlPop')); swRing(x, y, R, BASE_DMG.curse * 2.4, 'curse'); T.hexing = false; art('hexburst', x, y - 10, R * 2.1, 0.4, { gap: 0.04 }); if (growReady('hexSnd', 0.12)) SFX.play('hexburst'); });
+};
+function tickEvilEye() {
+  const s = G.skills.curse, v = BASE_DMG.curse; if (!s || !justCast('curse')) return; s.k = (s.k || 0) + 1;
+  if (!grown('curse', 3) || s.k % 4) return; const c = thickest(360, 130) || nearest(360); if (!c) return; const { x, y } = c;
+  art('evileye', x, y - 54, 210, 1.05); later(0.42, () => { const R = 145 * G.st.area; swRing(x, y, R, v * 6 * (1 + swUp('hex', 'wlEye')), 'curse', o => wlCurse(o, 'curse', 2)); art('hexburst', x, y - 6, R * 1.8, 0.45); SFX.play('hexburst'); shake(5); });
+}
+function castDoll() {
+  const s = G.skills.voodoo, v = BASE_DMG.voodoo, e = thickest(320, 100) || nearest(320);
+  if (!e) return;
+  growList('dolls').push({ x: e.x, y: e.y, r: 105 * swArea('voodoo'), t: 0, dur: 4, jab: 0.35, at: -9 });
+  if (grown('voodoo', 3) && (s.k = (s.k || 0) + 1) % 2 === 0) later(0.5, () => { const c = thickest(330, 140) || nearest(330); if (!c) return; const { x, y } = c; art('doll', x, y + 30, 190, 0.36); later(0.35, () => { const R = 140 * swArea('voodoo'); swRing(x, y, R, v * 4.5 * (1 + swUp('hex', 'wlIdol')), 'voodoo', o => stunEnemy(o, 0.7)); growList('idols').push({ x, y: y + 34, t: 0, dur: 0.65 }); art('hexburst', x, y, R * 2, 0.45); SFX.play('quake'); shake(7); }); });
+  SFX.play('curse'); s.cd = cooldown('voodoo'); faceTo(e);
+}
+function tickDolls(dt) {
+  const v = BASE_DMG.voodoo; for (const b of treeState().idols || []) b.t += dt; if (treeState().idols) treeState().idols = treeState().idols.filter(b => b.t < b.dur);
+  if (!G.skills.voodoo) return;
+  swLive(treeState(), 'dolls', dt, d => {
+    if (swEvery(d, 'jab', 0.6, dt)) { d.at = G.t; swRing(d.x, d.y, d.r, v, 'voodoo', e => { addParts(e.x, e.y - (e.h || 40) * 0.5, 2, '#d8a8ff', 90, 0.25, 4); if (grown('voodoo', 1)) stunEnemy(e, 0.25 + swUp('hex', 'wlPin')); }); if (growReady('pinSnd', 0.3)) SFX.play('stab'); }
+    if (d.t < d.dur) return; art('hexburst', d.x, d.y - 14, 120, 0.35);
+    if (grown('voodoo', 2)) for (let i = 0, n = 10 + swUp('hex', 'wlNeed'); i < n; i++) treeShot('g_needle', d.x, d.y, i / n * TAU, { id: 'voodoo', dmg: v * 1.1, left: 260, speed: 560, w: 22, max: 4, size: 56 });
+  });
+}
+const addCharm = (e, x, y, k, child) => { const L = growList('charms'); if (L.length < 30) { L.push({ e, x0: x, y0: y, x, y, k, child, t: 0, dur: 0.95 }); e.charmAt = G.t; } };
+function castCharms() {
+  const s = G.skills.papercharm, P = G.P, foes = shuffled(foesNear(340));
+  if (!foes.length) return;
+  const n = 3 + (s.b.count || 0); for (let i = 0; i < Math.min(n, foes.length); i++) addCharm(foes[i], P.x, P.y - 24, 1);
+  if (grown('papercharm', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) treeState().papers = { t: 0, dur: 3 + swUp('hex', 'wlPaper'), r: 135 * G.st.area, tick: 0.2 };
+  SFX.play('talisman'); s.cd = cooldown('papercharm'); faceTo(foes[0]);
+}
+function tickCharms(dt) {
+  const T = treeState(), P = G.P, v = BASE_DMG.papercharm; if (!G.skills.papercharm) return;
+  swLive(T, 'charms', dt, c => {
+    const e = c.e, k = Math.min(1, c.t / 0.22); if (!e.dead) { c.tx = e.x; c.ty = e.y - (e.h || 44) * 0.55; } c.x = c.x0 + ((c.tx ?? c.x0) - c.x0) * k; c.y = c.y0 + ((c.ty ?? c.y0) - c.y0) * k; c.ang = Math.atan2((c.ty ?? c.y0) - c.y0, (c.tx ?? c.x0) - c.x0);
+    if (k === 1 && !c.on) { c.on = true; if (grown('papercharm', 2) && !e.dead) stunEnemy(e, 0.75 + swUp('hex', 'wlBind')); }
+    if (c.t < c.dur) return; const R = 60 * G.st.area * (c.child ? 0.8 : 1), x = c.x, y = c.y + 20; swRing(x, y, R, v * c.k, 'papercharm'); art('hexburst', x, y - 14, R * 2.1, 0.36, { gap: 0.03 }); if (growReady('charmSnd', 0.1)) SFX.play('hexburst');
+    if (grown('papercharm', 1) && !c.child) { const seen = new Set([e]); for (let i = 0, m = 2 + swUp('hex', 'wlLink'); i < m; i++) { const o = nearestTo(x, y, 190, seen); if (!o) break; seen.add(o); addCharm(o, x, y - 20, 0.5, true); } }
+  });
+  const o = T.papers; if (!o) return; if ((o.t += dt) >= o.dur) { T.papers = null; return; } if (swEvery(o, 'tick', 0.3, dt)) swRing(P.x, P.y, o.r, v * 0.5, 'papercharm');
+}
+
+// ---- 怨靈流 ----
+const boltBeforeGrow = wlBolt;
+wlBolt = function (...a) { boltBeforeGrow(...a); if (G.grow && G.skills.wraithbolt && a[3] !== 'mini' && grown('wraithbolt', 2)) G.wlbolts.at(-1).hits += 2 + swUp('wraith', 'wlThru'); };
+const boltHitBeforeGrow = wlBoltHit;
+wlBoltHit = function (b, e) {
+  boltHitBeforeGrow(b, e); if (!G.grow || b.kind === 'mini' || !G.skills.wraithbolt) return; const v = BASE_DMG.wraithbolt;
+  art('bluefire', e.x, e.y - 14, 105 * swArea('wraithbolt'), 0.34, { gap: 0.04 });
+  if (grown('wraithbolt', 1)) for (const d of [-1.2, 1.2]) G.wlbolts.push({ x: e.x, y: e.y - 10, ang: b.ang + d, kind: 'mini', target: null, hits: 1, t: 0, life: 2, hit: new Set([e]), v: 380, base: v * 0.4 * (1 + swUp('wraith', 'wlMini')), id: 'wraithbolt' });
+};
+function tickFiend(dt) {
+  const s = G.skills.wraithbolt, P = G.P, v = BASE_DMG.wraithbolt; if (!s) return;
+  if (justCast('wraithbolt') && (s.k = (s.k || 0) + 1) % 4 === 0 && grown('wraithbolt', 3)) { const e = nearest(400); growList('fiends').push({ x: P.x, y: P.y, ang: e ? Math.atan2(e.y - P.y, e.x - P.x) : 0, t: 0, dur: 3, hit: new Map() }); SFX.play('ghostgate'); shake(3); }
+  swLive(treeState(), 'fiends', dt, f => bzChase(f, dt, 260, 48, 0.45, e => { growHit(e, v * 0.9 * (1 + swUp('wraith', 'wlOni')), 'wraithbolt'); if (growReady('fiendSnd', 0.3)) SFX.play('wraith'); }));
+}
+// 先挑離主角遠一點的敵人，才不會整個疊在主角身上。
+const awayFoe = (x, y) => { const P = G.P, L = foesNear(320).filter(e => farOf(e, P.x, P.y) > 85); return L.length ? L.reduce((a, b) => farOf(b, x, y) < farOf(a, x, y) ? b : a) : nearestTo(x, y, 400); };
+function castLamp() {
+  const s = G.skills.ghostlamp, P = G.P, e = nearest(360);
+  if (!e) return;
+  s.k = (s.k || 0) + 1; growList('lamps').push({ x: P.x, y: P.y, t: 0, dur: 5 + (s.b.dur || 0), tick: 0.3, wisp: 0.6, lure: 0.2 });
+  if (grown('ghostlamp', 3) && s.k % 2 === 0) later(0.7, () => { const P = G.P, c = thickest(330, 120) || nearest(330); if (!c) return; const a = Math.atan2(c.y - P.y, c.x - P.x); growList('lampdemons').push({ x: P.x + Math.cos(a) * 46, y: P.y + Math.sin(a) * 46, ang: a, t: 0, dur: 1.7, tick: 0.3 }); SFX.play('roar'); shake(4); });
+  SFX.play('ghostgate'); s.cd = cooldown('ghostlamp'); faceTo(e);
+}
+function tickLamps(dt) {
+  const T = treeState(), v = BASE_DMG.ghostlamp; if (!G.skills.ghostlamp) return;
+  swLive(T, 'lamps', dt, l => {
+    const e = awayFoe(l.x, l.y); if (e && farOf(e, l.x, l.y) > 20) { const a = Math.atan2(e.y - l.y, e.x - l.x); l.x += Math.cos(a) * 95 * dt; l.y += Math.sin(a) * 95 * dt; }
+    if (swEvery(l, 'tick', 0.45, dt)) swRing(l.x, l.y, 92 * G.st.area, v * 0.8, 'ghostlamp');
+    if (grown('ghostlamp', 1) && swEvery(l, 'wisp', 0.75, dt)) for (let i = 0, n = 3 + swUp('wraith', 'wlWisp'); i < n; i++) treeShot('g_wflame', l.x, l.y, l.t * 1.7 + i / n * TAU, { id: 'ghostlamp', dmg: v * 0.8, left: 230, speed: 330, w: 24, max: 2, size: 38, up: true });
+    if (grown('ghostlamp', 2) && swEvery(l, 'lure', 0.35, dt)) { const R = 170 * G.st.area * (1 + swUp('wraith', 'wlLure')); for (const o of G.enemies) if (!o.dead && !o.under && farOf(o, l.x, l.y) < R) { wlSlow(o, 0.5, 0.5); pullTo(o, l.x, l.y, 0.35); } }
+  });
+  swLive(T, 'lampdemons', dt, d => {
+    if (d.t < 0.25 || !swEvery(d, 'tick', 0.2, dt)) return; const L = 270 * G.st.area;
+    for (const e of [...G.enemies]) { const dx = e.x - d.x, dy = e.y - d.y, r = Math.hypot(dx, dy); if (e.dead || e.under || r > L + e.r || r > 40 && angleDiff(Math.atan2(dy, dx), d.ang) > 0.62) continue; growHit(e, v * 1.1 * (1 + swUp('wraith', 'wlDemon')), 'ghostlamp'); }
+    for (const [q, o] of [[0.34, 0], [0.62, 0.22], [0.62, -0.22], [0.92, 0.36], [0.92, -0.02], [0.92, -0.4]]) art('bluefire', d.x + Math.cos(d.ang + o) * L * q, d.y + Math.sin(d.ang + o) * L * q - 10, 62 + q * 66, 0.3); if (growReady('lampSnd', 0.4)) SFX.play('fireboom');
+  });
+}
+function castMirror() {
+  const s = G.skills.ghostmirror, P = G.P, v = BASE_DMG.ghostmirror, e = nearest(360);
+  if (!e) return;
+  const a = Math.atan2(e.y - P.y, e.x - P.x) + 1.1, dur = 4 + (s.b.dur || 0); for (const d of grown('ghostmirror', 1) ? [0, Math.PI] : [0]) growList('mirrors').push({ x: P.x + Math.cos(a + d) * 72, y: P.y + Math.sin(a + d) * 62, k: d ? 1 + swUp('wraith', 'wlBeam') : 1, t: 0, dur, shot: d ? 0.55 : 0.25 });
+  if (grown('ghostmirror', 3) && (s.k = (s.k || 0) + 1) % 2 === 0) later(0.6, () => { const c = thickest(330, 140) || nearest(330); if (!c) return; const { x, y } = c, R = 130 * G.st.area * (1 + swUp('wraith', 'wlHand')); art('ghosthand', x, y + 40, 240, 1.05, { stand: true }); for (const o of G.enemies) if (!o.dead && !o.under && farOf(o, x, y) < R * 1.4) pullTo(o, x, y, 0.5); later(0.55, () => { swRing(x, y, R, v * 5, 'ghostmirror', o => stunEnemy(o, 0.6)); art('bluefire', x, y - 8, R * 1.7, 0.45); SFX.play('riftboom'); shake(7); }); });
+  SFX.play('wraith'); s.cd = cooldown('ghostmirror'); faceTo(e);
+}
+function tickMirrors(dt) {
+  const T = treeState(), v = BASE_DMG.ghostmirror; for (const g of T.glints || []) g.t += dt; if (T.glints) T.glints = T.glints.filter(g => g.t < g.dur);
+  if (!G.skills.ghostmirror) return;
+  swLive(T, 'mirrors', dt, m => {
+    if (swEvery(m, 'shot', 0.62, dt)) { const e = nearestTo(m.x, m.y, 360); if (!e) m.shot = 0.15; else { const L = 390, a = Math.atan2(e.y - m.y, e.x - m.x), x = m.x + Math.cos(a) * L, y = m.y + Math.sin(a) * L; for (const o of [...G.enemies]) if (!o.dead && !o.under && nearLine(o, m.x, m.y, x, y) <= 20 * G.st.area + o.r) growHit(o, v * m.k, 'ghostmirror'); growList('glints').push({ x: m.x, y: m.y - 30, ang: a, len: L, t: 0, dur: 0.28 }); if (growReady('mirSnd', 0.2)) SFX.play('beam'); } }
+    if (m.t < m.dur) return; art('bluefire', m.x, m.y - 24, 110, 0.35);
+    if (grown('ghostmirror', 2)) for (let i = 0, n = 10 + swUp('wraith', 'wlShard'); i < n; i++) treeShot('g_glass', m.x, m.y, i / n * TAU, { id: 'ghostmirror', dmg: v * 0.9, left: 270, speed: 520, w: 24, max: 4, size: 48 });
+  });
+}
+
+// ---- 毒沼流 ----
+function tickBog(dt) {
+  const s = G.skills.mire, v = BASE_DMG.mire; if (!s) return;
+  if (grown('mire', 1)) for (const m of G.wlmires) if (swEvery(m, 'sink', 0.3, dt)) for (const o of wlNear(m.x, m.y, m.r * (1.15 + swUp('bog', 'wlMud')))) { wlSlow(o, 0.45, 0.5); pullTo(o, m.x, m.y, 0.25); }
+  if (grown('mire', 2)) for (const m of G.wlmires) for (const o of wlNear(m.x, m.y, m.r)) wlVuln(o, 0.15 + swUp('bog', 'wlRot'), 0.5);
+  if (justCast('mire') && (s.k = (s.k || 0) + 1) % 2 === 0 && grown('mire', 3)) { const m = G.wlmires.at(-1); if (!m) return; const { x, y } = m; later(0.7, () => { art('croc', x, y + 40, 250, 0.95, { stand: true }); later(0.36, () => { const R = 125 * swArea('mire'); swRing(x, y, R, v * 7 * (1 + swUp('bog', 'wlCroc')), 'mire', o => stunEnemy(o, 0.7)); art('mudsplash', x, y, R * 2, 0.45); SFX.play('trap'); shake(6); }); }); }
+}
+function castToad() {
+  const s = G.skills.toad, P = G.P, v = BASE_DMG.toad, e = nearest(360);
+  if (!e) return;
+  growList('toads').push({ x: P.x, y: P.y, x0: P.x, y0: P.y, x1: P.x, y1: P.y, t: 0, dur: 5 + (s.b.dur || 0), c: 0.75, face: e.x < P.x ? -1 : 1 });
+  if (grown('toad', 3) && (s.k = (s.k || 0) + 1) % 2 === 0) later(0.6, () => { const c = thickest(330, 140) || nearest(330); if (!c) return; const { x, y } = c; growList('toadkings').push({ x, y, t: 0, dur: 1.15 }); later(0.36, () => { const R = 145 * G.st.area; swRing(x, y, R, v * 3.4 * (1 + swUp('bog', 'wlKing')), 'toad', o => stunEnemy(o, 0.8)); art('mudsplash', x, y, R * 2.1, 0.5); SFX.play('quake'); shake(8); }); });
+  SFX.play('summon'); s.cd = cooldown('toad'); faceTo(e);
+}
+function tickToads(dt) {
+  const T = treeState(), v = BASE_DMG.toad; for (const k of T.toadkings || []) k.t += dt; if (T.toadkings) T.toadkings = T.toadkings.filter(k => k.t < k.dur); for (const k of T.licks || []) k.t += dt; if (T.licks) T.licks = T.licks.filter(k => k.t < k.dur);
+  if (!G.skills.toad) return;
+  swLive(T, 'toads', dt, f => {   // c：這一跳的進度；0～0.45 秒在空中，之後在地上休息
+    f.c += dt; if (f.c >= 0.8) { const far = shuffled(foesNear(300)).find(o => farOf(o, G.P.x, G.P.y) > 85), e = far || nearestTo(f.x, f.y, 320); if (e) { f.c = 0; f.x0 = f.x; f.y0 = f.y; const d = farOf(e, f.x, f.y), k = Math.min(1, 210 / (d || 1)); f.x1 = f.x + (e.x - f.x) * k; f.y1 = f.y + (e.y - f.y) * k; f.face = f.x1 < f.x0 ? -1 : 1; f.air = true; } else f.c = 0.6; }
+    const k = Math.min(1, f.c / 0.45); if (f.air) { f.x = f.x0 + (f.x1 - f.x0) * k; f.y = f.y0 + (f.y1 - f.y0) * k; } if (k < 1 || !f.air) return; f.air = false;
+    const R = 74 * G.st.area; swRing(f.x, f.y, R, v, 'toad'); art('mudsplash', f.x, f.y, R * 2, 0.36); if (growReady('toadSnd', 0.3)) SFX.play('mire'); shake(1.5);
+    if (grown('toad', 1)) { const o = foesNear(420).filter(o => { const d = farOf(o, f.x, f.y); return d > 90 && d < 280; }).sort((a, b) => b.hp - a.hp)[0]; if (o) { growList('licks').push({ x: f.x, y: f.y - 26, x1: o.x, y1: o.y - 20, t: 0, dur: 0.3 }); growHit(o, v * 1.6 * (1 + swUp('bog', 'wlLick')), 'toad'); pullTo(o, f.x, f.y, 0.5); f.face = o.x < f.x ? -1 : 1; } }
+    if (grown('toad', 2)) for (let i = 0, n = 2 + swUp('bog', 'wlFrog'); i < n; i++) { const a = Math.random() * TAU; growList('froglets').push({ x0: f.x, y0: f.y, x: f.x, y: f.y, x1: f.x + Math.cos(a) * 100, y1: f.y + Math.sin(a) * 84, t: 0, dur: 0.55 }); }
+  });
+  swLive(T, 'froglets', dt, q => { const k = Math.min(1, q.t / q.dur); q.x = q.x0 + (q.x1 - q.x0) * k; q.y = q.y0 + (q.y1 - q.y0) * k; if (k === 1) { swRing(q.x, q.y, 50 * G.st.area, v * 0.45, 'toad'); art('mudsplash', q.x, q.y, 100 * G.st.area, 0.32); } });
+}
+function castRain() {
+  const s = G.skills.poisonrain, P = G.P, v = BASE_DMG.poisonrain, e = thickest(340, 95) || nearest(340);
+  if (!e) return;
+  growList('clouds').push({ x: e.x, y: e.y, k: 1, t: 0, dur: 4, tick: 0.3, drip: 0.5 }); if (grown('poisonrain', 2)) { const o = foesNear(340).sort((a, b) => farOf(b, e.x, e.y) - farOf(a, e.x, e.y))[0] || e; growList('clouds').push({ x: o.x, y: o.y, k: 1 + swUp('bog', 'wlCloud'), far: true, t: 0, dur: 4, tick: 0.45, drip: 0.7 }); }
+  if (grown('poisonrain', 3) && (s.k = (s.k || 0) + 1) % 3 === 0) { const a = Math.atan2(e.y - P.y, e.x - P.x), n = 5; for (let i = 0; i < n; i++) { const o = (i - (n - 1) / 2) * 66; addRunner('mudwave', 'poisonrain', P.x - Math.cos(a) * 150 - Math.sin(a) * o, P.y - Math.sin(a) * 150 + Math.cos(a) * o, a, { v: v * 7 * (1 + swUp('bog', 'wlFlood')), sp: 380, dur: 1.35, r: 46, push: 60, size: 128 }); } SFX.play('mire'); shake(5); }
+  SFX.play('mire'); s.cd = cooldown('poisonrain'); faceTo(e);
+}
+const tickRains = dt => G.skills.poisonrain && swLive(treeState(), 'clouds', dt, c => {
+  const v = BASE_DMG.poisonrain, e = nearestTo(c.x, c.y, 300); if (e) { const d = farOf(e, c.x, c.y); if (d > 12) { c.x += (e.x - c.x) / d * 85 * dt; c.y += (e.y - c.y) / d * 85 * dt; } }
+  const R = 88 * swArea('poisonrain'); if (swEvery(c, 'tick', 0.4, dt)) swRing(c.x, c.y, R, v * c.k, 'poisonrain');
+  if (grown('poisonrain', 1) && swEvery(c, 'drip', 0.9, dt)) addFire('poisonrain', c.x, c.y, R * 0.7, v * 0.45, 2.2 + swUp('bog', 'wlPool'));
+});
+
+GROW_HOOK.warlock = {
+  before() {},
+  after(dt) {
+    const S = G.skills;
+    if (S.voodoo?.cd <= 0) castDoll();
+    if (S.papercharm?.cd <= 0) castCharms();
+    if (S.ghostlamp?.cd <= 0) castLamp();
+    if (S.ghostmirror?.cd <= 0) castMirror();
+    if (S.toad?.cd <= 0) castToad();
+    if (S.poisonrain?.cd <= 0) castRain();
+    tickEvilEye(); tickDolls(dt); tickCharms(dt); tickFiend(dt); tickLamps(dt); tickMirrors(dt); tickBog(dt); tickToads(dt); tickRains(dt); tickBurns(dt); tickRunners(dt);
+  },
+};
+// 一端固定在 x、y，往 ang 的方向拉長的東西（光束、舌頭、電弧）。
+function growBar(name, x, y, ang, len, high, alpha = 1, layer = ctx.output) { const [i, w, h] = growArtNow().one[name]; if (alpha > 0) layer.push(['cell', turned(x, y, ang, 1, 1), Math.min(1, alpha), 8, [0, -high / 2, len, high], [i * 224 + (224 - w) / 2, 2016 + (224 - h) / 2, w, h], -1]); }
+GROW_ART.warlock = {
+  sheet: { evileye: [0, 0.755, .5], hexburst: [1, 0.84, .5], raincloud: [2, 0.885], fiend: [3, 0.872, .5], lamp: [4, 0.919, .5], lampdemon: [5, 0.919], bluefire: [6, 0.833, .5], ghosthand: [7, 0.922], frog: [8, 0.818], croc: [9, 0.895], mudsplash: [10, 0.789, .5], mudwave: [11, 0.855, .5] },
+  one: { charm: [0, 218, 81], needle: [1, 218, 59], mirror: [2, 165, 218], glass: [3, 218, 109], doll: [4, 195, 218], wflame: [5, 139, 218], tongue: [6, 218, 67], beam: [7, 218, 44], puddle: [8, 218, 116] },
+  max: { hexburst: 330, bluefire: 260, mudsplash: 340, croc: 250, ghosthand: 240 }, upright: ['wflame'],
+  draw(T, P, now) {
+    const fade = (o, a = 5, b = 3) => Math.min(1, o.t * a, (o.dur - o.t) * b), loop = (o, n = 10) => Math.floor((now + (o.x || 0)) * n) % 6;
+    for (const f of T.groundfires || []) growOne('puddle', f.x, f.y + 4, f.r * 2, { floor: true, alpha: fade(f, 5, 2) * 0.85 });
+    for (const d of T.dolls || []) { const h = clamp((now - d.at) / 0.3, 0, 1); growOne('doll', d.x, d.y + 20, 92 * Math.min(1, d.t * 6), { stand: true, rot: Math.sin(h * Math.PI * 3) * 0.13 * (1 - h), alpha: Math.min(1, (d.dur - d.t) * 7) }); for (let i = 0; i < 3; i++) { const a = [-0.5, Math.PI + 0.5, -Math.PI / 2][i], q = 26 + (1 - Math.abs(Math.cos(Math.min(1, h * 1.2) * Math.PI / 2))) * 26; growOne('needle', d.x + Math.cos(a) * q, d.y - 26 + Math.sin(a) * q, 44, { rot: a + Math.PI, alpha: fade(d, 6, 7) }); } }
+    for (const b of T.idols || []) growOne('doll', b.x, b.y, 190, { stand: true, alpha: Math.min(1, (b.dur - b.t) * 5) });
+    if (T.papers) { const o = T.papers, al = fade(o, 4, 3); for (let r = 0; r < 2; r++) for (let i = 0; i < 8; i++) { const a = (r ? -1 : 1) * o.t * 3.2 + i / 8 * TAU, q = o.r * (r ? 0.58 : 0.95); growOne('charm', P.x + Math.cos(a) * q, P.y - 14 + Math.sin(a) * q * 0.86, 66, { rot: a + (r ? -1 : 1) * Math.PI / 2, alpha: al }); } }
+    for (const m of T.mirrors || []) growOne('mirror', m.x, m.y + 18 + Math.sin(now * 3 + m.x) * 3, 104 * Math.min(1, m.t * 6), { stand: true, alpha: Math.min(1, (m.dur - m.t) * 7) });
+    for (const g of T.glints || []) growBar('beam', g.x, g.y, g.ang, g.len, 38 * (1 - g.t / g.dur * 0.6), Math.min(1, (g.dur - g.t) * 9));
+    for (const l of T.lamps || []) { growCell('lamp', loop(l, 9), l.x, l.y - 44 + Math.sin(now * 3) * 4, 118, { alpha: fade(l, 6, 5) }); for (let i = 0; i < 5; i++) { const a = now * 2.4 + i / 5 * TAU, r = 84 * G.st.area; growOne('wflame', l.x + Math.cos(a) * r, l.y + Math.sin(a) * r * 0.8, 40, { alpha: fade(l, 6, 5) }); } }
+    for (const d of T.lampdemons || []) growCell('lampdemon', Math.floor(now * 11) % 6, d.x, d.y + 34, 176 * Math.min(1, d.t * 5), { stand: true, flip: Math.cos(d.ang) < 0, alpha: Math.min(1, (d.dur - d.t) * 5) });
+    for (const f of T.fiends || []) growCell('fiend', loop(f, 11), f.x, f.y - 24, 158, { rot: levelAng(f.ang), flipY: Math.cos(f.ang) < 0, alpha: fade(f, 6, 4) * 0.94 });
+    for (const c of T.charms || []) growOne('charm', c.x, c.y, 60, { rot: c.on ? Math.PI / 2 + Math.sin(now * 40) * (c.t > 0.65 ? 0.16 : 0) : c.ang });
+    const frogAt = f => f.air ? 1 + Math.min(3, Math.floor(f.c / 0.45 * 4)) : f.c < 0.55 ? 5 : 0;
+    for (const f of T.toads || []) { const k = f.air ? Math.min(1, f.c / 0.45) : 1; growCell('frog', frogAt(f), f.x, f.y + 20 - Math.sin(k * Math.PI) * 70, 138, { stand: true, flip: f.face < 0, alpha: fade(f, 6, 5) }); }
+    for (const q of T.froglets || []) { const k = q.t / q.dur; growCell('frog', 1 + Math.min(3, Math.floor(k * 4)), q.x, q.y + 8 - Math.sin(k * Math.PI) * 46, 50, { stand: true, flip: q.x1 < q.x0 }); }
+    for (const l of T.licks || []) { const k = Math.sin(l.t / l.dur * Math.PI), dx = l.x1 - l.x, dy = l.y1 - l.y; growBar('tongue', l.x, l.y, Math.atan2(dy, dx), Math.hypot(dx, dy) * k, 17); }
+    for (const k of T.toadkings || []) growCell('frog', k.t < 0.36 ? 3 : 5, k.x, k.y + 44 - Math.max(0, 1 - k.t / 0.36) * 330, 250, { stand: true, alpha: Math.min(1, k.t * 12, (k.dur - k.t) * 5) });
+    for (const c of T.clouds || []) growCell('raincloud', Math.floor(now * 9 + c.x) % 3, c.x, c.y + 26, 200, { stand: true, alpha: fade(c, 5, 4) * 0.93 });
+    for (const k of T.runners || []) growCell(k.key, Math.floor(now * 13) % 6, k.x, k.y - 20, k.size, { rot: levelAng(k.ang), flipY: Math.cos(k.ang) < 0, alpha: fade(k, 8, 5) });
+  },
+};
+
+// 魔劍士的進化天賦：魔刃流（雙極磁場與彈刃）、附魔流（元素彈與元素劍）、地劍流（劍環與魔紋陣）。
+// 共用零件在 growth_swordsman.js；addFire、addRunner 在 growth_ranger.js；justCast、growBar 在 growth_warlock.js。
+addGrowTrees('spellblade', [{
+  mblade: '0 2 3|0 0 dmg:0 5 P|0 2 dmg:1 5 P|0 3 dmg:2 5 P|1 0 s1 1 00|1 2 cdr:1 3 02|1 3 s3 1 03|2 0 cdr:0 3 10|2 1 crit 5 20|2 2 s2 1 12|3 1 critd 5 21|3 2 dur:1 3 22|3 3 cdr:2 3 13|4 0 haste 3 20|4 2 hp 3 32|4 3 dur:2 3 33',
+  enchant: '0 2 3|0 0 dmg:0 5 P|0 2 dmg:1 5 P|0 3 dmg:2 5 P|1 0 cdr:0 3 00|1 2 s2 1 02|1 3 cdr:2 3 03|2 0 s1 1 10|2 2 cdr:1 3 12|2 3 s3 1 13|3 0 area:0 3 20|3 1 crit 5 32|3 2 area:1 3 22|3 3 dur:2 3 23|4 0 hp 3 30|4 1 haste 3 31|4 2 critd 5 32',
+  gsword: '1 2 3|0 1 dmg:0 5 P|0 2 dmg:1 5 P|0 3 dmg:2 5 P|1 1 s1 1 01|1 2 s2 1 02|1 3 cdr:2 3 03|2 0 crit 5 21|2 1 cdr:0 3 11|2 2 cdr:1 3 12|2 3 s3 1 13|3 0 critd 5 20|3 2 area:1 3 22|3 3 area:2 3 23|4 0 haste 3 30|4 2 hp 3 32',
+}, {
+  mblade: '0 2 3|0 0 sbCross 5 P|0 2 sbThird 3 P|0 3 sbSplit 5 P|1 0 dmg:0 5 00|1 2 s2 1 02|1 3 dmg:2 5 03|2 0 s1 1 10|2 2 dmg:1 5 12|2 3 s3 1 13|3 0 sbBack 5 20|3 1 critd 5 32|3 2 sbSlam 5 22|3 3 sbPair 3 23|4 0 cdr:0 3 30|4 1 boss 3 31|4 2 cdr:1 3 32',
+  enchant: '1 2 3|0 1 sbTri 3 P|0 2 sbBoth 5 P|0 3 sbEdge 5 P|1 1 s1 1 01|1 2 s2 1 02|1 3 dmg:2 5 03|2 0 critd 5 21|2 1 dmg:0 5 11|2 2 dmg:1 5 12|2 3 s3 1 13|3 0 boss 3 20|3 2 sbReact 5 22|3 3 sbHover 3 23|4 0 crit 5 30|4 2 cdr:1 3 32',
+  gsword: '0 1 3|0 0 sbScarT 3 P|0 1 sbOuter 5 P|0 3 sbDraw 3 P|1 0 s1 1 00|1 1 dmg:1 5 01|1 3 s3 1 03|2 1 s2 1 11|2 2 critd 5 23|2 3 dmg:2 5 13|3 0 dmg:0 5 10|3 1 sbFence 3 21|3 2 boss 3 22|4 0 sbGrove 2 30|4 1 cdr:1 3 31|4 3 sbMore 2 23',
+}, {
+  mblade: '1 2 3|0 1 sbBack 5 P|0 2 sbSlam 5 P|0 3 sbPair 3 P|1 1 s1 1 01|1 2 s2 1 02|1 3 sbPrism 2 03|2 0 boss 3 21|2 1 sbSky 5 11|2 2 sbCore 3 12|2 3 s3 1 13|3 0 crit 5 20|3 2 dmg:1 5 22|3 3 dmg:2 5 23|4 0 critd 5 30|4 2 cdr:1 3 32',
+  enchant: '0 1 3|0 0 sbTwice 5 P|0 1 sbReact 5 P|0 3 sbHover 3 P|1 0 s1 1 00|1 1 sbComet 3 01|1 3 s3 1 03|2 1 s2 1 11|2 2 boss 3 23|2 3 sbDrake 5 13|3 0 sbStormT 3 10|3 1 dmg:1 5 21|3 2 crit 5 22|4 0 dmg:0 5 30|4 1 cdr:1 3 31|4 3 dmg:2 5 23',
+  gsword: '0 1 3|0 0 sbGrove 2 P|0 1 sbFence 3 P|0 3 sbMore 2 P|1 0 sbTomb 5 00|1 1 s2 1 01|1 3 sbGrand 5 03|2 0 s1 1 10|2 1 sbFly 2 11|2 3 s3 1 13|3 0 dmg:0 5 20|3 1 dmg:1 5 21|3 2 boss 3 31|3 3 dmg:2 5 23|4 1 cdr:1 3 31|4 2 crit 5 32|4 3 cdr:2 3 33',
+}]);
+Object.assign(GROW_STATS, {
+  sbCross: ['talent_mastery', 0.1, '%', ['交錯傷害', 'Cross Damage', '交錯ダメージ']], sbBack: ['talent_mastery', 0.1, '%', ['回刃傷害', 'Return Damage', '返し刃ダメージ']], sbSky: ['talent_mastery', 0.1, '%', ['極光傷害', 'Aurora Damage', '極光ダメージ']],
+  sbThird: ['talent_reach', 0.12, '%', ['磁場寬度', 'Field Width', '磁場の太さ']], sbSlam: ['talent_mastery', 0.1, '%', ['相吸傷害', 'Slam Damage', '引き合いダメージ']], sbCore: ['talent_head_start', 0.5, 's', ['磁核時間', 'Core Time', '磁核の時間']],
+  sbSplit: ['talent_mastery', 0.1, '%', ['分光傷害', 'Split Damage', '分光ダメージ']], sbPair: ['talent_head_start', 0.5, 's', ['彈刃時間', 'Blade Time', '跳ね刃の時間']], sbPrism: ['icon_wave_mastery', 2, 'n', ['稜光數量', 'Prism Blades', '稜光の数']],
+  sbTri: ['talent_affinity', 0.03, '%', ['感電加深', 'Shock Power', '感電の強化']], sbTwice: ['talent_mastery', 0.1, '%', ['連爆傷害', 'Echo Damage', '連爆ダメージ']], sbStormT: ['talent_head_start', 0.5, 's', ['風暴時間', 'Storm Time', '嵐の時間']],
+  sbBoth: ['talent_mastery', 0.1, '%', ['同發傷害', 'Second Orb', '同時弾ダメージ']], sbReact: ['talent_mastery', 0.1, '%', ['反應傷害', 'React Damage', '反応ダメージ']], sbComet: ['talent_reach', 0.12, '%', ['彗星範圍', 'Comet Area', '彗星の範囲']],
+  sbEdge: ['talent_mastery', 0.1, '%', ['元素爆傷害', 'Element Damage', '属性爆発ダメージ']], sbHover: ['talent_head_start', 0.5, 's', ['元素劍時間', 'Sword Time', '属性剣の時間']], sbDrake: ['talent_mastery', 0.1, '%', ['元素龍傷害', 'Dragon Damage', '属性竜ダメージ']],
+  sbScarT: ['talent_head_start', 0.5, 's', ['劍痕時間', 'Scar Time', '剣痕の時間']], sbGrove: ['icon_wave_mastery', 1, 'n', ['劍林數量', 'Grove Swords', '剣林の数']], sbTomb: ['talent_mastery', 0.1, '%', ['巨劍傷害', 'Titan Damage', '巨剣ダメージ']],
+  sbOuter: ['talent_mastery', 0.1, '%', ['外環傷害', 'Outer Damage', '外輪ダメージ']], sbFence: ['talent_head_start', 0.5, 's', ['劍欄時間', 'Fence Time', '剣柵の時間']], sbFly: ['icon_wave_mastery', 2, 'n', ['飛劍數量', 'Flying Swords', '飛剣の数']],
+  sbDraw: ['talent_reach', 0.12, '%', ['引陣範圍', 'Pull Area', '引陣の範囲']], sbMore: ['icon_wave_mastery', 1, 'n', ['連陣數量', 'Extra Circles', '連陣の数']], sbGrand: ['talent_mastery', 0.1, '%', ['大陣傷害', 'Grand Damage', '大陣ダメージ']],
+});
+GROW_MOVES.spellblade = {
+  mblade: [
+    { skill: 'sbwave', art: 'sbwave', base: 0.803, step: 0.798, name: ['魔刃波', 'Blade Wave', '魔刃波'], text: ['射出劍氣，物理和魔法輪流', 'Fires sword waves, physical and magic in turn', '物理と魔法が交互の剣気を放つ'], steps: [
+      ['twinblade', ['交錯', 'Crossing Waves', '交錯'], ['每第 2 次，左右再各射一道', 'Every 2nd cast adds one more wave on each side', '2回ごとに左右へもう1本ずつ放つ']],
+      ['resonance', ['回刃', 'Returning Blade', '返し刃'], ['劍氣飛到底會再飛回來', 'Each wave flies back from the far end', '剣気は端まで飛ぶと戻ってくる']],
+      ['aurora', ['極光斬', 'Aurora Slash', '極光斬'], ['每第 3 次，斬出一道巨大的極光', 'Every 3rd cast unleashes a giant aurora slash', '3回ごとに巨大な極光を斬り放つ']]] },
+    { skill: 'twinpole', free: true, art: 17, like: 'resonance', cd: 6, dmg: 14, base: 0.273, step: 1.43, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['雙極磁場', 'Twin Poles', '双極磁場'], text: ['紅、藍兩把魔劍插在怪堆兩側，中間通電 4 秒', 'A red and a blue sword flank a crowd, linked by lightning for 4 seconds', '赤と青の魔剣が群れを挟み、4秒間電流が走る'], steps: [
+      [18, ['三角陣', 'Triangle', '三角陣'], ['多插一把，連成三角形', 'A third sword turns it into a triangle', 'もう1本加わり、三角形につながる']],
+      [19, ['相吸', 'Attraction', '引き合い'], ['結束時魔劍互相吸住，撞在一起爆開', 'At the end the swords slam together and explode', '最後に魔剣が引き合い、ぶつかって爆発する']],
+      [20, ['磁核', 'Magnetic Core', '磁核'], ['每第 2 次，中央生出磁核，把敵人吸進去電', 'Every 2nd cast a core forms, pulling in and shocking enemies', '2回ごとに中央に磁核が生まれ、敵を吸い込む']]] },
+    { skill: 'prismblade', free: true, art: 21, like: 'sbwaveM', cd: 5.6, dmg: 18, base: 0.562, step: 1.33, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['彈刃', 'Ricochet Blade', '跳ね刃'], text: ['丟出光刃，在你周圍彈來彈去 4 秒', 'A blade of light bounces around you for 4 seconds', '光の刃が4秒間、周りを跳ね回る'], steps: [
+      [22, ['分光', 'Split Light', '分光'], ['每彈一次，分出一把小光刃', 'Each bounce splits off a small blade', '跳ねるたびに小さな刃が分かれる']],
+      [23, ['雙刃', 'Twin Blades', '双刃'], ['紅、藍兩把一起丟出去', 'Throws a red and a blue blade together', '赤と青の2本を一緒に投げる']],
+      [24, ['稜光匯聚', 'Prism Collapse', '稜光収束'], ['每第 2 次，8 把光刃從四面八方斬向怪堆', 'Every 2nd cast 8 blades strike a crowd from all sides', '2回ごとに8本の刃が四方から群れを斬る']]] },
+  ],
+  enchant: [
+    { skill: 'enchslash', art: 'enchslash', base: 1.08, step: 1.04, name: ['附魔斬', 'Enchanted Slash', '付呪斬り'], text: ['砍向身前，砍中的地方引發元素爆發', 'A slash that sets off an elemental burst', '前を斬り、当たった場所で元素が爆発する'], steps: [
+      [41, ['三相', 'Three Elements', '三相'], ['爆發輪流變成火、冰、雷：燃燒、變慢、多受傷害', 'Bursts turn to fire, ice, then lightning, each with its own effect', '爆発が火・氷・雷と順に変わり、効果も変わる']],
+      ['chainburst', ['連爆', 'Chain Burst', '連爆'], ['原地馬上再爆一次', 'It bursts again on the same spot', '同じ場所ですぐにもう一度爆発する']],
+      ['elemstorm', ['元素風暴', 'Elemental Storm', '元素の嵐'], ['每第 3 次，捲起火冰雷風暴，追著敵人跑', 'Every 3rd cast a storm of three elements chases enemies', '3回ごとに火氷雷の嵐が巻き起こり、敵を追う']]] },
+    { skill: 'elemorb', free: true, art: 25, like: 'infuse', cd: 3, dmg: 24, base: 0.301, step: 1.26, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['元素彈', 'Elemental Orb', '元素弾'], text: ['輪流丟出火、冰、雷：燒地板、凍住、電旁邊', 'Throws fire, ice, then lightning: burns, freezes or arcs', '火・氷・雷を順に投げ、燃やし、凍らせ、感電させる'], steps: [
+      [26, ['同發', 'Double Throw', '同時投げ'], ['一次丟出兩種元素', 'Throws two elements at once', '一度に2種類を投げる']],
+      [27, ['元素反應', 'Reaction', '元素反応'], ['中過別種元素的敵人，再中會額外爆炸', 'Enemies already hit by another element explode', '別の元素を受けた敵に当たると、さらに爆発する']],
+      [28, ['三元彗星', 'Trinity Comet', '三元彗星'], ['每第 3 次，火冰雷合成彗星砸下來', 'Every 3rd cast all three fuse into a falling comet', '3回ごとに三つの元素が彗星となって落ちる']]] },
+    { skill: 'elemsword', free: true, art: 29, like: 'enchM', cd: 9, dmg: 16, base: 0.593, step: 1.38, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['元素劍', 'Elemental Swords', '元素の剣'], text: ['火、冰、雷三把劍浮在身後，輪流刺敵人 5 秒', 'Three elemental swords float behind you and stab for 5 seconds', '火・氷・雷の剣が背後に浮かび、5秒間敵を突く'], steps: [
+      [30, ['元素爆', 'Element Break', '元素爆発'], ['刺中時爆出該元素：火燒一片、冰凍住、雷電旁邊', 'Each stab breaks into fire, frost or arcs', '突くと火の爆発、凍結、感電が起こる']],
+      [31, ['六劍', 'Six Swords', '六剣'], ['變成 6 把，一次刺出兩把', 'Six swords that strike two at a time', '6本になり、一度に2本で突く']],
+      [32, ['元素龍', 'Elemental Dragon', '元素竜'], ['每第 2 次，三劍合成元素龍衝過戰場', 'Every 2nd cast the swords become a dragon that charges', '2回ごとに剣が竜となり、戦場を駆け抜ける']]] },
+  ],
+  gsword: [
+    { skill: 'risesword', free: true, art: 'risesword', base: 0.492, step: 1.02, name: ['地劍', 'Rising Sword', '地剣'], text: ['魔劍從 3 個敵人腳下刺出來', 'Magic swords thrust up under 3 enemies', '3体の敵の足元から魔剣が突き出る'], steps: [
+      ['scar', ['劍痕', 'Sword Scar', '剣痕'], ['刺過的地面裂開 2 秒，踩到會受傷', 'The ground stays cracked for 2 seconds, hurting enemies', '突いた地面が2秒間裂け、踏むと傷つく']],
+      ['riseM', ['劍林', 'Sword Grove', '剣林'], ['怪最多的地方再刺出 3 把', '3 more swords rise in the thickest crowd', '敵の多い場所にさらに3本突き出る']],
+      [42, ['擎天巨劍', 'Titan Sword', '巨剣'], ['每第 3 次，巨大的魔劍破土而出', 'Every 3rd cast a titanic sword bursts from the ground', '3回ごとに巨大な魔剣が地面を破る']]] },
+    { skill: 'swordring', free: true, art: 33, like: 'riseM', cd: 4.6, dmg: 26, base: 1.17, step: 1.09, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['劍環', 'Sword Ring', '剣の輪'], text: ['一圈魔劍從你周圍的地面刺出來', 'A ring of swords thrusts up around you', '周りの地面から魔剣が輪になって突き出る'], steps: [
+      [34, ['外環', 'Outer Ring', '外輪'], ['外面再刺出更大的一圈', 'A second, wider ring follows', '外側にさらに大きな輪が続く']],
+      [35, ['劍欄', 'Sword Fence', '剣の柵'], ['劍留在原地 2 秒，擋住並割傷敵人', 'The swords stay 2 seconds, blocking and cutting enemies', '剣が2秒残り、敵を阻んで切り裂く']],
+      [36, ['萬劍朝宗', 'Sword Exodus', '万剣乱舞'], ['每第 3 次，所有的劍拔地而起，射向四周', 'Every 3rd cast all the swords fly out in every direction', '3回ごとにすべての剣が抜け、四方へ飛ぶ']]] },
+    { skill: 'runecircle', free: true, art: 37, like: 'swordtomb', cd: 3.6, dmg: 32, base: 0.543, step: 1.14, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['魔紋陣', 'Rune Circle', '魔紋陣'], text: ['在怪堆腳下畫出魔紋，隨後光柱沖天', 'Draws a rune under a crowd, then a pillar of light erupts', '群れの足元に魔紋を描き、光の柱が噴き上がる'], steps: [
+      [38, ['引陣', 'Drawing Circle', '引き寄せの陣'], ['發動前把敵人吸進陣裡', 'Pulls enemies in before it erupts', '発動前に敵を陣へ引き込む']],
+      [39, ['連陣', 'Linked Circles', '連陣'], ['旁邊再畫出 2 個小魔紋', '2 smaller circles appear beside it', '隣に小さな魔紋が2つ現れる']],
+      [40, ['天地大陣', 'Grand Circle', '天地大陣'], ['每第 3 次，畫出超大魔紋，光柱吞沒一切', 'Every 3rd cast a grand circle engulfs everything in light', '3回ごとに巨大な魔紋が光ですべてを飲み込む']]] },
+  ],
+};
+
+// ---- 物理／魔法輪流：新招也吃得到、也會點亮「交替增傷」 ----
+const SB_KIND = { twinpole: 'm', prismblade: 'p', elemorb: 'm', elemsword: 'm', swordring: 'p', runecircle: 'm', enchslash: 'm', risesword: 'm' };
+let sbInside = false;
+const sbHitBeforeGrow = sbHit;
+sbHit = function (...a) { sbInside = true; try { return sbHitBeforeGrow(...a); } finally { sbInside = false; } };
+const hitBeforeBlade = hitEnemy;
+hitEnemy = function (e, base, id, ...rest) {
+  const kind = G.grow && !sbInside && heroClass() === 'spellblade' && SB_KIND[id]; if (!kind) return hitBeforeBlade(e, base, id, ...rest);
+  const st = G.st, p = st.phys; if (kind === 'm') st.phys = st.magic;
+  try { return hitBeforeBlade(e, base * (G.skills[id]?.alt || 1), id, ...rest); } finally { st.phys = p; }
+};
+const bladeCast = (id, e, snd) => { const s = G.skills[id]; s.alt = sbCast(SB_KIND[id]); SFX.play(snd); s.cd = cooldown(id); faceTo(e); return s.k = (s.k || 0) + 1; };
+
+// ---- 魔刃流 ----
+const plasma = (x, y, r, v, id, each) => { swRing(x, y, r, v, id, each); art('plasma', x, y - 8, r * 2.1, 0.42); };
+function tickWaves() {
+  const s = G.skills.sbwave, P = G.P; if (!s) return; const fresh = G.sbwaves.filter(w => !w.seen); if (!fresh.length) return; for (const w of fresh) w.seen = true;
+  const w = fresh[0], k = s.k = (s.k || 0) + 1, more = (x, y, ang, m, o) => G.sbwaves.push({ ...w, x, y, ang, hit: new Set(), n: 0, seen: true, dmg: w.dmg * m, ...o }), L = SB_WAVE_RANGE, back = (x, y, ang, m) => later(L / 620, () => { if (G.skills.sbwave) more(x + Math.cos(ang) * L, y + Math.sin(ang) * L, ang + Math.PI, m * 0.7 * (1 + swUp('mblade', 'sbBack')), { left: L, hits: Infinity, all: true }); }), out = [[w.ang, 1]];
+  if (grown('sbwave', 1) && k % 2 === 0) for (const d of [-0.24, 0.24]) { const m = 0.75 * (1 + swUp('mblade', 'sbCross')); more(w.x, w.y, w.ang + d, m); out.push([w.ang + d, m]); }
+  if (grown('sbwave', 2)) for (const [a, m] of out) back(w.x, w.y, a, m);
+  if (grown('sbwave', 3) && k % 3 === 0) { addRunner('aurora', 'sbwave', P.x, P.y, w.ang, { v: w.dmg * w.k * 2.2 * (1 + swUp('mblade', 'sbSky')), sp: 430, dur: 1, r: 86, push: 40, size: 200 }); SFX.play('aurora'); shake(4); }
+}
+function castPoles() {
+  const P = G.P, c = thickest(320, 110) || nearest(320); if (!c) return;
+  const k = bladeCast('twinpole', c, 'risesword'), a = Math.atan2(c.y - P.y, c.x - P.x) + Math.PI / 2, n = grown('twinpole', 1) ? 3 : 2, r = 98 * G.st.area;
+  growList('poles').push({ x: c.x, y: c.y, pts: Array.from({ length: n }, (_, i) => [c.x + Math.cos(a + i / n * TAU) * r, c.y + Math.sin(a + i / n * TAU) * r * 0.85]), t: 0, dur: 4 + (G.skills.twinpole.b.dur || 0), tick: 0.25 });
+  if (grown('twinpole', 3) && k % 2 === 0) growList('cores').push({ x: c.x, y: c.y, t: -0.3, dur: 2.5 + swUp('mblade', 'sbCore'), tick: 0.1 });
+}
+const poleEdges = p => p.pts.length > 2 ? [[0, 1], [1, 2], [2, 0]] : [[0, 1]];
+function tickPoles(dt) {
+  const T = treeState(), v = BASE_DMG.twinpole; if (!G.skills.twinpole) return;
+  swLive(T, 'poles', dt, p => {
+    if (p.t > 0.2 && p.t < p.dur && swEvery(p, 'tick', 0.3, dt)) { const w = 24 * G.st.area * (1 + (p.pts.length > 2 ? swUp('mblade', 'sbThird') : 0)); for (const e of [...G.enemies]) if (!e.dead && !e.under && poleEdges(p).some(([i, j]) => nearLine(e, ...p.pts[i], ...p.pts[j]) <= w + e.r)) growHit(e, v, 'twinpole'); if (growReady('poleSnd', 0.5)) SFX.play('beam'); }
+    if (p.t >= p.dur && grown('twinpole', 2)) { const { x, y } = p; growList('slams').push({ x, y, pts: p.pts, t: 0, dur: 0.18 }); later(0.17, () => { plasma(x, y, 118 * G.st.area, v * 5 * (1 + swUp('mblade', 'sbSlam')), 'twinpole'); SFX.play('elemburst'); shake(4); }); }
+  });
+  for (const o of T.slams || []) o.t += dt; if (T.slams) T.slams = T.slams.filter(o => o.t < o.dur);
+  swLive(T, 'cores', dt, c => { if (c.t <= 0) return; if (swEvery(c, 'tick', 0.3, dt)) { swRing(c.x, c.y, 88 * G.st.area, v * 0.9, 'twinpole'); for (const e of G.enemies) if (!e.dead && !e.under && farOf(e, c.x, c.y) < 200) pullTo(e, c.x, c.y, 0.35); } if (c.t >= c.dur) { plasma(c.x, c.y, 120 * G.st.area, v * 3, 'twinpole'); shake(4); } });
+}
+const addPblade = (x, y, ang, k, red, dur) => { const L = growList('pblades'); if (L.length < 14) L.push({ x, y, ang, k, red, t: 0, dur, hit: new Map() }); };
+function castPrism() {
+  const P = G.P, e = nearest(340); if (!e) return;
+  const k = bladeCast('prismblade', e, 'bladewave'), v = BASE_DMG.prismblade, a = Math.atan2(e.y - P.y, e.x - P.x), dur = 4 + (G.skills.prismblade.b.dur || 0) + swUp('mblade', 'sbPair');
+  addPblade(P.x, P.y, a, 1, true, dur); if (grown('prismblade', 2)) addPblade(P.x, P.y, a + 2.2, 1, false, dur);
+  if (grown('prismblade', 3) && k % 2 === 0) later(0.45, () => { const c = thickest(330, 120) || nearest(330); if (!c) return; const { x, y } = c, n = 8 + swUp('mblade', 'sbPrism'); for (let i = 0; i < n; i++) { const q = i / n * TAU; treeShot(i % 2 ? 'g_bblade' : 'g_rblade', x + Math.cos(q) * 230, y + Math.sin(q) * 230, q + Math.PI, { id: 'prismblade', dmg: v * 0.9, left: 230, speed: 620, w: 32, max: 20, size: 78 }); } SFX.play('aurora'); later(0.36, () => { plasma(x, y, 110 * G.st.area, v * 2.4, 'prismblade'); SFX.play('elemburst'); shake(5); }); });
+}
+function tickPblades(dt) {
+  const P = G.P, v = BASE_DMG.prismblade; if (!G.skills.prismblade) return;
+  swLive(treeState(), 'pblades', dt, b => {
+    let c = Math.cos(b.ang), s = Math.sin(b.ang); b.x += c * 440 * dt; b.y += s * 440 * dt; const dx = b.x - P.x, dy = b.y - P.y, bx = Math.abs(dx) > 270 && dx * c > 0, by = Math.abs(dy) > 185 && dy * s > 0;
+    if (bx) c = -c; if (by) s = -s; if (bx || by) { const e = nearestTo(b.x, b.y, 420); b.ang = Math.atan2(s, c); if (e) { let d = Math.atan2(e.y - b.y, e.x - b.x) - b.ang; b.ang += clamp(Math.atan2(Math.sin(d), Math.cos(d)), -0.5, 0.5); } addParts(b.x, b.y, 4, b.red ? '#ff9a8a' : '#9ac8ff', 160, 0.25, 4); if (grown('prismblade', 1) && b.k === 1) addPblade(b.x, b.y, b.ang + (Math.random() < 0.5 ? -0.6 : 0.6), 0.5 * (1 + swUp('mblade', 'sbSplit')) * 0.999, !b.red, 1.3); }
+    for (const e of [...G.enemies]) if (!e.dead && !e.under && farOf(e, b.x, b.y) <= 28 + e.r && G.t - (b.hit.get(e) ?? -9) >= 0.5) { b.hit.set(e, G.t); growHit(e, v * b.k, 'prismblade'); }
+  });
+}
+
+// ---- 附魔流 ----
+const elemFx = ['fireburst', 'iceburst', 'zapburst2'];
+const burstBeforeGrow = sbBurst;
+sbBurst = function (x, y, k, ratio) {
+  const s = G.skills.enchslash, on = G.grow && s; burstBeforeGrow(x, y, k, (ratio || 1) * (on ? BASE_DMG.enchslash / 20 : 1)); if (!on) return;
+  const b = G.sbbursts.at(-1), r = b.r, T = treeState();
+  if (grown('enchslash', 1)) { const el = s.el = ((s.el ?? -1) + 1) % 3; G.sbbursts.pop(); art(elemFx[el], x, y - 8, r * 2.3, 0.42); for (const o of sbNear(x, y, r)) if (el === 0) sbBurn(o, 2 * k); else if (el === 1) sbSlow(o, 0.45, 2); else sbVuln(o, 0.12 + swUp('enchant', 'sbTri'), 3); }
+  if (grown('enchslash', 2) && !T.again) later(0.35, () => { T.again = true; sbBurst(x, y, k, 0.8 * (1 + swUp('enchant', 'sbTwice'))); T.again = false; });
+};
+function tickStorms(dt) {
+  const s = G.skills.enchslash, P = G.P, v = BASE_DMG.enchslash; if (!s) return;
+  if (justCast('enchslash') && (s.k = (s.k || 0) + 1) % 3 === 0 && grown('enchslash', 3) && growList('storms').length < 3) { const e = nearest(300) || P; growList('storms').push({ x: e.x, y: e.y, ang: Math.atan2(e.y - P.y, e.x - P.x), t: 0, dur: 3 + swUp('enchant', 'sbStormT'), hit: new Map() }); SFX.play('elemstorm'); }
+  swLive(treeState(), 'storms', dt, w => bzChase(w, dt, 150, 58, 0.4, e => growHit(e, v * 0.55, 'enchslash')));
+}
+const zapNear = (x, y, n, v, id) => { const seen = new Set(); for (let i = 0; i < n; i++) { const o = nearestTo(x, y, 150, seen); if (!o) break; seen.add(o); growHit(o, v, id); art('zapburst2', o.x, o.y - 18, 74, 0.28); } };
+function orbLands(o) {
+  const { x, y, el, k } = o, id = 'elemorb', v = BASE_DMG.elemorb * k, R = 74 * swArea(id), left = { n: 5 };
+  swRing(x, y, R, v, id, e => { const m = e.elemMark; if (grown(id, 2) && m && m.el !== el && G.t - m.at < 3 && left.n-- > 0) { const X = e.x, Y = e.y; later(0.12, () => plasma(X, Y, 52 * G.st.area, BASE_DMG.elemorb * 0.55 * (1 + swUp('enchant', 'sbReact')), id)); e.elemMark = null; } else e.elemMark = { el, at: G.t }; if (el === 1) { sbSlow(e, 0.5, 1.5); stunEnemy(e, 0.5); } });
+  art(elemFx[el], x, y - 8, R * 2.2, 0.42); if (el === 0) addFire(id, x, y, R * 0.8, v * 0.22, 2); if (el === 2) zapNear(x, y, 3, v * 0.5, id); if (growReady('orbSnd', 0.1)) SFX.play('elemburst');
+}
+function castOrb() {
+  const P = G.P, c = thickest(340, 85) || nearest(340); if (!c) return;
+  const k = bladeCast('elemorb', c, 'talisman'), v = BASE_DMG.elemorb, L = growList('eorbs'); L.push({ el: k % 3, x0: P.x, y0: P.y - 20, x: c.x, y: c.y, k: 1, t: 0, dur: 0.42 });
+  if (grown('elemorb', 1)) { const o = shuffled(foesNear(340)).find(e => farOf(e, c.x, c.y) > 70) || c; L.push({ el: (k + 1) % 3, x0: P.x, y0: P.y - 20, x: o.x, y: o.y, k: 0.8 * (1 + swUp('enchant', 'sbBoth')), t: -0.12, dur: 0.42 }); }
+  if (grown('elemorb', 3) && k % 3 === 0) later(0.5, () => { const c = thickest(340, 150) || nearest(340); if (!c) return; const { x, y } = c; art('comet', x, y, 200, 0.4); later(0.39, () => { const R = 150 * G.st.area * (1 + swUp('enchant', 'sbComet')); swRing(x, y, R, v * 3.2, 'elemorb', e => stunEnemy(e, 0.6)); plasma(x, y, R * 0.6, 0.01, 'elemorb'); elemFx.forEach((n, i) => { const a = i / 3 * TAU - Math.PI / 2; art(n, x + Math.cos(a) * R * 0.52, y + Math.sin(a) * R * 0.44, R * 1.25, 0.5); }); SFX.play('riftboom'); shake(8); }); });
+}
+const tickOrbs = dt => G.skills.elemorb && swLive(treeState(), 'eorbs', dt, o => { if (o.t >= o.dur) orbLands(o); });
+function castElemSwords() {
+  const P = G.P, s = G.skills.elemsword, e = nearest(340); if (!e) return;
+  const k = bladeCast('elemsword', e, 'runefield'); treeState().eswords = { n: grown('elemsword', 2) ? 6 : 3, i: 0, t: 0, dur: 5 + (s.b.dur || 0) + swUp('enchant', 'sbHover'), shot: 0.4 };
+  if (grown('elemsword', 3) && k % 2 === 0) { const a = Math.atan2(e.y - P.y, e.x - P.x); later(0.4, () => { addRunner('drake', 'elemsword', G.P.x - Math.cos(a) * 130, G.P.y - Math.sin(a) * 130, a, { v: BASE_DMG.elemsword * 6 * (1 + swUp('enchant', 'sbDrake')), sp: 420, dur: 1.3, r: 78, push: 40, size: 225 }); SFX.play('roar'); shake(5); }); }
+}
+const swordSpot = (o, i) => { const P = G.P, d = (i - (o.n - 1) / 2) * (o.n > 3 ? 0.36 : 0.5) - Math.PI / 2, r = 62; return { x: P.x + Math.cos(d) * r * 1.15, y: P.y - 26 + Math.sin(d) * r + Math.sin(G.t * 3 + i) * 3, a: d }; };
+function tickElemSwords(dt) {
+  const T = treeState(), o = T.eswords, id = 'elemsword', v = BASE_DMG.elemsword; if (!G.skills[id]) return;
+  swLive(T, 'stabs', dt, b => { if (b.done || b.t < 0.13) return; b.done = true; const el = b.el, boom = grown(id, 1), d = 1 + swUp('enchant', 'sbEdge'); swRing(b.x, b.y, 34 * G.st.area, v, id, e => { if (el === 1 && boom) stunEnemy(e, 0.45); }); if (growReady('stabSnd', 0.12)) SFX.play('stab'); if (!boom) return; if (el < 2) swRing(b.x, b.y, 64 * G.st.area, v * (el ? 0.3 : 0.5) * d, id); else zapNear(b.x, b.y, 3, v * 0.5 * d, id); art(elemFx[el], b.x, b.y - 8, 112 * G.st.area, 0.36); });
+  if (!o) return; if ((o.t += dt) >= o.dur) { T.eswords = null; return; }
+  if (swEvery(o, 'shot', 0.4, dt)) { const seen = new Set(); for (let q = 0; q < o.n / 3; q++) { const e = nearestTo(G.P.x, G.P.y, 340, seen); if (!e) { if (!q) o.shot = 0.12; break; } seen.add(e); const i = o.i++ % o.n, p = swordSpot(o, i); growList('stabs').push({ i, el: i % 3, x0: p.x, y0: p.y, x: e.x, y: e.y, t: 0, dur: 0.32 }); } }
+}
+
+// ---- 地劍流 ----
+const bladesUp = (x, y, size, o = {}) => art('swords', x, y + size * 0.14, size, 0.5, { stand: true, ...o });
+const swordHitBeforeGrow = sbSwordHit;
+sbSwordHit = function (w, base) { swordHitBeforeGrow(w, base); if (G.grow && G.skills.risesword && grown('risesword', 1) && growList('scars').length < 14) growList('scars').push({ x: w.x, y: w.y, r: sbSwordR() * 1.15, k: w.k, t: 0, dur: 2 + swUp('gsword', 'sbScarT'), tick: 0.3 }); };
+function tickRise(dt) {
+  const s = G.skills.risesword, T = treeState(), v = BASE_DMG.risesword; if (!s) return; for (const b of T.titans || []) b.t += dt; if (T.titans) T.titans = T.titans.filter(b => b.t < b.dur);
+  swLive(T, 'scars', dt, c => { if (swEvery(c, 'tick', 0.5, dt)) swRing(c.x, c.y, c.r, v * 0.22 * c.k, 'risesword'); });
+  const fresh = G.sbswords.filter(w => !w.seen); if (!fresh.length) return; for (const w of fresh) w.seen = true; const w = fresh[0], k = s.k = (s.k || 0) + 1;
+  if (grown('risesword', 2)) { const c = thickest(360, 90) || w; for (let i = 0, n = 3 + swUp('gsword', 'sbGrove'); i < n; i++) { const a = i / n * TAU + k; sbSword(c.x + Math.cos(a) * 48, c.y + Math.sin(a) * 38, w.k, 0.12 + i * 0.05, 0.6); G.sbswords.at(-1).seen = true; } }
+  if (grown('risesword', 3) && k % 3 === 0) later(0.45, () => { const c = thickest(340, 140) || nearest(340); if (!c) return; const { x, y } = c, R = 138 * swArea('risesword'); swRing(x, y, R, v * 3.2 * (1 + swUp('gsword', 'sbTomb')), 'risesword', o => stunEnemy(o, 0.8)); growList('titans').push({ x, y, t: 0, dur: 0.95 }); for (const d of [-1, 1]) bladesUp(x + d * R * 0.55, y + 12, 120); SFX.play('quake'); shake(8); });
+}
+function castSwordRing() {
+  const r = 98 * swArea('swordring'), e = nearest(r + 45); if (!e) return;
+  const P = G.P, k = bladeCast('swordring', e, 'risesword'), v = BASE_DMG.swordring, { x, y } = P;
+  const ring = (R, n, m, wide) => { for (const o of [...G.enemies]) { const d = farOf(o, x, y); if (!o.dead && !o.under && d <= R + 34 + o.r && (!wide || d > R - 50 - o.r)) growHit(o, v * m, 'swordring'); } for (let i = 0; i < n; i++) { const a = i / n * TAU + (wide ? 0.2 : 0); bladesUp(x + Math.cos(a) * R, y + Math.sin(a) * R * 0.86, wide ? 92 : 84); } shake(2); };
+  ring(r, 8, 1); if (grown('swordring', 1)) later(0.22, () => { ring(r * 1.75, 13, 0.8 * (1 + swUp('gsword', 'sbOuter')), true); SFX.play('risesword'); });
+  if (grown('swordring', 2)) growList('fences').push({ x, y, r: r * 1.05, t: 0, dur: 2 + swUp('gsword', 'sbFence'), tick: 0.4 });
+  if (grown('swordring', 3) && k % 3 === 0) later(0.5, () => { const n = 14 + swUp('gsword', 'sbFly'); for (let i = 0; i < n; i++) { const a = i / n * TAU; treeShot('g_rsword', x + Math.cos(a) * r * 0.7, y + Math.sin(a) * r * 0.6, a, { id: 'swordring', dmg: v * 1.3, left: 400, speed: 560, w: 34, max: 12, size: 92 }); } SFX.play('bladewave'); shake(4); });
+}
+const tickFences = dt => G.skills.swordring && swLive(treeState(), 'fences', dt, f => { if (swEvery(f, 'tick', 0.4, dt)) for (const e of [...G.enemies]) { const d = farOf(e, f.x, f.y); if (e.dead || e.under || Math.abs(d - f.r) > 30 + e.r) continue; growHit(e, BASE_DMG.swordring * 0.3, 'swordring'); if (!e.dead && d > f.r - 10) pushAway(e, f.x, f.y, 45); } });
+function castCircle() {
+  const c = thickest(340, 90) || nearest(340); if (!c) return;
+  const k = bladeCast('runecircle', c, 'runefield'), r = 86 * swArea('runecircle'), add = (x, y, m, R, dur, t = 0) => growList('circles').push({ x, y, k: m, r: R, t, dur }), a0 = Math.random() * TAU; add(c.x, c.y, 1, r, 0.8);
+  if (grown('runecircle', 2)) for (let i = 0, n = 2 + swUp('gsword', 'sbMore'); i < n; i++) { const a = a0 + i / n * TAU; add(c.x + Math.cos(a) * r * 1.45, c.y + Math.sin(a) * r * 1.2, 0.55, r * 0.7, 0.8, -0.15 - i * 0.1); }
+  if (grown('runecircle', 3) && k % 3 === 0) later(0.5, () => { const c = thickest(340, 160) || nearest(340); if (c) { add(c.x, c.y, 3.2 * (1 + swUp('gsword', 'sbGrand')), r * 1.85, 1.1); treeState().circles.at(-1).big = true; } });
+}
+const tickCircles = dt => G.skills.runecircle && swLive(treeState(), 'circles', dt, c => {
+  if (c.t > 0 && grown('runecircle', 1) && swEvery(c, 'draw', 0.2, dt)) { const R = c.r * 1.7 * (1 + swUp('gsword', 'sbDraw')); for (const e of G.enemies) if (!e.dead && !e.under && farOf(e, c.x, c.y) < R) pullTo(e, c.x, c.y, 0.3); }
+  if (c.t < c.dur) return; swRing(c.x, c.y, c.r, BASE_DMG.runecircle * c.k, 'runecircle', e => { if (c.big) stunEnemy(e, 0.8); }); art('pillar', c.x, c.y + c.r * 0.3, c.big ? 270 : c.r * 2.1, c.big ? 0.65 : 0.45, { stand: true }); if (c.big) for (const d of [-1, 1]) art('pillar', c.x + d * c.r * 0.6, c.y + 12, 190, 0.6, { stand: true }); if (growReady('circSnd', 0.1)) SFX.play(c.big ? 'riftboom' : 'elemburst'); shake(c.big ? 8 : 2);
+});
+
+GROW_HOOK.spellblade = {
+  before() {},
+  after(dt) {
+    const S = G.skills;
+    if (S.twinpole?.cd <= 0) castPoles();
+    if (S.prismblade?.cd <= 0) castPrism();
+    if (S.elemorb?.cd <= 0) castOrb();
+    if (S.elemsword?.cd <= 0) castElemSwords();
+    if (S.swordring?.cd <= 0) castSwordRing();
+    if (S.runecircle?.cd <= 0) castCircle();
+    tickWaves(); tickPoles(dt); tickPblades(dt); tickStorms(dt); tickOrbs(dt); tickElemSwords(dt); tickRise(dt); tickFences(dt); tickCircles(dt); tickBurns(dt); tickRunners(dt);
+  },
+};
+GROW_ART.spellblade = {
+  sheet: { aurora: [0, 0.845, .5], plasma: [1, 0.867, .5], core: [2, 0.841, .5], fireburst: [3, 0.841, .5], iceburst: [4, 0.811, .5], zapburst2: [5, 0.829, .5], storm: [6, 0.919], drake: [7, 0.655, .5], scar: [8, 0.77, .5], swords: [9, 0.912], circle: [10, 0.758, .5], pillar: [11, 0.861] },
+  one: { fsword: [0, 218, 88], isword: [1, 218, 96], tsword: [2, 218, 89], rsword: [3, 218, 107], rblade: [4, 218, 87], bblade: [5, 218, 87], comet: [6, 82, 218], arc: [7, 218, 65], stone: [8, 197, 218] },
+  max: { plasma: 330, pillar: 280, fireburst: 260, iceburst: 260, zapburst2: 260 },
+  draw(T, P, now) {
+    const fade = (o, a = 5, b = 3) => Math.min(1, o.t * a, (o.dur - o.t) * b), loop = (o, n = 10) => Math.floor((now + (o.x || 0)) * n) % 6, SW = ['fsword', 'isword', 'tsword'];
+    for (const c of T.circles || []) if (c.t > 0) { const k = c.t / c.dur; growCell('circle', Math.min(5, Math.floor(k * 6)), c.x, c.y, Math.min(400, c.r * 2.15), { floor: true, alpha: Math.min(1, c.t * 9) }); }
+    for (const c of T.scars || []) growCell('scar', loop(c, 7), c.x, c.y, c.r * 2, { floor: true, alpha: fade(c, 7, 3) * 0.9 });
+    for (const f of T.groundfires || []) for (let i = 0; i < 3; i++) growCell('fireburst', 4 + Math.floor(now * 8 + i) % 2, f.x + (i - 1) * f.r * 0.6, f.y - 4 + (i % 2) * 12, f.r * 1.1, { alpha: fade(f, 6, 3) * 0.8 });
+    for (const f of T.fences || []) for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; growCell('swords', f.dur - f.t < 0.12 ? 4 : 2, f.x + Math.cos(a) * f.r, f.y + 10 + Math.sin(a) * f.r * 0.86, 78, { stand: true, alpha: fade(f, 8, 6) }); }
+    for (const p of T.poles || []) { const al = Math.min(1, p.t * 6, (p.dur - p.t) * 8); if (p.t > 0.15) for (const [i, j] of poleEdges(p)) { const [x, y] = p.pts[i], [X, Y] = p.pts[j], d = Math.hypot(X - x, Y - y), a = Math.atan2(Y - y, X - x), q = Math.floor(now * 14 + i) % 2; growBar('arc', q ? X : x, (q ? Y : y) - 26, q ? a + Math.PI : a, d, 46 + 12 * Math.sin(now * 31 + i), al); } p.pts.forEach(([x, y], i) => growOne(SW[i], x, y - 34 - (1 - Math.min(1, p.t * 7)) * 160, 112, { rot: Math.PI / 2, alpha: al })); }
+    for (const o of T.slams || []) o.pts.forEach(([x, y], i) => { const k = o.t / o.dur; growOne(SW[i], x + (o.x - x) * k, y - 30 + (o.y - y) * k, 112, { rot: Math.atan2(o.y - y, o.x - x) }); });
+    for (const c of T.cores || []) if (c.t > 0) growCell('core', loop(c, 13), c.x, c.y - 18, 150 * Math.min(1, c.t * 5), { alpha: fade(c, 8, 7) });
+    for (const b of T.pblades || []) growOne(b.red ? 'rblade' : 'bblade', b.x, b.y - 14, b.k === 1 ? 82 : 52, { rot: b.ang, alpha: fade(b, 9, 7) });
+    for (const o of T.eorbs || []) if (o.t > 0) { const k = clamp(o.t / o.dur, 0, 1); growCell(elemFx[o.el], Math.floor(now * 14) % 2, o.x0 + (o.x - o.x0) * k, o.y0 + (o.y - o.y0) * k - Math.sin(k * Math.PI) * 64, 100); }
+    for (const w of T.storms || []) growCell('storm', loop(w, 13), w.x, w.y + 26, 172, { stand: true, alpha: fade(w) * 0.94 });
+    if (T.eswords) { const o = T.eswords; for (let i = 0; i < o.n; i++) if (!(T.stabs || []).some(b => b.i === i)) { const p = swordSpot(o, i); growOne(SW[i % 3], p.x, p.y, 74, { rot: p.a, alpha: fade(o, 5, 5) }); } }
+    for (const b of T.stabs || []) { const k = b.t < 0.13 ? b.t / 0.13 : 1 - (b.t - 0.13) / 0.19, a = Math.atan2(b.y - 14 - b.y0, b.x - b.x0); growOne(SW[b.el], b.x0 + (b.x - b.x0) * k, b.y0 + (b.y - 14 - b.y0) * k, 84, { rot: a }); }
+    for (const b of T.titans || []) { const k = Math.min(1, b.t / 0.14); growOne('rsword', b.x, b.y + 20 - 118 * k, 240, { rot: -Math.PI / 2, alpha: Math.min(1, b.t * 14, (b.dur - b.t) * 5) }); }
+    for (const k of T.runners || []) growCell(k.key, Math.floor(now * 13) % 6, k.x, k.y - 20, k.size, k.key === 'aurora' ? { rot: k.ang, flipY: Math.cos(k.ang) < 0, alpha: fade(k, 8, 5) } : { rot: levelAng(k.ang), flipY: Math.cos(k.ang) < 0, alpha: fade(k, 8, 5) });
+  },
+};
+
+// 機械師的進化天賦：砲塔流（火焰塔與電磁塔）、炸彈流（發條炸彈與鑽地彈）、無人機流（鋸輪機與轟炸機）。
+// 共用零件在 growth_swordsman.js；addFire、growToss、addRunner 在 growth_ranger.js；bzChase 在 growth_berserker.js；justCast、growBar 在 growth_warlock.js。
+addGrowTrees('engineer', [{
+  turret: '0 1 3|0 0 dmg:0 5 P|0 1 dmg:1 5 P|0 3 dmg:2 5 P|1 0 s1 1 00|1 1 cdr:1 3 01|1 3 s3 1 03|2 1 s2 1 11|2 2 crit 5 23|2 3 cdr:2 3 13|3 0 cdr:0 3 10|3 1 dur:1 3 21|3 2 critd 5 22|4 0 dur:0 3 30|4 1 haste 3 31|4 3 dur:2 3 23',
+  bomb: '0 1 3|0 0 dmg:0 5 P|0 1 dmg:1 5 P|0 3 dmg:2 5 P|1 0 cdr:0 3 00|1 1 s2 1 01|1 3 cdr:2 3 03|2 0 s1 1 10|2 1 cdr:1 3 11|2 3 s3 1 13|3 0 area:0 3 20|3 1 count:1 2 21|3 2 crit 5 31|3 3 area:2 3 23|4 1 critd 5 31|4 2 haste 3 32|4 3 hp 3 33',
+  wing: '0 1 2|0 0 dmg:0 5 P|0 1 dmg:1 5 P|0 2 dmg:2 5 P|1 0 cdr:0 3 00|1 1 s2 1 01|1 2 s3 1 02|2 0 s1 1 10|2 1 cdr:1 3 11|2 2 cdr:2 3 12|2 3 crit 5 22|3 0 haste 3 20|3 1 dur:1 3 21|3 3 critd 5 23|4 1 def 3 31|4 3 hp 3 33',
+}, {
+  turret: '0 1 3|0 0 egTwin 5 P|0 1 egBack 5 P|0 3 egHop 2 P|1 0 dmg:0 5 00|1 1 s2 1 01|1 3 dmg:2 5 03|2 0 s1 1 10|2 1 dmg:1 5 11|2 3 s3 1 13|3 0 egShell 3 20|3 1 egMelt 3 21|3 2 critd 5 31|3 3 egPull 3 23|4 1 cdr:1 3 31|4 2 boss 3 32|4 3 cdr:2 3 33',
+  bomb: '0 1 2|0 0 egFrag 2 P|0 1 egAgain 5 P|0 2 egStone 5 P|1 0 dmg:0 5 00|1 1 s2 1 01|1 2 s3 1 02|2 0 s1 1 10|2 1 dmg:1 5 11|2 2 dmg:2 5 12|2 3 critd 5 22|3 0 egBurn 3 20|3 1 egKid 2 21|3 3 boss 3 23|4 1 cdr:1 3 31|4 3 crit 5 33',
+  wing: '0 2 3|0 0 egWing 5 P|0 2 egSpark 5 P|0 3 egCross 5 P|1 0 s1 1 00|1 2 dmg:1 5 02|1 3 s3 1 03|2 0 dmg:0 5 10|2 1 critd 5 20|2 2 s2 1 12|3 1 boss 3 21|3 2 egSaw 3 22|3 3 dmg:2 5 13|4 0 egLance 5 20|4 2 cdr:1 3 32|4 3 egStrafe 5 33',
+}, {
+  turret: '0 1 2|0 0 egShell 3 P|0 1 egMelt 3 P|0 2 egPull 3 P|1 0 egRail 5 00|1 1 s2 1 01|1 2 s3 1 02|2 0 s1 1 10|2 1 egErupt 3 11|2 2 egOver 5 12|2 3 boss 3 22|3 0 dmg:0 5 20|3 1 dmg:1 5 21|3 3 crit 5 23|4 1 cdr:1 3 31|4 3 critd 5 33',
+  bomb: '0 2 3|0 0 egBurn 3 P|0 2 egKid 2 P|0 3 egFan 2 P|1 0 s1 1 00|1 2 egBoss 5 02|1 3 s3 1 03|2 0 egHuge 3 10|2 1 boss 3 20|2 2 s2 1 12|3 1 crit 5 21|3 2 dmg:1 5 22|3 3 egCore 3 13|4 0 dmg:0 5 20|4 2 cdr:1 3 32|4 3 dmg:2 5 33',
+  wing: '0 2 3|0 0 egLance 5 P|0 2 egSaw 3 P|0 3 egStrafe 5 P|1 0 egBee 2 00|1 2 s2 1 02|1 3 egFort 3 03|2 0 s1 1 10|2 2 egGiant 5 12|2 3 s3 1 13|3 0 dmg:0 5 20|3 1 boss 3 32|3 2 dmg:1 5 22|3 3 dmg:2 5 23|4 0 cdr:0 3 30|4 1 crit 5 31|4 2 cdr:1 3 32',
+}]);
+Object.assign(GROW_STATS, {
+  egTwin: ['talent_mastery', 0.1, '%', ['雙管傷害', 'Twin Damage', '双管ダメージ']], egShell: ['talent_reach', 0.12, '%', ['重砲範圍', 'Shell Area', '重砲の範囲']], egRail: ['talent_mastery', 0.1, '%', ['軌道砲傷害', 'Rail Damage', 'レール砲ダメージ']],
+  egBack: ['talent_mastery', 0.1, '%', ['雙噴口傷害', 'Nozzle Damage', '双噴口ダメージ']], egMelt: ['talent_head_start', 0.5, 's', ['熔地時間', 'Melt Time', '溶けた床の時間']], egErupt: ['talent_reach', 0.12, '%', ['爆發範圍', 'Eruption Area', '噴火の範囲']],
+  egHop: ['icon_wave_mastery', 1, 'n', ['導電次數', 'Extra Jumps', '導電の回数']], egPull: ['talent_reach', 0.12, '%', ['磁力範圍', 'Magnet Area', '磁力の範囲']], egOver: ['talent_mastery', 0.1, '%', ['超載傷害', 'Surge Damage', '過負荷ダメージ']],
+  egFrag: ['icon_wave_mastery', 1, 'n', ['集束數量', 'Bomblets', '子爆弾の数']], egBurn: ['talent_head_start', 0.5, 's', ['燃燒時間', 'Burn Time', '燃焼の時間']], egHuge: ['talent_reach', 0.12, '%', ['巨彈範圍', 'Big Bomb Area', '巨大弾の範囲']],
+  egAgain: ['talent_mastery', 0.1, '%', ['連環爆傷害', 'Echo Damage', '連爆ダメージ']], egKid: ['icon_wave_mastery', 1, 'n', ['小發條數量', 'Mini Bombs', '小ゼンマイの数']], egBoss: ['talent_mastery', 0.1, '%', ['發條王傷害', 'King Damage', 'ゼンマイ王の威力']],
+  egStone: ['talent_mastery', 0.1, '%', ['碎石傷害', 'Rock Damage', '岩ダメージ']], egFan: ['icon_wave_mastery', 1, 'n', ['鑽頭數量', 'Extra Drills', 'ドリルの数']], egCore: ['talent_reach', 0.12, '%', ['巨鑽範圍', 'Titan Area', '巨大ドリル範囲']],
+  egWing: ['talent_mastery', 0.1, '%', ['僚機傷害', 'Wing Damage', '僚機ダメージ']], egLance: ['talent_mastery', 0.1, '%', ['光束傷害', 'Beam Damage', 'ビームダメージ']], egBee: ['icon_wave_mastery', 2, 'n', ['蜂機數量', 'Bee Drones', '蜂型機の数']],
+  egSpark: ['talent_mastery', 0.1, '%', ['火花傷害', 'Spark Damage', '火花ダメージ']], egSaw: ['talent_head_start', 0.5, 's', ['鋸輪時間', 'Saw Time', '丸鋸の時間']], egGiant: ['talent_mastery', 0.1, '%', ['巨鋸傷害', 'Giant Damage', '巨大丸鋸の威力']],
+  egCross: ['talent_mastery', 0.1, '%', ['雙機傷害', 'Second Plane', '2機目ダメージ']], egStrafe: ['talent_mastery', 0.1, '%', ['掃射傷害', 'Strafe Damage', '掃射ダメージ']], egFort: ['talent_head_start', 0.5, 's', ['堡壘時間', 'Fortress Time', '要塞の時間']],
+});
+GROW_MOVES.engineer = {
+  turret: [
+    { skill: 'mgturret', art: 'mgturret', base: 0.806, step: 0.829, name: ['機槍塔', 'Gun Turret', '機関銃タワー'], text: ['在原地架一座機槍塔，射擊附近的敵人 10 秒', 'A turret that shoots nearby enemies for 10 seconds', '近くの敵を10秒間撃つ機関銃を設置する'], steps: [
+      ['turretM', ['雙管', 'Twin Barrels', '双管'], ['同時射擊兩個敵人', 'Shoots two enemies at once', '同時に2体の敵を撃つ']],
+      ['heavygun', ['重砲', 'Heavy Shells', '重砲'], ['每第 4 發改成砲彈，落地爆炸', 'Every 4th shot is a shell that explodes', '4発ごとに爆発する砲弾を撃つ']],
+      ['railgun', ['軌道砲', 'Rail Cannon', 'レール砲'], ['每第 2 次再架一座軌道砲，光束貫穿整排敵人', 'Every 2nd cast adds a rail cannon with piercing beams', '2回ごとに敵を貫くレール砲も設置する']]] },
+    { skill: 'flametower', free: true, art: 17, like: 'mgturret', cd: 8, dmg: 10, base: 0.403, step: 1.14, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['火焰塔', 'Flame Tower', '火炎タワー'], text: ['在怪堆架起火焰塔，噴火轉圈 5 秒', 'A tower in the crowd sprays a turning flame for 5 seconds', '群れの中に設置し、5秒間炎を回しながら噴く'], steps: [
+      [18, ['雙噴口', 'Twin Nozzles', '双噴口'], ['前後同時噴火', 'Sprays fire from both sides', '前後から同時に炎を噴く']],
+      [19, ['熔地', 'Molten Ground', '溶ける床'], ['火掃過的地面會繼續燒', 'The ground keeps burning where the flame passes', '炎が通った地面が燃え続ける']],
+      [20, ['熔爐爆發', 'Furnace Eruption', '溶鉱炉の噴火'], ['結束時火焰塔噴發，炸開一大圈', 'The tower erupts at the end', '最後にタワーが噴火し、周りを吹き飛ばす']]] },
+    { skill: 'teslacoil', free: true, art: 21, like: 'turretM', cd: 7, dmg: 16, base: 0.403, step: 1.07, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['電磁塔', 'Tesla Coil', '電磁タワー'], text: ['在怪堆架起電磁塔，5 秒內不停電擊 4 個敵人', 'A coil in the crowd zaps 4 enemies at a time for 5 seconds', '群れの中に設置し、5秒間4体ずつ感電させる'], steps: [
+      [22, ['導電', 'Conduction', '導電'], ['電會再跳到旁邊的敵人', 'The current jumps on to another enemy', '電気が隣の敵へさらに跳ねる']],
+      [23, ['磁力線圈', 'Magnet Coil', '磁力コイル'], ['把附近的敵人吸過來', 'Pulls nearby enemies towards it', '近くの敵を引き寄せる']],
+      [24, ['超載', 'Overload', '過負荷'], ['結束時電爆一大圈，敵人被電暈', 'It blows up at the end and stuns enemies', '最後に大放電し、敵を気絶させる']]] },
+  ],
+  bomb: [
+    { skill: 'grenade', art: 'grenade', base: 1.02, step: 0.93, name: ['榴彈', 'Grenade', 'グレネード'], text: ['拋向一群敵人，落地爆炸', 'Lobbed at a crowd and explodes on landing', '敵の群れに投げ、着地で爆発する'], steps: [
+      ['cluster', ['集束彈', 'Cluster Bomb', '集束弾'], ['爆炸後散出 4 顆小炸彈', 'Scatters 4 bomblets when it explodes', '爆発すると4つの子爆弾が飛び散る']],
+      ['bombM', ['燃燒彈', 'Fire Bomb', '焼夷弾'], ['爆炸的地面會燒 3 秒', 'The ground burns for 3 seconds', '爆発した地面が3秒間燃える']],
+      [25, ['超級炸彈', 'Super Bomb', 'スーパー爆弾'], ['每第 4 次，丟出超大炸彈，炸暈整群敵人', 'Every 4th throw is a super bomb that stuns the crowd', '4回ごとに超大型爆弾を投げ、群れを気絶させる']]] },
+    { skill: 'windupbomb', free: true, art: 26, like: 'mine', cd: 4.6, dmg: 26, base: 0.563, step: 0.893, ups: { dmg: 0.2, cdr: 0.05, count: 1 }, name: ['發條炸彈', 'Wind-up Bomb', 'ゼンマイ爆弾'], text: ['放出 3 個發條炸彈，自己走向敵人爆炸', '3 bombs march to enemies and explode', '3体の爆弾が敵へ歩いて爆発する'], steps: [
+      [27, ['連環爆', 'Double Blast', '連続爆発'], ['每個炸彈會爆兩次', 'Each bomb explodes twice', '爆弾が1体につき2回爆発する']],
+      [28, ['小發條', 'Mini Bombs', '小ゼンマイ'], ['爆開後跳出 2 個小發條，繼續找敵人', '2 mini bombs hop out and hunt on', '爆発から小さな爆弾が2体飛び出し、敵を追う']],
+      [29, ['發條王', 'Wind-up King', 'ゼンマイ王'], ['每第 3 次，巨大的發條王走進怪堆爆炸', 'Every 3rd cast a giant bomb marches into the crowd', '3回ごとに巨大なゼンマイ王が群れで爆発する']]] },
+    { skill: 'drillbomb', free: true, art: 30, like: 'cluster', cd: 4.4, dmg: 24, base: 0.614, step: 0.958, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['鑽地彈', 'Drill Bomb', 'ドリル爆弾'], text: ['鑽頭貼地衝過敵人，最後爆炸', 'A drill tears through enemies, then explodes', 'ドリルが敵を突き抜け、最後に爆発する'], steps: [
+      [31, ['碎石', 'Rock Burst', '岩砕き'], ['一路掀起碎石，打到兩旁的敵人', 'Throws up rocks that hit both sides', '通り道に岩が噴き上がり、両側の敵に当たる']],
+      [32, ['三連鑽', 'Triple Drill', '三連ドリル'], ['一次射出 3 個鑽頭', 'Fires 3 drills at once', '一度に3つのドリルを放つ']],
+      [33, ['巨鑽破土', 'Titan Drill', '巨大ドリル'], ['每第 3 次，巨大鑽頭從怪堆腳下衝出來', 'Every 3rd cast a titan drill bursts up under a crowd', '3回ごとに巨大ドリルが群れの足元から突き出る']]] },
+  ],
+  wing: [
+    { skill: 'drone', art: 'drone', base: 1.08, step: 1.02, name: ['浮游砲', 'Gun Drone', '浮遊砲'], text: ['一架浮游砲跟著你，自動射擊敵人', 'A drone follows you and shoots enemies', '浮遊砲がついてきて、自動で敵を撃つ'], steps: [
+      ['formation', ['編隊', 'Formation', '編隊'], ['浮游砲變成 2 架', 'You get 2 drones', '浮遊砲が2機になる']],
+      ['droneM', ['光束砲', 'Beam Cannon', 'ビーム砲'], ['每第 5 發改成貫穿光束', 'Every 5th shot is a piercing beam', '5発ごとに貫通ビームを撃つ']],
+      ['hive', ['蜂群', 'Bee Swarm', '蜂の群れ'], ['每 6 秒放出 6 架小蜂機，撞向敵人爆炸', 'Every 6 seconds 6 bee drones dive and explode', '6秒ごとに6機の蜂型機が突っ込み爆発する']]] },
+    { skill: 'sawdrone', free: true, art: 34, like: 'droneM', cd: 7, dmg: 16, base: 0.542, step: 1.1, ups: { dmg: 0.2, cdr: 0.05, dur: 0.5 }, name: ['鋸輪機', 'Saw Drone', '丸鋸ドローン'], text: ['放出鋸輪，追著敵人切 4 秒', 'A saw chases and cuts enemies for 4 seconds', '丸鋸が4秒間敵を追って切り続ける'], steps: [
+      [35, ['火花', 'Hot Sparks', '火花'], ['切到敵人時噴出火花，燙傷旁邊的敵人', 'Each cut sprays sparks on enemies nearby', '切るたびに火花が散り、周りの敵を焼く']],
+      [36, ['雙鋸', 'Twin Saws', '双鋸'], ['一次放出 2 個鋸輪', 'Releases 2 saws at once', '一度に2つの丸鋸を放つ']],
+      [37, ['巨鋸', 'Giant Saw', '巨大丸鋸'], ['每第 2 次，巨大的鋸輪輾過戰場', 'Every 2nd cast a giant saw rolls across the field', '2回ごとに巨大な丸鋸が戦場を転がる']]] },
+    { skill: 'bomberplane', free: true, art: 'carpet', like: 'hive', cd: 6, dmg: 22, base: 0.542, step: 1.15, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['轟炸機', 'Bomber', '爆撃機'], text: ['轟炸機飛過怪堆，沿路丟下 7 顆炸彈', 'A plane flies over the crowd and drops 7 bombs', '爆撃機が群れの上を飛び、7発の爆弾を落とす'], steps: [
+      [38, ['雙機交叉', 'Cross Raid', '交差爆撃'], ['另一架從對面飛來一起轟炸', 'A second plane bombs from the other side', '反対側からもう1機が爆撃する']],
+      [39, ['機槍掃射', 'Strafing Run', '機銃掃射'], ['飛機一邊飛，一邊用機槍掃射', 'Planes also fire machine guns as they fly', '飛びながら機銃でも撃つ']],
+      [40, ['空中堡壘', 'Sky Fortress', '空中要塞'], ['每第 3 次，飛船停在怪堆上空，連續轟炸 4 秒', 'Every 3rd cast an airship bombs the crowd for 4 seconds', '3回ごとに飛行船が現れ、4秒間爆撃を続ける']]] },
+  ],
+};
+
+// ---- 共用 ----
+const egBoom = (x, y, r, v, id, o = {}) => { swRing(x, y, r, v, id, o.stun ? e => stunEnemy(e, o.stun) : undefined); art(o.zap ? 'zapboom' : 'blast', x, y - 8, r * 2.25, o.long || 0.4); if (growReady(o.zap ? 'egZap' : 'egBang', 0.09)) SFX.play(o.zap ? 'thunder' : r > 110 ? 'riftboom' : 'blast'); };
+// 一道貫穿光束：線上的敵人全打到。
+const egBeam = (x, y, ang, len, w, v, id) => { const c = Math.cos(ang), s = Math.sin(ang); for (const e of [...G.enemies]) if (!e.dead && !e.under && nearLine(e, x, y + 20, x + c * len, y + 20 + s * len) <= w + e.r) growHit(e, v, id); growList('egbeams').push({ x, y, ang, len, w, t: 0, dur: 0.24 }); SFX.play('laser'); };
+const egCast = (id, e, snd) => { const s = G.skills[id]; SFX.play(snd); s.cd = cooldown(id); faceTo(e); return s.k = (s.k || 0) + 1; };
+// 架在怪堆旁、離主角有一點距離的位置，塔才不會被主角擋住。
+const egSpot = c => { const P = G.P, d = farOf(c, P.x, P.y), a = Math.atan2(c.y - P.y, c.x - P.x), k = Math.max(d, 78); return { x: P.x + Math.cos(a) * k, y: P.y + Math.sin(a) * k }; };
+
+// ---- 砲塔流 ----
+const bulletBeforeGrow = enBullet;
+enBullet = function (x, y, ang, o) {
+  if (!G.grow || !(o.turret === 'mg' || o.drone)) return bulletBeforeGrow(x, y, ang, o);
+  const s = G.skills[o.id]; if (!s) return; const n = s.shotN = (s.shotN || 0) + 1, v = BASE_DMG[o.id];
+  if (o.drone) { if (grown('drone', 2) && n % 5 === 0) egBeam(x, y, ang, 420, 20, v * 2.4 * (1 + swUp('wing', 'egLance')), 'drone'); else bulletBeforeGrow(x, y, ang, grown('drone', 1) ? { ...o, dmg: o.dmg * (1 + swUp('wing', 'egWing')) } : o); return; }
+  const first = nearestTo(x, y + 22, 380), shell = grown('mgturret', 2) && n % 4 === 0 && first;
+  if (shell) { const R = 58 * G.st.area * (1 + swUp('turret', 'egShell')); growToss('ironbomb', x, y, first.x, first.y, 0.3, { id: 'mgturret', size: 34, high: 34, land: (X, Y) => egBoom(X, Y, R, v * 2, 'mgturret') }); }
+  else bulletBeforeGrow(x, y, ang, o);
+  if (grown('mgturret', 1)) { const e = nearestTo(x, y + 22, 340, new Set([first])); if (e) bulletBeforeGrow(x, y, Math.atan2(e.y - 14 - y, e.x - x), { ...o, hit: new Set(), dmg: o.dmg * 0.8 * (1 + swUp('turret', 'egTwin')) }); }
+};
+function tickRails(dt) {
+  const s = G.skills.mgturret, P = G.P; if (!s) return;
+  if (justCast('mgturret') && (s.k = (s.k || 0) + 1) % 2 === 0 && grown('mgturret', 3)) { const e = nearest(420) || P, mg = [...G.enturrets].reverse().find(t => t.kind === 'mg'), a = mg ? Math.atan2(P.y - mg.y, P.x - mg.x) : Math.atan2(e.y - P.y, e.x - P.x) + Math.PI; growList('rails').push({ x: P.x + Math.cos(a) * 84, y: P.y + Math.sin(a) * 56, ang: Math.atan2(e.y - P.y, e.x - P.x), t: 0, dur: 6, shot: 0.6 }); SFX.play('deploy'); }
+  swLive(treeState(), 'rails', dt, r => { const e = nearestTo(r.x, r.y, 520); if (e && r.shot > 0.15) r.ang = Math.atan2(e.y - r.y, e.x - r.x); if (e && swEvery(r, 'shot', 1.2, dt)) { r.at = G.t; egBeam(r.x + Math.cos(r.ang) * 40, r.y - 34 + Math.sin(r.ang) * 40, r.ang, 560, 28, BASE_DMG.mgturret * 6 * (1 + swUp('turret', 'egRail')), 'mgturret'); shake(3); } });
+}
+function castFlameTower() {
+  const c = thickest(300, 110) || nearest(300); if (!c) return; const s = G.skills.flametower; egCast('flametower', c, 'deploy');
+  growList('ftowers').push({ ...egSpot(c), ang: Math.random() * TAU, t: 0, dur: 5 + (s.b.dur || 0), tick: 0.3, melt: 0.6 });
+}
+const egJets = f => grown('flametower', 1) ? [0, Math.PI] : [0];
+const egJetLen = () => 140 * G.st.area;
+function tickFlameTowers(dt) {
+  const v = BASE_DMG.flametower; if (!G.skills.flametower) return;
+  swLive(treeState(), 'ftowers', dt, f => {
+    if (f.t < 0.25) return; f.ang += 2.3 * dt; const L = egJetLen();
+    if (swEvery(f, 'tick', 0.2, dt)) for (const [i, d] of egJets(f).entries()) { const c = Math.cos(f.ang + d), q = Math.sin(f.ang + d); for (const e of [...G.enemies]) if (!e.dead && !e.under && nearLine(e, f.x, f.y, f.x + c * L, f.y + q * L) <= 26 + e.r) growHit(e, v * (i ? 0.8 * (1 + swUp('turret', 'egBack')) : 1), 'flametower'); }
+    if (growReady('egFire', 0.5)) SFX.play('fire');
+    if (grown('flametower', 2) && swEvery(f, 'melt', 0.45, dt)) for (const d of egJets(f)) addFire('flametower', f.x + Math.cos(f.ang + d) * L * 0.72, f.y + Math.sin(f.ang + d) * L * 0.72, 40, v * 0.5, 1.6 + swUp('turret', 'egMelt'));
+    if (f.t >= f.dur && grown('flametower', 3)) { const { x, y } = f, R = 135 * G.st.area * (1 + swUp('turret', 'egErupt')); egBoom(x, y, R, v * 6, 'flametower', { long: 0.5 }); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; later(0.1 + i * 0.05, () => egBoom(x + Math.cos(a) * R * 0.75, y + Math.sin(a) * R * 0.62, 56, v * 1.2, 'flametower')); } shake(6); }
+  });
+}
+function castTesla() {
+  const c = thickest(300, 120) || nearest(300); if (!c) return; const s = G.skills.teslacoil; egCast('teslacoil', c, 'deploy');
+  growList('coils').push({ ...egSpot(c), t: 0, dur: 5 + (s.b.dur || 0), tick: 0.3, pull: 0.4 });
+}
+const egArc = (x, y, X, Y) => { const L = growList('egarcs'); if (L.length < 26) L.push({ x, y, ang: Math.atan2(Y - y, X - x), len: Math.hypot(X - x, Y - y), t: 0, dur: 0.3 }); };
+function tickCoils(dt) {
+  const T = treeState(), v = BASE_DMG.teslacoil; if (!G.skills.teslacoil) return; for (const a of T.egarcs || []) a.t += dt; if (T.egarcs) T.egarcs = T.egarcs.filter(a => a.t < a.dur);
+  swLive(T, 'coils', dt, c => {
+    if (swEvery(c, 'tick', 0.55, dt)) { const seen = new Set(); let any = false; for (let i = 0; i < 4; i++) { const near = G.enemies.filter(o => !o.dead && !o.under && !seen.has(o) && farOf(o, c.x, c.y) < 185 * G.st.area), wide = near.filter(o => farOf(o, c.x, c.y) > 60), from0 = wide.length ? wide : near, e = from0[Math.floor(Math.random() * from0.length)]; if (!e) break; seen.add(e); any = true; egArc(c.x, c.y - 84, e.x, e.y - 14); growHit(e, v, 'teslacoil'); let from = e; if (grown('teslacoil', 1)) for (let j = 0, n = 1 + swUp('turret', 'egHop'); j < n; j++) { const o = nearestTo(from.x, from.y, 130, seen); if (!o) break; seen.add(o); egArc(from.x, from.y - 14, o.x, o.y - 14); growHit(o, v * 0.7, 'teslacoil'); from = o; } } if (any && growReady('egArcSnd', 0.3)) SFX.play('chainzap'); }
+    if (grown('teslacoil', 2) && swEvery(c, 'pull', 0.35, dt)) for (const e of G.enemies) { const d = farOf(e, c.x, c.y); if (!e.dead && !e.under && d < 205 * G.st.area * (1 + swUp('turret', 'egPull')) && d > 44) pullTo(e, c.x, c.y, 0.28); }
+    if (c.t >= c.dur && grown('teslacoil', 3)) { egBoom(c.x, c.y, 150 * G.st.area, v * 4 * (1 + swUp('turret', 'egOver')), 'teslacoil', { zap: true, stun: 1, long: 0.5 }); shake(6); }
+  });
+}
+
+// ---- 炸彈流 ----
+const grenadeBeforeGrow = enGrenadeBoom;
+enGrenadeBoom = function (x, y, mult) {
+  grenadeBeforeGrow(x, y, mult); const s = G.skills.grenade; if (!G.grow || !s) return; const v = BASE_DMG.grenade, R = EN_GRENADE_R * swArea('grenade');
+  art('blast', x, y - 8, R * 2.2, 0.4);
+  if (grown('grenade', 1)) for (let i = 0, n = 4 + swUp('bomb', 'egFrag'), a0 = Math.random() * TAU; i < n; i++) { const a = a0 + i / n * TAU; growToss('ironbomb', x, y, x + Math.cos(a) * R * 1.15, y + Math.sin(a) * R * 0.95, 0.34, { id: 'grenade', size: 28, high: 40, land: (X, Y) => egBoom(X, Y, R * 0.55, v * 0.4, 'grenade') }); }
+  if (grown('grenade', 2)) addFire('grenade', x, y, R * 0.85, v * 0.14, 3 + swUp('bomb', 'egBurn'));
+};
+function tickGrenade() {
+  const s = G.skills.grenade, P = G.P; if (!s || !justCast('grenade') || (s.k = (s.k || 0) + 1) % 4 || !grown('grenade', 3)) return;
+  const c = thickest(360, 140) || nearest(360); if (!c) return;
+  growToss('superbomb', P.x, P.y - 20, c.x, c.y, 0.7, { id: 'grenade', size: 96, high: 130, still: true, land: (x, y) => { egBoom(x, y, 150 * G.st.area * (1 + swUp('bomb', 'egHuge')), BASE_DMG.grenade * 3.2, 'grenade', { stun: 0.9, long: 0.55 }); shake(8); } });
+}
+// 自己走向敵人、碰到就炸的小東西。kind：walk 發條、kid 小發條、king 發條王、bee 蜂機。
+const addSeeker = (id, kind, x, y, o) => { const L = growList('seekers'); if (L.length < 34) L.push({ id, kind, x, y, t: 0, dur: 5, sp: 150, face: 1, ...o }); };
+function castWindup() {
+  const P = G.P, e = nearest(380), s = G.skills.windupbomb; if (!e) return; const k = egCast('windupbomb', e, 'deploy'), v = BASE_DMG.windupbomb, n = 3 + (s.b.count || 0), a0 = Math.atan2(e.y - P.y, e.x - P.x);
+  const kid = (x, y) => { for (let i = 0, m = 2 + swUp('bomb', 'egKid'); i < m; i++) { const a = Math.random() * TAU; addSeeker('windupbomb', 'kid', x + Math.cos(a) * 26, y + Math.sin(a) * 20, { sp: 190, wait: 0.35, boom: (X, Y) => egBoom(X, Y, 44 * G.st.area, v * 0.45, 'windupbomb') }); } };
+  const boom = (x, y) => { const R = 62 * G.st.area; egBoom(x, y, R, v, 'windupbomb'); if (grown('windupbomb', 1)) later(0.28, () => egBoom(x, y, R * 1.2, v * 0.6 * (1 + swUp('bomb', 'egAgain')), 'windupbomb')); if (grown('windupbomb', 2)) kid(x, y); };
+  for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * 0.7; addSeeker('windupbomb', 'walk', P.x + Math.cos(a) * 34, P.y + Math.sin(a) * 28, { ang: a, wait: 0.35 + i * 0.12, boom }); }
+  if (grown('windupbomb', 3) && k % 3 === 0) addSeeker('windupbomb', 'king', P.x + Math.cos(a0) * 50, P.y + Math.sin(a0) * 40, { ang: a0, sp: 95, dur: 2.2, wait: 0.3, big: true, boom: (x, y) => { egBoom(x, y, 155 * G.st.area, v * 3.6 * (1 + swUp('bomb', 'egBoss')), 'windupbomb', { stun: 0.8, long: 0.55 }); shake(8); } });
+}
+function tickSeekers(dt) {
+  const L = growList('seekers'); if (!L.length) return; const taken = new Set();
+  for (const b of [...L]) {
+    if (!G.skills[b.id]) { b.gone = true; continue; } b.t += dt; if (b.t < (b.wait || 0)) continue;
+    let e = b.big ? thickest(340, 120) : b.to; if (!b.big && (!e || e.dead || e.under)) { const free = G.enemies.filter(o => !o.dead && !o.under && !taken.has(o) && farOf(o, b.x, b.y) < 330), far = b.t < 1.5 ? free.filter(o => farOf(o, G.P.x, G.P.y) > 105) : []; e = far.length ? far[Math.floor(Math.random() * far.length)] : nearestTo(b.x, b.y, 460, taken) || nearestTo(b.x, b.y, 460); b.to = e; } if (e) taken.add(e);
+    if (e) { const a = Math.atan2(e.y - b.y, e.x - b.x), d = farOf(e, b.x, b.y), go = Math.min(d, b.sp * dt); b.ang = a; if (Math.abs(Math.cos(a)) > 0.2) b.face = Math.cos(a) < 0 ? -1 : 1; b.x += Math.cos(a) * go; b.y += Math.sin(a) * go; }
+    if (e && !b.big && farOf(e, b.x, b.y) <= 16 + e.r || b.t >= b.dur) { b.gone = true; b.boom(b.x, b.y); }
+  }
+  treeState().seekers = treeState().seekers.filter(b => !b.gone);
+}
+function castDrill() {
+  const P = G.P, e = thickest(340, 90) || nearest(340); if (!e) return; const k = egCast('drillbomb', e, 'lob'), v = BASE_DMG.drillbomb, a = Math.atan2(e.y - P.y, e.x - P.x), n = grown('drillbomb', 2) ? 3 + swUp('bomb', 'egFan') : 1;
+  for (let i = 0; i < n; i++) growList('drills').push({ x: P.x, y: P.y, ang: a + (i - (n - 1) / 2) * 0.42, k: i === (n - 1) >> 1 ? 1 : 0.65, t: 0, dur: 1.05, hit: new Set(), rock: 0.12 });
+  if (grown('drillbomb', 3) && k % 3 === 0) later(0.5, () => { const c = thickest(340, 140) || nearest(340); if (!c) return; const { x, y } = egSpot(c), R = 135 * swArea('drillbomb') * (1 + swUp('bomb', 'egCore')); growList('titandrills').push({ x, y, t: 0, dur: 0.95 }); swRing(x, y, R, v * 3.4, 'drillbomb', o => stunEnemy(o, 0.8)); for (let i = 0; i < 5; i++) { const q = i / 5 * TAU + 0.3; art('rocks', x + Math.cos(q) * R * 0.6, y + 14 + Math.sin(q) * R * 0.45, 120, 0.5, { stand: true }); } SFX.play('quake'); shake(8); });
+}
+function tickDrills(dt) {
+  const T = treeState(), v = BASE_DMG.drillbomb; if (!G.skills.drillbomb) return; const R = 34 * swArea('drillbomb');
+  for (const b of T.titandrills || []) b.t += dt; if (T.titandrills) T.titandrills = T.titandrills.filter(b => b.t < b.dur);
+  swLive(T, 'drills', dt, d => {
+    const c = Math.cos(d.ang), s = Math.sin(d.ang); d.x += c * 370 * dt; d.y += s * 370 * dt;
+    for (const e of [...G.enemies]) if (!e.dead && !e.under && !d.hit.has(e) && farOf(e, d.x, d.y) <= R + e.r) { d.hit.add(e); growHit(e, v * d.k, 'drillbomb'); }
+    if (grown('drillbomb', 1) && swEvery(d, 'rock', 0.17, dt)) for (const q of [-1, 1]) { const x = d.x - s * q * 46, y = d.y + c * q * 46; swRing(x, y, 32 * G.st.area, v * 0.4 * d.k * (1 + swUp('bomb', 'egStone')), 'drillbomb'); art('rocks', x, y + 12, 82, 0.4, { stand: true }); }
+    if (d.t >= d.dur) egBoom(d.x, d.y, 70 * swArea('drillbomb'), v * d.k, 'drillbomb');
+  });
+}
+
+// ---- 無人機流 ----
+const dronesBeforeGrow = enDroneCount;
+enDroneCount = function () { const s = G.skills.drone; return G.grow ? s ? 1 + (s.b.count || 0) + (grown('drone', 1) ? 1 : 0) : 0 : dronesBeforeGrow(); };
+function tickHive() {
+  const s = G.skills.drone, P = G.P; if (!s) return;
+  if (!grown('drone', 3) || !nearest(330) || !growReady('hive', 6)) return; const v = BASE_DMG.drone;
+  for (let i = 0, n = 6 + swUp('wing', 'egBee'); i < n; i++) { const a = i / n * TAU; addSeeker('drone', 'bee', P.x + Math.cos(a) * 54, P.y - 20 + Math.sin(a) * 40, { ang: a, sp: 330, wait: 0.25 + i * 0.09, boom: (x, y) => egBoom(x, y, 46 * G.st.area, v * 1.6, 'drone') }); } SFX.play('deploy');
+}
+function castSaw() {
+  const P = G.P, e = nearest(330), s = G.skills.sawdrone; if (!e) return; const k = egCast('sawdrone', e, 'whirl'), a = Math.atan2(e.y - P.y, e.x - P.x);
+  for (const d of grown('sawdrone', 2) ? [0, Math.PI] : [0]) growList('saws').push({ x: P.x, y: P.y, ang: a + d, t: 0, dur: 4 + (s.b.dur || 0) + swUp('wing', 'egSaw'), hit: new Map() });
+  if (grown('sawdrone', 3) && k % 2 === 0) { addRunner('saw', 'sawdrone', P.x - Math.cos(a) * 120, P.y - Math.sin(a) * 120, a, { v: BASE_DMG.sawdrone * 4.5 * (1 + swUp('wing', 'egGiant')), sp: 380, dur: 1.35, r: 82, push: 30, size: 190 }); SFX.play('quake'); shake(4); }
+}
+function tickSaws(dt) {
+  const v = BASE_DMG.sawdrone; if (!G.skills.sawdrone) return;
+  swLive(treeState(), 'saws', dt, w => bzChase(w, dt, 250, 34, 0.35, e => { growHit(e, v, 'sawdrone'); if (grown('sawdrone', 1) && swEveryAt(w, 0.12)) { const { x, y } = e; swRing(x, y, 58 * G.st.area, v * 0.4 * (1 + swUp('wing', 'egSpark')), 'sawdrone'); art('sparks', x, y - 12, 96, 0.28); addParts(x, y - 10, 6, '#ffd860', 260, 0.3, 4); } }));
+}
+const swEveryAt = (o, sec) => { if (G.t - (o.lastAt ?? -9) < sec) return false; o.lastAt = G.t; return true; };
+function castBomber() {
+  const c = thickest(330, 130) || nearest(330); if (!c) return; const P = G.P, k = egCast('bomberplane', c, 'lob'), dir = c.x < P.x ? -1 : 1;
+  const plane = (d, m, wait, slope) => growList('planes').push({ cx: c.x, cy: c.y, d, m, slope, t: -wait, dur: 1.35, n: 0, gun: 0.1, x: 0, y: 0 });
+  plane(dir, 1, 0, 0.12); if (grown('bomberplane', 1)) plane(-dir, 0.75 * (1 + swUp('wing', 'egCross')), 0.35, 0.42);
+  if (grown('bomberplane', 3) && k % 3 === 0) later(0.6, () => { const c = thickest(330, 150) || nearest(330); if (c) { growList('forts').push({ x: c.x, y: c.y, t: 0, dur: 4 + swUp('wing', 'egFort'), drop: 0.5 }); SFX.play('ghostgate'); } });
+}
+const egDrop = (x, y, X, Y, m) => growToss('airbomb', x, y, X, Y, 0.34, { id: 'bomberplane', size: 46, high: 0, still: true, land: (a, b) => egBoom(a, b, 60 * swArea('bomberplane'), BASE_DMG.bomberplane * m, 'bomberplane') });
+function tickPlanes(dt) {
+  const v = BASE_DMG.bomberplane; if (!G.skills.bomberplane) return;
+  swLive(treeState(), 'planes', dt, p => {
+    const k = clamp(p.t / p.dur, 0, 1), off = (k - 0.5) * 760; p.x = p.cx + off * p.d; p.y = p.cy + off * p.slope * p.d; if (p.t < 0) return;
+    while (p.n < 7 && k > 0.27 + p.n * 0.066) { egDrop(p.x, p.y - 96, p.x, p.y, p.m); p.n++; }
+    if (grown('bomberplane', 2) && swEvery(p, 'gun', 0.11, dt)) { const e = nearestTo(p.x, p.y, 230), a = e ? Math.atan2(e.y - p.y + 60, e.x - p.x) : p.d > 0 ? 0.6 : Math.PI - 0.6; treeShot('g_bullet', p.x + p.d * 24, p.y - 70, a, { id: 'bomberplane', dmg: v * 0.45 * (1 + swUp('wing', 'egStrafe')), left: 300, speed: 760, w: 24, max: 2, size: 40 }); if (growReady('egGun', 0.12)) SFX.play('turret'); }
+  });
+  swLive(treeState(), 'forts', dt, f => {
+    const c = thickest(330, 130); if (c) { const d = farOf(c, f.x, f.y), a = Math.atan2(c.y - f.y, c.x - f.x), go = Math.min(d, 70 * dt); f.x += Math.cos(a) * go; f.y += Math.sin(a) * go; }
+    if (f.t > 0.4 && swEvery(f, 'drop', 0.26, dt)) { const near = G.enemies.filter(e => !e.dead && !e.under && farOf(e, f.x, f.y) < 170), e = near[Math.floor(Math.random() * near.length)], x = e ? e.x : f.x + rand(-90, 90), y = e ? e.y : f.y + rand(-60, 60); egDrop(f.x + clamp(x - f.x, -60, 60), f.y - 120, x, y, 0.8); }
+  });
+}
+
+GROW_HOOK.engineer = {
+  before() {},
+  after(dt) {
+    const S = G.skills;
+    if (S.flametower?.cd <= 0) castFlameTower();
+    if (S.teslacoil?.cd <= 0) castTesla();
+    if (S.windupbomb?.cd <= 0) castWindup();
+    if (S.drillbomb?.cd <= 0) castDrill();
+    if (S.sawdrone?.cd <= 0) castSaw();
+    if (S.bomberplane?.cd <= 0) castBomber();
+    tickRails(dt); tickFlameTowers(dt); tickCoils(dt); tickGrenade(); tickSeekers(dt); tickDrills(dt); tickHive(); tickSaws(dt); tickPlanes(dt); tickToss(dt); tickBurns(dt); tickRunners(dt);
+    const T = treeState(); for (const b of T.egbeams || []) b.t += dt; if (T.egbeams) T.egbeams = T.egbeams.filter(b => b.t < b.dur);
+  },
+};
+GROW_ART.engineer = {
+  sheet: { gunner: [0, 0.784], furnace: [1, 0.845], coil: [2, 0.821], blast: [3, 0.85, .513], zapboom: [4, 0.85, .497], jet: [5, 0.676, .44], walker: [6, 0.867], drill: [7, 0.672, .492], rocks: [8, 0.797], hover: [9, 0.845, .47], bomber: [10, 0.787, .5], airship: [11, 0.872, .485], flames: [12, 0.703], sparks: [13, 0.689, .444] },
+  one: { saw: [0, 218, 214], bullet: [1, 218, 66], ironbomb: [2, 160, 218], airbomb: [3, 121, 218], bee: [4, 218, 171], superbomb: [5, 169, 218], egbeam: [6, 218, 31], bolt: [7, 218, 66], railcannon: [8, 218, 149] },
+  max: { blast: 350, zapboom: 350 }, upright: ['bee'], hide: ['enturrets', 'endrones'],
+  draw(T, P, now) {
+    const fade = (o, a = 5, b = 3) => Math.min(1, o.t * a, (o.dur - o.t) * b), loop = (o, n = 10) => Math.floor((now + (o.x || 0)) * n) % 6, tilt = a => Math.atan2(Math.sin(a), Math.abs(Math.cos(a)));
+    for (const f of T.groundfires || []) for (let i = 0; i < 3; i++) growCell('flames', Math.floor(now * 10 + i * 2) % 6, f.x + (i - 1) * f.r * 0.62, f.y + 8 + (i % 2) * 12, f.r * 1.5, { stand: true, alpha: fade(f, 6, 3) * 0.85 });
+    for (const f of T.ftowers || []) { const al = fade(f, 7, 6), L = egJetLen(); if (f.t > 0.25) for (const d of egJets(f)) { const a = f.ang + d; growCell('jet', Math.floor(now * 14) % 6, f.x + Math.cos(a) * L * 0.56, f.y - 28 + Math.sin(a) * L * 0.56, L * 1.12, { rot: a, flipY: Math.cos(a) < 0, alpha: al }); } growCell('furnace', loop(f, 9), f.x, f.y + 16, 112 * Math.min(1, f.t * 7), { stand: true, alpha: al }); }
+    for (const c of T.coils || []) growCell('coil', loop(c, 11), c.x, c.y + 16, 142 * Math.min(1, c.t * 7), { stand: true, alpha: Math.min(1, (c.dur - c.t) * 7) });
+    for (const t of G.enturrets) { if (t.gone) continue; const e = Math.min(1, t.t * 5, (t.life - t.t) * 5), hot = t.cd > 0.16, left = Math.cos(t.ang) < 0; growCell('gunner', hot ? 1 + 4 * (Math.floor(now * 8) % 2) : 0, t.x, t.y + 14, (t.kind === 'auto' ? 74 : 92) * e, { stand: true, flip: left }); }
+    for (const r of T.rails || []) { const kick = Math.max(0, 1 - (now - (r.at ?? -9)) / 0.2) * 8, left = Math.cos(r.ang) < 0; growOne('railcannon', r.x - Math.cos(r.ang) * kick, r.y - 26 - Math.sin(r.ang) * kick, 142 * Math.min(1, r.t * 6), { rot: left ? Math.PI - tilt(r.ang) * 0.5 : tilt(r.ang) * 0.5, flipY: left, alpha: Math.min(1, (r.dur - r.t) * 6) }); }
+    for (const d of T.drills || []) growCell('drill', Math.floor(now * 18) % 6, d.x, d.y - 12, 104, { rot: d.ang, flipY: Math.cos(d.ang) < 0, alpha: Math.min(1, d.t * 12) });
+    for (const b of T.titandrills || []) { const up = Math.min(1, b.t / 0.14); growCell('drill', Math.floor(now * 18) % 6, b.x, b.y - 30 + (1 - up) * 90, 200, { rot: -Math.PI / 2, alpha: Math.min(1, b.t * 14, (b.dur - b.t) * 5) }); }
+    for (const b of T.seekers || []) if (b.kind === 'bee') growOne('bee', b.x, b.y - 24 + Math.sin(now * 12 + b.sp + b.wait * 20) * 3, 46, { rot: b.ang, flipY: Math.cos(b.ang) < 0, alpha: Math.min(1, b.t * 8) }); else { const big = b.kind === 'king'; growCell('walker', Math.floor(now * (big ? 8 : 12) + b.x * 0) % 6, b.x, b.y + (big ? 26 : 12), (big ? 190 : b.kind === 'kid' ? 56 : 92) * Math.min(1, b.t * 6), { stand: true, flip: b.face < 0 }); }
+    for (const w of T.saws || []) growOne('saw', w.x, w.y - 14, 78, { rot: now * 18, alpha: fade(w, 8, 6) });
+    for (const k of T.runners || []) growOne('saw', k.x, k.y - 24, k.size, { rot: now * 12 * (Math.cos(k.ang) < 0 ? -1 : 1), alpha: fade(k, 8, 5) });
+    G.endrones.forEach(d => { const left = Math.cos(d.ang) < 0; growCell('hover', Math.floor(now * 10) % 6, d.x, d.y - 6 + Math.sin(now * 5 + d.x * 0.01) * 2, 104, { rot: left ? -tilt(d.ang) * 0.6 : tilt(d.ang) * 0.6, flip: left }); });
+    for (const b of T.egbeams || []) growBar('egbeam', b.x, b.y, b.ang, b.len, b.w * 2.1 * (1 - b.t / b.dur * 0.6), (b.dur - b.t) * 9);
+    for (const a of T.egarcs || []) growBar('bolt', a.x, a.y, a.ang, a.len, 58, (a.dur - a.t) * 8);
+    drawToss(T);
+    for (const p of T.planes || []) if (p.t > 0) growCell('bomber', Math.floor(now * 16) % 6, p.x, p.y - 118, 168, { flip: p.d < 0, rot: p.slope * 0.5, alpha: fade(p, 9, 7) });
+    for (const f of T.forts || []) growCell('airship', Math.floor(now * 9) % 6, f.x, f.y - 168 - Math.max(0, 1 - f.t * 2.5) * 90 + Math.sin(now * 2) * 4, 250, { alpha: fade(f, 4, 3) });
+  },
+};
+
+// 進化天賦：每個流派三招基本招，每一轉有一段進化，要先點前一轉的那一段。樹在 growth_trees.js。
+// 局內選到這招就直接是進化後的樣子，沒點天賦的就一直是基本招。這裡放共用的規則和法師，其他職業在 growth_職業.js；接在 battle_nodes.js 後面執行。
+// 改版前打到一半的那一局（存檔沒有 grow）照舊規則打完。
+// 每一段：[圖示用哪一招的, 名字（中英日）, 說明（中英日）]
+const GROWTH = {
+  ...GROW_MOVES,
+  mage: {
+    fire: [
+      { skill: 'fireball', art: 'fireball', name: ['火球', 'Fireball', '火球'], text: ['丟出火球，打中會爆炸', 'Throws a fireball that explodes', '当たると爆発する火球を放つ'], steps: [
+        ['fireM', ['爆裂火球', 'Twin Blast', '爆裂火球'], ['原地再炸一次', 'It explodes a second time', '同じ場所でもう一度爆発する']],
+        ['meteor', ['隕石', 'Meteor', '隕石'], ['從天上砸下，更大，還會暈', 'Falls from the sky: bigger, and stuns', '空から落ちて大きくなり、気絶させる']],
+        [17, ['隕石雨', 'Meteor Shower', '隕石の雨'], ['再多落 3 顆，最後一顆特別大', '3 more fall, and the last is huge', 'さらに3つ落ち、最後は特大']]] },
+      { skill: 'skyfire', art: 'skyfire', name: ['天火', 'Skyfire', '天火'], text: ['3 顆火從天上砸向附近的敵人', '3 flames fall on nearby enemies', '3つの炎が近くの敵に落ちる'], steps: [
+        ['burn', ['火海', 'Sea of Fire', '火の海'], ['落點留下火焰，燒 3 秒', 'Leaves fire on the ground for 3 seconds', '落ちた場所が3秒燃える']],
+        [18, ['燎原', 'Wildfire', '燎原'], ['敵人著火，還會燒到旁邊的人', 'Enemies catch fire and spread it', '敵が燃え、近くの敵にも燃え移る']],
+        [19, ['焚天', 'Scorched Earth', '焦土'], ['著火的敵人走到哪燒到哪，倒下再燒一大片', 'Burning enemies leave a trail of fire', '燃える敵の跡に火が残り、倒れると大きく燃える']]] },
+      { skill: 'flamering', art: 20, like: 'burn', cd: 3.4, dmg: 24, ups: { dmg: 0.2, cdr: 0.05, area: 0.1 }, name: ['火環', 'Flame Ring', '炎の輪'], text: ['從腳下往外燒出一圈火', 'A ring of fire bursts out from you', '足元から炎の輪が広がる'], steps: [
+        [21, ['雙重火環', 'Double Ring', '二重の輪'], ['再燒一圈更大的', 'A second, larger ring follows', 'さらに大きな2つ目の輪が広がる']],
+        [22, ['爆炎環', 'Blast Ring', '爆炎の輪'], ['燒倒的敵人會爆開', 'Enemies it defeats explode', '倒した敵が爆発する']],
+        [23, ['烈日', 'Blazing Sun', '烈日'], ['火環再往四周射出 8 顆火球', 'Also fires 8 fireballs all around', 'さらに周囲へ火球を8発放つ']]] },
+    ],
+    frost: [
+      { skill: 'aura', art: 'aura', name: ['冰霜光環', 'Frost Aura', '氷のオーラ'], text: ['身邊的敵人持續受傷、變慢', 'Hurts and slows enemies around you', '周りの敵を傷つけ、遅くする'], steps: [
+        ['freeze', ['冰封光環', 'Freezing Aura', '氷結のオーラ'], ['敵人在裡面待 2 秒就會結冰', 'Enemies freeze after 2 seconds inside', '中に2秒いる敵が凍る']],
+        ['blizzard', ['暴風雪', 'Blizzard', '吹雪'], ['範圍變大，還會把敵人捲進來', 'Grows wider and pulls enemies in', '範囲が広がり、敵を引き寄せる']],
+        [26, ['絕對零度', 'Absolute Zero', '絶対零度'], ['每 8 秒全部結冰，再一起碎開', 'Every 8 seconds all freeze, then shatter', '8秒ごとに全員凍り、一斉に砕ける']]] },
+      { skill: 'icelance', art: 27, like: 'frostM', cd: 2.6, dmg: 17, ups: { dmg: 0.2, cdr: 0.05, count: 1, pierce: 1 }, name: ['冰錐', 'Ice Lance', '氷の槍'], text: ['往前射出 3 根冰錐', 'Fires 3 ice lances forward', '前へ氷の槍を3本放つ'], steps: [
+        [28, ['追蹤冰錐', 'Seeking Lance', '追尾の槍'], ['會自己追敵人', 'The lances chase enemies', '氷の槍が敵を追う']],
+        [29, ['碎裂冰錐', 'Splitting Lance', '砕ける槍'], ['打中後裂成 2 根', 'Each splits in 2 when it hits', '当たると2本に分かれる']],
+        [30, ['冰雨', 'Ice Rain', '氷の雨'], ['每次再落下 4 塊冰，砸中會結冰', '4 ice blocks also fall and freeze', '氷塊が4つ落ち、当たると凍る']]] },
+      { skill: 'frostfield', art: 'frostfield', dmg: 7, ups: { dmg: 0.2, cdr: 0.06, area: 0.1, dur: 0.5 }, name: ['冰域', 'Frost Field', '氷域'], text: ['展開 5 秒冰域，敵人受傷又變慢', 'A 5-second field that hurts and slows', '5秒間、敵を傷つけ遅くする氷域'], steps: [
+        [31, ['冰晶冰域', 'Crystal Field', '氷晶の域'], ['3 顆冰晶繞著轉，會打掉子彈', '3 crystals circle and destroy shots', '氷の結晶3つが回り、弾を消す']],
+        [32, ['冰牢', 'Ice Prison', '氷の牢'], ['踏進冰域的敵人會被凍住', 'Enemies who step in are frozen', '氷域に入った敵が凍る']],
+        [33, ['永冬', 'Endless Winter', '永遠の冬'], ['冰域結束時，整片炸開', 'The whole field explodes at the end', '氷域が終わると全体が爆発する']]] },
+    ],
+    bolt: [
+      { skill: 'chain', art: 'chain', name: ['連鎖閃電', 'Chain Lightning', '連鎖稲妻'], text: ['閃電在敵人之間跳', 'Lightning jumps between enemies', '稲妻が敵の間を跳ねる'], steps: [
+        [24, ['雙重閃電', 'Twin Lightning', '双雷'], ['同時打兩個方向', 'Strikes in two directions at once', '2方向へ同時に放つ']],
+        ['thunderstorm', ['雷暴', 'Thunderstorm', '雷嵐'], ['閃電的終點落下大雷，還會暈', 'A stunning thunderbolt falls at the end', '終点に大きな雷が落ち、気絶させる']],
+        [25, ['萬雷', 'Myriad Bolts', '万雷'], ['每第 4 次，附近的敵人全被雷打', 'Every 4th cast strikes everyone nearby', '4回ごとに、近くの敵全員に落雷する']]] },
+      { skill: 'skybolt', art: 'skybolt', name: ['天雷', 'Skybolt', '天雷'], text: ['劈向敵人最多的地方，再跳到旁邊', 'Strikes the thickest crowd, then jumps', '敵の多い場所に落ち、周りへ跳ねる'], steps: [
+        ['shock', ['感電天雷', 'Charged Bolt', '感電の天雷'], ['打中的敵人 4 秒內受傷更多', 'Enemies hit take more damage for 4 seconds', '当たった敵の被ダメージが4秒増える']],
+        [34, ['雙天雷', 'Double Skybolt', '二重の天雷'], ['再劈一道在另一群敵人', 'A second bolt strikes another crowd', '別の群れにもう一度落ちる']],
+        [35, ['雷獄', 'Thunder Prison', '雷獄'], ['落點連打 4 秒雷', 'Lightning keeps falling there for 4 seconds', '落ちた場所に4秒間雷が落ち続ける']]] },
+      { skill: 'ballbolt', art: 36, like: 'boltM', cd: 5, dmg: 15, ups: { dmg: 0.2, cdr: 0.05, area: 0.1, dur: 0.5 }, name: ['雷球', 'Ball Lightning', '雷球'], text: ['放出雷球，一路電附近的敵人', 'An orb that zaps enemies as it flies', '進みながら周りの敵を感電させる球'], steps: [
+        [37, ['追擊雷球', 'Seeking Orb', '追う雷球'], ['會自己追敵人', 'The orb chases enemies', '雷球が敵を追う']],
+        [38, ['雙生雷球', 'Twin Orbs', '双子の雷球'], ['一次放出兩顆', 'Releases two at once', '一度に2つ放つ']],
+        [39, ['雷核', 'Thunder Core', '雷核'], ['消失時大爆炸', 'A big explosion when the orb ends', '消えるときに大爆発する']]] },
+    ],
+  },
+};
+const GROW_FREE = ['aegis', 'breath', 'daunt'];
+// 每一招進化附帶的傷害再乘這個，模擬後調整。
+const GROW_K = {};
+// 基本招本身的傷害倍率：九招拿來比，不要有一招特別強或特別弱。
+const GROW_BASE = { skybolt: 0.744, aura: 2.08, frostfield: 1.53, skyfire: 1.37, flamering: 1.2, chain: 1.04, ballbolt: 1.09, fireball: 1.09, icelance: 1.09 };
+// 每進化一段再乘一次：進化和屬性一起點滿時，三派差不多強，也和其他職業差不多。
+const GROW_STEP = { fireball: 0.86, skyfire: 0.93, flamering: 0.91, aura: 1.08, icelance: 1.07, frostfield: 1.06, chain: 0.78, skybolt: 0.74, ballbolt: 0.85 };
+RUN_FIELDS.push('grow', 'startList');
+for (const cls in GROWTH) for (const b in GROWTH[cls]) for (const o of GROWTH[cls][b]) if (o.like) {
+  if (SKILLS[o.skill]) throw new Error('進化天賦的招式代號重複：' + o.skill);
+  SKILLS[o.skill] = { name: o.name[0], school: SKILLS[o.like].school, role: '主攻', icon: SKILLS[o.like].icon, desc: o.text[0], ups: { ...o.ups } };
+  SKILL_BRANCH[o.skill] = b; BASE_CD[o.skill] = o.cd; BASE_DMG[o.skill] = o.dmg;
+} else if (o.dmg) BASE_DMG[o.skill] = o.dmg;
+
+// 其他職業的倍率寫在招式那一列（base、step）。
+for (const cls in GROW_MOVES) for (const o of Object.values(GROW_MOVES[cls]).flat()) { GROW_BASE[o.skill] = o.base; if (o.step) GROW_STEP[o.skill] = o.step; }
+const growAll = cls => Object.entries(GROWTH[cls]).flatMap(([b, list]) => list.map((o, i) => ({ ...o, b, i })));
+const growRows = {};
+for (const cls in GROWTH) for (const o of growAll(cls)) growRows[o.skill] = o;
+// 這一招進化到第幾段了（0～每一轉一段）。前一段沒點就不算。
+function growStep(id) {
+  const o = growRows[id];
+  if (!G || !G.grow || !o) return 0;
+  let n = 0;
+  while (n < o.steps.length && G.P.job >= n && growPoint(growTreeId(o.b, n), 's' + (o.i + 1)) > 0) n++;
+  return n;
+}
+const grown = (id, n) => growStep(id) >= n;
+
+// ---- 開局與選卡 ----
+const GROW_PLAIN = {}, GROW_DMG = {}, GROW_ORDER = {};
+for (const cls in GROWTH) { GROW_ORDER[cls] = { skills: growAll(cls).map(o => o.skill), support: GROW_FREE, saint: [] }; for (const id of GROW_ORDER[cls].skills) { const d = SKILLS[id]; GROW_PLAIN[id] = { name: d.name, icon: d.icon, desc: d.desc, role: d.role, ups: d.ups, school: d.school }; GROW_DMG[id] = BASE_DMG[id]; } }
+const orderBeforeGrow = clsOrder;
+clsOrder = function () { return G && G.grow ? GROW_ORDER[heroClass()] : orderBeforeGrow(); };
+let growOldRun = false;
+// 名字、圖示、說明換成進化後的樣子。
+function dressGrowth() {
+  comboFor = '';
+  for (const id in GROW_PLAIN) { Object.assign(SKILLS[id], GROW_PLAIN[id]); if (GROW_BASE[id]) BASE_DMG[id] = GROW_DMG[id] * (G.grow ? GROW_BASE[id] * (GROW_STEP[id] || 1) ** growStep(id) : PLAIN_DMG[id] ? BASE_DMG[id] / GROW_DMG[id] : 1); }
+  if (!G.grow) return;
+  for (const id of clsOrder().skills) {
+    const o = growRows[id], got = o.steps.slice(0, growStep(id)), last = got.at(-1);
+    Object.assign(SKILLS[id], { role: '主攻', school: GROW_PLAIN[clsOrder().skills.find(k => growRows[k].b === o.b)].school, name: (last ? last[1] : o.name)[0], icon: (GROW_PLAIN[last?.[0]] || SKILLS[last?.[0]] || GROW_PLAIN[id]).icon, desc: [last ? null : o.text[0], ...got.map(s => s[2][0])].filter(Boolean).join('<br>') });
+    if (o.free !== undefined) SKILLS[id].noCap = o.free || !got.length;   // free：範圍內全部打得到（0＝只有還沒進化時），不出「攻擊目標」卡
+    if (o.ups) SKILLS[id].ups = { ...o.ups, ...(hitSingle(id) || SKILLS[id].noCap ? {} : { targets: 1 }) };
+  }
+}
+// 圖示表裡的位置：新招和進化後的招借用原本那幾招的圖。
+const growArt = (order, art, adv) => typeof art === 'number' ? art : artSlot(order, art, adv);   // 數字＝這一招自己的圖示
+function growSlot(id) { const o = growRows[id]; if (!o) return -1; const n = growStep(id), art = n ? o.steps[n - 1][0] : o.art; return growArt(CLS_ORDER[heroClass()], art, jobTier() > 0); }
+// 底層特效和音效沿用原本那幾招的格（圖集只有 0～16），圖示才用上面自己的格。
+function growFx(id) { const o = growRows[id], art = o.steps[growStep(id) - 1]?.[0] ?? o.art; return artSlot(CLS_ORDER[heroClass()], typeof art === 'string' ? art : o.like || id, jobTier() > 0); }
+const newGameBeforeGrow = newGame;
+newGame = function () {
+  growStarting = !!GROWTH[heroClass()] && !growOldRun;
+  try { newGameBeforeGrow(); } finally { G.grow = growStarting; growStarting = false; }
+  dressGrowth();
+  if (G.grow) recalc();
+};
+const restoreBeforeGrow = restoreRun;
+restoreRun = function (s) {
+  growOldRun = !s.grow;
+  try { restoreBeforeGrow(s); } finally { growOldRun = false; }
+  dressGrowth();
+  // 舊規則的那一局：學會哪些招要看那一局自己帶的天賦。
+  if (!G.grow && GROWTH[heroClass()]) G.learned = G.nd.flatMap(({ t, set }) => t.tier === 0 ? [['main', t.skill], ['sup', t.sup], ['ult', t.ult]].filter(r => set.has(r[0])).map(r => r[1]) : t.tier === 2 && set.has('saint') ? [t.skill] : [])
+    .concat(G.treeOn ? [...Object.keys(TREE_IDS).filter(b => has(b, 'root')).map(b => BRANCHES[b].main), ...TREE_TEACH.filter(([b, k]) => has(b, k)).map(r => r[2])] : []);
+};
+const startMainsBeforeGrow = startMains, learnedBeforeGrow = learnedLeft;
+// 開局三選一：點過天賦的招先放，不夠就用其他基本招補滿。離開再回來要看到同樣三張。
+startMains = () => {
+  if (!G.grow) return startMainsBeforeGrow();
+  if (!G.startList) { const all = clsOrder().skills, list = [...shuffled(all.filter(id => growStep(id))), ...shuffled(all.filter(id => !growStep(id)))].slice(0, 3); G.startList = all.filter(id => list.includes(id)); }
+  return G.startList;
+};
+// 點過天賦的招，升級時優先出現。
+learnedLeft = () => G.grow ? clsOrder().skills.filter(id => !G.skills[id] && growStep(id)) : learnedBeforeGrow();
+const gainBeforeGrow = gainSkill;
+// 拿到招的當下，把天賦的屬性加進這一招；之後跟著這一局存檔。
+gainSkill = function (id) {
+  const s = gainBeforeGrow(id), o = G.grow && growRows[id];
+  if (!o) return s;
+  for (const k of ['dmg', 'area', 'cdr', 'dur', 'count', 'targets', 'knock']) s.b[k] = (s.b[k] || 0) + growSum(o.b, k, o.i);
+  s.b.count += growSum(o.b, 'hops', o.i); s.b.crit += growSum(o.b, 'crit');
+  if (id === 'aura' && grown('aura', 2)) s.b.area += 0.5;
+  return s;
+};
+const cooldownBeforeGrow = cooldown;
+cooldown = function (id) { const v = cooldownBeforeGrow(id); return G && G.grow && growRows[id] ? v / (1 + growSum(growRows[id].b, 'haste')) : v; };
+const statsBeforeGrow = computeStatsBase;
+computeStatsBase = function () {
+  const st = statsBeforeGrow(); if (!G || !G.grow) return st;
+  st.maxHp *= 1 + growAny('hp'); st.shieldMax += st.maxHp * growAny('shield'); if (G.tn?.hasteK) st.atkSpeed = Math.min(2, st.atkSpeed + G.tn.hasteK); const d = growAny('def'); st.def += d; st.mdef += d;
+  return st;
+};
+const rollBeforeGrow = rollDamage;
+rollDamage = function (base, id, ...a) {
+  const d = rollBeforeGrow(base, id, ...a), o = G.grow && growRows[id];
+  if (!o) return d;
+  if (d.crit) d.v *= 1 + growSum(o.b, 'critd') / G.st.critDmg;
+  if (G.growFoe?.rank) d.v *= 1 + growSum(o.b, 'boss');
+  return d;
+};
+const fireUp = k => growSum('fire', k), iceUp = k => growSum('frost', k), boltUp = k => growSum('bolt', k);
+
+// ---- 零件 ----
+// 進化附帶的傷害：算在這一招上，不佔「一次最多打幾隻」。
+const growHit = (e, v, id) => SKILLS[id] && !G.skills[id] || freely(() => hitEnemy(e, v * (GROW_K[id] || 1), id));
+function growBoom(x, y, r, v, id, ramp, o = {}) {
+  for (const e of [...G.enemies]) if (!e.dead && !e.under && farOf(e, x, y) <= r + e.r) { growHit(e, v, id); if (o.stun && !e.dead) stunEnemy(e, o.stun); if (o.ice && !e.dead) freezeFoe(e, o.ice); if (o.fallen && e.dead) o.fallen(e); }
+  art(o.art || (ramp === 'fire' ? 'bloom' : 'icehit'), x, y, r * 2.3, 0.45, o.look);
+}
+const growZone = (kind, x, y, v, id, o) => treeZone(kind, x, y, { id, k: 1, dmg: v * (GROW_K[id] || 1), every: 0.5, ...o });
+const growReady = (key, sec) => { const T = treeState(), at = T.grow || (T.grow = {}); if (G.t - (at[key] ?? -99) < sec) return false; at[key] = G.t; return true; };
+const foesNear = r => G.enemies.filter(e => !e.dead && !e.under && farOf(e, G.P.x, G.P.y) <= r + e.r);
+const growList = key => treeState()[key] || (treeState()[key] = []);
+const faceTo = e => { G.P.atkT = 0; G.P.facing = e.x < G.P.x ? -1 : 1; };
+
+// ---- 火球 ----
+const explodeBeforeGrow = mgExplode;
+mgExplode = function (x, y, r, base, o = {}) {
+  if (!G.grow || !o.main) return explodeBeforeGrow(x, y, r, base, o);
+  const rain = G.mfalls.some(f => f.done && f.rain && f.x === x && f.y === y);
+  explodeBeforeGrow(x, y, r, base, o);
+  if (o.big) { G.mbooms.pop(); art('impact', x, y, r * 2.4, 0.7); shake(rain ? 3 : 2); }
+  if (rain) return;
+  if (o.big) for (const e of G.enemies) if (!e.dead && !e.under && farOf(e, x, y) <= r + e.r) stunEnemy(e, 0.7 + fireUp('stun'));
+  if (grown('fireball', 1)) later(0.2, () => { growBoom(x, y, r * 0.85, base * 0.4, 'fireball', 'fire'); SFX.play('fireboom'); });
+};
+function growFire(before) {
+  if (!grown('fireball', 2)) return;
+  const r0 = MG_FIRE_R * G.st.area * (1 + G.skills.fireball?.b.area || 1);
+  for (const a of G.orbs.slice(before)) {
+    if (a.kind !== 'fire') continue;
+    a.gone = true; SFX.play('fall');
+    G.mfalls.push({ x: a.x + Math.cos(a.ang) * (a.left - 44), y: a.y + Math.sin(a.ang) * (a.left - 44), r: a.r * 1.4, t: 0, delay: 0.45, base: a.base * 1.25, kind: 'meteor' });
+    if (!grown('fireball', 3)) continue;
+    const count = 3 + fireUp('meteors'), near = shuffled(foesNear(480)).slice(0, count);
+    for (let i = 0; i < count && near.length; i++) {
+      const o = near[i % near.length], big = i === count - 1;
+      G.mfalls.push({ x: o.x + rand(-16, 16), y: o.y + rand(-16, 16), r: r0 * (big ? 1.9 : 0.95), t: -0.18 - i * 0.16 - (big ? 0.15 : 0), delay: 0.45, base: BASE_DMG.fireball * (big ? 1.3 : 0.5) * (GROW_K.fireball || 1), kind: 'meteor', rain: true });
+    }
+  }
+  G.orbs = G.orbs.filter(a => !a.gone);
+}
+
+// ---- 天火 ----
+const ignite = e => { if (e.dead) return; e.burnT = MG_BURN_TIME + fireUp('burnT'); e.burnDps = BASE_DMG.skyfire * 0.1 * (1 + fireUp('burnD')) * (GROW_K.skyfire || 1); if (!(e.burnTick > 0)) e.burnTick = 0.5; };
+function skyfireLands(f) {
+  if (grown('skyfire', 1)) growZone('fire', f.x, f.y, BASE_DMG.skyfire * 0.09 * (1 + fireUp('burnD')), 'skyfire', { r: f.r * 0.8 * (1 + fireUp('burnR')), dur: 3 + fireUp('burnT') });
+  if (grown('skyfire', 2)) for (const e of G.enemies) if (!e.under && farOf(e, f.x, f.y) <= f.r + e.r) ignite(e);
+}
+function tickBurning(dt) {
+  if (!grown('skyfire', 2)) return;
+  const burning = G.enemies.filter(e => !e.dead && !e.under && e.burnT > 0);
+  if (!burning.length) return;
+  for (const e of burning) { e.burnT -= dt; e.burnTick -= dt; if (e.burnTick <= 0) { e.burnTick += 0.5; hitEnemy(e, e.burnDps, 'burn'); } }
+  if (growReady('spread', 0.6)) for (const e of burning.slice(0, 12)) { const o = G.enemies.find(o => !o.dead && !o.under && !(o.burnT > 0) && farOf(o, e.x, e.y) < 80 * (1 + fireUp('spread')) + o.r); if (o) ignite(o); }
+  if (grown('skyfire', 3) && growReady('trail', 0.45)) for (const e of burning.slice(0, 10)) growZone('fire', e.x, e.y, BASE_DMG.skyfire * 0.025 * (1 + fireUp('burnD')), 'skyfire', { r: 34 * (1 + fireUp('burnR')), dur: 1.5, trail: true });
+}
+
+// ---- 火環 ----
+function castFlameRing() {
+  const s = G.skills.flamering, P = G.P, r = 125 * G.st.area * (1 + s.b.area);
+  const e = nearest(r);
+  if (!e) return;
+  const ring = (R, k, free) => {
+    const x = G.P.x, y = G.P.y, hit = [];
+    growList('flameRings').push({ x, y, r: R, t: 0, dur: 0.45 });
+    const run = () => { for (const o of [...G.enemies]) if (!o.dead && !o.under && farOf(o, x, y) <= R + o.r) { hitEnemy(o, BASE_DMG.flamering * k, 'flamering'); if (o.dead) hit.push(o); } };
+    if (free) freely(run); else run();
+    if (grown('flamering', 2)) hit.slice(0, 8).forEach((o, i) => later(0.1 + i * 0.04, () => growBoom(o.x, o.y, 66 * (1 + fireUp('blastR')), BASE_DMG.flamering * 0.45, 'flamering', 'fire')));
+    SFX.play('fireboom');
+  };
+  ring(r, 1);
+  if (grown('flamering', 1)) later(0.35, () => ring(r * 1.4, 0.32 * (GROW_K.flamering || 1), true));
+  if (grown('flamering', 3)) later(0.2, () => { art('sun', 0, -6, 230, 0.55, { on: G.P, floor: true }); for (let i = 0; i < 8; i++) treeShot('g_fireshot', G.P.x, G.P.y, i * Math.PI / 4, { id: 'flamering', dmg: BASE_DMG.flamering * 0.7 * (GROW_K.flamering || 1), left: 360, speed: 420, w: 30, max: 3, size: 44 }); });
+  s.cd = cooldown('flamering'); faceTo(e);
+}
+
+// ---- 冰霜光環 ----
+function freezeFoe(e, sec) { e.frzAt = G.t; e.frzFor = sec + iceUp('freezeT'); stunEnemy(e, e.frzFor); }
+function growAura() {   // 光環每 0.5 秒結算一次之後
+  const r = G.mauraR, v = BASE_DMG.aura;
+  if (grown('aura', 1)) for (const e of G.enemies) {
+    if (e.dead || e.under) continue;
+    if (farOf(e, G.P.x, G.P.y) > r + e.r) { e.coldT = 0; continue; }
+    e.coldT = (e.coldT || 0) + MG_AURA_TICK;
+    if (e.coldT >= 2 && G.t - (e.frzAt ?? -99) >= 5) { e.coldT = 0; freezeFoe(e, 1); }
+  }
+  if (grown('aura', 2) && growReady('pull', 1.5) && foesNear(r * 1.15).length) { for (const e of foesNear(r * 1.15)) if (farOf(e, G.P.x, G.P.y) > 60) pullTo(e, G.P.x, G.P.y, Math.min(0.8, 0.4 * (1 + iceUp('pull')))); }
+  if (grown('aura', 3) && foesNear(r).length && growReady('zero', 8 - iceUp('zero'))) {
+    const list = foesNear(r);
+    for (const e of list) freezeFoe(e, 1.5);
+    art('seal', G.P.x, G.P.y, r * 2.1, 1.4, { floor: true }); SFX.play('frost'); shake(4);
+    later(1.4, () => { for (const e of list) if (!e.dead) growHit(e, v * 12 * (1 + iceUp('shatter')), 'aura'); list.slice(0, 14).forEach(e => art('icehit', e.x, e.y - 14, 110, 0.4)); shake(4); });
+  }
+}
+
+// ---- 冰錐 ----
+function lance(x, y, ang, k, o = {}) {
+  treeShot(o.child ? 'g_shard' : 'g_lance', x, y, ang, { id: 'icelance', dmg: BASE_DMG.icelance * k, left: 420, speed: 470, w: 22, max: 1 + (G.skills.icelance.b.pierce || 0), homing: grown('icelance', 1), size: 62, ...o });
+  const s = treeState().shots.at(-1); if (s && !o.child) growList('lances').push(s);
+}
+function castIceLance() {
+  const s = G.skills.icelance, P = G.P, e = nearest(400);
+  if (!e) return;
+  const n = 3 + s.b.count, a = Math.atan2(e.y - P.y, e.x - P.x);
+  for (let i = 0; i < n; i++) lance(P.x, P.y, a + (i - (n - 1) / 2) * 0.2, 1);
+  if (grown('icelance', 3)) shuffled(foesNear(420)).slice(0, 4).forEach((o, i) => later(0.05 + i * 0.12, () => { const { x, y } = o; art('iceblock', x, y, 78, 0.22); later(0.22, () => growBoom(x, y, 62 * (1 + iceUp('rainR')), BASE_DMG.icelance * 0.7, 'icelance', 'ice', { ice: 0.7, art: 'icefall', look: { stand: true, from: 1 } })); }));
+  SFX.play('frost'); s.cd = cooldown('icelance'); faceTo(e);
+}
+function tickLances() {   // 打中之後裂開
+  const T = treeState();
+  if (!T.lances?.length) return;
+  if (grown('icelance', 2)) for (const s of T.lances) if (s.hit.size > (s.cut || 0)) { s.cut = s.hit.size; const n = 2 + iceUp('shards'); for (let i = 0; i < n; i++) { const k = -0.7 + i * 1.4 / (n - 1); lance(s.x, s.y, s.ang + k, 0.45 * (GROW_K.icelance || 1), { child: true, hit: new Set(s.hit), left: 260, max: 1, size: 44 }); } art('icehit', s.x, s.y - 14, 64, 0.28); }
+  T.lances = T.lances.filter(s => s.left > 0);
+}
+
+// ---- 冰域 ----
+function tickField() {
+  const T = treeState(), P = G.P, f = G.mfield;
+  if (f && G.skills.frostfield) {
+    if (T.field?.f !== f && grown('frostfield', 2)) art('icenova', P.x, P.y, f.r * 2.2, 0.7, { floor: true, alpha: 0.9 });
+    T.field = { f, r: f.r };
+    if (growReady('field', 0.5)) { G.hitKey = 'frostfield:tick'; for (const e of foesNear(f.r)) hitEnemy(e, BASE_DMG.frostfield, 'frostfield'); G.hitKey = undefined; }
+    if (grown('frostfield', 2)) for (const e of foesNear(f.r)) if (e.cageBy !== f) { e.cageBy = f; freezeFoe(e, 1.2); }
+  } else if (T.field) {
+    const r = T.field.r; T.field = null;
+    if (grown('frostfield', 3)) { growBoom(P.x, P.y, r, BASE_DMG.frostfield * 7 * (1 + iceUp('winter')), 'frostfield', 'ice', { ice: 1, art: 'icenova', look: { size: Math.min(520, r * 2.5), dur: 0.8 } }); art('icehit', P.x, P.y - 10, Math.min(420, r * 1.9), 0.5); shake(6); SFX.play('impact'); }
+  }
+  let o = T.orbits.find(o => o.crystal);
+  if (!f || !grown('frostfield', 1)) { if (o) o.dur = 0; return; }
+  if (!o) T.orbits.push(o = { kind: 'g_crystal', id: 'frostfield', n: 3, dur: 1e9, t: 0, hit: new Map(), crystal: true });
+  o.dmg = BASE_DMG.frostfield * 1.6 * (GROW_K.frostfield || 1); o.r = Math.min(120, f.r * 0.6);
+  for (const s of G.shots) if (s.left > 0) for (let i = 0; i < o.n; i++) {
+    const a = o.t * 3.6 + i * Math.PI * 2 / o.n;
+    if (Math.hypot(P.x + Math.cos(a) * o.r - s.x, P.y - 10 + Math.sin(a) * o.r - s.y) < 36) { s.left = 0; addParts(s.x, s.y, 6, '#d8f6ff', 160, 0.3, 4); break; }
+  }
+}
+
+// ---- 連鎖閃電、天雷 ----
+function skyStrike(x, y, r, v, id, stun) { growBoom(x, y, r, v, id, 'ice', { stun, art: 'thunder', look: { stand: true, size: clamp(r * 2.6, 150, 260), dur: 0.36 } }); }
+const chainBeforeGrow = mgChain;
+mgChain = function (sx, sy, e, hops, hopR, base, id, extra) {
+  const run = (...a) => chainBeforeGrow(...a);
+  if (!G.grow || G.growZap || id !== 'chain' && id !== 'skybolt') return run(sx, sy, e, hops, hopR, base, id, extra);
+  G.growZap = true;
+  try {
+    const area = G.st.area, k = GROW_K[id] || 1, end = run(sx, sy, e, hops, hopR, base, id, extra), { x, y } = end, { x: ex, y: ey } = e;
+    if (id === 'skybolt') {
+      if (grown('skybolt', 2)) later(0.35, () => {
+        const o = shuffled(foesNear(480).filter(o => farOf(o, ex, ey) > 120)).sort((a, b) => b.maxHp - a.maxHp)[0] || nearest(480); if (!o) return;
+        G.growZap = true; try { art('thunder', o.x, o.y + 8, 250, 0.4, { stand: true }); freely(() => run(o.x, o.y - 40, o, hops, hopR, base * 0.6 * k, id, extra)); } finally { G.growZap = false; }
+        SFX.play('thunder'); shake(4);
+      });
+      if (grown('skybolt', 3)) (treeState().prisons ||= []).push({ x: ex, y: ey, r: 105 * area, t: -0.4, dur: 4.2 });
+      if (grown('skybolt', 3)) for (let i = 0; i < 8 + boltUp('strikes'); i++) later(0.5 + i * 4 / (8 + boltUp('strikes')), () => { const a = rand(0, 6.28), d = rand(0, 70); skyStrike(ex + Math.cos(a) * d, ey + Math.sin(a) * d, 78 * area, BASE_DMG.skybolt * 0.15, 'skybolt'); });
+      return end;
+    }
+    if (grown('chain', 1)) {
+      const a0 = Math.atan2(ey - sy, ex - sx), o = foesNear(MG_CHAIN_RANGE).filter(o => o !== e && angleDiff(Math.atan2(o.y - sy, o.x - sx), a0) > 1).sort((a, b) => farOf(a, sx, sy) - farOf(b, sx, sy))[0];
+      if (o) freely(() => run(sx, sy, o, hops, hopR, base * 0.7 * k, id, extra));
+    }
+    if (grown('chain', 2)) later(0.12, () => { skyStrike(x, y, 82 * area * (1 + boltUp('stormR')), base * 0.8, 'chain', 0.8 + boltUp('stun')); shake(3); });
+    const T = treeState();
+    if (grown('chain', 3) && (T.casts = (T.casts || 0) + 1) % 4 === 0) later(0.25, () => {
+      shuffled(foesNear(430)).slice(0, 16).forEach((o, i) => later(i * 0.03, () => { if (o.dead) return; art('thunder', o.x, o.y + 8, 200, 0.4, { stand: true }); growHit(o, base * 1.4, 'chain'); }));
+      SFX.play('thunder'); shake(5);
+    });
+    return end;
+  } finally { G.growZap = false; }
+};
+
+// ---- 雷球 ----
+function castBall() {
+  const s = G.skills.ballbolt, P = G.P, e = nearest(420);
+  if (!e) return;
+  const a = Math.atan2(e.y - P.y, e.x - P.x), dur = 3 + s.b.dur;
+  for (const [i, turn] of (grown('ballbolt', 2) ? [0, Math.PI] : [0]).entries()) growList('balls').push({ x: P.x, y: P.y, ang: a + turn, t: 0, dur, tick: 0.15, r: 125 * G.st.area * (1 + s.b.area), k: i ? 0.7 * (GROW_K.ballbolt || 1) : 1 });
+  SFX.play('chainzap'); s.cd = cooldown('ballbolt'); faceTo(e);
+}
+function tickBalls(dt) {
+  const T = treeState(); if (!T.balls?.length) return;
+  for (const b of T.balls) {
+    b.t += dt; b.tick -= dt;
+    const e = grown('ballbolt', 1) && nearestTo(b.x, b.y, 420);
+    if (e && farOf(e, b.x, b.y) > 26) b.ang = Math.atan2(e.y - b.y, e.x - b.x);
+    if (!e || farOf(e, b.x, b.y) > 26) { const v = e ? 150 : 95; b.x += Math.cos(b.ang) * v * dt; b.y += Math.sin(b.ang) * v * dt; }
+    if (b.tick <= 0) {
+      b.tick += 0.35;
+      const near = G.enemies.filter(o => !o.dead && !o.under && farOf(o, b.x, b.y) <= b.r + o.r).sort((p, q) => farOf(p, b.x, b.y) - farOf(q, b.x, b.y)).slice(0, 2 + (G.skills.ballbolt?.b.targets || 0));
+      freely(() => { for (const o of near) { mgZap(b.x, b.y - 26, o.x, o.y - o.h * 0.5); art('zaphit', o.x, o.y - o.h * 0.5, 56, 0.25, { gap: 0.1 }); hitEnemy(o, BASE_DMG.ballbolt * b.k, 'ballbolt'); } });
+    }
+    if (b.t >= b.dur && grown('ballbolt', 3)) { growBoom(b.x, b.y, 135 * G.st.area * (1 + boltUp('coreR')), BASE_DMG.ballbolt * 1.8 * (b.k < 1 ? 0.7 : 1), 'ballbolt', 'ice', { stun: 0.5, art: 'zapburst', look: { dur: 0.5 } }); shake(4); SFX.play('thunder'); }
+  }
+  T.balls = T.balls.filter(b => b.t < b.dur);
+}
+
+// ---- 命中、打倒、每一步 ----
+const hitBeforeGrow = hitEnemy;
+hitEnemy = function (e, base, id, force, extra) {
+  if (!G.grow) return hitBeforeGrow(e, base, id, force, extra);
+  if (id === 'burn') return G.skills.skyfire && freely(() => hitBeforeGrow(e, base, 'skyfire', force));
+  G.growFoe = e;
+  const d = hitBeforeGrow(e, base, id, force, extra);
+  G.growFoe = null;
+  if (d && !e.dead && id === 'skybolt' && grown('skybolt', 1)) { weaken(e); e.vuln = Math.max(e.vuln, 0.2 + boltUp('shockD')); e.vulnT = 4 + boltUp('shockT'); }
+  return d;
+};
+const killBeforeGrow = killEnemy;
+killEnemy = function (e, byPlayer) {
+  const live = !e.dead;
+  killBeforeGrow(e, byPlayer);
+  if (live && e.dead && byPlayer && e.burnT > 0 && grown('skyfire', 3)) { art('pillar', e.x, e.y + 8, 170, 0.6, { stand: true, gap: 0.08 }); growZone('fire', e.x, e.y, BASE_DMG.skyfire * 0.04 * (1 + fireUp('burnD')), 'skyfire', { r: 66 * (1 + fireUp('burnR')), dur: 2.6 + fireUp('burnT') }); }
+};
+const skillsBeforeGrow = updateSkills;
+updateSkills = function (dt) {
+  const hook = G.grow && GROW_HOOK[heroClass()];
+  if (!hook) return skillsBeforeGrow(dt);
+  const T = treeState(); for (const k of ['shots', 'orbits']) if (T[k]) T[k] = T[k].filter(o => !SKILLS[o.id] || G.skills[o.id]);   // 招式沒了，飛在外面的也收掉
+  const was = hook.before(dt); skillsBeforeGrow(dt); hook.after(dt, was); tickArt(dt);
+};
+if (CLS_HOOK.mage) {
+  const skillsBefore = CLS_HOOK.mage.skills, tickBefore = CLS_HOOK.mage.tick, S = () => G.skills;
+  CLS_HOOK.mage.skills = function (dt) {
+    if (!G.grow) return skillsBefore.call(this, dt);
+    const n = G.orbs.length, aura = S().aura && S().aura.cd <= 0;
+    skillsBefore.call(this, dt);
+    growFire(n);
+    if (aura) growAura();
+    if (S().flamering?.cd <= 0) castFlameRing();
+    if (S().icelance?.cd <= 0) castIceLance();
+    if (S().ballbolt?.cd <= 0) castBall();
+  };
+  CLS_HOOK.mage.tick = function (dt) {
+    if (!G.grow) return tickBefore.call(this, dt);
+    const falling = G.mfalls.filter(f => f.kind === 'skyfire');
+    tickBefore.call(this, dt);
+    for (const f of falling) if (f.done) skyfireLands(f);
+    tickBurning(dt); tickLances(); tickField(); tickBalls(dt);
+    const T = treeState(); tickArt(dt); if (T.prisons) { for (const z of T.prisons) z.t += dt; T.prisons = T.prisons.filter(z => z.t < z.dur); } if (T.flameRings) { for (const f of T.flameRings) f.t += dt; T.flameRings = T.flameRings.filter(f => f.t < f.dur); }
+  };
+}
+Object.assign(MOVE_LISTS.mage, { mfalls: f => G.grow && f.kind === 'meteor' });
+const hideBeforeGrow = hideMoves;
+hideMoves = function (cls) {   // 冰域和各職業列在 hide 的東西改用新的圖，舊的不畫
+  const back = hideBeforeGrow(cls), field = G.mfield; if (!G.grow) return back;
+  const old = (growArtNow().hide || []).map(k => [k, G[k]]);
+  G.mfield = null; for (const r of old) G[r[0]] = []; return () => { G.mfield = field; for (const [k, v] of old) G[k] = v; back(); };
+};
+const drawMovesBeforeGrow = drawMoves;
+drawMoves = function (cls, layers) {
+  const T = G.grow && treeState(); if (!T) return drawMovesBeforeGrow(cls, layers);
+  const { shots, orbits, zones } = T, plain = o => !o.kind.startsWith('g_');
+  T.shots = shots.filter(plain); T.orbits = orbits.filter(plain);
+  let near = []; T.zones = zones.filter(z => z.kind !== 'fire' || near.length < 9 && !near.some(o => farOf(o, z.x, z.y) < 70) && near.push(z));   // 火只畫幾處，不然整片都是
+  const old = (growArtNow().hide || []).map(k => [k, G[k]]); for (const [k] of old) G[k] = [];
+  try { drawMovesBeforeGrow(cls, layers); } finally { T.shots = shots; T.orbits = orbits; T.zones = zones; for (const [k, v] of old) G[k] = v; }
+  drawGrowArt();
+};
+
+// ---- 給天賦頁的資料 ----
+function growthCatalog() {
+  const jobs = {};
+  for (const cls in GROWTH) {
+    const slot = id => growArt(CLS_ORDER[cls], id, true);
+    jobs[cls] = Object.entries(GROWTH[cls]).map(([b, list]) => ({ branch: b, name: BRANCHES[b].name, color: ADV_BRANCHES[b + '2'].color,
+      skills: list.map(o => ({ slot: slot(o.art), name: o.name, text: o.text, steps: o.steps.map(s => ({ slot: slot(s[0]), name: s[1], text: s[2] })) })),
+      pages: GROW_TREES[cls].map((_, t) => { const { pre, nodes } = GROW_NODES[growTreeId(b, t)]; return { pre, nodes: nodes.map(n => ({ id: n.id, r: n.r, c: n.c, step: n.step, stat: n.step < 0 ? n.stat : '', skill: n.skill, max: n.max, from: n.from || [] })) }; }) }));
+  }
+  return { jobs, tiers: GROW_TIERS, gate: GROW_GATE, stats: GROW_STATS, order: 'swordsman bladesaint berserker knight paladin assassin monk ranger thief mage chrono necro warlock spellblade engineer'.split(' ') };
+}
+
 // Runs inside the rules closure. Only JSON crosses the engine boundary.
 // Only replace an obstructed or unreachable spawn. Preserve the original two-pass placement elsewhere.
 function placeChest(chest,x,y){
@@ -16535,7 +20805,8 @@ function artSlot(order,id,advanced){
 let impacts = [];
 const castAudio = new Set();
 function cardSlot(c){
-  const order=clsOrder();
+  if(G?.grow&&growRows[c.id])return growSlot(c.id);
+  const order=G?.grow?CLS_ORDER[heroClass()]:clsOrder();
   return c.id==='basic'||order.skills.includes(c.id)||order.saint.includes(c.id)
     ?artSlot(order,c.id,jobTier()>0):-1;
 }
@@ -16559,6 +20830,7 @@ function impact(x,y,slot){
   if(hits<12)impacts.push([x,y,0,slot>=14?145:100,0,slot]);
 }
 function resolvedSlot(order,id){
+  if(G.grow&&growRows[id])return growFx(id);
   const slot=artSlot(order,id,jobTier()>0);
   if(slot===1||slot===4||slot===7){
     const branch=(slot-1)/3;
@@ -16572,7 +20844,7 @@ function animateCasts(step){
   impacts=impacts.filter(f=>f[2]<1-1e-8);
   const order=clsOrder();
   // Rank-two ultimates modify their parent cast instead of owning a timer.
-  const ids=['basic',...order.skills.filter((id,i)=>i%4!==3&&G.skills[id]),...order.saint];
+  const ids=['basic',...order.skills.filter((id,i)=>(G.grow||i%4!==3)&&G.skills[id]),...order.saint];
   const before=ids.map(id=>G.skills[id]?.cd||0);
   update(step);
   setTick(step);
@@ -16711,7 +20983,7 @@ function skTipCard(o){
 }
 function journalItem(id){
   const d=ITEMS[id],it=G.items[id],b=itemLive(id,it);
-  return [itemIcon(id)||d.icon||'',it.evo?itemEvoName(id,it.evo):d.name,'Lv '+(it.tier+1)+'\n'+Object.keys(b).map(k=>statLine(k,b[k])).concat(id==='coin'?['◆ 特效',PAIR_TEXT.coin]:itemPairs(id).flatMap(([o,text,on])=>['◆ '+(on?'搭配中':'還缺')+' · '+ITEMS[o].name,text])).concat(it.evo?['◆ 進化',...itemEvoText(id,it.evo).map(t=>t.replace(/<br>/g,'\n'))]:[]).join('\n'),TIERS[it.top??Math.min(it.tier,TIERS.length-1)].color];
+  return [itemIcon(id)||d.icon||'',it.evo?itemEvoName(id,it.evo):d.name,'Lv '+(it.tier+1)+'\n'+Object.keys(b).map(k=>statLine(k,b[k])).concat(id==='coin'?['◆ 特效',PAIR_TEXT.coin]:itemPairs(id).flatMap(([o,text,on])=>['◆ '+(on?'搭配中':'還缺')+' · '+ITEMS[o].name,text])).concat(it.evo?['◆ 突破',...itemEvoText(id,it.evo).map(t=>t.replace(/<br>/g,'\n'))]:[]).join('\n'),TIERS[it.top??Math.min(it.tier,TIERS.length-1)].color];
 }
 // Sample the heavier map and damage breakdown at 5 Hz, independently of simulation speed.
 let hudTime = -1, barIds = [];
@@ -16753,6 +21025,31 @@ function attachAudio(frame){
   }
 }
 const BLASTS=new Set(['skysword','warhammer','fire','meteor','grenade'].map(n=>WEAPONS.indexOf(n)));
+// 這一場改成隨機選卡：升級和寶箱各有開關，直接從發出來的卡裡抽一張。跟著這一局存檔，下一場重新開始。
+RUN_FIELDS.push('autoLevel','autoChest');
+let autoPicked=[];
+function pickCard(index){
+  const c=cards[index],selected=G.grow&&growRows[c.id]?growFx(c.id):cardSlot(c);
+  SFX.play(['ult','evo','itemevo'].includes(c.type)?'ult':'pick');
+  applyCard(c);
+  // Passive mastery skills have no cast timer. Show the acquisition once.
+  if(selected>=0)pulse(selected,148,true);
+  if(cardCtx==='level') G.pending--;
+  mode='play';nextPrompt();
+}
+function autoPick(){
+  while(mode==='cards'&&(cardCtx==='level'&&G.autoLevel||cardCtx==='chest'&&G.autoChest)){
+    const index=Math.floor(Math.random()*cards.length),v=cardLook(cards[index]);
+    autoPicked.push([v[0],v[1],v[7],v[11]]);
+    pickCard(index);
+  }
+}
+// 卡片畫面要的資料：名字、副標、說明……圖示、流派、圖示格。
+function cardLook(c){
+  const v=cardView(c),slot=cardSlot(c);
+  const icon=(c.type==='ult'||c.type==='ultup')?SKILLS[c.id]?.icon:v.icon;
+  return [clean(v.name),clean(v.sub),clean(v.desc),clean(v.more),!['up','pup','heal','star','evo','luck'].includes(c.type),clean(v.band),v.color||'',slot>=0?'':icon||'',!!v.isNew,clean(v.school),clean(v.role),slot];
+}
 function advance(r){
   sounds.clear();
   castAudio.clear();
@@ -16783,15 +21080,12 @@ function advance(r){
       G.pending--; mode='play'; nextPrompt();
     }
     if(r.action==='pick' && cards[r.index]){
-      const selected=cardSlot(cards[r.index]);
-      SFX.play(['ult','evo','itemevo'].includes(cards[r.index].type)?'ult':'pick');
-      applyCard(cards[r.index]);
-      // Passive mastery skills have no cast timer. Show the acquisition once.
-      if(selected>=0)pulse(selected,148,true);
-      if(cardCtx==='level') G.pending--;
-      mode='play';nextPrompt();
+      pickCard(r.index);
     }
   }
+  if(typeof r.autoLevel==='boolean')G.autoLevel=r.autoLevel;
+  if(typeof r.autoChest==='boolean')G.autoChest=r.autoChest;
+  autoPicked=[];autoPick();
   if(r.action==='leave') mode='over';
   STICK.x=r.x||0; STICK.y=r.y||0;
   if(r.target && (!G.P.target || r.target.x!==G.P.target.x || r.target.y!==G.P.target.y)) G.P.target=r.target;
@@ -16810,6 +21104,7 @@ function advance(r){
     while(mode==='play' && dt>0){
       const step=Math.min(dt,1/60); animateCasts(step);dt-=step;
     }
+    autoPick();
     ticks++;
   }
   const p=G.P;
@@ -16820,7 +21115,7 @@ function advance(r){
     exp:p.exp,need:expToNext(p.level),kills:G.kills,gold:G.gold,x:p.x,y:p.y,face:p.facing,
     attackTime:p.atkT,
     pose:p.dead?'death':p.hurtT<0.2?'hurt':p.atkT<0.33?'attack':p.moving?'move':'idle',
-    title:jobName(),won:G.won,levelPick:cardCtx==='level',startPick:cardCtx==='start',banishes:G.banishes,rerolls:cardCtx==='level'?G.rerolls:0,
+    title:jobName(),won:G.won,levelPick:cardCtx==='level',startPick:cardCtx==='start',autoLevel:!!G.autoLevel,autoChest:!!G.autoChest,banishes:G.banishes,rerolls:cardCtx==='level'?G.rerolls:0,
     heroSkills:Object.keys(G.skills).filter(k=>k!=='talent').map(k=>[SKILLS[k]?.name||'普攻',G.skills[k].level]).concat(Object.keys(G.passives).map(k=>[PASSIVES[k]?.name||k,G.passives[k].level])),
     mobs:G.enemies.filter(e=>(!e.dead||e.deadT<.45)&&e.state!=='split'&&(e.rank||near(e))).map(mobFrame),
     blink:!p.dead && p.invuln>0 && Math.floor(p.invuln*20)%2===0,
@@ -16863,12 +21158,8 @@ function advance(r){
     // 升級卡的隻數沒變就不寫，畫面才乾淨。
     return hurts(c.id)&&(before!==after||c.type==='new')?['',before,after]:[];
   };
-  if(mode==='cards') state.choices=cards.map(c=>{
-    const v=cardView(c);
-    const slot=cardSlot(c);
-    const icon=(c.type==='ult'||c.type==='ultup')?SKILLS[c.id]?.icon:v.icon;
-    return [clean(v.name),clean(v.sub),clean(v.desc),clean(v.more),!['up','pup','heal','star','evo','luck'].includes(c.type),clean(v.band),v.color||'',slot>=0?'':icon||'',!!v.isNew,clean(v.school),clean(v.role),slot,cardHits(c),cardCombos(c)];
-  });
+  if(mode==='cards') state.choices=cards.map(c=>[...cardLook(c),cardHits(c),cardCombos(c)]);
+  if(autoPicked.length)state.picked=autoPicked;
   if(G.trial){
     state.trial=G.trial;
     state.objective=trialHud();
@@ -16919,7 +21210,7 @@ if(typeof module!=='undefined' && module.exports){
   module.exports={dispatch,preview,artSlot,terrain:()=>{
     buildMap();
     return {cells:Object.fromEntries(mapCells),size:MAP_CELL,props:MAP_PROPS,decals:MAP_DECALS};
-  },catalog:{talents:{trees:talentCatalog(),text:NODE_TEXT,paths:PATH_NAMES,art:ART,floor:FLOOR,solo:SOLO_AT,mix:MIX_AT},classSets:CLASS_SETS,statFormat:STATS,rankPower:RANK_POWER,rollRange:[ROLL_MIN,ROLL_MAX,FINE_ROLL],sets:SAINT_SET,pieces:SAINT_BASES.map(b=>[b.id,b.name,b.cls]),classGear:CLASS_GEAR,twoHand:TWO_HAND,offhandAtk:OFFHAND_ATK,tips:weaponTips,grips:weaponGrips,weaponTypes:WEAPON_TYPE,skillArt:Object.fromEntries(Object.entries(CLS_ORDER).map(([key,order])=>[key,order.saint.map(id=>({id,name:SKILLS[id].name,slot:artSlot(order,id,true),icon:SKILLS[id].icon,role:SKILLS[id].role}))])),stages:STAGES,encounters:STAGES.map(encounterPages),lootPages:STAGES.map(lootPages),
+  },catalog:{talents:{trees:talentCatalog(),text:NODE_TEXT,paths:PATH_NAMES,art:ART,floor:FLOOR,solo:SOLO_AT,mix:MIX_AT},growth:growthCatalog(),classSets:CLASS_SETS,statFormat:STATS,rankPower:RANK_POWER,rollRange:[ROLL_MIN,ROLL_MAX,FINE_ROLL],sets:SAINT_SET,pieces:SAINT_BASES.map(b=>[b.id,b.name,b.cls]),classGear:CLASS_GEAR,twoHand:TWO_HAND,offhandAtk:OFFHAND_ATK,tips:weaponTips,grips:weaponGrips,weaponTypes:WEAPON_TYPE,skillArt:Object.fromEntries(Object.entries(CLS_ORDER).map(([key,order])=>[key,order.saint.map(id=>({id,name:SKILLS[id].name,slot:artSlot(order,id,true),icon:SKILLS[id].icon,role:SKILLS[id].role}))])),stages:STAGES,encounters:STAGES.map(encounterPages),lootPages:STAGES.map(lootPages),
     petSources:Object.fromEntries(Object.entries(PETS).map(([key,p])=>[key,[p.fromName,!!ENEMIES[p.from]?.rank,PET_EVO_BASE.map((_,e)=>PET_AFF.map((_,i)=>statText(p.stat,p.per*petMult(e,i+1)))),PET_EVO_NAMES[key]]])),
     cardSources:Object.fromEntries(Object.entries(CARDS).map(([key,c])=>[key,[ENEMIES[key]?.name,c.boss?'10%':c.mini?'5%':'0.02% · 精英 2%',STAGES.find(s=>s.mobs.some(m=>m[1]===key)||s.minis.some(m=>m[2]===key)||s.boss[1]===key)?.name,fxLines(c.fx).join(' · ')]])),difficulty:DIFF,rewards:DIFF_TIERS,permanent:Object.fromEntries(Object.entries(PERM).map(([k,v])=>[k,{name:v.name,per:v.per,totals:Array.from({length:11},(_,i)=>v.total(i))}])),rates:PERM_RATE,cost:PERM_COST,dropFrom:PERM_DROP_FROM,starLevel:STAR_LEVEL,stars:Object.fromEntries(STAR_IDS.map(id=>{
     const d=STARS[id];return [id,{name:d.name,desc:d.soon||d.text(starValue(id,0)),trial:d.trial?.text||'',tiers:d.soon?[]:[0,1,2,3,4].map(i=>d.short(starValue(id,i)))}]
