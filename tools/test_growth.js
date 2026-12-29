@@ -51,7 +51,7 @@ for(const cls in catalog.growth.jobs){
   const T=catalog.growth;
   catalog.growth.jobs[cls].forEach(b=>{assert.equal(b.pages.length,T.tiers.length);b.pages.forEach((p,t)=>{
     assert.equal(new Set(p.nodes.map(o=>o.r+','+o.c)).size,p.nodes.length);assert.equal(new Set(p.nodes.map(o=>o.id)).size,p.nodes.length);assert.equal(p.nodes.filter(o=>o.step>=0).length,3);
-    let have=0;const done=new Set();for(let more=true;more;){more=false;for(const o of p.nodes){if(done.has(o.id)||have<o.r*T.gate)continue;
+    let have=0;const done=new Set();for(let more=true;more;){more=false;for(const o of p.nodes){if(done.has(o.id))continue;
       if(o.from.length){const up=p.nodes.find(q=>q.r===o.from[0]&&q.c===o.from[1]);assert(up,o.id+' 箭頭來源不存在');assert(up.r<=o.r);if(!done.has(up.id))continue;}else assert(p.pre.includes(o.c),o.id+' 沒接到前置');
       done.add(o.id);have+=o.max;more=true;}}
     assert.equal(done.size,p.nodes.length,b.branch+t+' 有走不到的格子');assert(have>=T.tiers[t].max,b.branch+t+' 點數太少');

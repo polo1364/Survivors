@@ -2,7 +2,6 @@
 // 要加第四轉：GROW_TIERS 多一列、這裡每個職業多一頁、battle_growth.js 每一招的 steps 多一段，畫面會自己多一個分頁。
 // 每一轉：職業等級超過 from 之後每級 1 點，最多 max 點。
 const GROW_TIERS = [{ from: 0, max: 20 }, { from: 20, max: 30 }, { from: 50, max: 25 }];
-const GROW_GATE = 3;   // 每往下一排，這棵樹要多投入 3 點
 // 屬性：[圖示, 每級加多少, 單位, 名字（中英日）]。單位 % 是百分比，s 是秒，n 是個數，v 是數值。
 const GROW_STATS = {
   dmg: ['talent_mastery', 0.03, '%', ['傷害', 'damage', 'ダメージ']], area: ['talent_reach', 0.04, '%', ['範圍', 'area', '範囲']],

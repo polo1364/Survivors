@@ -420,5 +420,5 @@ function growthCatalog() {
       skills: list.map(o => ({ slot: slot(o.art), name: o.name, text: o.text, steps: o.steps.map(s => ({ slot: slot(s[0]), name: s[1], text: s[2] })) })),
       pages: GROW_TREES[cls].map((_, t) => { const { pre, nodes } = GROW_NODES[growTreeId(b, t)]; return { pre, nodes: nodes.map(n => ({ id: n.id, r: n.r, c: n.c, step: n.step, stat: n.step < 0 ? n.stat : '', skill: n.skill, max: n.max, from: n.from || [] })) }; }) }));
   }
-  return { jobs, tiers: GROW_TIERS, gate: GROW_GATE, stats: GROW_STATS, order: 'swordsman bladesaint berserker knight paladin assassin monk ranger thief mage chrono necro warlock spellblade engineer'.split(' ') };
+  return { jobs, tiers: GROW_TIERS, stats: GROW_STATS, order: 'swordsman bladesaint berserker knight paladin assassin monk ranger thief mage chrono necro warlock spellblade engineer'.split(' ') };
 }

@@ -16520,7 +16520,6 @@ function talentCatalog() {
 // 要加第四轉：GROW_TIERS 多一列、這裡每個職業多一頁、battle_growth.js 每一招的 steps 多一段，畫面會自己多一個分頁。
 // 每一轉：職業等級超過 from 之後每級 1 點，最多 max 點。
 const GROW_TIERS = [{ from: 0, max: 20 }, { from: 20, max: 30 }, { from: 50, max: 25 }];
-const GROW_GATE = 3;   // 每往下一排，這棵樹要多投入 3 點
 // 屬性：[圖示, 每級加多少, 單位, 名字（中英日）]。單位 % 是百分比，s 是秒，n 是個數，v 是數值。
 const GROW_STATS = {
   dmg: ['talent_mastery', 0.03, '%', ['傷害', 'damage', 'ダメージ']], area: ['talent_reach', 0.04, '%', ['範圍', 'area', '範囲']],
@@ -20776,7 +20775,7 @@ function growthCatalog() {
       skills: list.map(o => ({ slot: slot(o.art), name: o.name, text: o.text, steps: o.steps.map(s => ({ slot: slot(s[0]), name: s[1], text: s[2] })) })),
       pages: GROW_TREES[cls].map((_, t) => { const { pre, nodes } = GROW_NODES[growTreeId(b, t)]; return { pre, nodes: nodes.map(n => ({ id: n.id, r: n.r, c: n.c, step: n.step, stat: n.step < 0 ? n.stat : '', skill: n.skill, max: n.max, from: n.from || [] })) }; }) }));
   }
-  return { jobs, tiers: GROW_TIERS, gate: GROW_GATE, stats: GROW_STATS, order: 'swordsman bladesaint berserker knight paladin assassin monk ranger thief mage chrono necro warlock spellblade engineer'.split(' ') };
+  return { jobs, tiers: GROW_TIERS, stats: GROW_STATS, order: 'swordsman bladesaint berserker knight paladin assassin monk ranger thief mage chrono necro warlock spellblade engineer'.split(' ') };
 }
 
 // Runs inside the rules closure. Only JSON crosses the engine boundary.

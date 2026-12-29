@@ -122,8 +122,6 @@ static func blocked(levels: Dictionary, left: int, job: String, branch: String, 
 	var up := parent(job,branch,tier,n)
 	if not up.is_empty() and level(levels,branch,tier,up.id)<int(up.max):
 		return TranslationServer.translate("要先點滿「%s」")%title(job,branch,tier,up)
-	var need := int(n.r)*int(Advancement.data.growth.gate)
-	if tree_spent(levels,branch,tier)<need: return TranslationServer.translate("這棵樹要先投入 %d 點")%need
 	if left<=0: return "天賦點不夠"
 	return ""
 

@@ -63,7 +63,7 @@ func run() -> void:
 	check(save.talent_refund.has("mage") and not save.talent_refund.has("thief"),"退點提醒")
 	check(not save.legacy.has("advanced"),"舊的二、三轉天賦清掉")
 	check([0,1,2].map(func(t): return save.talent_points_left("mage",t))==[20,30,25],"點數全部退回")
-	check(not save.learn_talent("mage","fire","crit"),"第三排要先投入")
+	check(not save.learn_talent("mage","fire","crit"),"箭頭來源還沒點，後面的不能點")
 	check(not save.learn_talent("mage","fire","s1"),"要先點滿箭頭來源")
 	check(not save.learn_talent("mage","fire2","area0"),"沒有一轉進化就點不了二轉")
 	for step in [["fire","dmg0",5],["fire","s1",1],["fire2","area0",5],["fire2","s1",1],["fire3","dmg0",5]]:
@@ -84,6 +84,28 @@ func run() -> void:
 	save.from_dict(kept)
 	check(save.drop_talent("mage","fire",0,"dmg0")==13,"收回一轉的一級，靠它開啟的全部退回")
 	check(save.talent_levels("mage")=={"fire:dmg0":4},"只剩火球傷害 4 級")
+	# 只進化一招時，那一條路上的每一格都要點得到，不用靠別條路湊點數。
+	for job: String in Jobs.IDS:
+		for b: Dictionary in TalentGrowth.branches(job):
+			for tier in TalentGrowth.tiers(job):
+				for line in 3:
+					var levels := {}
+					for t in tier: levels[TalentGrowth.key(b.branch,t,"s%d"%(line+1))] = 1
+					var more := true
+					while more:
+						more = false
+						for n: Dictionary in b.pages[tier].nodes:
+							var k := TalentGrowth.key(b.branch,tier,n.id)
+							var first := n
+							while not TalentGrowth.parent(job,b.branch,tier,first).is_empty(): first = TalentGrowth.parent(job,b.branch,tier,first)
+							if levels.has(k) or TalentGrowth.source(job,b.branch,tier,first)!=line: continue
+							if TalentGrowth.blocked(levels,1,job,b.branch,tier,n.id)=="":
+								levels[k] = int(n.max)
+								more = true
+					for n: Dictionary in b.pages[tier].nodes:
+						var first := n
+						while not TalentGrowth.parent(job,b.branch,tier,first).is_empty(): first = TalentGrowth.parent(job,b.branch,tier,first)
+						if TalentGrowth.source(job,b.branch,tier,first)==line: check(levels.has(TalentGrowth.key(b.branch,tier,n.id)),"%s 第 %d 轉只走一條路點不到 %s"%[b.name,tier+1,TalentGrowth.title(job,b.branch,tier,n)])
 	# 進化天賦的每一格都有名字、圖示、說明，而且走得到。
 	for lang: String in ["zh","en","ja"]:
 		LocaleText.set_language(lang)
