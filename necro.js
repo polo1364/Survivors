@@ -101,12 +101,20 @@ function ncMinDmg(m) {
   return v * (1 + NC_MIN_JOB[Math.min(2, G.P.job)]);
 }
 // 屍爆：排進佇列，下一格才炸（連鎖時才不會一口氣遞迴到底，看起來也像一個接一個炸）。
-function ncQueueBoom(x, y, delay) { G.ncbooms.push({ x, y, t: -(delay || 0.12), done: false }); }
+// 炸死的敵人再爆算下一環，一串最多 NC_CHAIN 環；每秒最多爆 NC_BOOM_RATE 次，怪再多也會停。
+const NC_CHAIN = 4, NC_BOOM_RATE = 15;
+function ncQueueBoom(x, y, delay) {
+  const link = G.ncBlast ? (G.ncLink || 0) + 1 : 0;
+  G.ncBoomAt = (G.ncBoomAt || []).filter(t => t > G.t - 1 && t <= G.t);
+  if (link > NC_CHAIN || G.ncBoomAt.length >= NC_BOOM_RATE) return;
+  G.ncBoomAt.push(G.t);
+  G.ncbooms.push({ x, y, t: -(delay || 0.12), done: false, link });
+}
 function ncBoom(b) {
   const S = G.skills, st = G.st;
   const r = NC_BOOM_R * st.area * (S.corpse ? 1 + S.corpse.b.area : 1) * (S.corpseM ? 1 + (0.25 + S.corpseM.b.area) * (1 + talentEff('corpseM')) : 1) * (1 + 0.06 * tl('plague', 'expand')) * (1 + 0.05 * tl('plague2', 'sig'));
   const id = S.corpse ? 'corpse' : S.deathfield ? 'deathfield' : 'basic', extra = id === 'corpse' ? ncExtra('corpse') : 0;   // 只有死域、沒有屍爆卡時，算在死域的輸出
-  G.ncBlast = true;
+  G.ncBlast = true; G.ncLink = b.link || 0;
   let n = 0;
   for (const o of G.enemies) {
     if (o.dead || o.under || Math.hypot(o.x - b.x, o.y - b.y) > r + o.r) continue;

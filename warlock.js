@@ -175,7 +175,7 @@ CLS_HOOK.warlock = {
     const r = WL_SPREAD_R[Math.min(2, P.job)] * G.st.area;
     let best = null, bd = r;
     for (const o of G.enemies) { if (o === e || o.dead || o.under) continue; const d = Math.hypot(o.x - e.x, o.y - e.y) + (wlCursed(o) ? 60 : 0); if (d < bd) { bd = d; best = o; } }
-    if (best) { wlCurse(best, e.wlC.id, P.job >= 1 ? e.wlC.n : 1); G.wlpops.push({ spread: true, x1: e.x, y1: e.y, x2: best.x, y2: best.y, t: 0 }); }
+    if (best) { wlCurse(best, e.wlC.id, P.job >= 1 ? e.wlC.n : 1); if (G.wlpops.length < 40) G.wlpops.push({ spread: true, x1: e.x, y1: e.y, x2: best.x, y2: best.y, t: 0 }); }
     e.wlC = null;
     if (S.hexM && !G.wlInBoom) G.wlbooms.push({ x: e.x, y: e.y, t: -0.1 });   // 排進佇列，下一格才炸；被爆炸炸死的不再爆
   },

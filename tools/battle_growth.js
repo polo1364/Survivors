@@ -163,6 +163,8 @@ function growBoom(x, y, r, v, id, ramp, o = {}) {
 }
 const growZone = (kind, x, y, v, id, o) => treeZone(kind, x, y, { id, k: 1, dmg: v * (GROW_K[id] || 1), every: 0.5, ...o });
 const growReady = (key, sec) => { const T = treeState(), at = T.grow || (T.grow = {}); if (G.t - (at[key] ?? -99) < sec) return false; at[key] = G.t; return true; };
+// 任何一秒內最多 n 次，可以同時發生好幾次。
+const growRate = (key, n) => { const T = treeState(), all = T.rate || (T.rate = {}), at = (all[key] || []).filter(t => t > G.t - 1 && t <= G.t); all[key] = at; if (at.length >= n) return false; at.push(G.t); return true; };
 const foesNear = r => G.enemies.filter(e => !e.dead && !e.under && farOf(e, G.P.x, G.P.y) <= r + e.r);
 const growList = key => treeState()[key] || (treeState()[key] = []);
 const faceTo = e => { G.P.atkT = 0; G.P.facing = e.x < G.P.x ? -1 : 1; };

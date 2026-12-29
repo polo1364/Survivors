@@ -77,8 +77,8 @@ wlTickBase = function () { return tickBaseBeforeGrow() * (G.grow ? BASE_DMG.curs
 const wlKillBefore = CLS_HOOK.warlock.kill;
 CLS_HOOK.warlock.kill = function (e) {
   const c = G.grow && G.skills.curse && wlCursed(e) ? e.wlC : null, n = c && c.n; wlKillBefore.call(this, e); if (!c) return; const T = treeState(), { x, y } = e;
-  if (grown('curse', 1)) { const seen = new Set(); for (let i = 0, m = 2 + swUp('hex', 'wlJump'); i < m; i++) { const o = nearestTo(x, y, 210 * G.st.area, seen); if (!o) break; seen.add(o); wlCurse(o, 'curse', n); G.wlpops.push({ spread: true, x1: x, y1: y, x2: o.x, y2: o.y, t: 0 }); } }
-  if (grown('curse', 2) && !T.hexing) later(0.1, () => { T.hexing = true; const R = 68 * G.st.area * (1 + swUp('hex', 'wlPop')); swRing(x, y, R, BASE_DMG.curse * 2.4, 'curse'); T.hexing = false; art('hexburst', x, y - 10, R * 2.1, 0.4, { gap: 0.04 }); if (growReady('hexSnd', 0.12)) SFX.play('hexburst'); });
+  if (grown('curse', 1)) { const seen = new Set(); for (let i = 0, m = 2 + swUp('hex', 'wlJump'); i < m; i++) { const o = nearestTo(x, y, 210 * G.st.area, seen); if (!o) break; seen.add(o); wlCurse(o, 'curse', n); if (G.wlpops.length < 40) G.wlpops.push({ spread: true, x1: x, y1: y, x2: o.x, y2: o.y, t: 0 }); } }
+  if (grown('curse', 2) && !T.hexing && growRate('hexPop', 20)) later(0.1, () => { T.hexing = true; const R = 68 * G.st.area * (1 + swUp('hex', 'wlPop')); swRing(x, y, R, BASE_DMG.curse * 2.4, 'curse'); T.hexing = false; art('hexburst', x, y - 10, R * 2.1, 0.4, { gap: 0.04 }); if (growReady('hexSnd', 0.12)) SFX.play('hexburst'); });
 };
 function tickEvilEye() {
   const s = G.skills.curse, v = BASE_DMG.curse; if (!s || !justCast('curse')) return; s.k = (s.k || 0) + 1;

@@ -328,6 +328,7 @@ function tickOrbits(dt) {
   const T = treeState(), P = G.P;
   for (const o of T.orbits) {
     o.t += dt;
+    if (o.hit.size > 300) for (const e of o.hit.keys()) if (e.dead) o.hit.delete(e);   // 一直轉著的，倒下的敵人不用再記
     for (let i = 0; i < o.n; i++) {
       const a = o.t * 3.6 + i * Math.PI * 2 / o.n, x = P.x + Math.cos(a) * o.r, y = P.y - 10 + Math.sin(a) * o.r;
       for (const e of G.enemies) {

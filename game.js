@@ -1177,6 +1177,15 @@ function dropGem(x, y, exp) {
   }
   G.gems.push({ x, y, exp, n: 1, pull: false });
 }
+// 地上的金幣最多留這麼多枚，超過就把最遠的併成一枚，金額不變。
+const GOLD_CAP = 200;
+function trimGold() {
+  if (G.golds.length <= GOLD_CAP) return;
+  const far = g => g.pull ? -1 : (g.x - G.P.x) ** 2 + (g.y - G.P.y) ** 2;
+  G.golds.sort((a, b) => far(a) - far(b));
+  const last = G.golds[GOLD_CAP - 1];
+  for (const g of G.golds.splice(GOLD_CAP)) last.v = (last.v || 1) + (g.v || 1);
+}
 function addGold(x, y) {
   if (OPTS.compact) for (const g of G.golds) if (!g.pull && Math.abs(g.x - x) < 46 && Math.abs(g.y - y) < 46) { g.v++; return; }
   G.golds.push({ x, y, v: 1, pull: false });
@@ -2949,6 +2958,7 @@ function update(dt) {
     }
   }
   G.gems = G.gems.filter(g => g.exp > 0);
+  trimGold();
   for (const g of G.golds) {
     const dx = P.x - g.x, dy = P.y - g.y, d = Math.hypot(dx, dy);
     if (d <= st.pickup) g.pull = true;
