@@ -3,34 +3,111 @@ extends "res://scripts/paper_page.gd"
 func open(save: SaveStore, tab := 0) -> void:
 	store = save
 	show()
-	paper("選單","進度會自動存檔")
+	paper("選單","進度會自動存檔",null,false)
+	close_button()
+	profile()
 	for i in 4:
-		button(["選單","設定","操作","說明"][i],Rect2(25+i*165,100,154,53),open.bind(save,i),tab==i)
-	panel(Rect2(26,174,1068,151),Color("#fffaf0"))
-	var job := save.selected_job
-	panel(Rect2(41,185,130,130),UiStyle.STICKER,65)
-	var avatar := HeroView.new()
-	avatar.configure(Jobs.IDS.find(job),Advancement.rank(save),Jobs.saved_gender(self),98,save.inventory)
-	avatar.position = Vector2(109,296)
-	board.add_child(avatar)
-	label(LocaleText.hero_name(save.legacy.get("name",""))+"  ·  "+tr(Advancement.title(job,save.legacy)),188,202,845,26)
-	# 名字是玩家自己取的，不能拿去翻譯。
-	board.get_child(-1).auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	label("基礎 Lv %d     職業 Lv %d     裝備分數 %d     金幣 %d"%[save.base_level,save.job_level(job),save.inventory.score(job),save.gold],188,260,880)
+		button(["選單","設定","操作","說明"][i],Rect2(372+i*182,98,176,50),open.bind(save,i),tab==i)
+	panel(Rect2(372,160,722,494),Color("#fff8e4"),12)
 	match tab:
-		0:
-			label("出戰 %d 次     累計擊殺 %d     最長存活 %02d:%02d"%[save.total_runs,save.total_kills,int(save.best_time)/60,int(save.best_time)%60],38,342,1030,18)
-			button("繼續",Rect2(30,391,1060,54),closed.emit,true)
-			button("切換角色",Rect2(30,457,1060,54),home.bind(true))
-			button("回標題畫面",Rect2(30,523,1060,54),home.bind(false))
-		1:
-			button("全螢幕",Rect2(42,370,264,62),fullscreen,GameSettings.fullscreen)
-			for i in 3:
-				var code: String = ["zh","en","ja"][i]
-				button(["繁體中文","English","日本語"][i],Rect2(42+i*310,465,292,60),language.bind(code),LocaleText.lang==code)
-		2: label("WASD　移動　　1 / 2 / 3　選擇卡片　　Esc　暫停\nE　裝備　　B　背包　　K　卡片　　C　數值　　T　天賦\n點擊地面移動　　點擊 NPC 說話　　雙指縮放",56,375,986,21)
-		3: label("擊殺敵人後靠近撿取裝備。\n擊敗首領必得精良以上裝備。\n撿到的蛋在遠征結算時就會孵化。",56,375,986,22)
-	button("關閉  Esc",Rect2(891,610,194,54),closed.emit)
+		0: main_page()
+		1: settings()
+		2: controls()
+		3: tips()
+
+
+## 左邊：現在這個角色。
+func profile() -> void:
+	var job := store.selected_job
+	panel(Rect2(26,98,330,556),Color("#f3dcae"),14)
+	var frame := panel(Rect2(42,114,298,220),Color("#fff6d6"),12)
+	frame.add_theme_stylebox_override("panel",UiStyle.box(Color("#fff6d6"),12,2,Color("#cb9d52")))
+	frame.draw.connect(func():
+		frame.draw_set_transform(Vector2(149,200),0,Vector2(1,0.22))
+		frame.draw_circle(Vector2.ZERO,66,Color(0,0,0,0.13),true,-1.0,true))
+	var avatar := HeroView.new()
+	avatar.configure(Jobs.IDS.find(job),Advancement.rank(store),Jobs.saved_gender(self),160,store.inventory)
+	avatar.position = Vector2(187,314)
+	board.add_child(avatar)
+	# 名字是玩家自己取的，不能拿去翻譯。
+	caption(LocaleText.hero_name(store.legacy.get("name","")),Rect2(42,342,298,38),25)
+	board.get_child(-1).auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	one_line(Advancement.title(job,store.legacy),Rect2(42,380,298,28),18,UiStyle.MOSS_DARK)
+	(board.get_child(-1) as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var rows := [["基礎等級",str(store.base_level)],["職業等級",str(store.job_level(job))],["裝備分數",str(store.inventory.score(job))],["金幣",str(store.gold)],["精煉石",str(store.inventory.stone_count())]]
+	for i in rows.size(): pair(Rect2(42,418+i*45,298,39),rows[i][0],rows[i][1])
+
+
+## 一列：左邊名稱、右邊數字。
+func pair(rect: Rect2, title: String, value: String) -> void:
+	var strip := panel(rect,Color("#fff8e4"),8)
+	strip.add_theme_stylebox_override("panel",UiStyle.box(Color("#fff8e4"),8,0))
+	one_line(title,Rect2(rect.position+Vector2(14,0),Vector2(rect.size.x*0.55,rect.size.y)),16,UiStyle.TEXT_SOFT)
+	one_line(value,Rect2(rect.position+Vector2(rect.size.x*0.55,0),Vector2(rect.size.x*0.45-14,rect.size.y)),18)
+	(board.get_child(-1) as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+
+func main_page() -> void:
+	one_line("冒險紀錄",Rect2(394,174,680,28),17,UiStyle.TEXT_SOFT)
+	fact(Rect2(394,208,216,96),"出戰次數",str(store.total_runs))
+	fact(Rect2(625,208,216,96),"累計擊殺",str(store.total_kills))
+	fact(Rect2(856,208,216,96),"最長存活","%02d:%02d"%[int(store.best_time)/60,int(store.best_time)%60])
+	button("繼續遊戲",Rect2(394,340,678,84),closed.emit,true).add_theme_font_size_override("font_size",26)
+	button("切換角色",Rect2(394,444,332,66),home.bind(true)).add_theme_font_size_override("font_size",19)
+	button("回標題畫面",Rect2(740,444,332,66),home.bind(false)).add_theme_font_size_override("font_size",19)
+	one_line("離開前會自動存檔，可以放心切換。",Rect2(394,528,678,28),16,UiStyle.TEXT_SOFT)
+
+
+func settings() -> void:
+	setting("畫面",180)
+	button("全螢幕：開" if GameSettings.fullscreen else "全螢幕：關",Rect2(394,214,332,62),fullscreen,GameSettings.fullscreen)
+	setting("聲音",304)
+	button("音效：開" if GameSettings.sound else "音效：關",Rect2(394,338,332,62),toggle_sound,GameSettings.sound)
+	setting("語言",428)
+	for i in 3:
+		var code: String = ["zh","en","ja"][i]
+		button(["繁體中文","English","日本語"][i],Rect2(394+i*231,462,216,62),language.bind(code),LocaleText.lang==code)
+		board.get_child(-1).auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+
+
+func setting(title: String, y: int) -> void:
+	one_line(title,Rect2(394,y,678,28),18,UiStyle.MOSS_DARK)
+
+
+## 按鍵畫成鍵帽，左右兩欄。
+func controls() -> void:
+	setting("移動與戰鬥",176)
+	var moves := [["WASD","移動"],["1  2  3","選擇卡片"],["Esc","暫停"],["M","音效"]]
+	var pages := [["E","裝備"],["B","背包"],["K","卡片"],["C","數值"],["T","天賦"],["P","寵物"]]
+	for i in moves.size(): keycap(394,212+i*56,96,moves[i])
+	one_line("打開頁面",Rect2(742,176,330,28),18,UiStyle.MOSS_DARK)
+	for i in pages.size(): keycap(742,212+i*56,54,pages[i])
+	setting("滑鼠與觸控",444)
+	for i in 3: one_line(["點擊地面移動","點擊 NPC 說話","雙指縮放"][i],Rect2(394,478+i*30,330,28),17)
+
+
+func keycap(x: int, y: int, wide: int, row: Array) -> void:
+	panel(Rect2(x,y,wide,42),Color.WHITE,8)
+	caption(row[0],Rect2(x,y,wide,42),18)
+	board.get_child(-1).auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	one_line(row[1],Rect2(x+wide+16,y,230,42),18)
+
+
+func tips() -> void:
+	var rows := [["item_sword.webp","擊殺敵人後靠近撿取裝備。"],["star_leo.webp","擊敗首領必得精良以上裝備。"],["pet_egg.webp","撿到的蛋在遠征結算時就會孵化。"],["refine_stone.webp","在背包可以精煉、插卡，也可以大量分解。"],["item_tome.webp","轉職後會多一頁天賦，記得去投點。"]]
+	for i in rows.size():
+		var at := Vector2(394,180+i*92)
+		panel(Rect2(at,Vector2(678,80)),UiStyle.PAPER,10)
+		var art := SpriteLibrary.texture("battle/"+rows[i][0])
+		if rows[i][0]=="pet_egg.webp": art = LootData.icon({"type":"egg","id":"mossball"})
+		if rows[i][0]=="refine_stone.webp": art = SpriteLibrary.texture(RunItems.icon("mid_stone"))
+		picture(art,at+Vector2(14,10),60)
+		one_line(rows[i][1],Rect2(at+Vector2(92,0),Vector2(570,80)),19)
+
+
+func toggle_sound() -> void:
+	get_node("/root/Sounds").toggle()
+	open(store,1)
 
 
 func fullscreen() -> void:

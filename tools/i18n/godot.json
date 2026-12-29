@@ -4365,7 +4365,7 @@
   ],
   "前往天賦": [
     "Go to talents",
-    "才能を見る"
+    "タレントへ"
   ],
   "轉職後可投入 %d 點": [
     "%d points after class change",
@@ -4962,7 +4962,7 @@
   ],
   "仙女座星系的試煉": [
     "Andromeda Galaxy trial",
-    "アンドロメダ銀河の試練"
+    "アンドロメダ座の試練"
   ],
   "銀河的試煉": [
     "Milky Way trial",
@@ -4978,7 +4978,7 @@
   ],
   "南十字的試煉": [
     "Southern Cross trial",
-    "みなみじゅうじ座の試練"
+    "南十字座の試練"
   ],
   "北極星的試煉": [
     "Polaris trial",
@@ -6380,5 +6380,58 @@
   "選一招開局，點過天賦的招升級時會優先出現": ["Pick your starting skill. Skills with talents show up first on level-ups.", "開始スキルを1つ選ぼう。習得済みの他のスキルはレベルアップ時に優先して出ます"],
   "隨機一招": ["Random Skill", "おまかせ"],
   "隨機": ["Random", "ランダム"],
-  "從主攻招裡隨機帶一招": ["Start with a random main skill", "習得済みの主力スキルからランダムで1つ"]
+  "從主攻招裡隨機帶一招": ["Start with a random main skill", "習得済みの主力スキルからランダムで1つ"],
+  "左手": ["Off-hand", "左手"],
+  "看攻擊動作": ["Show attack", "攻撃モーション"],
+  "看站姿": ["Show idle", "待機モーション"],
+  "有 %d 格可以換更好的": ["%d slots can be upgraded", "%d か所を強化できます"],
+  "目前沒有更好的可以換": ["No better gear in bag", "これ以上の装備なし"],
+  "全身裝備加成": ["Total gear bonus", "装備の合計ボーナス"],
+  "還有 %d 項": ["%d more", "ほか %d 件"],
+  "還沒穿裝備": ["Nothing equipped", "装備なし"],
+  "拿雙手武器時不能裝": ["Blocked by two-handed weapon", "両手武器の装備中は使用不可"],
+  "這一格還沒穿裝備": ["This slot is empty", "この部位は未装備"],
+  "精煉、插卡": ["Refine / Add cards", "精錬・カード装着"],
+  "背包裡沒有這個部位的其他裝備": ["No other gear for this slot", "この部位の装備は他にありません"],
+  "看全部": ["See all", "すべて見る"],
+  "換上這件": ["Equip this", "これを装備"],
+  "換上（其他職業也在穿）": ["Equip (also worn by another class)", "装備（他の職業も使用中）"],
+  "幼體": ["Baby", "幼体"],
+  "目前綁定": ["Bound", "契約中"],
+  "還沒有": ["None yet", "なし"],
+  "已經綁定這個星座": ["This star is bound to you", "この星座と契約済み"],
+  "這次成功率": ["Success rate", "今回の成功率"],
+  "失敗的話": ["If it fails", "失敗すると"],
+  "退 1 階": ["Lose 1 level", "1段階下がる"],
+  "不會退階": ["No level lost", "下がらない"],
+  "每次花費": ["Cost per try", "1回の費用"],
+  "進化後": ["After evolving", "進化後"],
+  "掉蛋的敵人": ["Egg dropped by", "卵を落とす敵"],
+  "累計擊殺": ["Total kills", "累計撃破"],
+  "最長存活": ["Longest run", "最長生存"],
+  "冒險紀錄": ["Your record", "冒険の記録"],
+  "繼續遊戲": ["Continue", "ゲームを続ける"],
+  "離開前會自動存檔，可以放心切換。": ["Progress is saved automatically, so it is safe to leave.", "進行状況は自動保存されるので、安心して切り替えられます。"],
+  "畫面": ["Display", "画面"],
+  "聲音": ["Sound", "サウンド"],
+  "語言": ["Language", "言語"],
+  "全螢幕：開": ["Fullscreen: On", "全画面：オン"],
+  "全螢幕：關": ["Fullscreen: Off", "全画面：オフ"],
+  "移動與戰鬥": ["Movement and battle", "移動とバトル"],
+  "打開頁面": ["Open a page", "ページを開く"],
+  "滑鼠與觸控": ["Mouse and touch", "マウスとタッチ"],
+  "音效": ["Sound on/off", "効果音"],
+  "點擊 NPC 說話": ["Click an NPC to talk", "NPCをクリックして会話"],
+  "在背包可以精煉、插卡，也可以大量分解。": ["Refine, add cards or salvage in bulk from your bag.", "バッグで精錬・カード装着・一括分解ができます。"],
+  "轉職後會多一頁天賦，記得去投點。": ["Each class change opens a new talent page to spend points in.", "転職するとタレントのページが増えます。ポイントを振りましょう。"],
+  "一轉天賦能把招式進化成": ["1st class talents evolve your skills into", "1次タレントでスキルが進化"],
+  "二轉天賦能把招式進化成": ["2nd class talents evolve your skills into", "2次タレントでスキルが進化"],
+  "三轉天賦能把招式進化成": ["3rd class talents evolve your skills into", "3次タレントでスキルが進化"],
+  "基礎等級": ["Base level", "基礎レベル"],
+  "職業等級": ["Class level", "職業レベル"],
+  "精煉石": ["Refine stones", "精錬石"],
+  "金幣": ["Gold", "ゴールド"],
+  "擊殺敵人後靠近撿取裝備。": ["Walk near dropped gear to pick it up.", "敵を倒したら、近づいて装備を拾います。"],
+  "擊敗首領必得精良以上裝備。": ["Bosses always drop Fine or better gear.", "ボスは必ず精良以上の装備を落とします。"],
+  "第 %d 關": ["Stage %d", "ステージ %d"]
 }

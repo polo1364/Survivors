@@ -43,23 +43,26 @@ func label(text: String, x: int, y: int, width: int, font := 20, tint := UiStyle
 
 
 ## 只有一行的字：放不下就縮小，不換行蓋到下面。
-func one_line(text: String, rect: Rect2, font: int, tint := UiStyle.INK) -> void:
-	var words := tr(text)
-	while font>12 and UiStyle.BOLD.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,font).x>rect.size.x: font -= 1
+func one_line(text: String, rect: Rect2, font: int, tint := UiStyle.INK, least := 12) -> void:
+	said(tr(text),rect,font,tint,least)
+
+
+## 同 one_line，但文字已經翻好。再翻一次會把日文裡的漢字換掉。
+func said(words: String, rect: Rect2, font: int, tint := UiStyle.INK, least := 12) -> void:
+	while font>least and UiStyle.BOLD.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,font).x>rect.size.x: font -= 1
 	caption(words,rect,font,tint)
 	var l := board.get_child(-1) as Label
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	# 已經翻好了，再翻一次會把日文裡的漢字換掉。
 	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 
 
 func caption(text: String, bounds: Rect2, point_size: int, ink := UiStyle.INK) -> void:
 	var l := UiStyle.label(text,point_size,ink)
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	l.position = bounds.position
 	l.size = bounds.size
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	board.add_child(l)
 
 
@@ -82,7 +85,7 @@ func panel(rect: Rect2, fill := UiStyle.PAPER_DARK, radius := 10) -> Panel:
 	return p
 
 
-func paper(title: String, note := "", face: Texture2D = null) -> void:
+func paper(title: String, note := "", face: Texture2D = null, foot := true) -> void:
 	if board:
 		remove_child(board)
 		board.queue_free()
@@ -99,13 +102,50 @@ func paper(title: String, note := "", face: Texture2D = null) -> void:
 		picture(face,Vector2(23,9),64)
 	var x := 106 if face else 28
 	label(title,x,8 if note else 20,925,28,Color.WHITE)
-	if note: label(note,x,46,920,16,UiStyle.PAPER)
-	panel(Rect2(3,598,1114,79),Color("#f0dbad"),11)
+	if note:
+		note = tr(note)
+		label(note,x,46,920,16,UiStyle.PAPER)
+		# 已經翻好了，再翻一次會把日文裡的漢字換掉。
+		board.get_child(-1).auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	if foot: panel(Rect2(3,598,1114,79),Color("#f0dbad"),11)
 
 
-func badge(text: String) -> void:
-	panel(Rect2(795,20,294,45),UiStyle.STICKER)
-	label(text,812,29,265,17)
+func badge(text: String, x := 795) -> void:
+	panel(Rect2(x,20,290,45),UiStyle.STICKER)
+	caption(text,Rect2(x+8,20,274,45),17)
+
+
+## 每一頁的關閉都在右上角同一個位置。
+func close_button() -> void:
+	UiStyle.tint_button(button("關閉  Esc",Rect2(958,20,136,45),closed.emit),UiStyle.MOSS)
+
+
+## 有品階色外框的大圖，只拿來看。
+func framed(texture: Texture2D, at: Vector2, side: float, frame: Color) -> Button:
+	var b := UiStyle.tile(board,at,Vector2.ONE*side,texture,frame,false,func(): pass)
+	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return b
+
+
+## 一塊小資訊：上面小字標題，下面大字。
+func fact(rect: Rect2, title: String, value: String, tint := UiStyle.INK, fill := UiStyle.PAPER) -> void:
+	panel(rect,fill)
+	caption(title,Rect2(rect.position+Vector2(6,6),Vector2(rect.size.x-12,24)),15,UiStyle.TEXT_SOFT)
+	one_line(value,Rect2(rect.position+Vector2(10,30),Vector2(rect.size.x-20,rect.size.y-38)),21,tint)
+	(board.get_child(-1) as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+
+## 圓角進度條。
+func meter(rect: Rect2, amount: float, tint := UiStyle.MOSS) -> void:
+	var radius := int(rect.size.y/2)
+	for fill in [[1.0,Color("#dcc79a")],[clampf(amount,0,1),tint]]:
+		if fill[0]<=0: continue
+		var strip := Panel.new()
+		strip.add_theme_stylebox_override("panel",UiStyle.box(fill[1],radius,0))
+		strip.position = rect.position
+		strip.size = Vector2(maxf(rect.size.x*fill[0],rect.size.y),rect.size.y)
+		strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		board.add_child(strip)
 
 
 static func hero_icon(index: int, tier: int, gender: String) -> Texture2D:

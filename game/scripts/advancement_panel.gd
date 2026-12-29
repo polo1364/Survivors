@@ -3,6 +3,8 @@ extends "res://scripts/paper_page.gd"
 ## 轉職畫面：左邊是三個階段與下一次轉職的條件，右邊是選到的那一轉能得到什麼。
 
 const LOCKED := Color("#ddd3bd")
+# 和天賦頁三個流派同樣的顏色。
+const HEADS := [Color("#2b8069"),Color("#3a76c4"),Color("#a8741f")]
 
 var tier := 1
 var message := ""
@@ -31,17 +33,15 @@ func promote() -> void:
 
 func refresh() -> void:
 	var job := store.selected_job
-	paper("轉職","%s   Lv %d"%[tr(Advancement.title(job,store.legacy)),store.job_level(job)])
-	badge("裝備分數 %d"%store.inventory.score(job))
-	stages()
-	requirements()
-	summary()
-	button("關閉（Esc）",Rect2(26,611,190,52),closed.emit)
-	caption(message,Rect2(226,611,240,52),18,UiStyle.MOSS_DARK)
+	paper("轉職","%s   Lv %d"%[Advancement.title(job,store.legacy),store.job_level(job)],null,false)
 	var tabs := UiStyle.character_tabs("advance")
 	board.add_child(tabs)
 	tabs.reset_size()
-	tabs.position = Vector2(1094-tabs.size.x,619)
+	tabs.position = Vector2(938-tabs.size.x,25)
+	close_button()
+	stages()
+	requirements()
+	summary()
 
 
 ## 一轉、二轉、三轉。點一下看那一轉。
@@ -68,12 +68,14 @@ func stages() -> void:
 func requirements() -> void:
 	var job := store.selected_job
 	var need := Advancement.cost(store)
-	panel(Rect2(26,344,300,248),Color("#fff8e4"),12)
+	panel(Rect2(26,344,300,310),Color("#fff8e4"),12)
 	if need.is_empty():
-		caption("三轉已完成",Rect2(36,420,280,40),22,UiStyle.MOSS_DARK)
-		caption("所有轉職都完成了",Rect2(36,462,280,30),16,UiStyle.TEXT_SOFT)
+		one_line("三轉已完成",Rect2(42,440,268,40),24,UiStyle.MOSS_DARK)
+		(board.get_child(-1) as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		caption("所有轉職都完成了",Rect2(36,484,280,30),16,UiStyle.TEXT_SOFT)
 		return
-	label("轉職條件",42,354,270,18)
+	var next: String = Advancement.data.jobs[Advancement.cls(job)].tiers[Advancement.rank(store)+1]
+	said(tr("轉職條件")+"   "+tr(next),Rect2(42,352,268,30),17)
 	var score := store.inventory.score(job)
 	var cleared := store.cleared_stages.has(need[1])
 	var rows := [
@@ -82,82 +84,81 @@ func requirements() -> void:
 		["裝備分數","%d / %d"%[score,need[2]],float(score)/need[2]],
 	]
 	for i in rows.size():
-		var y := 384+i*47
+		var y := 388+i*62
 		var ok: bool = rows[i][2]>=1.0
-		label(("✓ " if ok else "")+rows[i][0],42,y,140,17,UiStyle.MOSS_DARK if ok else UiStyle.INK)
-		label(rows[i][1],178,y,134,17,UiStyle.MOSS_DARK if ok else Color("#a01921"))
+		var strip := panel(Rect2(38,y,276,55),Color("#dff2e4") if ok else Color("#f9e3d3"),9)
+		strip.add_theme_stylebox_override("panel",UiStyle.box(Color("#dff2e4") if ok else Color("#f9e3d3"),9,0))
+		said(("✓ " if ok else "")+tr(rows[i][0]) if i!=1 else ("✓ " if ok else "")+tr("第 %d 關")%need[1],Rect2(50,y+5,138,28),17,UiStyle.MOSS_DARK if ok else UiStyle.INK)
+		one_line(rows[i][1],Rect2(188,y+5,114,28),17,UiStyle.MOSS_DARK if ok else Color("#a01921"))
 		(board.get_child(-1) as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		bar(Rect2(42,y+27,270,9),minf(rows[i][2],1.0),ok)
-	var next: String = Advancement.data.jobs[Advancement.cls(job)].tiers[Advancement.rank(store)+1]
+		meter(Rect2(50,y+37,252,10),rows[i][2],UiStyle.MOSS if ok else UiStyle.AMBER)
 	var ready := Advancement.can_promote(store)
-	var b := button(tr("轉職")+" · "+tr(next) if ready else "條件還沒達成",Rect2(42,530,268,50),promote,true)
-	b.add_theme_font_size_override("font_size",19 if ready else 17)
-	if ready: b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	var b := button("轉職" if ready else "條件還沒達成",Rect2(42,584,268,54),promote,true)
+	b.add_theme_font_size_override("font_size",23 if ready else 17)
 	b.disabled = not ready
 	if not ready: b.add_theme_stylebox_override("disabled",UiStyle.box(UiStyle.PAPER_DARK,10,3,UiStyle.INK))
 
 
-func bar(rect: Rect2, amount: float, ok: bool) -> void:
-	for fill in [[1.0,Color(UiStyle.INK,0.18)],[amount,UiStyle.MOSS if ok else UiStyle.AMBER]]:
-		var strip := ColorRect.new()
-		strip.color = fill[1]
-		strip.position = rect.position
-		strip.size = Vector2(rect.size.x*fill[0],rect.size.y)
-		strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		board.add_child(strip)
-
-
-## 選到的那一轉：能力、流派與天賦點。投點在天賦頁。
+## 選到的那一轉：能力，和三個流派的每一招會變成什麼。投點在天賦頁。
 func summary() -> void:
 	var job := store.selected_job
 	var rank := Advancement.rank(store)
 	var info: Dictionary = Advancement.data.jobs[Advancement.cls(job)]
-	var tint := UiStyle.MOSS_DARK
-	panel(Rect2(342,98,752,494),Color("#fff8e4"),12)
-	panel(Rect2(362,118,150,150),UiStyle.PAPER_DARK,12)
-	picture(Jobs.portrait(Jobs.IDS.find(job),tier>0,Jobs.saved_gender(self),tier==2),Vector2(367,123),140)
-	one_line(info.tiers[tier],Rect2(532,116,540,40),28)
-	one_line("起始能力" if tier==0 else "轉職之後",Rect2(532,160,540,26),17,tint)
+	panel(Rect2(342,98,752,556),Color("#fff8e4"),12)
+	framed(Jobs.portrait(Jobs.IDS.find(job),tier>0,Jobs.saved_gender(self),tier==2),Vector2(360,114),146,UiStyle.tier_color([1,2,4][tier]))
+	one_line(info.tiers[tier],Rect2(526,110,330,42),28)
+	if message!="": one_line(message,Rect2(862,112,214,38),20,UiStyle.MOSS_DARK)
+	one_line("起始能力" if tier==0 else "轉職之後",Rect2(526,152,540,26),16,UiStyle.TEXT_SOFT)
 	var attrs: Dictionary = info.attrs if tier==0 else info["job"+str(tier+1)].attrs
 	var shown := 0
 	for key: String in GameData.ATTRS:
 		if int(attrs.get(key,0))==0: continue
-		var at := Vector2(532+(shown%3)*182,192+(shown/3)*40)
-		panel(Rect2(at,Vector2(172,34)),UiStyle.PAPER_DARK,8)
-		caption(tr(GameData.ATTR_NAMES[key])+(" " if tier==0 else " +")+str(int(attrs[key])),Rect2(at,Vector2(172,34)),17)
-		board.get_child(-1).auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		var at := Vector2(526+shown%3*184,182+shown/3*41)
+		var chip := panel(Rect2(at,Vector2(176,35)),Color("#f6e6bf"),8)
+		chip.add_theme_stylebox_override("panel",UiStyle.box(Color("#f6e6bf"),8,0))
+		one_line(GameData.ATTR_NAMES[key],Rect2(at+Vector2(12,0),Vector2(100,35)),16)
+		said(("" if tier==0 else "+")+str(int(attrs[key])),Rect2(at+Vector2(112,0),Vector2(52,35)),19,UiStyle.MOSS_DARK)
+		(board.get_child(-1) as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		shown += 1
-
-	one_line(["一轉天賦","二轉天賦","三轉天賦"][tier],Rect2(362,286,712,28),18,tint)
+	one_line(["一轉天賦能把招式進化成","二轉天賦能把招式進化成","三轉天賦能把招式進化成"][tier],Rect2(362,272,712,28),17,UiStyle.TEXT_SOFT)
 	var branches := TalentData.branches(job)
-	for i in 3:
-		var at := Vector2(362+i*241,320)
-		var name: String = branches[i].name
-		var art: Texture2D = SpriteLibrary.texture(CardData.info(branches[i].main).icon)
-		if tier>0:
-			var tree: Dictionary = Advancement.data.trees[info.branches[i]+str(tier+1)]
-			name = tree.name
-			art = SpriteLibrary.texture("advance/"+tree.nodes[0].icon)
-		panel(Rect2(at,Vector2(230,56)),UiStyle.PAPER_DARK)
-		picture(art,at+Vector2(9,8),40)
-		one_line(name,Rect2(at+Vector2(58,8),Vector2(164,40)),18)
-	one_line("招式進化" if TalentGrowth.on(job) else "天賦奧義",Rect2(362,392,712,28),18,tint)
-	for i in 3:
-		var at := Vector2(362+i*241,424)
-		var arcana: Dictionary = {}
-		if TalentGrowth.on(job):
-			var step: Dictionary = TalentGrowth.branches(job)[i].skills[0].steps[tier]
-			arcana = {"name":TalentGrowth.plain(step.name),"icon":"fx:%d:%d"%[Advancement.data.growth.order.find(Advancement.cls(job)),step.slot]}
-		else: arcana = TalentTrees.tree(TalentTrees.ids(job,tier)[i]).nodes[18]
-		panel(Rect2(at,Vector2(230,56)),UiStyle.PAPER_DARK)
-		picture(SpriteLibrary.texture(arcana.icon),at+Vector2(9,8),40)
-		one_line(arcana.name,Rect2(at+Vector2(58,8),Vector2(164,40)),18)
+	for i in 3: branch_card(i,branches[i],Vector2(360+i*241,304))
 
 	var left := left_in(tier)
 	var waiting := store.tier_total(job,tier)
 	var note: String = tr("剩 %d 點")%left if tier<=rank else tr("轉職後可投入 %d 點")%waiting if waiting>0 else tr("轉職後才能投入")
-	one_line(note,Rect2(362,520,440,50),20,Color("#a01921") if left>0 else UiStyle.TEXT_SOFT)
-	button("前往天賦",Rect2(824,518,250,54),open_talents,left>0)
+	one_line(note,Rect2(362,584,440,54),20,Color("#a01921") if left>0 else UiStyle.TEXT_SOFT)
+	button("前往天賦",Rect2(824,584,254,54),open_talents,left>0)
+
+
+## 一個流派一張卡：上面流派名，下面三招各自進化成什麼，滑過去看說明。
+func branch_card(i: int, branch: Dictionary, at: Vector2) -> void:
+	var job := store.selected_job
+	var info: Dictionary = Advancement.data.jobs[Advancement.cls(job)]
+	var name: String = branch.name
+	if tier>0: name = Advancement.data.trees[info.branches[i]+str(tier+1)].name
+	panel(Rect2(at,Vector2(236,266)),UiStyle.PAPER)
+	var head := panel(Rect2(at+Vector2(3,3),Vector2(230,38)),HEADS[i],8)
+	head.add_theme_stylebox_override("panel",UiStyle.box(HEADS[i],8,0))
+	one_line(name,Rect2(at+Vector2(14,3),Vector2(208,38)),19,Color.WHITE)
+	var rows := []
+	if TalentGrowth.on(job):
+		var order: int = Advancement.data.growth.order.find(Advancement.cls(job))
+		for skill: Dictionary in TalentGrowth.branches(job)[i].skills:
+			var step: Dictionary = skill.steps[tier]
+			var before: Dictionary = skill if tier==0 else skill.steps[tier-1]
+			rows.append([TalentGrowth.plain(step.name),TalentGrowth.plain(before.name),"fx:%d:%d"%[order,step.slot],TalentGrowth.plain(step.text)])
+	else:
+		var node: Dictionary = TalentTrees.tree(TalentTrees.ids(job,tier)[i]).nodes[18]
+		rows.append([node.name,"",node.icon,""])
+	for n in rows.size():
+		var y := at+Vector2(10,49+n*71)
+		var art := SpriteLibrary.texture(rows[n][2])
+		var cell := UiStyle.tile(board,y,Vector2.ONE*58,art,Color("#cb9d52"),false,func(): pass)
+		cell.mouse_default_cursor_shape = Control.CURSOR_ARROW
+		if rows[n][3]!="": cell.set_meta("hint_sheet",[rows[n][0],rows[n][3],art])
+		if rows[n][1]!="": said(tr(rows[n][1])+"  →",Rect2(y+Vector2(68,4),Vector2(150,22)),13,UiStyle.TEXT_SOFT)
+		one_line(rows[n][0],Rect2(y+Vector2(68,26),Vector2(150,28)),18)
 
 
 func left_in(which: int) -> int:

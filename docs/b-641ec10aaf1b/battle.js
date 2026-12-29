@@ -4882,7 +4882,7 @@ function spawnKinds() {
   for (const row of sd.kinds) if (p >= row[0]) k.push(...row.slice(1));
   return k;
 }
-// 這個時間點場上要有幾隻敵人：照時間慢慢往上加，只增不減；死掉的馬上補。實際最多 FIELD_CAP 隻。
+// 這個時間點場上要有幾隻敵人：照時間慢慢往上加，只增不減；死掉的馬上補，直到首領出場。實際最多 FIELD_CAP 隻。
 const SPAWN_CURVE = [[0, 15], [0.10, 40], [0.25, 80], [0.45, 120], [0.65, 180], [0.85, 250], [1, 280]];
 function spawnWant() {
   const p = G.t / stageData().bossTime;
@@ -4904,8 +4904,8 @@ function updateSpawner(dt) {
     SFX.play(b.def.roar || (b.rank === 'boss' ? 'boss' : 'miniboss'));
     banner(b.rank === 'boss' ? `首領　${b.def.name}　出現！` : `小頭目　${b.def.name}　出現！`);
   }
-  if (G.bossOut && G.trial) return;
-  if (!G.bossOut && G.t >= G.eliteNext) {   // 首領出場後不再出菁英，一般敵人照補
+  if (G.bossOut) return;   // 首領出場後不再生小怪和菁英，場上剩下的照打
+  if (G.t >= G.eliteNext) {
     G.eliteNext += (G.trial && TR().eliteEvery) || foeMult('elite', 90) / G.diff.elite;
     const kinds = spawnKinds(), pos = ringPosition();
     spawnEnemy(kinds[Math.floor(Math.random() * kinds.length)], pos.x, pos.y, true);
@@ -6552,7 +6552,7 @@ function chestOpen(c) {
   G.gold -= cost; SFX.play('chest');
   if (!c.free) G.chestOpens++;
   G.chests.splice(G.chests.indexOf(c), 1);
-  G.P.target = null; mouse.down = false;
+  if (!G.autoChest) { G.P.target = null; mouse.down = false; }   // 隨機選卡不跳畫面，繼續往原本的方向走
   addRing(c.x, c.y, 10, 70, 0.35, '#ffd23a', 6); addParts(c.x, c.y - 10, 14, '#ffe58a', 260, 0.5, 5);
   openCards(rollItems(), 'chest', c.free ? '打開金色寶箱！' : `打開寶箱！（花了 ${cost} 金幣）`, '選一件道具（只在這一局有效）');
 }

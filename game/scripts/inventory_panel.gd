@@ -3,7 +3,7 @@ extends ColorRect
 
 signal closed
 signal wallet_changed(gold: int)
-const PAGE := 6
+const Journal = preload("res://scripts/npc_journal.gd")
 # Item grid of the bag and card pages.
 const COLS := 8
 const ROWS := 5
@@ -11,8 +11,8 @@ const TILE := 70.0
 const STEP := 76.0
 const GROUPS := ["","武器","盾牌","頭部","護甲","披肩","鞋子","飾品"]
 const CARD_KINDS := ["","own","1","3","4"]
-# Reserve the bottom of the preview for the score and auto-equip button.
-const PREVIEW_FEET := Vector2(175,186)
+const EMPTY_ICONS := ["legacy/equip_iron_sword","legacy/equip_buckler","legacy/equip_leather_cap","legacy/equip_mask","legacy/equip_hood","legacy/equip_plate_armor","battle/item_cloak","battle/item_boots","legacy/equip_earring","legacy/equip_moonstone_ring"]
+const PREVIEW_FEET := Vector2(103,238)
 const PREVIEW_HEIGHT := 141.0
 var store: SaveStore
 var bag: Inventory
@@ -24,6 +24,8 @@ var filter := ""
 var page := 0
 var order := 0
 var slot_index := 0
+# 裝備頁右邊正在比較的那一件。
+var compare := ""
 var show_weapon := false
 var confirm := false
 var message := ""
@@ -105,6 +107,8 @@ func refresh() -> void:
 		if LocaleText.lang=="ja": link.add_theme_font_size_override("font_size",13)
 		link.size = Vector2(96,43)
 	label("%s  Lv %d    %d G"%[tr(Advancement.title(job,store.legacy)),store.base_level,store.gold],650,24,18,UiStyle.PAPER)
+	# 已經翻好了，再翻一次會把日文裡的漢字換掉。
+	board.get_child(-1).auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	button("關閉  Esc",975,17,125,41,closed.emit,UiStyle.MOSS)
 	if tab=="equip":
 		equipment(equipped)
@@ -115,46 +119,7 @@ func refresh() -> void:
 	if tab=="card":
 		card_page(equipped)
 		return
-	label("穿戴部位",25,88,19)
-	button("全部",168,86,78,32,switch.bind(tab),UiStyle.PAPER_DARK)
-	for i in LootData.SLOTS.size():
-		var slot: String = LootData.SLOTS[i]
-		var uid: String = equipped.get(slot,"")
-		var title := slot_name(slot)+"　—"
-		var icon: Texture2D
-		if uid!="":
-			title = slot_name(slot)+"　"+LootData.base_name(bag.gear[uid])
-			icon = LootData.icon(bag.gear[uid])
-		var equipped_button := button(title,21,127+i*43,228,38,choose_slot.bind(slot,uid),UiStyle.PAPER_DARK,icon)
-		# 英文、日文名稱比較長，不要撐到隔壁那一欄。
-		equipped_button.clip_text = true
-		equipped_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		equipped_button.size = Vector2(228,38)
-		if uid!="": UiStyle.gear_hint(equipped_button,bag.gear[uid],slot=="盾牌")
-	var ids := bag.pets.keys()
-	var last := maxi(0,ceili(float(ids.size())/PAGE)-1)
-	page = mini(page,last)
-	if not selected in ids: selected = "" if ids.is_empty() else ids[page*PAGE]
-	if selected!="": page = floori(float(ids.find(selected))/PAGE)
-	label("已孵化　%d / 24"%ids.size(),278,88,16)
-	for i in mini(PAGE,ids.size()-page*PAGE):
-		var id: String = ids[page*PAGE+i]
-		var d := {"type":"pet","id":id}
-		var text := LootData.title(d)+"　Lv %d%s"%[bag.pet_level(id),"　出戰中" if id==bag.active else ""]
-		var entry := button(text,276,127+63*i,362,57,select.bind(id),UiStyle.AMBER if id==selected else UiStyle.PAPER,LootData.icon(d))
-		entry.clip_text = true
-		entry.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		entry.size = Vector2(362,57)
-		entry.set_meta("hint_sheet",UiStyle.pet_hint(store,id,entry.icon))
-	button("上一頁",276,513,110,37,turn.bind(-1),UiStyle.PAPER_DARK).disabled = page==0
-	label("%d / %d"%[page+1,last+1],431,519)
-	button("下一頁",528,513,110,37,turn.bind(1),UiStyle.PAPER_DARK).disabled = page==last
-	if selected=="": label("撿到寵物蛋後會在結算時孵化。\n重複的蛋自動換成 200 金幣。",678,165,19,UiStyle.TEXT_SOFT,400)
-	else: pet_detail()
-	var counts := "精煉石　%d"%bag.stone_count()
-	if not bag.reserve.is_empty(): counts += "　暫存 %d 件，分解後自動補入"%bag.reserve.size()
-	label(counts,24,568,16,UiStyle.TEXT_SOFT)
-	label(message,660,565,17,UiStyle.MOSS_DARK)
+	pet_page()
 
 
 # Padlock badge, bottom left of a cell.
@@ -341,70 +306,214 @@ func slot_name(slot: String) -> String:
 
 
 func equipment(equipped: Dictionary) -> void:
-	for i in LootData.SLOTS.size():
-		var slot: String = LootData.SLOTS[i]
-		var uid: String = equipped.get(slot,"")
-		var g: Dictionary = bag.gear.get(uid,{})
-		var text := slot_name(slot)+"\n"+(tr(LootData.base_name(g)) if not g.is_empty() else tr("空"))
-		if slot=="盾牌" and bag.main_type(job) in Advancement.data.twoHand:
-			text = slot_name(slot)+"\n"+tr("雙手武器")
-		var empty_icon: String = ["legacy/equip_iron_sword","legacy/equip_buckler","legacy/equip_leather_cap","legacy/equip_mask","legacy/equip_hood","legacy/equip_plate_armor","battle/item_cloak","battle/item_boots","legacy/equip_earring","legacy/equip_moonstone_ring"][i]
-		var icon := SpriteLibrary.texture(empty_icon+".webp") if g.is_empty() else LootData.icon(g)
-		var b := button(text,25 if i<5 else 778,92+(i%5)*65,317,58,inspect_slot.bind(i),UiStyle.AMBER if i==slot_index else Color("#fff9e8"),icon)
-		b.add_theme_constant_override("h_separation",16)
-		if not g.is_empty(): UiStyle.gear_hint(b,g,slot=="盾牌")
-		if g.is_empty():
-			for state in ["icon_normal_color","icon_hover_color","icon_pressed_color"]: b.add_theme_color_override(state,Color(0.55,0.42,0.32,0.42))
-	var center := Panel.new()
-	center.add_theme_stylebox_override("panel",UiStyle.box(Color("#f3dcae"),16,3,UiStyle.INK,4))
-	center.size = Vector2(394,318)
-	center.position = Vector2(363,92)
-	center.draw.connect(func():
-		center.draw_circle(Vector2(197,128),111,Color("#fff6d6"),true,-1.0,true)
-		center.draw_arc(Vector2(197,128),116,0,TAU,84,Color("#cb9d52"),2,true)
-		center.draw_set_transform(PREVIEW_FEET+Vector2(12,0),0,Vector2(1,0.22))
-		center.draw_circle(Vector2.ZERO,86,Color(0,0,0,0.13),true,-1.0,true))
-	board.add_child(center)
+	var better := upgrades()
+	for i in LootData.SLOTS.size(): slot_row(i,equipped,better.has(LootData.SLOTS[i]))
+	hero_card(better.size())
+	total_strip()
+	slot_sheet(equipped)
+
+
+## 一格裝備：圖、部位、名稱、品階和分數。右上角綠箭頭＝背包有更好的。
+func slot_row(i: int, equipped: Dictionary, better: bool) -> void:
+	var slot: String = LootData.SLOTS[i]
+	var g: Dictionary = bag.gear.get(equipped.get(slot,""),{})
+	var chosen := i==slot_index
+	var row := button("",22 if i<5 else 492,88+i%5*79,212,71,inspect_slot.bind(i),UiStyle.STICKER if chosen else Color("#fff9e8"))
+	var icon := SpriteLibrary.texture(EMPTY_ICONS[i]+".webp") if g.is_empty() else LootData.icon(g)
+	var cell_box := UiStyle.tile(row,Vector2(9,8),Vector2.ONE*55,icon,Color("#d9bd86") if g.is_empty() else UiStyle.tier_color(g.q),false,func(): pass)
+	cell_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line(tr("左手") if slot_name(slot)!=tr(slot) else tr(slot),Rect2(74,5,112,19),13,UiStyle.TEXT_SOFT,row)
+	if g.is_empty():
+		cell_box.get_node("Art").modulate = Color(0.55,0.42,0.32,0.35)
+		var both: bool = slot=="盾牌" and bag.main_type(job) in Advancement.data.twoHand
+		line(tr("雙手武器" if both else "空"),Rect2(74,25,130,24),16,UiStyle.TEXT_SOFT,row)
+	else:
+		if g.plus: UiStyle.badge(cell_box,"+%d"%g.plus,false,false,UiStyle.STICKER)
+		line(tr(LootData.base_name(g)),Rect2(74,23,125,24),16,UiStyle.INK,row)
+		line(tr(GameData.TIER_NAMES[g.q])+" · "+tr("分數 %d")%LootData.score(g),Rect2(74,46,130,19),13,UiStyle.tier_color(g.q).darkened(0.55 if chosen else 0.42),row)
+		UiStyle.gear_hint(row,g,slot=="盾牌")
+	if better: UiStyle.corner(row,true)
+
+
+func hero_card(count: int) -> void:
+	# 揮大武器時要留右邊的空間，人物站左邊一點、小一點。
+	var feet := Vector2(78,236) if show_weapon else PREVIEW_FEET
+	var card := Panel.new()
+	card.add_theme_stylebox_override("panel",UiStyle.box(Color("#f3dcae"),14,3,UiStyle.INK,3))
+	card.position = Vector2(244,88)
+	card.size = Vector2(238,387)
+	card.draw.connect(func():
+		card.draw_style_box(UiStyle.box(Color("#fff6d6"),12,2,Color("#cb9d52")),Rect2(12,66,214,198))
+		card.draw_set_transform(feet+Vector2(4,0),0,Vector2(1,0.22))
+		card.draw_circle(Vector2.ZERO,62,Color(0,0,0,0.13),true,-1.0,true))
+	board.add_child(card)
+	line(tr("裝備分數"),Rect2(12,6,214,20),14,UiStyle.TEXT_SOFT,card,true)
+	line(str(bag.score(job)),Rect2(12,25,214,38),28,UiStyle.MOSS_DARK,card,true)
 	var tier := Advancement.rank(store)
-	var art := Jobs.portrait(Jobs.IDS.find(job),tier>0,store.legacy.get("gender","m"),tier==2)
-	var main: Dictionary = bag.gear.get(equipped.get("武器",""),{})
-	var weapon := LootData.icon(main) if not main.is_empty() else SpriteLibrary.texture("icon_basic_sword.png")
-	button("",697,105,46,40,toggle_preview,UiStyle.PAPER,art if show_weapon else weapon)
 	var avatar := HeroView.new()
-	avatar.configure(Jobs.IDS.find(job),tier,store.legacy.get("gender","m"),PREVIEW_HEIGHT,bag)
-	avatar.position = PREVIEW_FEET
+	avatar.configure(Jobs.IDS.find(job),tier,store.legacy.get("gender","m"),122.0 if show_weapon else PREVIEW_HEIGHT,bag)
+	avatar.position = feet
 	avatar.action = "attack" if show_weapon else "idle"
-	center.add_child(avatar)
-	label("裝備分數 %d"%bag.score(job),500,323,17,UiStyle.MOSS_DARK)
-	button("一鍵穿裝",439,352,242,44,auto_wear,UiStyle.AMBER)
-	var detail := Panel.new()
-	detail.add_theme_stylebox_override("panel",UiStyle.box(Color("#fff9e6"),13,3,UiStyle.INK,3))
-	detail.position = Vector2(23,425)
-	detail.size = Vector2(1074,160)
-	board.add_child(detail)
+	card.add_child(avatar)
+	var pose := button("看站姿" if show_weapon else "看攻擊動作",273,358,180,32,toggle_preview,Color("#fffaf0"))
+	UiStyle.fit(pose,180,14)
+	pose.size = Vector2(180,32)
+	var note := tr(message) if message!="" else tr("有 %d 格可以換更好的")%count if count else tr("目前沒有更好的可以換")
+	line(note,Rect2(8,308,222,22),14,Color("#1d7a37") if count or message!="" else UiStyle.TEXT_SOFT,card,true)
+	var best := button("一鍵穿裝",258,421,210,44,auto_wear,UiStyle.AMBER)
+	UiStyle.fit(best,210,18)
+	best.size = Vector2(210,44)
+	best.disabled = count==0
+	best.add_theme_stylebox_override("disabled",UiStyle.box(Color("#e6d3a8"),10,3,Color("#a08c68")))
+	best.add_theme_color_override("font_disabled_color",Color("#85735a"))
+
+
+## 十格加起來的數值（含卡片，不含寵物）和職業套裝進度。
+func total_strip() -> void:
+	var paper := Panel.new()
+	paper.add_theme_stylebox_override("panel",UiStyle.box(Color("#fff9e6"),13,3,UiStyle.INK,3))
+	paper.position = Vector2(22,486)
+	paper.size = Vector2(682,104)
+	board.add_child(paper)
+	line(tr("全身裝備加成"),Rect2(16,7,300,24),16,UiStyle.INK,paper)
+	var values := bag.bonuses(job)
+	if bag.active!="": bag._add(values,LootData.PETS[bag.active].stats,-bag.pet_factor(bag.active))
+	var rows := stat_rows(values)
+	for i in mini(rows.size(),12):
+		var more := rows.size()>12 and i==11
+		line(tr("還有 %d 項")%(rows.size()-11) if more else rows[i],Rect2(16+i%4*165,32+floori(i/4.0)*22,158,22),14,UiStyle.TEXT_SOFT if more else UiStyle.INK,paper)
+	if rows.is_empty(): line(tr("還沒穿裝備"),Rect2(16,34,400,22),15,UiStyle.TEXT_SOFT,paper)
+	else: paper.set_meta("hint_sheet",["全身裝備加成","\n".join(rows)])
+	var own := ClassSets.for_job(job)
+	if own.is_empty(): return
+	var worn := ClassSets.worn(store,job).size()
+	line(tr(own.name)+"  %d / %d"%[worn,own.pieces.size()],Rect2(330,7,336,24),15,UiStyle.MOSS_DARK if worn else UiStyle.TEXT_SOFT,paper)
+	(paper.get_child(-1) as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+
+## 右邊：上半是身上這件，下半是背包裡可以換的，直接比較、直接換。
+func slot_sheet(equipped: Dictionary) -> void:
 	var focus: String = LootData.SLOTS[slot_index]
 	var current: String = equipped.get(focus,"")
-	UiStyle.gear_text(board,bag.gear.get(current,{}),slot_name(focus)+"   ·   "+("空" if current=="" else LootData.title(bag.gear[current])),Rect2(45,436,620,40),20)
-	if current!="":
-		UiStyle.gear_text(board,bag.gear[current],LootData.describe(LootData.gear_stats(bag.gear[current],focus=="盾牌")),Rect2(45,476,619,60),16,true)
-		button("卸下",691,449,142,51,unequip.bind(current))
-	var candidates := 0
-	for other in bag.gear:
-		if other not in equipped.values() and bag.can_equip(job,other,focus): candidates += 1
-	label(tr("可以換的裝備")+"   × %d"%candidates,857,521,16,UiStyle.TEXT_SOFT)
-	var inspect := button("在背包裡看",854,449,230,51,choose_slot.bind(focus,current),UiStyle.MOSS)
+	var worn: Dictionary = bag.gear.get(current,{})
+	var paper := Panel.new()
+	paper.add_theme_stylebox_override("panel",UiStyle.box(Color("#fff9e6"),13,3,UiStyle.INK,3))
+	paper.position = Vector2(716,88)
+	paper.size = Vector2(382,502)
+	paper.draw.connect(func(): paper.draw_style_box(UiStyle.box(Color("#f6e6bf"),10,0),Rect2(3,246,376,253)))
+	board.add_child(paper)
+	var icon := SpriteLibrary.texture(EMPTY_ICONS[slot_index]+".webp") if worn.is_empty() else LootData.icon(worn)
+	var big := UiStyle.tile(paper,Vector2(14,13),Vector2.ONE*76,icon,Color("#d9bd86") if worn.is_empty() else UiStyle.tier_color(worn.q),false,func(): pass)
+	big.mouse_default_cursor_shape = Control.CURSOR_ARROW
+	var stats := {}
+	if worn.is_empty():
+		big.get_node("Art").modulate = Color(0.55,0.42,0.32,0.35)
+		line(slot_name(focus),Rect2(102,16,268,32),20,UiStyle.INK,paper)
+		var both: bool = focus=="盾牌" and bag.main_type(job) in Advancement.data.twoHand
+		line(tr("拿雙手武器時不能裝" if both else "這一格還沒穿裝備"),Rect2(102,50,268,24),15,UiStyle.TEXT_SOFT,paper)
+	else:
+		UiStyle.gear_hint(big,worn,focus=="盾牌")
+		UiStyle.gear_text(paper,worn,LootData.title(worn),Rect2(102,9,268,32),20)
+		line(" · ".join([slot_name(focus),tr(GameData.TIER_NAMES[worn.q]),"T%d"%worn.stage]),Rect2(102,41,268,23),14,UiStyle.tier_color(worn.q).darkened(0.42),paper)
+		line(tr("分數 %d")%LootData.score(worn),Rect2(102,64,268,25),17,UiStyle.MOSS_DARK,paper)
+		stats = LootData.gear_stats(worn,focus=="盾牌")
+		var rows := stat_rows(stats)
+		var high := minf(23,70.0/maxi(1,ceili(rows.size()/2.0)))
+		for i in rows.size(): line(rows[i],Rect2(16+i%2*180,95+floori(i/2.0)*high,174,high),15,UiStyle.INK,paper)
+		var room := LootData.sockets(worn)
+		line(tr("卡槽　%d / %d")%[worn.cards.size(),room] if room else tr("這件裝備沒有卡槽"),Rect2(16,168,110 if room else 350,24),14,UiStyle.TEXT_SOFT,paper)
+		for i in room:
+			var id: String = worn.cards[i] if i<worn.cards.size() else ""
+			var card_icon: Texture2D = null if id=="" else LootData.icon({"type":"card","id":id})
+			var hole := UiStyle.tile(paper,Vector2(130+i*32,166),Vector2.ONE*28,card_icon,Color("#d9bd86") if id=="" else UiStyle.tier_color(card_kind(id)),false,choose_slot.bind(focus,current))
+			hole.get_node("Art").position = Vector2.ONE*4
+			hole.get_node("Art").size = Vector2.ONE*20
+			if id!="": hole.set_meta("hint_sheet",card_hint(id,card_icon))
+		if not worn.get("afx",[]).is_empty():
+			var names := PackedStringArray(worn.afx.map(func(a): return tr(a.get("fz",Advancement.data.affixes[a.id].name))))
+			var at := 130+room*32+8 if room else 180
+			line("★ "+"、".join(names),Rect2(at,168,366-at,24),14,Color("#792193"),paper)
+		sheet_button("卸下",Rect2(730,290,120,36),Color("#fffaf0"),unequip.bind(current))
+		sheet_button("精煉、插卡",Rect2(858,290,226,36),UiStyle.MOSS,choose_slot.bind(focus,current))
 	var options := []
 	for uid in bag.gear:
-		if uid not in equipped.values() and bag.can_equip(job,uid,focus):
-			options.append(LootData.title(bag.gear[uid])+"   "+str(LootData.score(bag.gear[uid])))
-			if options.size()==8: break
-	if not options.is_empty(): inspect.set_meta("hint_sheet",["可以換的裝備","\n".join(options)])
-	label(message,45,548,17,UiStyle.MOSS_DARK)
+		if uid not in equipped.values() and bag.can_equip(job,uid,focus): options.append(uid)
+	var ready := func(uid: String) -> bool: return Advancement.blocked(store,bag.gear[uid])==""
+	options.sort_custom(func(a,b):
+		if ready.call(a)!=ready.call(b): return ready.call(a)
+		return LootData.score(bag.gear[a])>LootData.score(bag.gear[b]))
+	line(tr("可以換的裝備")+"  %d"%options.size(),Rect2(16,251,220,28),16,UiStyle.INK,paper)
+	if options.is_empty():
+		line(tr("背包裡沒有這個部位的其他裝備"),Rect2(16,284,350,26),15,UiStyle.TEXT_SOFT,paper)
+		return
+	if options.size()>6: sheet_button("看全部",Rect2(974,340,110,30),Color("#fffaf0"),choose_slot.bind(focus,""),14)
+	options = options.slice(0,6)
+	if not compare in options: compare = options[0]
+	for i in options.size():
+		var g: Dictionary = bag.gear[options[i]]
+		var b := UiStyle.tile(paper,Vector2(18+i*59,287),Vector2.ONE*52,LootData.icon(g),UiStyle.tier_color(g.q),options[i]==compare,aim_swap.bind(options[i]))
+		UiStyle.gear_hint(b,g,focus=="盾牌")
+		if not ready.call(options[i]): b.get_node("Art").modulate = Color(1,1,1,0.4)
+		elif not bag.in_use(options[i]) and (worn.is_empty() or LootData.score(g)>LootData.score(worn)): UiStyle.corner(b,true)
+	var pick: Dictionary = bag.gear[compare]
+	var gap: int = LootData.score(pick)-(0 if worn.is_empty() else LootData.score(worn))
+	UiStyle.gear_text(paper,pick,LootData.title(pick),Rect2(16,346,236,26),16)
+	line(tr("分數 %d")%LootData.score(pick)+"  %+d"%gap,Rect2(254,346,112,26),15,tint_gap(gap),paper)
+	(paper.get_child(-1) as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var after := LootData.gear_stats(pick,focus=="盾牌")
+	var changes := []
+	for key in stats.merged(after):
+		var step: float = after.get(key,0.0)-stats.get(key,0.0)
+		var text := LootData.describe({key:absf(step)})
+		if text=="" or is_zero_approx(step): continue
+		changes.append([tr(text) if step>0 else tr(text).replace("+","-"),step])
+	changes.sort_custom(func(a,b): return a[1]>0 and b[1]<0)
+	var tall := minf(22,70.0/maxi(1,ceili(changes.size()/2.0)))
+	for i in changes.size(): line(changes[i][0],Rect2(16+i%2*180,374+floori(i/2.0)*tall,174,tall),14,tint_gap(changes[i][1]),paper)
+	var reason := Advancement.blocked(store,pick)
+	var go := sheet_button(reason if reason!="" else "換上（其他職業也在穿）" if bag.in_use(compare) else "換上這件",Rect2(730,538,354,42),UiStyle.AMBER,swap_in,18)
+	if reason!="":
+		go.disabled = true
+		go.add_theme_stylebox_override("disabled",UiStyle.box(Color("#f6d3c5"),10,3,Color("#a01921")))
+		go.add_theme_color_override("font_disabled_color",Color("#a01921"))
+
+
+func sheet_button(text: String, rect: Rect2, bg: Color, action: Callable, point := 15) -> Button:
+	var b := button(text,int(rect.position.x),int(rect.position.y),int(rect.size.x),int(rect.size.y),action,bg)
+	UiStyle.fit(b,rect.size.x,point)
+	b.size = rect.size
+	return b
+
+
+func stat_rows(values: Dictionary) -> Array:
+	var rows := []
+	for key in values:
+		var text := LootData.describe({key:values[key]})
+		if text!="" and not is_zero_approx(values[key]): rows.append(tr(text))
+	return rows
+
+
+func tint_gap(gap: float) -> Color:
+	return Color("#1d7a37") if gap>0 else Color("#a01921") if gap<0 else UiStyle.TEXT_SOFT
 
 
 func inspect_slot(index: int) -> void:
 	slot_index = index
+	compare = ""
+	message = ""
 	refresh()
+
+
+func aim_swap(uid: String) -> void:
+	compare = uid
+	message = ""
+	refresh()
+
+
+func swap_in() -> void:
+	selected = compare
+	compare = ""
+	wear(LootData.SLOTS[slot_index])
 
 
 func unequip(uid: String) -> void:
@@ -412,7 +521,23 @@ func unequip(uid: String) -> void:
 	wear("")
 
 
-func auto_wear() -> void:
+## 一鍵穿裝會換掉哪幾格；只試算，不會動到身上的裝備。
+func upgrades() -> Dictionary:
+	var had := bag.worn.has(job)
+	var before: Dictionary = bag.worn.get(job,{})
+	# 試算用另一份，畫面手上拿的那份不能被改到。
+	bag.worn[job] = before.duplicate()
+	fill_best()
+	var after: Dictionary = bag.worn.get(job,{})
+	var result := {}
+	for slot in after:
+		if after[slot]!=before.get(slot,""): result[slot] = after[slot]
+	if had: bag.worn[job] = before
+	else: bag.worn.erase(job)
+	return result
+
+
+func fill_best() -> void:
 	var used := []
 	for slot in LootData.SLOTS:
 		var best: String = bag.worn.get(job,{}).get(slot,"")
@@ -427,6 +552,10 @@ func auto_wear() -> void:
 		if best!="":
 			bag.equip(job,best,slot)
 			used.append(best)
+
+
+func auto_wear() -> void:
+	fill_best()
 	commit("已更新穿戴配置")
 
 
@@ -533,14 +662,16 @@ func detail_icon(icon: Texture2D, frame: Color, got := true) -> void:
 
 
 # One line that shrinks instead of wrapping. The text is already translated.
-func line(text: String, rect: Rect2, point: int, tint := UiStyle.INK) -> void:
+func line(text: String, rect: Rect2, point: int, tint := UiStyle.INK, parent: Control = board, middle := false) -> void:
 	while point>11 and UiStyle.BOLD.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,point).x>rect.size.x: point -= 1
 	var l := UiStyle.label(text,point,tint)
 	l.add_theme_font_override("font",UiStyle.BOLD)
 	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if middle: l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.clip_text = true
 	l.position = rect.position
-	board.add_child(l)
+	parent.add_child(l)
 	l.size = rect.size
 
 
@@ -633,19 +764,72 @@ func socket_block(uid: String) -> String:
 	return "" if g.cards.size()<LootData.sockets(g) else "這件的卡槽滿了"
 
 
+# 二十四隻寵物一次看完：有的排前面，還沒拿到的淡色蛋排後面。
+func pet_page() -> void:
+	var ids := []
+	for stage: Dictionary in Advancement.data.stages:
+		for key: String in stage.pets: ids.append(LegacyIds.PETS[key])
+	ids = ids.filter(func(id): return bag.pets.has(id))+ids.filter(func(id): return not bag.pets.has(id))
+	if not selected in ids: selected = bag.active if bag.active!="" else ids[0]
+	line(tr("已孵化　%d / 24")%bag.pets.size(),Rect2(26,88,230,28),17)
+	line(tr("出戰中")+"   "+(tr(LootData.pet_name(bag.active,bag.evolution.get(bag.active,0)))+"   "+tr(UiStyle.pet_bonus(store,bag.active,bag.pet_level(bag.active))) if bag.active!="" else tr("還沒有")),Rect2(262,88,366,28),16,UiStyle.MOSS_DARK if bag.active!="" else UiStyle.TEXT_SOFT)
+	(board.get_child(-1) as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	for i in ids.size():
+		var id: String = ids[i]
+		var b := Journal.pet_tile(board,bag,id,Vector2(28+i%6*102,126+i/6*110),92,id==selected,select.bind(id))
+		b.set_meta("hint_sheet",UiStyle.pet_hint(store,id,b.get_node("Art").texture))
+	line(tr("每局只能帶一隻寵物。寵物不攻擊，也不會受傷。"),Rect2(28,564,600,26),15,UiStyle.TEXT_SOFT)
+	pet_detail()
+
+
 func pet_detail() -> void:
+	var owned := bag.pets.has(selected)
 	var level := bag.pet_level(selected)
-	label(tr(LootData.pet_name(selected,bag.evolution.get(selected,0)))+"　Lv %d"%level+"　"+"★".repeat(bag.evolution.get(selected,0)),669,90,24)
-	var icon := TextureRect.new()
-	icon.texture = LootData.icon({"type":"pet","id":selected})
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.position = Vector2(785,130)
-	icon.size = Vector2(154,154)
-	board.add_child(icon)
-	label("出戰加成　"+UiStyle.pet_bonus(store,selected,level),669,296,18,UiStyle.MOSS_DARK,417)
-	label("親密度　%d%s"%[bag.pets[selected]," / %d"%LootData.BOND[level] if level<5 else "　滿級"],669,370,19)
-	label("親密度滿了，可以找寵物管理員進化！" if level==5 and bag.evolve_cost(selected)>0 else "出戰每存活一分鐘，結算時親密度 +1",669,410,16,UiStyle.TEXT_SOFT)
-	button("休息" if selected==bag.active else "帶牠出戰",670,470,400,47,deploy,UiStyle.MOSS)
+	var evo: int = bag.evolution.get(selected,0)
+	var source: Array = Advancement.data.petSources[LegacyIds.PETS.find_key(selected)]
+	var paper := Panel.new()
+	paper.add_theme_stylebox_override("panel",UiStyle.box(Color("#fff9e6"),13,3,UiStyle.INK,3))
+	paper.position = Vector2(648,88)
+	paper.size = Vector2(450,502)
+	board.add_child(paper)
+	var art := UiStyle.tile(paper,Vector2(16,16),Vector2.ONE*136,LootData.icon({"type":"pet" if owned else "egg","id":selected}),Journal.pet_frame(selected,owned),false,func(): pass)
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line(tr(LootData.pet_name(selected,evo)),Rect2(168,14,266,38),24,UiStyle.INK,paper)
+	line((tr(["幼體","成長體","完全體"][evo])+"  "+"★".repeat(evo)).strip_edges() if owned else tr("還沒孵出來"),Rect2(168,54,266,26),17,UiStyle.MOSS_DARK if owned else Color("#a01921"),paper)
+	if owned:
+		line("Lv %d"%level,Rect2(168,84,90,32),22,UiStyle.INK,paper)
+		if selected==bag.active: line("✓ "+tr("出戰中"),Rect2(168,120,266,28),17,UiStyle.MOSS_DARK,paper)
+	else:
+		line(tr("掉蛋的敵人"),Rect2(168,88,266,24),15,UiStyle.TEXT_SOFT,paper)
+		line(tr(source[0]),Rect2(168,112,266,28),18,UiStyle.INK,paper)
+	# 等級一階一階往上，現在這一階用黃底。
+	line(tr("各等級的加成"),Rect2(18,164,414,24),15,UiStyle.TEXT_SOFT,paper)
+	for i in 5:
+		var now := owned and i+1==level
+		var row := Panel.new()
+		row.add_theme_stylebox_override("panel",UiStyle.box(UiStyle.STICKER if now else Color("#f6e6bf"),8,2 if now else 0))
+		row.position = Vector2(16,190+i*33)
+		row.size = Vector2(418,30)
+		paper.add_child(row)
+		line("Lv %d"%(i+1),Rect2(12,1,60,28),15,UiStyle.INK,row)
+		line(tr(UiStyle.pet_bonus(store,selected,i+1)),Rect2(78,1,330,28),17,UiStyle.INK,row)
+	if owned:
+		var goal: int = LootData.BOND[mini(level,4)]
+		line(tr("親密度")+"   "+("%d / %d"%[bag.pets[selected],goal] if level<5 else tr("已經最高")),Rect2(18,364,414,24),16,UiStyle.INK,paper)
+		for fill in [[1.0,Color("#dcc79a")],[1.0 if level==5 else float(bag.pets[selected])/goal,UiStyle.MOSS]]:
+			if fill[0]<=0: continue
+			var strip := Panel.new()
+			strip.add_theme_stylebox_override("panel",UiStyle.box(fill[1],7,0))
+			strip.position = Vector2(18,391)
+			strip.size = Vector2(maxf(414*fill[0],14),14)
+			paper.add_child(strip)
+	var ready: bool = owned and level==5 and bag.evolve_cost(selected)>0
+	line(tr("親密度滿了，可以找寵物管理員進化！" if ready else "出戰每存活一分鐘，結算時親密度 +1" if owned else "拿到蛋之後，結算時就會孵化。"),Rect2(18,411,414,26),15,Color("#a4570a") if ready else UiStyle.TEXT_SOFT,paper)
+	var go := sheet_button("尚未取得" if not owned else "休息" if selected==bag.active else "帶牠出戰",Rect2(664,532,418,46),UiStyle.MOSS if owned and selected!=bag.active else Color("#fffaf0"),deploy,18)
+	if not owned:
+		go.disabled = true
+		go.add_theme_stylebox_override("disabled",UiStyle.box(Color("#e6d3a8"),10,3,Color("#a08c68")))
+		go.add_theme_color_override("font_disabled_color",Color("#85735a"))
 
 
 func commit(text: String) -> void:
