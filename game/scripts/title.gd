@@ -4,7 +4,8 @@ extends Control
 
 const TOWN_SCENE := "res://scenes/town.tscn"
 const BACKGROUND_FILE := "title_background.png"
-const GAME_NAME := "RPG Survivors"
+## Steam 版用另一個名稱（project.godot 的 config/name.steam）。
+static var GAME_NAME: String = ProjectSettings.get_setting_with_override("application/config/name")
 const TAGLINE := "巨獸背上的冒險"
 const ITEMS: Array[Dictionary] = [
 	{"id": "new", "text": "新遊戲"},
@@ -93,7 +94,7 @@ func _build() -> void:
 	var lettering := SystemFont.new()
 	lettering.font_names = PackedStringArray(["Georgia", "Cambria", "serif"])
 	lettering.font_weight = 700
-	var title := UiStyle.outlined(GAME_NAME, 54, UiStyle.STICKER, 10)
+	var title := UiStyle.outlined(GAME_NAME, 54 if GAME_NAME.length() < 16 else 48, UiStyle.STICKER, 10)
 	title.add_theme_font_override("font", lettering)
 	title.add_theme_color_override("font_shadow_color", Color("#884126"))
 	title.add_theme_constant_override("shadow_offset_y", 4)

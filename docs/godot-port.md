@@ -21,4 +21,4 @@
 
 ## 開發與發行
 
-使用 npm run build:web 或 npm run build:win。新版的 Godot 戰鬥場景負責畫面、輸入、存檔與結算。進階戰鬥沿用專案的 JavaScript 數值和技能規則，Web 在同頁執行，Windows 透過隨附的 Node.js 程序與匿名管道在本機運算。save-import 只負責讀取原 Electron 儲存分區。上傳 itch.io 時使用 dist 裡對應的完整 ZIP。
+使用 npm run build:web 或 npm run build:win。兩個一起打包用 npm run build:itch，輸出在 dist/itch（名稱 RPG Survivors）；Steam 版用 npm run build:steam，輸出在 dist/steam（名稱 Spinehold Survivors，設定在 project.godot 的 .steam 項目）。新版的 Godot 戰鬥場景負責畫面、輸入、存檔與結算。進階戰鬥沿用專案的 JavaScript 數值和技能規則，Web 在同頁執行，Windows 透過隨附的 Node.js 程序與匿名管道在本機運算。save-import 只負責讀取原 Electron 儲存分區。上傳 itch.io 時使用 dist 裡對應的完整 ZIP。

@@ -9,6 +9,8 @@
     "start": "node tools/godot.js start",
     "i18n:extract": "node tools/i18n_extract.js",
     "build:win": "node tools/godot.js win",
+    "build:itch": "npm run build:web && npm run build:win",
+    "build:steam": "node tools/build_steam.js",
     "i18n:build": "node tools/i18n_build.js",
     "build:web": "node tools/godot.js web",
     "build:pwa": "node tools/build_pwa.js",

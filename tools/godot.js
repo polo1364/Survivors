@@ -23,9 +23,11 @@ if (target === 'start') {
   const PART = 32 * 1024 * 1024, packs = [];
   if(!web) execFileSync(process.execPath,[path.join(__dirname,'build_desktop.js'),'--transfer-only'],options);
   const dir = path.join(dist, web ? 'web' : 'windows');
-  const zip = path.join(dist, web ? 'RPG-Survivors-web.zip' : 'RPG-Survivors-windows-x64.zip');
+  // itch 版的上傳檔放 dist/itch；Steam 版由 build_steam.js 另外放 dist/steam。
+  const zip = path.join(dist, 'itch', web ? 'RPG-Survivors-itch-web.zip' : 'RPG-Survivors-itch-windows-x64.zip');
   const entry = web ? 'index.html' : 'RPG Survivors.exe';
   fs.mkdirSync(dir, { recursive: true });
+  fs.mkdirSync(path.dirname(zip), { recursive: true });
   execFileSync(godot, ['--headless', '--export-release', web ? 'Web' : 'Windows', path.join(dir, entry)], options);
   fs.copyFileSync(path.join(game, 'assets/fonts/OFL.txt'), path.join(dir, 'OFL.txt'));
   if (!web) fs.writeFileSync(path.join(dir, '.itch.toml'), '[[actions]]\nname = "play"\npath = "RPG Survivors.exe"\n');
