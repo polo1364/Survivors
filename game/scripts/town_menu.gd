@@ -6,14 +6,19 @@ func open(save: SaveStore, tab := 0) -> void:
 	paper("選單","進度會自動存檔",null,false)
 	close_button()
 	profile()
-	for i in 4:
-		button(["選單","設定","操作","說明"][i],Rect2(372+i*182,98,176,50),open.bind(save,i),tab==i)
+	var tabs := ["選單","設定","操作","說明"]
+	# 成就只有 Steam 版有。
+	if Achievements.current: tabs.append("成就")
+	var step := 728.0/tabs.size()
+	for i in tabs.size():
+		button(tabs[i],Rect2(372+i*step,98,step-6,50),open.bind(save,i),tab==i)
 	panel(Rect2(372,160,722,494),Color("#fff8e4"),12)
 	match tab:
 		0: main_page()
 		1: settings()
 		2: controls()
 		3: tips()
+		4: achievements()
 
 
 ## 左邊：現在這個角色。
@@ -104,6 +109,41 @@ func tips() -> void:
 		if rows[i][0]=="refine_stone.webp": art = SpriteLibrary.texture(RunItems.icon("mid_stone"))
 		picture(art,at+Vector2(14,10),60)
 		one_line(rows[i][1],Rect2(at+Vector2(92,0),Vector2(570,80)),19)
+
+
+## 一頁十個，達成的在上面標星，沒達成的變灰並顯示進度。
+var award_page := 0
+
+
+func achievements() -> void:
+	var all: Array = Achievements.LIST
+	var owner_data := Achievements.current
+	var pages := ceili(all.size()/10.0)
+	award_page = posmod(award_page,pages)
+	said(tr("已達成 %d / %d")%[owner_data.done.size(),all.size()],Rect2(394,170,380,40),20,UiStyle.MOSS_DARK)
+	button("◀",Rect2(884,170,48,40),turn_awards.bind(-1))
+	caption("%d / %d"%[award_page+1,pages],Rect2(936,170,84,40),18)
+	button("▶",Rect2(1024,170,48,40),turn_awards.bind(1))
+	for i in mini(10,all.size()-award_page*10):
+		var row: Array = all[award_page*10+i]
+		var got: bool = owner_data.done.has(row[0])
+		var at := Vector2(388+i%2*348,220+i/2*85)
+		var card := panel(Rect2(at,Vector2(340,78)),UiStyle.PAPER if got else Color("#eadfc6"),10)
+		card.add_theme_stylebox_override("panel",UiStyle.box(UiStyle.PAPER if got else Color("#eadfc6"),10,2,UiStyle.AMBER if got else Color("#c9b68c")))
+		picture(Achievements.icon(row[3]),at+Vector2(10,13),52)
+		if not got: (board.get_child(-1) as TextureRect).modulate = Color(0.35,0.35,0.35,0.55)
+		one_line(row[1],Rect2(at+Vector2(72,6),Vector2(258 if got or row[5]<=2 else 150,26)),18,UiStyle.INK if got else UiStyle.TEXT_SOFT)
+		label(row[2],int(at.x)+72,int(at.y)+31,258,14,UiStyle.TEXT_SOFT)
+		# 英文、日文常要兩行，行距收緊才放得進卡片。
+		(board.get_child(-1) as Label).add_theme_constant_override("line_spacing",-3)
+		if not got and row[5]>2:
+			one_line("%s / %s"%[ResultCard.grouped(owner_data.value(row)),ResultCard.grouped(row[5])],Rect2(at+Vector2(222,6),Vector2(108,26)),14,UiStyle.MOSS_DARK,10)
+			(board.get_child(-1) as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+
+func turn_awards(step: int) -> void:
+	award_page += step
+	open(store,4)
 
 
 func toggle_sound() -> void:

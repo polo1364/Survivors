@@ -580,7 +580,9 @@ func save_file() -> bool:
 	file.flush()
 	var ok := file.get_error()==OK
 	file.close()
-	return ok and DirAccess.rename_absolute(path+".tmp",path)==OK
+	if not ok or DirAccess.rename_absolute(path+".tmp",path)!=OK: return false
+	Achievements.note(self)
+	return true
 
 
 ## 讀檔。檔案不存在或內容壞掉時，維持全新的進度。
