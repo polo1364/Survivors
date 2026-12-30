@@ -242,6 +242,7 @@ func highlight(index: int) -> void:
 # Keep the card controls in the tree so successive levels only replace their data.
 func prepare_cards() -> void:
 	menu.add_child(card_center)
+	menu.visibility_changed.connect(show_audio_buttons)
 	card_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation",10)
@@ -523,6 +524,14 @@ func display(title: String, options: Array, actions: Array) -> void:
 		b.pressed.connect(actions[i])
 		controls.add_child(b)
 	menu.show()
+	show_audio_buttons()
+
+
+## 選卡時下面那排按鈕會壓到音效和音樂，先收起來，選完再出現。
+func show_audio_buttons() -> void:
+	var free: bool = not (menu.visible and card_center.visible and card_buttons.get_child_count()>0)
+	journal.sound_button.visible = free
+	journal.music_button.visible = free
 
 
 func finish() -> void:

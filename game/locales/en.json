@@ -11213,6 +11213,7 @@
   "已領取": "Claimed",
   "再加 %.2f 點到「%s」，經驗變成 ×%.2f": "%.2f more to reach %s: EXP ×%.2f",
   "已經是最高的獎勵": "Highest reward reached",
+  "WASD 或方向鍵移動，也可以用滑鼠左鍵；走到人物旁邊按空白鍵說話，或直接用滑鼠點人物": "Move with WASD, the arrow keys or the left mouse button. Press Space next to someone to talk, or just click them.",
   "或方向鍵移動": "or arrows to move",
   "也可以用滑鼠左鍵": "or click",
   "走到人物旁邊按空白鍵說話": "Space near an NPC",
