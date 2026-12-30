@@ -13,7 +13,7 @@ config_version=5
 config/name="RPG Survivors"
 config/name.steam="Spinehold Survivors"
 config/use_custom_user_dir.steam=true
-config/custom_user_dir_name.steam="Godot/app_userdata/RPG Survivors"
+config/custom_user_dir_name.steam="Spinehold Survivors"
 config/icon.web="res://assets/web-icon.png"
 config/icon.windows="res://assets/windows-icon.png"
 run/main_scene="res://scenes/title.tscn"
@@ -21,6 +21,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [autoload]
 
+EditionStart="*res://autoload/edition.gd"
 HoverTips="*res://autoload/hover_tips.gd"
 
 Sounds="*res://autoload/sounds.gd"
