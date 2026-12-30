@@ -822,6 +822,7 @@ func _build_hud() -> void:
 			if spec[0]=="Number": text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			line.add_child(text)
 		_destination_rows.append(row)
+		row.set_meta("pad_button",true)
 
 	# 右上：這一關的風景、頭目與建議的裝備分數。
 	page.panel(Rect2(322,99,776,124),Color.WHITE,6)
@@ -927,6 +928,7 @@ func _build_hud() -> void:
 	_first_clear.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_route.add_child(_first_clear)
 	var go := page.button("出發（空白鍵）",Rect2(824,608,274,58),func(): depart(destination_index),true)
+	go.set_meta("pad_first",true)
 	go.add_theme_font_size_override("font_size",24)
 
 	# 下方：閒聊的對話框。上面的小牌子是說話的人，下面是他說的話。
@@ -1078,7 +1080,11 @@ func _add_button(parent: Control, text: String, key: String) -> Control:
 	row.add_child(mark)
 	var key_cap := UiStyle.panel(UiStyle.PAPER_DARK, 6, 0, 2)
 	row.add_child(key_cap)
-	key_cap.add_child(_pad(UiStyle.label(key, 14), 6, 0))
+	var cap := UiStyle.label(key, 14)
+	cap.set_meta("pad_cap",true)
+	key_cap.add_child(_pad(cap, 6, 0))
+	# 這些不是真的按鈕，讓手把也選得到。
+	board.set_meta("pad_button",true)
 	return board
 
 

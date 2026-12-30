@@ -63,6 +63,9 @@ func _process(_dt: float) -> void:
 		elif target.has_meta("hud_slot") and target.get_parent().battle.menu.visible:
 			dismiss()
 		return
+	if Gamepad.quiet():
+		if sheet.visible: dismiss()
+		return
 	var held := pressed_at>=0 and now-pressed_at>=HOLD_MS
 	if not held and (pressed_at>=0 or now<touch_until): return
 	var node := get_viewport().gui_get_hovered_control()

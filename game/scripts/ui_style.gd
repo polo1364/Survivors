@@ -460,6 +460,7 @@ static func tile(parent: Control, at: Vector2, area: Vector2, icon: Texture2D, f
 	for state in [["normal",0.0],["hover",0.35],["pressed",-0.1]]:
 		b.add_theme_stylebox_override(state[0],box(fill.lightened(state[1]) if state[1]>=0 else fill.darkened(-state[1]),9,5,frame))
 	b.pressed.connect(action)
+	b.set_meta("pad_first",true)
 	parent.add_child(b)
 	var art := TextureRect.new()
 	art.name = "Art"

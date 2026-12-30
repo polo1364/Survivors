@@ -1,5 +1,8 @@
 extends "res://scripts/paper_page.gd"
 
+var tab_now := 0
+var tab_count := 4
+
 func open(save: SaveStore, tab := 0) -> void:
 	store = save
 	show()
@@ -9,9 +12,12 @@ func open(save: SaveStore, tab := 0) -> void:
 	var tabs := ["選單","設定","操作","說明"]
 	# 成就只有 Steam 版有。
 	if Achievements.current: tabs.append("成就")
+	tab_now = tab
+	tab_count = tabs.size()
 	var step := 728.0/tabs.size()
 	for i in tabs.size():
 		button(tabs[i],Rect2(372+i*step,98,step-6,50),open.bind(save,i),tab==i)
+		if i==tab and i>0: board.get_child(-1).set_meta("pad_first",true)
 	panel(Rect2(372,160,722,494),Color("#fff8e4"),12)
 	match tab:
 		0: main_page()
@@ -82,6 +88,9 @@ func setting(title: String, y: int) -> void:
 
 ## 按鍵畫成鍵帽，左右兩欄。
 func controls() -> void:
+	if Gamepad.on():
+		pad_controls()
+		return
 	setting("移動與戰鬥",176)
 	var moves := [["WASD","移動"],["1  2  3","選擇卡片"],["Esc","暫停"],["M","音效"]]
 	var pages := [["E","裝備"],["B","背包"],["K","卡片"],["C","數值"],["T","天賦"],["P","寵物"]]
@@ -92,11 +101,27 @@ func controls() -> void:
 	for i in 3: one_line(["點擊地面移動","點擊 NPC 說話","雙指縮放"][i],Rect2(394,478+i*30,330,28),17)
 
 
+## 用手把時改列手把的按鍵。
+func pad_controls() -> void:
+	var rows := [
+		["移動與戰鬥",[["左搖桿","移動"],["右搖桿","拉近拉遠"],["START","暫停"],["Y","遊戲速度"],["X","切換小地圖"],["BACK","選畫面上的按鈕"]]],
+		["選卡片與選單",[["十字鍵","選擇"],["A","確認"],["B","返回"],["LB","上一頁／跳過"],["RB","下一頁／都隨機"],["X","重抽／收回天賦"],["Y","看說明／排除卡片"]]]]
+	for side in 2:
+		var x: int = [394,742][side]
+		one_line(rows[side][0],Rect2(x,172,330,28),18,UiStyle.MOSS_DARK)
+		for i in rows[side][1].size():
+			var row: Array = rows[side][1][i]
+			var cap: String = Gamepad.current.names.get(row[0],"")
+			keycap(x,206+i*50,122,[cap if cap!="" else tr(row[0]),row[1]])
+	one_line("城鎮快捷鍵",Rect2(394,520,330,28),18,UiStyle.MOSS_DARK)
+	for i in 3: said("%s　%s"%[Gamepad.current.names[["X","Y","BACK"][i]],tr(["背包","天賦","數值"][i])],Rect2(394+i*112,552,108 if i<2 else 210,28),17)
+
+
 func keycap(x: int, y: int, wide: int, row: Array) -> void:
 	panel(Rect2(x,y,wide,42),Color.WHITE,8)
 	caption(row[0],Rect2(x,y,wide,42),18)
 	board.get_child(-1).auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	one_line(row[1],Rect2(x+wide+16,y,230,42),18)
+	one_line(row[1],Rect2(x+wide+16,y,330-wide-20 if Gamepad.on() else 230,42),18)
 
 
 func tips() -> void:

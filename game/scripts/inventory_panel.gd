@@ -320,6 +320,7 @@ func slot_row(i: int, equipped: Dictionary, better: bool) -> void:
 	var chosen := i==slot_index
 	var row := button("",22 if i<5 else 492,88+i%5*79,212,71,inspect_slot.bind(i),UiStyle.STICKER if chosen else Color("#fff9e8"))
 	var icon := SpriteLibrary.texture(EMPTY_ICONS[i]+".webp") if g.is_empty() else LootData.icon(g)
+	if chosen: row.set_meta("pad_first",true)
 	var cell_box := UiStyle.tile(row,Vector2(9,8),Vector2.ONE*55,icon,Color("#d9bd86") if g.is_empty() else UiStyle.tier_color(g.q),false,func(): pass)
 	cell_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line(tr("左手") if slot_name(slot)!=tr(slot) else tr(slot),Rect2(74,5,112,19),13,UiStyle.TEXT_SOFT,row)

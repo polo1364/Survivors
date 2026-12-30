@@ -187,6 +187,7 @@ func _process(_delta: float) -> void:
 func advance_battle(dt: float, ticks: int) -> void:
 	var axis := Input.get_vector("move_left","move_right","move_up","move_down")
 	if not player.pad.axis.is_zero_approx(): axis = player.pad.axis
+	if axis.is_zero_approx(): axis = Gamepad.dpad()
 	var request := {"dt":dt*journal.speed,"mergeDrops":journal.merge,"minQ":journal.quality,"x":axis.x,"y":axis.y}
 	if ticks>1: request.ticks = ticks
 	if player.move_target!=null:
@@ -283,7 +284,7 @@ func deal(title: String) -> void:
 	card_heading.text = tr("選一張卡片" if title=="選擇卡片" else "點一張卡，這一局不再出現" if title=="排除" else title)
 	if title=="選擇卡片" and state.choices.any(func(row: Array): return row[5]=="突破"):
 		card_heading.text = tr("技能突破！選一種新打法" if state.levelPick else "道具突破！選一種新效果")
-	card_hint.text = "" if DisplayServer.is_touchscreen_available() else tr("按 %s 直接選，或用 ← → 移動、空白鍵確認")%" ".join(range(1,state.choices.size()+1).map(func(n: int): return str(n)))
+	card_hint.text = tr("十字鍵選卡片，按 %s 確認")%Gamepad.key("A","") if Gamepad.on() else "" if DisplayServer.is_touchscreen_available() else tr("按 %s 直接選，或用 ← → 移動、空白鍵確認")%" ".join(range(1,state.choices.size()+1).map(func(n: int): return str(n)))
 	card_level.visible = state.levelPick
 	card_strip.visible = state.levelPick
 	if state.levelPick:
@@ -423,16 +424,16 @@ func step(request: Dictionary) -> void:
 		var options := []
 		var actions := []
 		if state.rerolls>0:
-			options.append(tr("重抽")+" (R) ×%d"%state.rerolls)
+			options.append(tr("重抽")+" (%s) ×%d"%[Gamepad.key("X","R"),state.rerolls])
 			actions.append(step.bind({"action":"reroll"}))
 		if state.levelPick:
 			if state.banishes>0:
-				options.append("取消" if banishing else tr("排除")+" (X) ×%d"%state.banishes)
+				options.append("取消" if banishing else tr("排除")+" (%s) ×%d"%[Gamepad.key("Y","X"),state.banishes])
 				actions.append(toggle_banish)
-			options.append(tr("跳過")+" (Q) · HP +10%")
+			options.append(tr("跳過")+" (%s) · HP +10%%"%Gamepad.key("LB","Q"))
 			actions.append(step.bind({"action":"skip"}))
 		if not state.startPick and not banishing:
-			options.append(tr("之後升級都隨機" if state.levelPick else "之後寶箱都隨機")+" (E)")
+			options.append(tr("之後升級都隨機" if state.levelPick else "之後寶箱都隨機")+" (%s)"%Gamepad.key("RB","E"))
 			actions.append(step.bind({auto_key():true}))
 		display("排除" if banishing else "選擇卡片" if state.levelPick else "選一招開局，點過天賦的招升級時會優先出現" if state.startPick else "寶箱獎勵",options,actions)
 	elif paused and state.has("trial"):

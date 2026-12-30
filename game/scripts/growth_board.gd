@@ -155,6 +155,7 @@ func _node(board: Control, b: Dictionary, n: Dictionary, arrows: Array) -> void:
 	cell.pressed.connect(func(): if _known: press(b.branch,n.id))
 	board.add_child(cell)
 	cells[TalentGrowth.key(b.branch,tier,n.id)] = cell
+	if chosen==[b.branch,n.id]: cell.set_meta("pad_first",true)
 	var pad := 5.0 if big else 6.0
 	var art := picture(cell,TalentGrowth.icon(job,b.branch,tier,n),Rect2(pad,pad,half*2-pad*2,half*2-pad*2))
 	if lv==0 and not open_now: art.material = _dim
@@ -278,8 +279,8 @@ func show_card(branch: String, id: String) -> void:
 		var note := tr("%s的點數用完了")%tr(TalentGrowth.TIER_NAMES[tier]) if why=="天賦點不夠" else tr(why)
 		y += _para(note,y,17,Color("#b0352f"))
 	var act := []
-	if why=="": act.append(tr("再點一下加點") if _touch else tr("左鍵加點"))
-	if lv>0 and not _touch: act.append(tr("右鍵收回"))
+	if why=="": act.append(tr("按 %s 加點")%Gamepad.key("A","") if Gamepad.on() else tr("再點一下加點") if _touch else tr("左鍵加點"))
+	if lv>0 and not _touch: act.append(tr("按 %s 收回")%Gamepad.key("X","") if Gamepad.on() else tr("右鍵收回"))
 	if not act.is_empty(): y += _para("　".join(act),y,16,UiStyle.TEXT_SOFT)
 	card.size = Vector2(CARD,y+8)
 	var cell: Button = cells[TalentGrowth.key(branch,tier,id)]

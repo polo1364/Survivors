@@ -181,6 +181,7 @@ func attr_row(parent: Control, attr: String) -> void:
 	minus.pressed.connect(remove.bind(attr))
 	var plus := UiStyle.button("+",20,UiStyle.AMBER,Vector2(38,34))
 	plus.pressed.connect(add.bind(attr))
+	plus.set_meta("pad_first",true)
 	var batch := UiStyle.button("+5",16,UiStyle.PAPER_DARK,Vector2(44,34))
 	batch.pressed.connect(add_five.bind(attr))
 	for button: Button in [minus,plus,batch]:
